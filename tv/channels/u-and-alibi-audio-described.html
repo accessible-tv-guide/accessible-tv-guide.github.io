@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U&amp;Alibi audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>U&amp;Alibi audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="UAndAlibi.uk" data-remove="Remove U&amp;Alibi from favourites">Add U&amp;Alibi to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="u-and-alibi-audio-described.docx">Word version</a></li>
+<li><a href="u-and-alibi-audio-described.txt">Plain text version</a></li>
+<li><a href="u-and-alibi.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:40PM the day before: Death in Paradise </p>
+<p>A Murder in the Skies: A passenger disappears from a flight to Dominica, only to be found dead in Saint Marie, while the pilot and flight attendant deny even seeing the victim.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Father Brown </p>
+<p>The Blessing of the Father: Mrs Devine and Sullivan&#39;s wedding approaches - and Father Brown finds himself having to prevent a would-be killer from ruining their big day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: I, Jack Wright </p>
+<p>Every Single Penny: When Jack Wright dies in what appears to be a suicide, Sally faces an earth-shattering revelation about her husband&#39;s will and DCI Morgan makes a shocking discovery.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: I, Jack Wright </p>
+<p>Fight Like Hell: Sally begins the formal process of challenging the will. Meanwhile, Gray is pursued by loan shark Eddie, and DCI Morgan reveals the true nature of Jack Wright&#39;s death.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Death in Paradise </p>
+<p>The team becomes embroiled in the murder of a man whose body has been recovered from a ravine. It is later discovered the victim has left behind a mysterious message.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Death in Paradise </p>
+<p>A mystery unravels in the jungle when a game show contestant is stabbed during filming of the series&#39; grand finale. Meanwhile, Mervin prolongs his stay on Saint Marie.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Death in Paradise </p>
+<p>Mervin and the team investigate the suspicious death of a wellness business owner after she suffers an allergic reaction at the launch of her skincare product.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Death in Paradise </p>
+<p>A distillery owner is poisoned during a group tasting of his premium rum. However, the case is shrouded in mystery when it&#39;s revealed all the guests drank from the same bottle.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20PM: Death in Paradise </p>
+<p>Mervin begrudgingly agrees to attend a local women&#39;s football game. However, the event is cut short when the star player is discovered with a fatal bullet wound.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40PM: Death in Paradise </p>
+<p>The team becomes embroiled in the murder of a man whose body has been recovered from a ravine. It is later discovered the victim has left behind a mysterious message.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Death in Paradise </p>
+<p>A mystery unravels in the jungle when a game show contestant is stabbed during filming of the series&#39; grand finale. Meanwhile, Mervin prolongs his stay on Saint Marie.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Shakespeare &amp; Hathaway Private Investigators </p>
+<p>O Brave New World: Frank Hathaway finds an unlikely partner in Luella Shakespeare when they are thrown together to catch a killer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Shakespeare &amp; Hathaway Private Investigators </p>
+<p>The Chimes at Midnight: Frank Hathaway and Luella Shakespeare investigate the death of a care home worker, sending Sebastian undercover as a care assistant.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: I, Jack Wright </p>
+<p>A Tougher Love: Sally is determined to push ahead with the exhumation, and John forms alliances with Emily and Gray. Meanwhile, DCI Morgan and DS Jones wrestle with some key questions.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: I, Jack Wright </p>
+<p>Juggling Snakes: As Sally&#39;s legal challenge runs into trouble, her friendship with Arnaud takes a darker turn. With the court date approaching, Rose and Bobby come to a momentous decision.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Death in Paradise </p>
+<p>Phone-In-Murder: When a woman reports a murder and is then found strangled, the team is left wondering whether she was reporting her own murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Shakespeare &amp; Hathaway Private Investigators </p>
+<p>O Brave New World: Frank Hathaway finds an unlikely partner in Luella Shakespeare when they are thrown together to catch a killer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Shakespeare &amp; Hathaway Private Investigators </p>
+<p>The Chimes at Midnight: Frank Hathaway and Luella Shakespeare investigate the death of a care home worker, sending Sebastian undercover as a care assistant.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Death in Paradise </p>
+<p>A distillery owner is poisoned during a group tasting of his premium rum. However, the case is shrouded in mystery when it&#39;s revealed all the guests drank from the same bottle.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Death in Paradise </p>
+<p>Mervin begrudgingly agrees to attend a local women&#39;s football game. However, the event is cut short when the star player is discovered with a fatal bullet wound.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Death in Paradise </p>
+<p>Mervin and the team investigate the dark side of online dating when a man is shot dead at his villa. A new colleague makes an impression for all the wrong reasons.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Death in Paradise </p>
+<p>Mervin and the team pull together to pin down the prime suspect in his mother&#39;s murder. However, old wounds are reopened as Mervin is forced to confront his past.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: Death in Paradise </p>
+<p>Just as he is about to fly home, Mervin finds himself at the centre of a murder investigation when a body is discovered in his shack.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Death in Paradise </p>
+<p>Undercover and Out: Florence goes undercover while investigating a murder, but things take a dangerous turn when she finds herself in familiar surroundings.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Death in Paradise </p>
+<p>Death in Flight: When a skydiver appears to have been murdered in mid-air, Neville and the team must explore the cut-throat world of social media.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Shakespeare &amp; Hathaway Private Investigators </p>
+<p>The Chimes at Midnight: Frank Hathaway and Luella Shakespeare investigate the death of a care home worker, sending Sebastian undercover as a care assistant.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Alaska Daily </p>
+<p>Pilot: After a fall from grace, award-winning investigative journalist Eileen Fitzgerald leaves her high-profile New York life behind to join a daily metro newspaper in Anchorage, Alaska.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Alaska Daily </p>
+<p>A Place We Came Together: When Roz and Eileen find a lead, Eileen calls in a favour to help them track down the person of interest. Claire looks into why a local restaurant is closing down.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: I, Jack Wright </p>
+<p>Salt in the Wound: A revelation threatens to ruin not only Sally&#39;s legal challenge, but the entire bedrock of her family life. Meanwhile, DCI Morgan closes in on his prime suspect.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: I, Jack Wright </p>
+<p>Testament: Sally faces the wrath of an increasingly unhinged Arnaud. Elsewhere, Rose shocks Bobby by taking a huge risk, and DCI Morgan finally brings charges for the murder of Jack Wright.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Father Brown </p>
+<p>The Star of Jacob: A mysterious stranger, a missing donkey, an outbreak of laryngitis in the church choir and a kidnapped baby threaten to spoil the Christmas festivities.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Rizzoli &amp; Isles </p>
+<p>Money Maker: Angie Harmon and Sasha Alexander star as the detective duo in the hit US crime drama. Maura and Jane investigate when a banker&#39;s body is found in a bin.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Hudson &amp; Rex </p>
+<p>Top Dog: Charlie lets Rex take the lead as they investigate a murder at a prestigious dog show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Death in Paradise </p>
+<p>Arriving in Paradise: Ben Miller stars in the first episode of the entertaining mystery series set on the fictional paradise island of Sainte-Marie. DI Poole arrives to probe a murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Death in Paradise </p>
+<p>Wicked Wedding Night: Ben Miller stars in the popular and tropical murder mystery series. As DI Richard Poole desperately searches for a decent cup of tea, a bride is murdered.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Father Brown </p>
+<p>The Star of Jacob: A mysterious stranger, a missing donkey, an outbreak of laryngitis in the church choir and a kidnapped baby threaten to spoil the Christmas festivities.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Death in Paradise </p>
+<p>Arriving in Paradise: Ben Miller stars in the first episode of the entertaining mystery series set on the fictional paradise island of Sainte-Marie. DI Poole arrives to probe a murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Hudson &amp; Rex </p>
+<p>Top Dog: Charlie lets Rex take the lead as they investigate a murder at a prestigious dog show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Rizzoli &amp; Isles </p>
+<p>Money Maker: Angie Harmon and Sasha Alexander star as the detective duo in the hit US crime drama. Maura and Jane investigate when a banker&#39;s body is found in a bin.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Death in Paradise </p>
+<p>Wicked Wedding Night: Ben Miller stars in the popular and tropical murder mystery series. As DI Richard Poole desperately searches for a decent cup of tea, a bride is murdered.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Beyond Paradise </p>
+<p>The Shipton Abbott Players rope in Humphrey to play a detective, but the fictional crime becomes real when the amateur murder victim gets a real knife in his back.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Death in Paradise </p>
+<p>Last Call to Honore: When a seemingly simple kidnapping ends in murder, Neville and the team must work out what went wrong and how someone wound up dead.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Father Brown </p>
+<p>The Star of Jacob: A mysterious stranger, a missing donkey, an outbreak of laryngitis in the church choir and a kidnapped baby threaten to spoil the Christmas festivities.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Death in Paradise </p>
+<p>Wicked Wedding Night: Ben Miller stars in the popular and tropical murder mystery series. As DI Richard Poole desperately searches for a decent cup of tea, a bride is murdered.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Hudson &amp; Rex </p>
+<p>Top Dog: Charlie lets Rex take the lead as they investigate a murder at a prestigious dog show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Mudtown </p>
+<p>Smokescreen: After a teenage rave leads to a warehouse fire, volunteer magistrate Claire unknowingly makes a wrong decision in court that affects her values, local community and family life.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: Mudtown </p>
+<p>Cast Iron Fake: With Ned in a critical condition, Claire feels the weight of her decision and decides to take matters into her own hands. Meanwhile, Pete expands his own investigation.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Father Brown </p>
+<p>The Labyrinth of the Minotaur: The sleuthing priest is asked to look after Lady Felicia&#39;s wayward niece Bunty, who soon finds herself suspected of murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Rizzoli &amp; Isles </p>
+<p>Crazy for You: Angie Harmon and Sasha Alexander are the lady detective duo. Jane and Maura investigate when a husband and wife who are both psychiatrists are murdered.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Hudson &amp; Rex </p>
+<p>Mansion on a Hill: Trapped in an isolated mansion during a storm, Charlie and Rex must uncover a wannabe-killer after the hostess is drugged, while Sarah fights to keep her alive.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Death in Paradise </p>
+<p>Predicting Murder: Ben Miller stars in the hit mystery series set on the Caribbean isle of Saint Marie. A woman not only predicts her own murder but also gives a description of the murderer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Death in Paradise </p>
+<p>Missing a Body?: Ben Miller stars in the light-hearted crime drama set on the sunny, tropical and fictional island of Saint Marie. A wife admits to killing her husband but the body disappears.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Father Brown </p>
+<p>The Labyrinth of the Minotaur: The sleuthing priest is asked to look after Lady Felicia&#39;s wayward niece Bunty, who soon finds herself suspected of murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Death in Paradise </p>
+<p>Predicting Murder: Ben Miller stars in the hit mystery series set on the Caribbean isle of Saint Marie. A woman not only predicts her own murder but also gives a description of the murderer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Hudson &amp; Rex </p>
+<p>Mansion on a Hill: Trapped in an isolated mansion during a storm, Charlie and Rex must uncover a wannabe-killer after the hostess is drugged, while Sarah fights to keep her alive.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Rizzoli &amp; Isles </p>
+<p>Crazy for You: Angie Harmon and Sasha Alexander are the lady detective duo. Jane and Maura investigate when a husband and wife who are both psychiatrists are murdered.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Death in Paradise </p>
+<p>Missing a Body?: Ben Miller stars in the light-hearted crime drama set on the sunny, tropical and fictional island of Saint Marie. A wife admits to killing her husband but the body disappears.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Death in Paradise </p>
+<p>Last Call to Honore: When a seemingly simple kidnapping ends in murder, Neville and the team must work out what went wrong and how someone wound up dead.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Death in Paradise </p>
+<p>A Double Bogey: The arrival of a long-lost brother to a family-run golf club culminates in a body on the course, though a prime suspect with an alibi leaves the team with a conundrum.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Father Brown </p>
+<p>The Labyrinth of the Minotaur: The sleuthing priest is asked to look after Lady Felicia&#39;s wayward niece Bunty, who soon finds herself suspected of murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Death in Paradise </p>
+<p>Missing a Body?: Ben Miller stars in the light-hearted crime drama set on the sunny, tropical and fictional island of Saint Marie. A wife admits to killing her husband but the body disappears.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Hudson &amp; Rex </p>
+<p>Mansion on a Hill: Trapped in an isolated mansion during a storm, Charlie and Rex must uncover a wannabe-killer after the hostess is drugged, while Sarah fights to keep her alive.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Mudtown </p>
+<p>Cuckoo in the Skull: Beca brings Sonny over for dinner, which only succeeds in heightening Claire&#39;s distrust and has her questioning his alibi the night of Ned&#39;s shooting.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: Mudtown </p>
+<p>Fight Dirty: Beca and Sonny&#39;s involvement in the fire becomes evident, Alun&#39;s money problems grow, and Claire tips the scales of justice in order to keep Sonny away from her daughter.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Father Brown </p>
+<p>The Eve of St John: Period drama series. Father Brown struggles to promote understanding when a group of pagans are suspected of killing one of their own.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Rizzoli &amp; Isles </p>
+<p>Cuts Like a Knife: Angie Harmon and Sasha Alexander star in the hit US mystery series. Maura and Jane investigate when a bride is killed just hours before her wedding.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Hudson &amp; Rex </p>
+<p>The Secret Life of Levi: After Jesse&#39;s close friend vanishes, Charlie and Rex discover the man was living two separate lives.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Death in Paradise </p>
+<p>Spot the Difference: Ben Miller stars in the sunsoaked comedy crime drama. A murder investigation becomes rather personal for Richard when the victim is murdered while handcuffed to him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Death in Paradise </p>
+<p>An Unhelpful Aid: Danny John-Jules, otherwise known as Red Dwarf&#39;s Cat, stars in the popular tropical mystery caper. With Richard struck down by a disease, Dwayne and Fidel must solve a case.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Father Brown </p>
+<p>The Eve of St John: Period drama series. Father Brown struggles to promote understanding when a group of pagans are suspected of killing one of their own.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Death in Paradise </p>
+<p>Spot the Difference: Ben Miller stars in the sunsoaked comedy crime drama. A murder investigation becomes rather personal for Richard when the victim is murdered while handcuffed to him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Hudson &amp; Rex </p>
+<p>The Secret Life of Levi: After Jesse&#39;s close friend vanishes, Charlie and Rex discover the man was living two separate lives.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Rizzoli &amp; Isles </p>
+<p>Cuts Like a Knife: Angie Harmon and Sasha Alexander star in the hit US mystery series. Maura and Jane investigate when a bride is killed just hours before her wedding.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Death in Paradise </p>
+<p>An Unhelpful Aid: Danny John-Jules, otherwise known as Red Dwarf&#39;s Cat, stars in the popular tropical mystery caper. With Richard struck down by a disease, Dwayne and Fidel must solve a case.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Death in Paradise </p>
+<p>Death in Flight: When a skydiver appears to have been murdered in mid-air, Neville and the team must explore the cut-throat world of social media.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Father Brown </p>
+<p>The Good Refuge: Mrs McCarthy makes a surprise return to Kembleford and joins Father Brown to investigate one more murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Father Brown </p>
+<p>The Eve of St John: Period drama series. Father Brown struggles to promote understanding when a group of pagans are suspected of killing one of their own.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Death in Paradise </p>
+<p>An Unhelpful Aid: Danny John-Jules, otherwise known as Red Dwarf&#39;s Cat, stars in the popular tropical mystery caper. With Richard struck down by a disease, Dwayne and Fidel must solve a case.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Hudson &amp; Rex </p>
+<p>The Secret Life of Levi: After Jesse&#39;s close friend vanishes, Charlie and Rex discover the man was living two separate lives.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Mudtown </p>
+<p>Fly Away Home: Beca does everything in her power to get Sonny out of prison, but with Claire, Saint Pete and Jamie all on her tail, she struggles to hold on to her only way out of Newport.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: Mudtown </p>
+<p>Into the Mud: Claire and Pete learn the truth of what happened the night of the shooting. Meanwhile, Beca makes for a final escape, while Claire and Alun target Sonny to get to her first.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Father Brown </p>
+<p>The Chedworth Cyclone: After suspicious circumstances surround the death of a local fighter, Father Brown is drawn into the shady world of boxing to try and uncover the truth.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Rizzoli &amp; Isles </p>
+<p>Hometown Glory: Angie Harmon and Sasha Alexander star in the hit US crime drama. The duo are on the case when one of Jane&#39;s old friends, a famous pop star, is killed.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Hudson &amp; Rex </p>
+<p>Seeing is Deceiving: When a magician dies during a practice-run of her latest routine, Charlie and Rex must look beyond the smoke and mirrors to uncover the truth.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Death in Paradise </p>
+<p>Music of Murder: Ben Miller stars in the popular tropical crime caper. Richard sees the dark side of showbiz when a comeback concert ends in the most public of murders.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Death in Paradise </p>
+<p>Amongst Us: Danny John-Jules stars in the popular tropical crime caper. Dwayne ends up embroiled in a murder investigation when a piece of incriminating evidence is found.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Father Brown </p>
+<p>The Chedworth Cyclone: After suspicious circumstances surround the death of a local fighter, Father Brown is drawn into the shady world of boxing to try and uncover the truth.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Death in Paradise </p>
+<p>Music of Murder: Ben Miller stars in the popular tropical crime caper. Richard sees the dark side of showbiz when a comeback concert ends in the most public of murders.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Hudson &amp; Rex </p>
+<p>Seeing is Deceiving: When a magician dies during a practice-run of her latest routine, Charlie and Rex must look beyond the smoke and mirrors to uncover the truth.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Rizzoli &amp; Isles </p>
+<p>Hometown Glory: Angie Harmon and Sasha Alexander star in the hit US crime drama. The duo are on the case when one of Jane&#39;s old friends, a famous pop star, is killed.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Death in Paradise </p>
+<p>Amongst Us: Danny John-Jules stars in the popular tropical crime caper. Dwayne ends up embroiled in a murder investigation when a piece of incriminating evidence is found.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Death in Paradise </p>
+<p>Undercover and Out: Florence goes undercover while investigating a murder, but things take a dangerous turn when she finds herself in familiar surroundings.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Father Brown </p>
+<p>The Hole in My Heart: The cleric investigates when rock &#39;n&#39; roll sensation The Hart Brothers return home to Kembleford, bringing murder along with them.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Father Brown </p>
+<p>The Chedworth Cyclone: After suspicious circumstances surround the death of a local fighter, Father Brown is drawn into the shady world of boxing to try and uncover the truth.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Death in Paradise </p>
+<p>Amongst Us: Danny John-Jules stars in the popular tropical crime caper. Dwayne ends up embroiled in a murder investigation when a piece of incriminating evidence is found.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Hudson &amp; Rex </p>
+<p>Seeing is Deceiving: When a magician dies during a practice-run of her latest routine, Charlie and Rex must look beyond the smoke and mirrors to uncover the truth.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: The Red King </p>
+<p>Police sergeant Grace Narayan is sent on a &#39;punishment posting&#39; to the small, antiquated island of St. Jory, where she discovers the forgotten cold case of missing teenage boy Cai.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: The Red King </p>
+<p>After the body is discovered, Grace is convinced something sinister is at play - but mainland police disagree. Was Cai&#39;s death accidental or is there a murderer loose on St. Jory?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Father Brown </p>
+<p>The Hand Of Lucia: Series with GK Chesterton&#39;s spiritual sleuth. When a local writer is murdered, Father Brown must delve into her infamous novel Lulu and Lucia for inspiration.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Rizzoli &amp; Isles </p>
+<p>Melt My Heart to Stone: Angie Harmon and Sasha Alexander star in the hit US crime drama. When a woman&#39;s body is found inside a statue, Jane and Maura are on the case.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Hudson &amp; Rex </p>
+<p>The Art of the Steal: Charlie and Rex witness an armed robbery during a trip to the bank, and soon discover a connection to a string of ingenious unsolved heists.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Death in Paradise </p>
+<p>Stab in the Dark: A plantation owner ends up dead during a seance - although with the door firmly closed at the time and all the participants holding hands round the table, who did the deed?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Death in Paradise </p>
+<p>Hidden Secrets: Kris Marshall is the detective on a sun-drenched Caribbean island. DI Goodman is convinced that there is more to the murder of a surf instructor than meets the eye.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Father Brown </p>
+<p>The Hand Of Lucia: Series with GK Chesterton&#39;s spiritual sleuth. When a local writer is murdered, Father Brown must delve into her infamous novel Lulu and Lucia for inspiration.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Death in Paradise </p>
+<p>Stab in the Dark: A plantation owner ends up dead during a seance - although with the door firmly closed at the time and all the participants holding hands round the table, who did the deed?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Hudson &amp; Rex </p>
+<p>The Art of the Steal: Charlie and Rex witness an armed robbery during a trip to the bank, and soon discover a connection to a string of ingenious unsolved heists.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Rizzoli &amp; Isles </p>
+<p>Melt My Heart to Stone: Angie Harmon and Sasha Alexander star in the hit US crime drama. When a woman&#39;s body is found inside a statue, Jane and Maura are on the case.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Death in Paradise </p>
+<p>Hidden Secrets: Kris Marshall is the detective on a sun-drenched Caribbean island. DI Goodman is convinced that there is more to the murder of a surf instructor than meets the eye.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Father Brown </p>
+<p>The Palace by the Sea: The charismatic clergyman-sleuth launches an investigation beside the seaside when Chief Inspector Sullivan&#39;s beloved Aunty Pat is arrested for murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Father Brown </p>
+<p>The Hand Of Lucia: Series with GK Chesterton&#39;s spiritual sleuth. When a local writer is murdered, Father Brown must delve into her infamous novel Lulu and Lucia for inspiration.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

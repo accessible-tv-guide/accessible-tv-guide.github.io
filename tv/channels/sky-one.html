@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky One listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky One listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkyOne.uk" data-remove="Remove Sky One from favourites">Add Sky One to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-one.docx">Word version</a></li>
+<li><a href="sky-one.txt">Plain text version</a></li>
+<li><a href="sky-one-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:45PM the day before: Dynamo Vs Houdini </p>
+<p>The Burning Car Escape: Dynamo attempts to escape a burning car suspended 100 feet in the air, bound in a straitjacket and chains. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40AM: Dynamo Vs Houdini </p>
+<p>The Prison Break: Dynamo enters San Quentin, performing magic for those inside while preparing a seemingly impossible escape. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35AM: Dynamo Vs Houdini </p>
+<p>The Bullet Catch: In Texas, Dynamo attempts a feat Houdini refused: catching a live bullet fired by a sniper a kilometre away. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Never Mind The Buzzcocks... </p>
+<p>...The Hangover: Greg Davies, Noel Fielding and Jamali Maddix return for two festive specials, joined by guest captains Kelly Osbourne and Alesha Dixon for more musical mayhem. (2 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Alan Carr: Regional Trinket </p>
+<p>Alan Carr is back on the road with a brand-new stand-up special. From the high of his star-studded wedding to the low of lockdown on a farm, Alan finds happiness in the smallest things.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40AM: Rob &amp; Romesh Vs... </p>
+<p>Bowling USA: Join Rob and Romesh in the US as they take on ten-pin bowling with the Troup family before competing in the UBA Civil War team event. (Series 9, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35AM: Monkey Life </p>
+<p>A new season of the insightful documentary following the daily dramas of caring for cheeky primates at the Monkey World Ape Rescue Centre. (Series 17, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Monkey Life </p>
+<p>As Alison offers a tiny marmoset a home and a family, the Hananya&#39;s chimps do a workout and the two new capuchins meet dominant female Phoenix. Series premiere. (Series 15, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: David Attenborough&#39;s Galapagos </p>
+<p>Origin: Mark Sir David Attenborough&#39;s 100th birthday week by joining him on his travels to the Galapagos as he charted the archipelago&#39;s rise from the ocean millions of years ago. (1 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: David Attenborough&#39;s Galapagos </p>
+<p>Adaptation: In celebration of his 100th birthday, join Sir David Attenborough as he discovered unique species, showing how life adapted to the islands&#39; shifting landscapes. (2 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: David Attenborough&#39;s Galapagos </p>
+<p>Evolution: Celebrate Sir David Attenborough&#39;s 100th birthday as he explored unusual Galapagos species, including giant tortoise Lonesome George. (3 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: David Attenborough&#39;s... </p>
+<p>...Natural History Museum Alive. To celebrate Sir David Attenborough&#39;s 100th birthday, join him on an after-hours stroll around the British institution as its wonders come to life.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Terry Pratchett&#39;s Going Postal </p>
+<p>Richard Coyle &amp; David Suchet lead an all-star cast in this third outing into Sir Terry Pratchett&#39;s magical Discworld. Can a second class crook become a first class hero? (Part 1 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Best Medicine </p>
+<p>Docked: Brilliant but brusque, renowned surgeon Martin Best leaves his lucrative career in Boston to become the general practitioner in the small seaside village of Port Wenn. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Best Medicine </p>
+<p>Bean There Done That: Martin encounters his childhood bully and identifies a contagious disease, forcing him to cancel the town&#39;s monthly bean supper, much to the locals&#39; anger. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: WHOOP Soccer Saturday Live Scores </p>
+<p>Stay up to speed with the afternoon&#39;s football up and down the country as goals go in and updates arrive in the studio from around the grounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Paddington 2 </p>
+<p>Brought to you by Sky VIP. When everyone&#39;s favourite marmalade-loving bear is framed, the Brown family must fight to clear his name. Top family sequel with Hugh Grant. (2017)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Rob &amp; Romesh Vs... </p>
+<p>Kung- Fu In China: Join Rob and Romesh in China as they explore Kung Fu, from training with Jet Li to learning at Shaolin Monastery before a martial arts show. (Series 9, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: An Idiot Abroad </p>
+<p>China: Karl Pilkington&#39;s journey begins in the Far East. As well as casting his verdict on The Great Wall of China, he immerses himself in the culture with laugh-out-loud results. (1/8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Beekeeper </p>
+<p>Jason Statham stings the enemy in a brutal hunt for vengeance, which escalates after he is revealed to be part of a powerful organisation. Action-packed Sky Original film. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Micky Flanagan: An Another Fing </p>
+<p>... Fing Live. Marriage, Saga holidays and Mary Berry get the Micky treatment in the cockney comic&#39;s sell-out stand-up show from the O2 Arena. Very strong language and adult humour.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Micky Flanagan: An Another Fing </p>
+<p>... Fing Live. Marriage, Saga holidays and Mary Berry get the Micky treatment in the cockney comic&#39;s sell-out stand-up show from the O2 Arena. Very strong language and adult humour.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45AM: Micky Flanagan: Peeping Behind The Curtain </p>
+<p>From the East End pub scene to selling out the O2 Arena, follow the remarkable rise of comedian Micky Flanagan during his An&#39; Another Fing tour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: New: Dig </p>
+<p>Pilot: As Neville retires, Elise takes over the Greek archaeological dig. Meanwhile, Dylan returns after five years to find her ex engaged to Clare. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40AM: New: Dig </p>
+<p>Pretty Woman: Dylan teaches Elise how to manage Neville. Meanwhile, Patty and Clare track down missing equipment at a hotel. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: Road Wars </p>
+<p>Action-packed exploits include the high-speed pursuit of a drug-dealer and a confrontation with joy-riders. Strong language. (Series 7, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10AM: Road Wars </p>
+<p>Dog handler Darryl attempts to defuse a pub fight, the Tactical Aid Group execute two flat raids and the Road Crime Unit are in hot pursuit of a dangerous driver. (Series 7, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Highway Patrol </p>
+<p>Slowest Getaway: A driver on the run from police crashes a stop sign and risks a head-on collision with a bus. Can he escape both the police and a serious smash? (Series 10, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Highway Patrol </p>
+<p>Brand New Car: Officers Damien O&#39;Brien and Steve Mottram stop a woman who likes to let her dog ride shotgun - even when her boyfriend is in the car. (Series 10, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Monkey Life </p>
+<p>Capuchin Louis makes the most out of being let outside for the first time - playing a game of hide and sneak with Donna. Slow loris Bruce gets botox. (Series 15, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Monkey Life </p>
+<p>Pregnant woolly monkey Oriana faces down death as she is rushed to the operating table, and baby marmoset TikTok meets his potential foster dad. (Series 15, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Snow Leopards With Dan O&#39;Neill </p>
+<p>Prowl the heart of central Asia with biologist and naturalist Dan O&#39;Neill as he races against time searching for the enigmatic snow leopard. (1 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Snow Leopards With Dan O&#39;Neill </p>
+<p>Navigate the harsh Mongolian wilderness with Dan as he searches for &#39;The Dude&#39;, the largest snow leopard ever recorded. (2 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: FILM: The Amazing Maurice </p>
+<p>Cat Maurice comes up with a money-making scam when he meets a group of talking rats. Sky Original animation with the voices of Hugh Laurie and Emilia Clarke. (2022)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Terry Pratchett&#39;s Going Postal </p>
+<p>Richard Coyle &amp; David Suchet lead an all-star cast in this third outing into Sir Terry Pratchett&#39;s magical Discworld. Can a second class crook become a first class hero? (Part 2 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Hobbit: An Unexpected Journey </p>
+<p>Hobbit Bilbo Baggins sets out on a treacherous journey to the lair of a dragon. Martin Freeman stars. First instalment in the fantasy trilogy and prequel to The Lord of the Rings. (2012)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Hobbit: The Desolation of Smaug </p>
+<p>Bilbo Baggins&#39; journey across Middle-earth edges closer to an epic showdown. Second instalment in Peter Jackson&#39;s The Hobbit trilogy, The Lord of the Rings&#39; prequel series. (2013)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Hobbit: The Battle Of The... </p>
+<p>...Five Armies: The future of Middle-earth hangs in the balance as Peter Jackson&#39;s trilogy ends. Action adventure. (2014)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Dig </p>
+<p>Pilot: As Neville retires, Elise takes over the Greek archaeological dig. Meanwhile, Dylan returns after five years to find her ex engaged to Clare. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40PM: New: Dig </p>
+<p>Pretty Woman: Dylan teaches Elise how to manage Neville. Meanwhile, Patty and Clare track down missing equipment at a hotel. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20PM: Rose Matafeo: Horndog </p>
+<p>Rose Matafeo explores love, obsession, self-esteem and modern dating in a hilarious stand-up special about the highs and lows of horniness. Strong language.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:20PM the day before: Rose Matafeo: Horndog </p>
+<p>Rose Matafeo explores love, obsession, self-esteem and modern dating in a hilarious stand-up special about the highs and lows of horniness. Strong language.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: The Force: Manchester </p>
+<p>Series shining a new light on modern policing in Manchester and the challenges faced by officers as they come face to face with a range of criminal and social issues. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Force: Manchester </p>
+<p>Series shining a new light on modern policing in Manchester and the challenges faced by officers as they come face to face with a range of criminal and social issues. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Road Wars </p>
+<p>The Thames Valley Police provide a fascinating insight into car crime and its prevention. Plus, shocking video footage captures dangerous drivers in action. Strong language. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Road Wars </p>
+<p>A car thief causes chaos in Torquay, the Road Crime Unit track a Mercedes Benz loaded with cocaine in Plymouth, and it&#39;s training day for the Tactical Aid Group. (Series 7, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Road Wars </p>
+<p>Put your seatbelt on and accompany Britain&#39;s elite as they take to the road, applying the brakes to motorists with relaxed attitudes to the law. (Series 7, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Highway Patrol </p>
+<p>Follow Australia&#39;s traffic enforcers as they face high-speed chases, defiant hooligans, explosive crashes and out-of-control drunk drivers. (Series 10, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Highway Patrol </p>
+<p>Follow Australia&#39;s traffic enforcers as they face high-speed chases, defiant hooligans, explosive crashes and out-of-control drunk drivers. (Series 10, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Mornings </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Mornings </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Mornings with Ridge and Frost </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Mornings with Ridge and Frost </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Stargate Atlantis </p>
+<p>Search and Rescue: The sci-fi smash returns for a fifth season. Colonel Carter attempts to rescue trapped Atlantis crew members, but Michael and his hybrids are in pursuit. (Series 5, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Stargate Atlantis </p>
+<p>The Seed: Dr Jennifer Keller falls foul of a mysterious alien virus. Desperate to find an antidote, the team release Dr Carson from the stasis chamber. (Series 5, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: David Attenborough&#39;s Galapagos </p>
+<p>Origin: Mark Sir David Attenborough&#39;s 100th birthday week by joining him on his travels to the Galapagos as he charted the archipelago&#39;s rise from the ocean millions of years ago. (1 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: David Attenborough&#39;s Galapagos </p>
+<p>Adaptation: In celebration of his 100th birthday, join Sir David Attenborough as he discovered unique species, showing how life adapted to the islands&#39; shifting landscapes. (2 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Big Cat Country </p>
+<p>The Invasion Begins: Meet the MK pride as they defend the territory they&#39;ve held for years from the all-male Nomad pride and the all-female Hollywood pride. Season premiere. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Deep Dive Australia </p>
+<p>Explore the shores of the Northern Territory and the abundant waters of the Great Barrier Reef, facing flooded roads, hungry saltwater crocs and killer jellyfish. (1 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police 24/7 </p>
+<p>A stolen truck leads police on a dangerous high-speed chase, a speeder gives the police an earful, and a disgruntled mom picks up her drunk son. Flashing images. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Superstore </p>
+<p>Wellness Fair: Amy sees Mateo out on a secret date with Jeff. Glenn resents Jonah for outshining him on Cloud 9&#39;s Wellness Fair. (Series 2, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Superstore </p>
+<p>Integrity Award: Glenn is determined to win the Cloud 9 Integrity Award. (Series 2, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Office (US) </p>
+<p>The Coup: Michael discovers Dwight and Angela&#39;s plans to replace him, while Jim struggles with a team-building exercise in Stamford. (Series 3, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Office (US) </p>
+<p>Grief Counseling: There&#39;s a double helping of grief in store for the office staff as Michael announces the death of both his old boss and a small bird. (Series 3, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: S.W.A.T. </p>
+<p>Encore: The team must stop a militant group who&#39;ve taken hostages in order to hold five companies to ransom. Hondo&#39;s emotions begin to affect his leadership. (Series 2, episode 13)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: S.W.A.T. </p>
+<p>The B Team: Hondo reunites with an old flame in the hunt for a dangerous separatist group. SWAT are nervous as a contest pits them against the fire department. (Series 2, episode 14)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Rookie </p>
+<p>Pilot: After a life-altering incident, John Nolan pursues his dream of being a police officer. But starting over isn&#39;t easy. Crime drama. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: A League Of Their Own </p>
+<p>New &amp; Exclusive. The gang are joined by ALOTO all-stars Tony Bellew, Dame Laura Kenny and Big Zuu for an action-packed Last Dance episode full of iconic games from the series. (Series 20, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Never Mind The Buzzcocks... </p>
+<p>...The Hangover: Greg Davies, Noel Fielding and Jamali Maddix return for two festive specials, joined by guest captains Kelly Osbourne and Alesha Dixon for more musical mayhem. (2 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Alan Carr: Regional Trinket </p>
+<p>Alan Carr is back on the road with a brand-new stand-up special. From the high of his star-studded wedding to the low of lockdown on a farm, Alan finds happiness in the smallest things.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15PM: Grimm </p>
+<p>Heartbreaker: Nick hunts a Wesen who kills with a single touch, just as a new royal makes their way to Portland. (Series 4, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: Grimm </p>
+<p>Heartbreaker: Nick hunts a Wesen who kills with a single touch, just as a new royal makes their way to Portland. (Series 4, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10AM: Evil </p>
+<p>Genesis 1: The Catholic Church hires forensic psychologist Kristen Bouchard to determine whether a serial killer is possessed by a demon or merely a psychopath. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: The Force: Manchester </p>
+<p>Series shining a new light on modern policing in Manchester and the challenges faced by officers as they come face to face with a range of criminal and social issues. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Road Wars </p>
+<p>The Thames Valley Police provide a fascinating insight into car crime and its prevention. Plus, shocking video footage captures dangerous drivers in action. (Series 7, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: S.W.A.T. </p>
+<p>Encore: The team must stop a militant group who&#39;ve taken hostages in order to hold five companies to ransom. Hondo&#39;s emotions begin to affect his leadership. (Series 2, episode 13)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: S.W.A.T. </p>
+<p>The B Team: Hondo reunites with an old flame in the hunt for a dangerous separatist group. SWAT are nervous as a contest pits them against the fire department. (Series 2, episode 14)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Police 24/7 </p>
+<p>A stolen truck leads police on a dangerous high-speed chase, a speeder gives the police an earful, and a disgruntled mom picks up her drunk son. Flashing images. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Mornings </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Mornings </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Mornings with Ridge and Frost </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Mornings with Ridge and Frost </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Stargate Atlantis </p>
+<p>Broken Ties: Ronon is ambushed by treacherous Tyre during an off-world mission and handed over to the Wraith. In a race against time, can the Stargate team come to his rescue? (Series 5, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Stargate Atlantis </p>
+<p>The Daedalus Variations: The crew investigates a duplicate Daedalus in orbit. Once aboard, the team are thrown into an alternate reality. Will they find a way back? (Series 5, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Rookie </p>
+<p>Pilot: After a life-altering incident, John Nolan pursues his dream of being a police officer. But starting over isn&#39;t easy. Crime drama. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Office (US) </p>
+<p>The Coup: Michael discovers Dwight and Angela&#39;s plans to replace him, while Jim struggles with a team-building exercise in Stamford. (Series 3, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Office (US) </p>
+<p>Grief Counseling: There&#39;s a double helping of grief in store for the office staff as Michael announces the death of both his old boss and a small bird. (Series 3, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Big Cat Country </p>
+<p>Strength in Sisterhood: In the Luangwa Valley the Hollywood pride is teetering on disaster. An attack by the invading Nomads has left matriarch Ava gravely injured. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Deep Dive Australia </p>
+<p>Say goodbye to the tropics and dip into cool southern-coast waters, coming face to face with majestic grey nurse sharks, shape-shifting cuttlefish and huge blue whales. (2 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police 24/7 </p>
+<p>Get an intimate look at the men and women working in law enforcement across the country as they attempt to keep the streets safe from crime. Flashing images. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Superstore </p>
+<p>Mateo&#39;s Last Day: Due to his undocumented status, Mateo&#39;s plan to transfer stores is in jeopardy. Glenn tries to sweet-talk an internet troll. (Series 2, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Superstore </p>
+<p>Glenn&#39;s Kids: Glenn invites his kids to the store. Jonah falls for Glenn&#39;s 25-year-old daughter. (Series 2, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Office (US) </p>
+<p>Initiation: Dwight puts Ryan through an unconventional sales initiation out on his family beet farm. Meanwhile, Jan asks Pam to record Michael&#39;s activities. (Series 3, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Office (US) </p>
+<p>Diwali: The staff join Kelly at a local Diwali celebration, where Michael is inspired to take a romantic leap. Meanwhile, Jim works late in Stamford. (Series 3, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: S.W.A.T. </p>
+<p>Fallen: SWAT are forced to confront growing tensions between the police and the community as they search for the group behind a patrol officer&#39;s death. (Series 2, episode 15)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: S.W.A.T. </p>
+<p>Pride: A hate crime sparks anger on the eve of LA&#39;s Pride Festival. Chris worries for her LGBTQ friends. Meanwhile, Street grows concerned about his mum. (Series 2, episode 16)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Rookie </p>
+<p>Crash Course: Talia forces Nolan to confront his personal moral instincts. Lucy is placed with a new training officer who tests her patience. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Rob &amp; Romesh Vs K-Pop </p>
+<p>Starting their journey at a sold-out NCT Dream gig at Wembley Arena, the boys then head to Korea to learn about the world&#39;s biggest music phenomenon. (Series 5, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Sherlock Holmes (2009) </p>
+<p>Golden Globe winner Robert Downey Jr is the eponymous sleuth and Jude Law his sidekick Watson in Guy Ritchie&#39;s barnstorming take on the legendary detective. (2009)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15PM: An Idiot Abroad </p>
+<p>China: Karl Pilkington&#39;s journey begins in the Far East. As well as casting his verdict on The Great Wall of China, he immerses himself in the culture with laugh-out-loud results. (1/8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: An Idiot Abroad </p>
+<p>China: Karl Pilkington&#39;s journey begins in the Far East. As well as casting his verdict on The Great Wall of China, he immerses himself in the culture with laugh-out-loud results. (1/8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Grimm </p>
+<p>Hibernaculum: While Juliette plots her revenge against Adalind, Nick and Hank search for a murderous Wesen with the ability to freeze its victims. (Series 4, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: Evil </p>
+<p>177 Minutes: Kristen, David and Ben investigate a supposed miracle when a teenage girl comes back to life after being declared dead for almost three hours. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: Road Wars </p>
+<p>Put your seatbelt on and accompany Britain&#39;s elite as they take to the road, applying the brakes to motorists with relaxed attitudes to the law. (Series 7, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: S.W.A.T. </p>
+<p>Fallen: SWAT are forced to confront growing tensions between the police and the community as they search for the group behind a patrol officer&#39;s death. (Series 2, episode 15)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: S.W.A.T. </p>
+<p>Pride: A hate crime sparks anger on the eve of LA&#39;s Pride Festival. Chris worries for her LGBTQ friends. Meanwhile, Street grows concerned about his mum. (Series 2, episode 16)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Police 24/7 </p>
+<p>Get an intimate look at the men and women working in law enforcement across the country as they attempt to keep the streets safe from crime. Flashing images. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Mornings </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Mornings </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Mornings with Ridge and Frost </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Mornings with Ridge and Frost </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Stargate Atlantis </p>
+<p>The Ghost In The Machine: When every single system in the Atlantis is hit by power disruptions, the crew must determine what is causing the problems before it&#39;s too late. (Series 5, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Stargate Atlantis </p>
+<p>The Shrine: Dr McKay falls gravely ill when a parasite attaches itself to his brain and the team prepare to say their final goodbyes. (Series 5, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Rookie </p>
+<p>Crash Course: Talia forces Nolan to confront his personal moral instincts. Lucy is placed with a new training officer who tests her patience. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Office (US) </p>
+<p>Initiation: Dwight puts Ryan through an unconventional sales initiation out on his family beet farm. Meanwhile, Jan asks Pam to record Michael&#39;s activities. (Series 3, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Office (US) </p>
+<p>Diwali: The staff join Kelly at a local Diwali celebration, where Michael is inspired to take a romantic leap. Meanwhile, Jim works late in Stamford. (Series 3, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Big Cat Country </p>
+<p>Punks on the Run: The Nomads, a rampaging group of four young male lions, are looking for a pride to take over. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Deep Dive Australia </p>
+<p>The trip&#39;s final lap visits the land where Australia&#39;s desert meets the hostile Indian Ocean. Confront the challenges of survival as Lizzie dives with tiger sharks and manta rays. (3 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police 24/7 </p>
+<p>A call to a shooting leads to a scuffle and a lost gun and an officer must clear squatters from an abandoned house. Flashing images. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Superstore </p>
+<p>Spring Cleaning: After finding a set of photos, Amy and Garrett struggle to put a name to a familiar face. Bo joins the Cloud 9 workforce. Jonah attempts to bond with Glenn. (Series 2, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Superstore </p>
+<p>Cheyenne&#39;s Wedding: Things don&#39;t go as planned on Cheyenne and Bo&#39;s wedding day. Amy and Jonah dodge relationship rumours. (Series 2, episode 21)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Office (US) </p>
+<p>Branch Closing: Jan reveals that the Scranton branch is being closed, forcing Dwight and Michael to resort to desperate measures to save the office. (Series 3, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Office (US) </p>
+<p>The Merger: As the Stamford and Scranton teams merge, Pam and Jim reunite and Michael meets his new staff. (Series 3, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: S.W.A.T. </p>
+<p>Jack: Hondo and the team zero in on a carjacking ring that&#39;s using violence to nick luxury cars from all over LA. Mumford weighs up a big decision. (Series 2, episode 17)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: S.W.A.T. </p>
+<p>Cash Flow: Hondo has a tense reunion with a fellow marine as SWAT hunt an escape convict. Meanwhile, Chris prepares for a difficult goodbye. (Series 2, episode 18)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Rookie </p>
+<p>The Good, the Bad and the Ugly: After losing control of a crime scene, Nolan and Talia debate whether people are fundamentally good or bad. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Football&#39;s Funniest Moments </p>
+<p>A look at the most hilarious moments from the beautiful game over the last few years, with contributions from the likes of Gary Neville and Chris Kamara.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Sherlock Holmes: A Game Of... </p>
+<p>...Shadows: Robert Downey Jr and Jude Law return as the shrewd detective and his trusty aide Watson, taking on arch-nemesis Moriarty in a battle of wits. (2011)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15PM: Dig </p>
+<p>Pilot: As Neville retires, Elise takes over the Greek archaeological dig. Meanwhile, Dylan returns after five years to find her ex engaged to Clare. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: Dig </p>
+<p>Pretty Woman: Dylan teaches Elise how to manage Neville. Meanwhile, Patty and Clare track down missing equipment at a hotel. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Dig </p>
+<p>Pretty Woman: Dylan teaches Elise how to manage Neville. Meanwhile, Patty and Clare track down missing equipment at a hotel. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: Grimm </p>
+<p>Mishipeshu: A homicide case leads to Nick and Hank investigating the Native American legend of the Mishipeshu, an underwater panther. (Series 4, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Evil </p>
+<p>3 Stars: After a theatre producer&#39;s behaviour turns from demanding to what is believed to be demonic, Kristen, David and Ben must assess the situation. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Road Wars </p>
+<p>The Thames Valley Police provide a fascinating insight into car crime and its prevention. Plus, shocking video footage captures dangerous drivers in action. Strong language. (Series 3, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: S.W.A.T. </p>
+<p>Jack: Hondo and the team zero in on a carjacking ring that&#39;s using violence to nick luxury cars from all over LA. Mumford weighs up a big decision. (Series 2, episode 17)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: S.W.A.T. </p>
+<p>Cash Flow: Hondo has a tense reunion with a fellow marine as SWAT hunt an escape convict. Meanwhile, Chris prepares for a difficult goodbye. (Series 2, episode 18)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Police 24/7 </p>
+<p>A call to a shooting leads to a scuffle and a lost gun and an officer must clear squatters from an abandoned house. Flashing images. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Mornings </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Mornings </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Mornings with Ridge and Frost </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Mornings with Ridge and Frost </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Stargate Atlantis </p>
+<p>Whispers: Sheppard and Beckett join Teldy and co when they find another of Michael&#39;s labs. Whilst exploring a nearby town smothered in fog, they discover they&#39;re not alone. (Series 5, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Stargate Atlantis </p>
+<p>The Queen: When Dr Keller maintains that she can extinguish the Wraith appetite for humans for good, Teyla embarks on a dangerous mission disguised as a Wraith queen. (Series 5, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Rookie </p>
+<p>The Good, the Bad and the Ugly: After losing control of a crime scene, Nolan and Talia debate whether people are fundamentally good or bad. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Office (US) </p>
+<p>Branch Closing: Jan reveals that the Scranton branch is being closed, forcing Dwight and Michael to resort to desperate measures to save the office. (Series 3, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Office (US) </p>
+<p>The Merger: As the Stamford and Scranton teams merge, Pam and Jim reunite and Michael meets his new staff. (Series 3, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Big Cat Country </p>
+<p>The Punks Strike Back: The once-mighty MK pride is in trouble. Dominant males Axel and Mohawk are in hiding after the four Nomads tried to take over. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Deep Dive North America </p>
+<p>Embark on an exhilarating journey as Lizzie traverses air, land and sea to encounter Alaskan wildlife and explore the world&#39;s most remote corners. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police 24/7 </p>
+<p>A double killing at a hotel has officers searching for a suspect on the loose and a woman stuck in Florida tries to find her way back to New York. Flashing images. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Superstore </p>
+<p>Tornado: Glenn is riddled with indecision over which staff members he has to lay off, while the store lies in the path of an approaching tornado. (Series 2, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Superstore </p>
+<p>Grand Re-Opening: The employees of Cloud 9 rush to restock the store in time for its grand re-opening. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Office (US) </p>
+<p>The Convict: After he learns that a former Stamford employee has spent time in prison, Michael decides to give the staff a presentation on life behind bars. (Series 3, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Office (US) </p>
+<p>A Benihana Christmas (Part 1): Michael attempts to invite Carol on vacation to Jamaica with him, while Pam worries that Jim has changed. (Series 3, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: S.W.A.T. </p>
+<p>Invisible: The abduction of Luca and Street&#39;s neighbour puts the team hot on the heels of burglars who are targeting cleaners to get inside rich people&#39;s homes. (Series 2, episode 19)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: S.W.A.T. </p>
+<p>Rocket Fuel: Hondo&#39;s mum tests the SWAT team leader and Chris weighs up a big decision. Tan&#39;s personal ties to a case emerge. (Series 2, episode 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Rookie </p>
+<p>The Switch: When Nolan and Lopez track down an escaped criminal, they discover a little kindness goes a long way. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Secret World of Sound with David Attenborough </p>
+<p>Hunters and Hunted: Follow great grey owls, kangaroo rats and more as they use sound to hunt and survive. (1 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Beekeeper </p>
+<p>Jason Statham stings the enemy in a brutal hunt for vengeance, which escalates after he is revealed to be part of a powerful organisation. Action-packed Sky Original film. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Never Mind The Buzzcocks... </p>
+<p>...The Hangover: Greg Davies, Noel Fielding and Jamali Maddix return for two festive specials, joined by guest captains Kelly Osbourne and Alesha Dixon for more musical mayhem. (2 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Grimm </p>
+<p>Iron Hans: Nick and Hank discover their latest investigation is related to a deadly, age-old Wesen rite of passage. (Series 4, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Evil </p>
+<p>Rose390: The team is hired to evaluate a 9-year-old boy who takes a liking to David, which leaves them hopeful they can curb his violent behaviour. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Road Wars </p>
+<p>Action-packed exploits include the high-speed pursuit of a drug-dealer and a confrontation with joy-riders. Strong language. (Series 7, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: S.W.A.T. </p>
+<p>Invisible: The abduction of Luca and Street&#39;s neighbour puts the team hot on the heels of burglars who are targeting cleaners to get inside rich people&#39;s homes. (Series 2, episode 19)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: S.W.A.T. </p>
+<p>Rocket Fuel: Hondo&#39;s mum tests the SWAT team leader and Chris weighs up a big decision. Tan&#39;s personal ties to a case emerge. (Series 2, episode 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Police 24/7 </p>
+<p>A double killing at a hotel has officers searching for a suspect on the loose and a woman stuck in Florida tries to find her way back to New York. Flashing images. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Mornings with Jones and Melbourne </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Mornings with Jones and Melbourne </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Mornings with Jones and Melbourne </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Mornings with Jones and Melbourne </p>
+<p>All the big stories of the morning plus news making interviews, analysis and eyewitness reports from around the world.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Stargate Atlantis </p>
+<p>Tracker: The team comes to the aid of a village under Wraith attack. In a twist in the tale, one of their own is kidnapped. Can Ronon rescue his comrade in time? (Series 5, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Stargate Atlantis </p>
+<p>First Contact: Atlantis encounters a mysterious alien race when Dr McKay and Dr Jackson come across a secret lab. Do the visitors have good intentions? (Series 5, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Rookie </p>
+<p>The Switch: When Nolan and Lopez track down an escaped criminal, they discover a little kindness goes a long way. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Office (US) </p>
+<p>The Convict: After he learns that a former Stamford employee has spent time in prison, Michael decides to give the staff a presentation on life behind bars. (Series 3, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Office (US) </p>
+<p>A Benihana Christmas (Part 1): Michael attempts to invite Carol on vacation to Jamaica with him, while Pam worries that Jim has changed. (Series 3, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Big Cat Country </p>
+<p>Hollywoods Held Hostage: The Hollywood pride is in serious trouble! Having fled north to escape the Nomads, other lions move in and threaten to take over their territory. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Deep Dive North America </p>
+<p>Traverse the Canadian rainforest, gaze at towering redwoods and explore giant kelp forests with Lizzie as she experiences North America&#39;s wild west. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police 24/7 </p>
+<p>An officer must clear squatters from an abandoned house and an angry passenger does not appreciate getting a ride home. Flashing images. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Superstore </p>
+<p>Brett Is Dead: The Cloud 9 employees hold a memorial service for their co-worker Brett. Amy worries about Dina&#39;s anxiety. (Series 3, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Superstore </p>
+<p>Part-Time Hires: Emma joins the Cloud 9 workforce, causing Amy to stress about her role as a parent. (Series 3, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Office (US) </p>
+<p>A Benihana Christmas (Part 2): While arguments break out in the Party Planning Committee, Michael tries to find someone to take to Jamaica. (Series 3, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Office (US) </p>
+<p>Back From Vacation: Michael returns from Jamaica and immediately lets slip who he went with. Meanwhile, Pam helps Jim and Karen get past an argument. (Series 3, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: S.W.A.T. </p>
+<p>Day of Dread: The team finds itself under internal investigation - and Hondo&#39;s leadership is called into question following a botched mission. (Series 2, episode 21)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: S.W.A.T. </p>
+<p>Trigger Creep: There&#39;s a gunman at large in Los Angeles and SWAT must work out the next place he will strike. Meanwhile, Jessica gets an unexpected offer. (Series 2, episode 22)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Rookie </p>
+<p>The Roundup: Nolan, the rookies and their training officers get involved in a competition that pits them against each other. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Shark With Steve Backshall </p>
+<p>Sharks of the Atlantic Ocean: Join Steve as he grants a rare glimpse into the secret life of sharks in the Atlantic Ocean. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Jason Manford: A Manford... </p>
+<p>...All Seasons: Jason Manford: A Manford All Seasons: Comedy superstar Jason Manford takes to the stage at Manchester&#39;s Co-op Live arena for a blockbuster night of stand-up in his hometown.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Ted Animated </p>
+<p>You Say You Want a Revolution: Twelve years after the films, Ted and John reunite as neighbours, navigating marriage, parenting and adult life with plenty of bad ideas. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Ted Animated </p>
+<p>The Jerk: Twelve years after the films, Ted and John reunite as neighbours, navigating marriage, parenting and adult life with plenty of bad ideas. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Rob &amp; Romesh Vs... </p>
+<p>Kung- Fu In China: Join Rob and Romesh in China as they explore Kung Fu, from training with Jet Li to learning at Shaolin Monastery before a martial arts show. (Series 9, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

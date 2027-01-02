@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBC ALBA HD listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>BBC ALBA HD listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="BBCAlba.uk" data-remove="Remove BBC ALBA HD from favourites">Add BBC ALBA HD to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="bbc-alba-hd.docx">Word version</a></li>
+<li><a href="bbc-alba-hd.txt">Plain text version</a></li>
+<li><a href="bbc-alba-hd-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">4:00PM: An Gruffalo </p>
+<p>Lean turus na luchaig, a&#39; choill nan cno. Le sionnach, is nathair &#39;san Gruffalo. Follow Mouse on his journey through the deep dark wood, then decide which of his friends is good.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Dotaman - Panto-maim </p>
+<p>Tiugainn chun a&#39; phanto cuide ri Donnie is Anna anns a&#39; prògraim tasglainn dhaiteach seo! A look back at the Dotaman archives takes us to the panto with Donnie and Anna.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Paddington - Am Mathan a... </p>
+<p>...Peru/Paddington - The Bear from Peru. Episode 1 of 2. Linda Macleod and pupils from Calton Gaelic Primary School read Paddington, the original story of the bear from deepest Peru.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Proiseact Ploigh </p>
+<p>Episode 5 of 15. This episode has contributions from expert Mairi MacRae, gag gangs from Skye, Tain and Glasgow, plus features on cross pollination, dry ice and resonance rings.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Clann na Cruinne </p>
+<p>Episode 9 of 9. Tha Chirsty Bella bheag ag iarraidh Clò Mòr Hearach a dhèanamh. Little Chirsty Bella wants to make Harris Tweed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35PM: Am Balach anns a&#39; Bhuilgean/Boy in the Bubble </p>
+<p>Rupert Shelley is a ten-year-old boy who falls hopelessly in love for the first time ever. When it all goes horribly wrong, he wishes never to experience heartache again.</p>
+</li>
+<li>
+<p class="programme">5:45PM: An Sgoil </p>
+<p>Episode 6 of 6. Leis an teirm a&#39; tighinn gu crìch, tha fadachd air a h-uile duine rèis mhòr nan tidseir fhaicinn. The term is ending, and the school looks forward to the teachers&#39; big race.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: An Là </p>
+<p>Naidheachdan ionadail, nàiseanta is eadar-nàiseanta gach là cuide ri fiosrachadh coimhearsnachd bho BBC ALBA. Local, national and international news and information from BBC ALBA.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Iorram - Boat Song </p>
+<p>Alastair Cole takes a cinematic journey into the past and present of the Outer Hebrides, mixing voices, stories and songs from the 20th century with images of island life today.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Eòrpa/European Current Affairs </p>
+<p>Episode 14 of 16. Cothrom eile sùil a thoirt air taghadh de dh&#39; aithrisean Eòrpa bho 2026. A look back at Eòrpa&#39;s reports from the past year.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Mas Fhior - New Year&#39;s Special! </p>
+<p>Episode 3 of 4. Ian Smith and Rachel Walker take on Ewen Henderson and Claire Frances MacNeil in a special edition of the quiz.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Runrig - The Last Dance </p>
+<p>Episode 1 of 2. Air beulaibh 50,000 neach-leantainn, cuirm-chiùil soraidh slàn Runrig bho 2018. In front of 50,000 fans, Scottish rock band Runrig&#39;s 2018 poignant farewell concert.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">9:00PM the day before: Runrig - The Last Dance </p>
+<p>Episode 1 of 2. Air beulaibh 50,000 neach-leantainn, cuirm-chiùil soraidh slàn Runrig bho 2018. In front of 50,000 fans, Scottish rock band Runrig&#39;s 2018 poignant farewell concert.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: Loch nam Madadh/Wolf Bay </p>
+<p>Episode 2 of 6. Angus and Màiri search the eerie car deck for the dog they believe killed Effie. Contains very strong language.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Kerry ann an Kyrgyzstan: An Rèis as Cruaidhe </p>
+<p>Episode 2 of 2. An dèan Kerry Nic a&#39; Phì a&#39; chùis air an rèis beinne as dorra san t-saoghal? Can Kerry Macphee take on the toughest ultra mountain bike race?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Immigration Tracks - Canada, le Anne NicAilpein </p>
+<p>Episode 5 of 7. Anne meets the Rubilar family in Montreal. Originally from Chile, they are now searching for their great grandfather, Daniel Morrison from the Isle of Lewis.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Binneas - Na Trads </p>
+<p>Episode 5 of 8. Calum McIlroy agus còmhlan-ciùil aig Duaisean nan Trads, 2024. Calum McIlroy and band recorded at the Trad Awards in 2024.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: An Là </p>
+<p>Naidheachdan ionadail, nàiseanta is eadar-nàiseanta gach là cuide ri fiosrachadh coimhearsnachd bho BBC ALBA. Local, national and international news and information from BBC ALBA.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: Serie A - Parma v Napoli </p>
+<p>Live Italian football from Serie A as Napoli travel to Parma. Thig còmhla rinn airson ball-coise Serie A, le Parma a&#39; cur fàilte air Napoli. Aithris bho Ailig O&#39;Henley.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Faodail: Found Film </p>
+<p>A&#39; sealltainn fhilmichean falaichte Innse Gall. Showcasing lost films of the Outer Hebrides.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Naomh Barr Iomhaigh an Eilein </p>
+<p>A lone statue on an island at Northbay stands as Barra&#39;s unofficial guardian. But now, the statue is crumbling.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Malina </p>
+<p>Malina arrived in Australia in 1969 as a Scottish immigrant searching for a new life. A passion for ceramics brought her to the rainforest, where she would spend the next 50 years.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Donnie Large | Dìleab mo Mhàthar </p>
+<p>Tha Donnie &#39;Large&#39; Dòmhnallach a&#39; glèidheadh dìleab a mhàthar tro chlàr is leabhar ùr. Donnie &#39;Large&#39; Macdonald preserves his mother&#39;s legacy with a new album and book.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Ar Ceol 2026 </p>
+<p>Megan NicGill-Fhaolain le ceòl bho na tachartasan-ciùil as fheàrr an Alba ann an 2026. Megan MacLellan presents highlights from some of Scotland&#39;s top music events in 2026.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Na Rocairean/The Baddies </p>
+<p>Tha Na Ròcairean mu dhèidhinn na ròcairean as miosa san t-saoghal - frìde, bòcan agus bana-bhuidseach, &#39;s chan eil dad as fhearr leotha na bhith dona, &#39;s a&#39; bòstadh mun dol a-mach aca.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Cudaig (Tiddler) </p>
+<p>&#39;Tiddler&#39; is a small grey fish with a big imagination who gets lost in the deep wide ocean, until he&#39;s saved by his own storytelling.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Tha Mamaidh fo Sgoth/Mum is Pouring Rain </p>
+<p>Tha Sìne mì-thoilichte mu bhith fuireach còmhla ri Granaidh ach tha sin ag atharrachadh! Sìne is unhappy about staying with Granny, but that soon changes!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Dad sam Bith </p>
+<p>Tha Mason a&#39; lorg na bha a dhìth air aig a&#39; bhùth-shiubhail: trì Dads! Mason finds what he&#39;s looking for in the mobile shop: three Dads!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35PM: Clann na Cruinne </p>
+<p>Episode 9 of 9. A poetic short documentary following Aonghas, a young boy who roams the seashore in search of sea creatures.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: An Là </p>
+<p>Naidheachdan ionadail, nàiseanta is eadar-nàiseanta gach là cuide ri fiosrachadh coimhearsnachd bho BBC ALBA. Local, national and international news and information from BBC ALBA.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: SpeakGaelic </p>
+<p>Episode 11 of 13. Joy Dunlop meets learner and musician Teya-Jean Bawden who lives near Beauly, and Calum Maclean goes in search of some tasty match-day treats in Kilmarnock.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Faodail: Beatha nan Eilean </p>
+<p>Archive film from the 1930s to the 1980s illustrating a time of many changes in the way of life in the islands.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Mas Fhior </p>
+<p>Episode 8 of 14. Quiz show with Niall Iain MacDonald. Taking on the Pretenders to win the cash prize are Cammy and Kristin, plus Louisa and Tina.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Kathleen </p>
+<p>A&#39;deanamh luaidh air an t-seinneadair Ghàidhlig chliùiteach Kathleen NicAonghais à Uibhist a Deas. A celebration of acclaimed Gaelic singer Kathleen MacInnes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: An Clo Mor </p>
+<p>Episode 1 of 4. Mill owner Seumas MacSween collapses. Tha an dàrna sreath a&#39; tòiseachadh le brag agus ceannard na muilne, Seumas MacSuain, a&#39; leigeil roimhe. A bheil e beò no marbh?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Na Trads 2026 - An Dara Teud </p>
+<p>Episode 2 of 2. A&#39; chuid as fheàrr bho Na Trads 2026 le Màiri Anna NicUalraig agus Alistair Heather. Highlights from the 2026 Trad Awards with Mary Ann Kennedy and Alistair Heather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Belladrum 2026 - Kezia Gill </p>
+<p>Episode 25 of 30. Powerhouse Kezia Gill delivers a fierce, high-energy country set to the Garden Stage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Dan &amp; Gran </p>
+<p>Episode 23 of 52. Stan keeps hearing the tune of an ice cream van, but it&#39;s not there. Tha Dàn a sìor chluinntinn fonn bhana reòiteig ach chan eil sgeul air.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10PM: Beathaichean a&#39; Bocadaich </p>
+<p>Episode 1 of 15. Tha Sophie agus a caraidean a&#39; bocadaich coltach ri cearc agus sìota. Sophie and her friends dance like a chicken and a cheetah.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Creag nam Buthaidean/Puffin Rock </p>
+<p>Episode 1 of 39. Tha Oona ag oideachadh Baba air dòighean-obrach nam buthaidean. Oona tries to teach Baba how to be an adult puffin.</p>
+</li>
+<li>
+<p class="programme">5:25PM: Creag nam Buthaidean/Puffin Rock </p>
+<p>Episode 2 of 39. Tha Oona is Baba nan gocamain uigh an-diugh &#39;s iad ri sireadh a phàrantan. Oona, Mossy and Baba babysit a mysterious egg.</p>
+</li>
+<li>
+<p class="programme">5:30PM: &#39;S E Iasg a Th&#39;Annam (I&#39;m a Fish) </p>
+<p>Episode 45 of 52. &#39;S e Iasg-phiorraid a tha ag innse dhuinn mu dèidhinn fhèin an-diugh. A Parrot Fish tells us all about herself today.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35PM: Losgannan/Froglets </p>
+<p>Episode 4 of 26. After finding some pasta, the Froglets create a rock band with maracas, drum and saxophone!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: Sionnach agus Maigheach (Fox &amp; Hare) </p>
+<p>Episode 14 of 26. Fox and Hare are throwing a costume party. But who is the mysterious guest in ghost costume?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Stòiridh </p>
+<p>Episode 58 of 80. Muireann Kelly a&#39; leughadh Dà Uilebheist. Muireann Kelly reads Dà Uilebheist.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Belle agus Sebastian </p>
+<p>Episode 39 of 52. Tha Belle air a bhith ann an tubaist is tha rudeigin ceàrr oirre. Belle has been in an accident and something is wrong with her.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: An Sgoil </p>
+<p>Episode 1 of 6. Bliadhna sgoile ùr agus èiginn ùr aig Sgoil Taobh na Cloiche. A new school year and new crisis at Sgoil Taobh na Cloiche.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35PM: Clann na Cruinne </p>
+<p>Episode 1 of 9. Tha gaol mòr aig Kerene air dannsadh &#39;s tha i dol a&#39; thòiseachadh buidheann dannsaidh. Kerene loves dancing so much that she is going to start a dance group.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Alba Eagalach </p>
+<p>Episode 1 of 8. Tha sgioba CBBC ALBA a&#39; toirt sùil air uirsgeulan Albannach. The CBBC ALBA team takes a sideways look at some Scottish myths and legends.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Vets: Gach Creutair Beo </p>
+<p>Episode 5 of 8. Fiadh ruadh ann an Uibhist, ùr-bhreith ann an Inbhir Ùige &amp; cù a tha truagh ann am Farfar. A red deer in North Uist, lambs and calves in Wick and a dog in Forfar is gravely ill.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: SpeakGaelic </p>
+<p>Episode 11 of 13. Learner Ilse Alim, who was raised in Germany, chats to Joy in the studio and Calum Maclean is in Scotland&#39;s Book Town.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: An Là </p>
+<p>Naidheachdan ionadail, nàiseanta is eadar-nàiseanta gach là cuide ri fiosrachadh coimhearsnachd bho BBC ALBA. Local, national and international news and information from BBC ALBA.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Immigration Tracks - Canada, le Anne NicAilpein </p>
+<p>Episode 6 of 7. Anne McAlpine picks up the chanter in the Canadian capital, Ottawa, and goes in search of a relative who once farmed cattle in Bolton, Ontario.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Wildcats: Cait ann an Cunnart </p>
+<p>Episode 1 of 2. Oidhirpean èiginneach cait-fhiadhaich na h-Alba a shàbhaladh tro obair-ghlèidhteachais dàna. Following the efforts to save Scotland&#39;s wildcats from extinction.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Naomh Barr Iomhaigh an Eilein </p>
+<p>A lone statue on an island at Northbay stands as Barra&#39;s unofficial guardian. But now, the statue is crumbling.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bu Dual a Bhith Seinn - Donald MacRae </p>
+<p>Episode 4 of 6. Beatha agus orain Dhomhnaill MhicRath. The life and works of Donald Macrae.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25PM: Alleluia!/Spiritual Music &amp; Verse </p>
+<p>Episode 16 of 25. Calum Martin performs Psalm 106, Glasgow Islay Choir sings Seinn an Duan and Mary Smith reads from Carmina Gadelica. Presented by Iain MacKinnon.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Bluey (ALBA) </p>
+<p>Episode 11 of 52. At the park, Bluey is struggling to learn how to ride her bike.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10PM: Bluey (ALBA) </p>
+<p>Episode 12 of 52. It&#39;s Bingo&#39;s turn to bring her Kindergarden&#39;s Bob Bilby puppet home and record their weekend in the scrapbook.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Linda &amp; Dodge </p>
+<p>Tha Linda a&#39; toirt Dodge air turas dhachaigh a dh&#39;Uibhist a Tuath. Linda takes Dodge on a trip to her home Island of North Uist.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Oscar &amp; Ealasaid </p>
+<p>Episode 1 of 8. Célestine would like to go to the beach to play at the Mouse Club, but Ernest doesn&#39;t like the beach.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Pompon Am Mathan Beag/Pompon Little Bear </p>
+<p>Episode 14 of 39. Tha Pompon &#39;son a bhith na bhaoghlair mar Agi ach &#39;n eil aige ach spògan seach sgiathan. Pompon wants to be an adventurer like Agi but he has paws, not wings.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Stòiridh </p>
+<p>Episode 59 of 80. Mìcheal Hill a&#39; leughadh Na Trioblaidean aig Sioraf. Michael Hill reads Na Trioblaidean aig Sioraf.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: SpongeBob (ALBA) </p>
+<p>Episode 17 of 26. No one else can see SpongeBob&#39;s new giant fluffy hamster friend. Chan fhaic neach ach SpongeBob fhèin a&#39; hamstair molach mòr a th&#39; aige mar charaid.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: Proiseact Ploigh </p>
+<p>Episode 7 of 15. Science and comedy collide under the watchful eyes of Professor Olive and Dr Moiteal. With contributions from Dr Eddy Graham and gag gangs from Glasgow, Tain and Cumbernauld.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35PM: An Doimhne/The Deep </p>
+<p>Episode 1 of 13. Tha Na Neachdan airson dìomhaireachd a&#39; chuain a shaoradh. The Neachdan family try to unlock the secrets of the sea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Dealbhan Fraoich </p>
+<p>Episode 1 of 6. Heather Dewar visits Tobermory where she draws a colour portrait of Ciorstag Wilson. Fraoch Nic an Deòir an Tobarmhoire a&#39;dèanamh dealbh dathte de Chiorstag NicUilleim.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: SpeakGaelic </p>
+<p>Episode 11 of 26. Megg McCredie from Crieff is Joy&#39;s guest in the studio and Calum Maclean is in a small village on the Isle of Harris, which once attracted worldwide attention.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: An Là </p>
+<p>Naidheachdan ionadail, nàiseanta is eadar-nàiseanta gach là cuide ri fiosrachadh coimhearsnachd bho BBC ALBA. Local, national and international news and information from BBC ALBA.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Miann na Maighdinn-mara (Mermaid Tales) </p>
+<p>Episode 1 of 4. Kate Macleod, The Hebridean Mermaid, takes us on a journey to some of the hidden gems of the Hebrides.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Coin Trusaidh/Muster Dogs </p>
+<p>Episode 1 of 6. Collies and Kelpies compete for the Champion Muster Dog title. Contains language which some may find offensive.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Dàna | Scotland&#39;s Wild Side </p>
+<p>Episode 1 of 4. Eager to undertake bold adventures, Coinneach Rankin sets forth through Morocco to test himself against some of the country&#39;s most rugged landscapes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Donnie Large | Dìleab mo Mhàthar </p>
+<p>Tha Donnie &#39;Large&#39; Dòmhnallach a&#39; glèidheadh dìleab a mhàthar tro chlàr is leabhar ùr. Donnie &#39;Large&#39; Macdonald preserves his mother&#39;s legacy with a new album and book.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: An Clo Mor </p>
+<p>Episode 1 of 4. Mill owner Seumas MacSween collapses. Tha an dàrna sreath a&#39; tòiseachadh le brag agus ceannard na muilne, Seumas MacSuain, a&#39; leigeil roimhe. A bheil e beò no marbh?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Dan &amp; Gran </p>
+<p>Episode 24 of 52. Stan is intrigued when he spots strange lights in the night sky. Tha iongnadh air Dan nuair a chì e solais neònach ann an adhar na h-oidhch&#39;.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10PM: Gasta a&#39; Ghraineag/Happy the Hoglet </p>
+<p>Episode 1 of 26. Chan eil coltas ro ghasta air Gasta nuair a tha e acrach. When Gasta is feeling hungry, he isn&#39;t very happy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:25PM: Beathaichean a&#39; Bocadaich </p>
+<p>Episode 1 of 15. Tha Sophie agus a caraidean a&#39; bocadaich coltach ri cearc agus sìota. Sophie and her friends dance like a chicken and a cheetah.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Bing </p>
+<p>Episode 1 of 104. Tha Bing a&#39; dèanamh fiughair ri cleasan-teine fhaicinn ach tha am fuaim aca car eagallach! Bing is looking forward to the fireworks, but the noise proves to be scarier than expected!</p>
+</li>
+<li>
+<p class="programme">5:35PM: Bing </p>
+<p>Episode 2 of 104. Tha Bing air balùn snog orainds a lorg ach chan eil e fada gus an spreadh an dèideag ùr! Bing has a shiny orange balloon, but it isn&#39;t long until this beloved new toy pops!</p>
+</li>
+<li>
+<p class="programme">5:45PM: Losgannan/Froglets </p>
+<p>Episode 4 of 26. After finding some pasta, the Froglets create a rock band with maracas, drum and saxophone!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Stòiridh </p>
+<p>Episode 60 of 80. Pàdruig Moireasdan a&#39; leughadh An Latha Spòrs. Pàdruig Morrison reads An Latha Spòrs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Belle agus Sebastian </p>
+<p>Episode 40 of 52. Tha stoirm dol a thighinn ach an èist na th&#39; air an tràigh ri rabhadh Belle is Sebastian? A storm is due but will bathers on the beach listen to Belle and Sebastian&#39;s warning?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10PM: Alba Eagalach </p>
+<p>Episode 1 of 8. Tha sgioba CBBC ALBA a&#39; toirt sùil air uirsgeulan Albannach. The CBBC ALBA team takes a sideways look at some Scottish myths and legends.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Clann na Cruinne </p>
+<p>Episode 1 of 9. Tha gaol mòr aig Kerene air dannsadh &#39;s tha i dol a&#39; thòiseachadh buidheann dannsaidh. Kerene loves dancing so much that she is going to start a dance group.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35PM: An Sgoil </p>
+<p>Episode 1 of 6. Bliadhna sgoile ùr agus èiginn ùr aig Sgoil Taobh na Cloiche. A new school year and new crisis at Sgoil Taobh na Cloiche.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Geamaichean Gorach </p>
+<p>Episode 2 of 26. Tha tòrr ghluasadan aig Olaidh Orains agus Màiri Bhàn &#39;s iad a&#39; spèileadh. Olaidh Orains and Mairi Bhàn have lots of dance moves as they ice skate.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Geamaichean Gorach </p>
+<p>Episode 1 of 26. An-diugh, tha Coinneach Clogaid a&#39; dol mar am peilear &#39;o thoiseach gu deireadh. Today, Coinneach Clogaid goes like a bullet from start to finish.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Vets: Gach Creutair Beo </p>
+<p>Episode 5 of 8. Fiadh ruadh ann an Uibhist, ùr-bhreith ann an Inbhir Ùige &amp; cù a tha truagh ann am Farfar. A red deer in North Uist, lambs and calves in Wick and a dog in Forfar is gravely ill.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: SpeakGaelic </p>
+<p>Episode 11 of 26. Political Journalist Niall O&#39;Gallagher is Joy&#39;s studio guest, and Calum Maclean visits a location in Islay which is both historic and political.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: An Là </p>
+<p>Naidheachdan ionadail, nàiseanta is eadar-nàiseanta gach là cuide ri fiosrachadh coimhearsnachd bho BBC ALBA. Local, national and international news and information from BBC ALBA.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Fuine </p>
+<p>Episode 1 of 8. In Skye, Calina MacDonald makes her favourite recipe - a ginger and marmalade slice. Reasabaidhean gràdhach agus cruthachaidhean ùra bho Ghriogair MacLeòid agus caraidean.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Peat &amp; Diesel -Trying to find a way to make a living </p>
+<p>Episode 1 of 2. Being on the road all the time brings challenges for Peat &amp; Diesel. Contains some strong language and adult humour.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Cuirm@Celtic Connections:... </p>
+<p>...Capercaillie &amp; The BBC SSO. Capercaillie and The BBC SSO collaborate in a performance at Glasgow Royal Concert Hall.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Malina </p>
+<p>Malina arrived in Australia in 1969 as a Scottish immigrant searching for a new life. A passion for ceramics brought her to the rainforest, where she would spend the next 50 years.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Dàna | Scotland&#39;s Wild Side </p>
+<p>Episode 1 of 4. Eager to undertake bold adventures, Coinneach Rankin sets forth through Morocco to test himself against some of the country&#39;s most rugged landscapes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Alba Today </p>
+<p>Sealladh ùr bho Alba. A new view from Scotland.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Creag nam Buthaidean/Puffin Rock </p>
+<p>Episode 1 of 39. Tha Oona ag oideachadh Baba air dòighean-obrach nam buthaidean. Oona tries to teach Baba how to be an adult puffin.</p>
+</li>
+<li>
+<p class="programme">5:05PM: Creag nam Buthaidean/Puffin Rock </p>
+<p>Episode 2 of 39. Tha Oona is Baba nan gocamain uigh an-diugh &#39;s iad ri sireadh a phàrantan. Oona, Mossy and Baba babysit a mysterious egg.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Oscar &amp; Ealasaid </p>
+<p>Episode 1 of 8. Célestine would like to go to the beach to play at the Mouse Club, but Ernest doesn&#39;t like the beach.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Pompon Am Mathan Beag/Pompon Little Bear </p>
+<p>Episode 14 of 39. Tha Pompon &#39;son a bhith na bhaoghlair mar Agi ach &#39;n eil aige ach spògan seach sgiathan. Pompon wants to be an adventurer like Agi but he has paws, not wings.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35PM: Bing </p>
+<p>Episode 1 of 104. Tha Bing a&#39; dèanamh fiughair ri cleasan-teine fhaicinn ach tha am fuaim aca car eagallach! Bing is looking forward to the fireworks, but the noise proves to be scarier than expected!</p>
+</li>
+<li>
+<p class="programme">5:45PM: Bing </p>
+<p>Episode 2 of 104. Tha Bing air balùn snog orainds a lorg ach chan eil e fada gus an spreadh an dèideag ùr! Bing has a shiny orange balloon, but it isn&#39;t long until this beloved new toy pops!</p>
+</li>
+<li>
+<p class="programme">5:55PM: Stòiridh </p>
+<p>Episode 62 of 80. Ramsay MacMahon a&#39; leughadh Am Fuamhaire Dìomhair aig Seanair. Ramsay MacMahon reads Am Fuamhaire Dìomhair aig Seanair.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: An Doimhne/The Deep </p>
+<p>Episode 1 of 13. Tha Na Neachdan airson dìomhaireachd a&#39; chuain a shaoradh. The Neachdan family try to unlock the secrets of the sea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Belle agus Sebastian </p>
+<p>Episode 40 of 52. Tha stoirm dol a thighinn ach an èist na th&#39; air an tràigh ri rabhadh Belle is Sebastian? A storm is due but will bathers on the beach listen to Belle and Sebastian&#39;s warning?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35PM: Geamaichean Gorach </p>
+<p>Episode 1 of 26. An-diugh, tha Coinneach Clogaid a&#39; dol mar am peilear &#39;o thoiseach gu deireadh. Today, Coinneach Clogaid goes like a bullet from start to finish.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40PM: Proiseact Ploigh </p>
+<p>Episode 7 of 15. Science and comedy collide under the watchful eyes of Professor Olive and Dr Moiteal. With contributions from Dr Eddy Graham and gag gangs from Glasgow, Tain and Cumbernauld.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: An Là </p>
+<p>Naidheachdan ionadail, nàiseanta is eadar-nàiseanta gach là cuide ri fiosrachadh coimhearsnachd bho BBC ALBA. Local, national and international news and information from BBC ALBA.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25PM: Fraochy Bay </p>
+<p>Episode 1 of 10. Officer Maclean&#39;s attempt at treating himself to a lobster dinner goes wrong when the lobster escapes and goes on a rampage.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Prosbaig </p>
+<p>Episode 1 of 12. Featuring historic reports on important island buildings in urgent need of maintenance; and a debate around crofting villages.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bu Dual a Bhith Seinn - Kitty MacLeod </p>
+<p>Episode 6 of 6. BBC archive programme from 1991, featuring the life and works of Kitty MacLeod.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Mas Fhior </p>
+<p>Episode 8 of 14. Quiz show with Niall Iain MacDonald. Taking on the Pretenders to win the cash prize are Cammy and Kristin, plus Louisa and Tina.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Jock Stein </p>
+<p>Documentary telling the story of Jock Stein, one of Scotland&#39;s greatest ever football managers.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Runrig - The Last Dance </p>
+<p>Episode 2 of 2. In front of 50,000 fans, Scottish rock band Runrig&#39;s 2018 poignant farewell concert.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Belladrum 2026 - Socialites </p>
+<p>Episode 5 of 30. Taisbeanadh bho Socialites, buannaichean Sireadh Tàlant BBC ALBA agus Belladrum. BBC ALBA and Belladrum Talent Search winners, Socialites, open the Hot House Stage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50PM: Loch nam Madadh/Wolf Bay </p>
+<p>Episode 2 of 6. Angus and Màiri search the eerie car deck for the dog they believe killed Effie. Contains very strong language.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

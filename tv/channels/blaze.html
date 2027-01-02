@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blaze listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Blaze listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="Blaze.uk" data-remove="Remove Blaze from favourites">Add Blaze to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="blaze.docx">Word version</a></li>
+<li><a href="blaze.txt">Plain text version</a></li>
+<li><a href="blaze-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The UnBelievable With Dan Aykroyd </p>
+<p>Surviving the Impossible: Imagine free falling 30,000 feet, or being buried alive and living to tell the tale. These are some of history&#39;s most incredible survival stories. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Paranormal: Caught On Camera </p>
+<p>In Florida, an investigator captures dark shadow figures while walking through a cemetery and a young girl in Ohio sees the ghost of her late grandfather. (Series 8, episode 16)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Court Cam </p>
+<p>Judges, witnesses and victims recount their stories of the most dramatic moments to take place inside America&#39;s courtrooms. Dan Abrams hosts. (Series 4, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Court Cam </p>
+<p>Judges, witnesses and victims recount their stories of the most dramatic moments to take place inside America&#39;s courtrooms. Dan Abrams hosts. (Series 4, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: American Pickers </p>
+<p>The Doctor Is In: The pickers find vintage treats in a general store that has been closed for 60 years. They also find a scrap-metal fortress designed for space travel. (Series 5, episode 20)</p>
+</li>
+<li>
+<p class="programme">3:45AM: Hardcore Pawn </p>
+<p>Final Decision: Les reveals to Seth and Ashley whether he&#39;ll buy the new pawn shop, but his decision has bigger consequences than anyone could imagine. (Series 5, episode 2)</p>
+</li>
+<li>
+<p class="programme">4:10AM: Hardcore Pawn </p>
+<p>Stolen Gold: At the new shop, the Golds are chuffed to find a bag of gems inside an old employee&#39;s desk. But what will they do if the owner returns to claim his treasure? (Series 5, episode 3)</p>
+</li>
+<li>
+<p class="programme">4:35AM: Hardcore Pawn </p>
+<p>Banned For Life: A man wants to buy some super-expensive earrings on the condition that the store also does his piercing. Will the Golds strike a deal? (Series 5, episode 4)</p>
+</li>
+<li>
+<p class="programme">5:00AM: Dickinson&#39;s Real Deal </p>
+<p>Welwyn Garden City: Antiques expert and presenter David Dickinson travels the country, team in tow, hoping to snap up some good deals. (Series 10, episode 5)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Storage Wars </p>
+<p>Buyers head to storage unit auctions across California. They are only allowed a brief of glimpse of what&#39;s inside before deciding how much they are prepared to bid. (Series 6, episode 1)</p>
+</li>
+<li>
+<p class="programme">6:20AM: Storage Wars </p>
+<p>Buyers head to storage unit auctions across California. They are only allowed a brief of glimpse of what&#39;s inside before deciding how much they are prepared to bid. (Series 6, episode 2)</p>
+</li>
+<li>
+<p class="programme">6:45AM: Storage Wars </p>
+<p>Buyers head to storage unit auctions across California. They are only allowed a brief of glimpse of what&#39;s inside before deciding how much they are prepared to bid. (Series 6, episode 3)</p>
+</li>
+<li>
+<p class="programme">7:10AM: Storage Wars </p>
+<p>Buyers head to storage unit auctions across California. They are only allowed a brief of glimpse of what&#39;s inside before deciding how much they are prepared to bid. (Series 6, episode 4)</p>
+</li>
+<li>
+<p class="programme">7:30AM: Flipping Bangers </p>
+<p>Rover MGF: The team find the worst MGF in the country, with serious leaks and faded wings - but the boys quickly discover that a cheap car is cheap for a reason. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Flipping Bangers </p>
+<p>Mini Cooper: The team know the BMW Mini is a popular car - but with so many of them around, will it be too difficult to make one that stands out from the crowd? (Series 3, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: WWE&#39;s Greatest Moments </p>
+<p>Raw in the 90s: Monday Night Raw first aired in 1993 and instantly became must-see TV, skyrocketed by the popularity of superstars and factions like Stone Cold and DX. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">9:45AM: WWE&#39;s Greatest Moments </p>
+<p>Royal Rumble - 80s and 90s: The Royal Rumble, guaranteeing a championship shot at WrestleMania for the winner, has become one of the most anticipated events of the year. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">10:10AM: WWE&#39;s Greatest Moments </p>
+<p>John Cena: Step inside John Cena&#39;s journey as hustle, loyalty and respect define one of WWE&#39;s most unforgettable careers. (Series 2, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: WWE&#39;s Greatest Moments </p>
+<p>Andre The Giant: The first-ever inductee into the Hall of Fame, few Superstars are larger than the WWE itself, but the late Andre the Giant has proven just that. (Series 2, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: WWE&#39;s Greatest Moments 3A </p>
+<p>Wrestlemania in the 2000s: Relive WrestleMania&#39;s greatest moments from the 2000s, as WWE&#39;s biggest Superstars collide in iconic matches on wrestling&#39;s grandest stage. (Series 3, episode 1)</p>
+</li>
+<li>
+<p class="programme">11:40AM: WWE&#39;s Greatest Moments 3A </p>
+<p>Wrestlemania in the 2010s: Relive WrestleMania&#39;s greatest moments of the 2010s, as WWE&#39;s biggest Superstars make history with iconic matches, debuts and unforgettable triumphs. (Series 3, episode 2)</p>
+</li>
+<li>
+<p class="programme">12:05PM: What On Earth? </p>
+<p>Booze, bombs and death-defying escapades in the New Jersey Pine Barrens murder dome and the hell cruise to King Solomon&#39;s island. (Series 7, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: What On Earth? </p>
+<p>The ghost towns of the twilight zone. America&#39;s secret starvation experiment. The atomic ice worm. Rome&#39;s mystery ancient megastructure and the Island that changed history. (Series 7, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: What On Earth? </p>
+<p>Discover the Lair of the living god and the Super Warrior of the ancient world, along with the riches and bloodshed in the California deserts. (Series 7, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: National Park Mysteries </p>
+<p>Great Smokey Mountains National Park: A stroll through a national park that is the alleged underground base for a powerful secret society. (Series 2, episode 5)</p>
+</li>
+<li>
+<p class="programme">3:35PM: National Park Mysteries </p>
+<p>Mark Twain National Forest: Some claim that the dark, mysterious energies that surround this national park point to treasures from a lost civilisation that are hidden there. (Series 2, episode 6)</p>
+</li>
+<li>
+<p class="programme">4:05PM: National Park Mysteries </p>
+<p>Yosemite National Park: The infamous Yosemite National Park has a darker side that includes mysterious sightings, disappearances and even a prehistoric pterodactyl. (Series 2, episode 8)</p>
+</li>
+<li>
+<p class="programme">4:35PM: National Park Mysteries </p>
+<p>Great Sand Dunes National Park: A stroll through Great Sand Dunes National Park, where strange lights, animal mutilations and other bizarre incidents have been spotted. (Series 2, episode 9)</p>
+</li>
+<li>
+<p class="programme">5:05PM: National Park Mysteries </p>
+<p>Crater Lake National Park: This tourist hotspot is also rumoured to be the epicentre of dark and sinister forces from Native American lore that lure visitors to their deaths. (Series 2, episode 11)</p>
+</li>
+<li>
+<p class="programme">5:35PM: National Park Mysteries </p>
+<p>Canyonlands National Park: A demonic truck driver, disembodied voices, nightmarish skinwalkers and a time loop are all reported to exist in Canyonlands National Park. (Series 2, episode 12)</p>
+</li>
+<li>
+<p class="programme">6:00PM: Mysteries Of The Ancient Dead </p>
+<p>Qin Shi Tomb, Soma, Chinchorro: What could justify the tomb of Qin Shi Huang, the first Emperor of China, being so grand? And can signs of cannibalism shed light on Neanderthals? (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Mysteries Of The Ancient Dead </p>
+<p>Maya, Khonkho Wankane, Xiongnu: Could new evidence found at the sacrificial alter, El Castillo, shed light on the Maya? And what can science tell us about ancient chemists? (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Field Of Vampires </p>
+<p>In Poland, archaeologists make a terrifying discovery. A skeleton buried with a sickle across her neck and a giant padlock on her toe - a corpse feared to be a real-life vampire. (1 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Hunting History... </p>
+<p>First Humans of North America: Near Steve&#39;s cabin on Prince of Wales Island lies evidence of one of humanity&#39;s greatest milestones, humans&#39; arrival in the Americas. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Truthseekers </p>
+<p>Noah&#39;s Ark: the Endless Quest: Explorers claim to have found Noah&#39;s Ark on Mount Ararat, but is it myth or historical truth? (Series 2, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: The Proof Is Out There </p>
+<p>Crocodile Monster, Tiktok USO, and Ghost Dog Collar Removal: The team investigate a legendary man-eating croc, glowing lights in Mexico and chilling footage of a pair of dogs. (Series 3, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: The Proof Is Out There </p>
+<p>Crocodile Monster, Tiktok USO, and Ghost Dog Collar Removal: The team investigate a legendary man-eating croc, glowing lights in Mexico and chilling footage of a pair of dogs. (Series 3, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: The Proof Is Out There </p>
+<p>Congressional UFOs, New Nessie and Zombie Fish: Dive into a video from the US Navy that proves once and for all that UFOs exist and examine an alleged Loch Ness monster sighting. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Proof Is Out There </p>
+<p>Monster in the Attic, Houston UFO and Utah Bigfoot: Witness supposed video evidence of a UFO over Houston, a creature in an attic and a sighting of Bigfoot in Utah. (Series 3, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Court Cam </p>
+<p>Judges, witnesses and victims recount their stories of the most dramatic moments to take place inside America&#39;s courtrooms. Dan Abrams hosts. (Series 4, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Court Cam </p>
+<p>Judges, witnesses and victims recount their stories of the most dramatic moments to take place inside America&#39;s courtrooms. Dan Abrams hosts. (Series 4, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Evidence Of The Unexplained </p>
+<p>Thousands of UFO sightings and abductions are reported every year. This series examines these accounts and casts new light on historic cases. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Evidence Of The Unexplained </p>
+<p>Thousands of UFO sightings and abductions are reported every year. This series examines these accounts and casts new light on historic cases. (Series 1, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Evidence Of The Unexplained </p>
+<p>Thousands of UFO sightings and abductions are reported every year. This series examines these accounts and casts new light on historic cases. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Hardcore Pawn </p>
+<p>Fire Bomb!: A customer tries to rip off the store and quickly learns that Les is not one to cross. Meanwhile, a car is ablaze in the parking lot and someone could be inside. (Series 4, episode 3)</p>
+</li>
+<li>
+<p class="programme">6:25AM: Hardcore Pawn </p>
+<p>Les Walks Out: Les must attend a business meeting, so leaves Seth and Ashley to take care of American Jewellery. (Series 4, episode 4)</p>
+</li>
+<li>
+<p class="programme">6:45AM: Hardcore Pawn </p>
+<p>Les Loses it: Seth approaches his latest negotiation like a tiger, while a drunk customer becomes belligerent, and a customer&#39;s jewellery has been pierced through a body part. (Series 4, episode 5)</p>
+</li>
+<li>
+<p class="programme">7:10AM: Hardcore Pawn </p>
+<p>Blood Lines: Ashley&#39;s negotiating skills cause a feud with Seth. Les is threatened with a trip to the hospital and is forced to make a decision that will change the business. (Series 4, episode 6)</p>
+</li>
+<li>
+<p class="programme">7:30AM: Hardcore Pawn </p>
+<p>Turf Wars: Seth and Ashley square off to defend their turf. A fake ID puts Les in a dangerous situation and a business deal turns into a family brawl. (Series 4, episode 7)</p>
+</li>
+<li>
+<p class="programme">7:55AM: Hardcore Pawn </p>
+<p>All in the Family: Tensions rise between Ashley and Seth until a customer demands drug money, compelling them to join forces for the good of the store. (Series 4, episode 8)</p>
+</li>
+<li>
+<p class="programme">8:20AM: Hardcore Pawn </p>
+<p>Ashley vs Rich: Ashley is not happy when Rich invades her territory in the shop and a pawn shop customer is caught abusing his girlfriend. (Series 4, episode 9)</p>
+</li>
+<li>
+<p class="programme">8:50AM: Hardcore Pawn </p>
+<p>New Hire. Now Fire!: A roid-raging meathead threatens Seth&#39;s father; Ashley surprises everyone with a brand new hire. (Series 4, episode 10)</p>
+</li>
+<li>
+<p class="programme">9:15AM: Pawn Stars </p>
+<p>Jumpin&#39; Jake Flash: A set of replica Muppets has Chum feeling green with envy, while Rick flips over an autograph book from the 1800s. (Series 24, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Pawn Stars </p>
+<p>Thunder Pawns: Rick sees red when a Rolex Submariner hits the counter and Corey gets slap-happy over a hockey stick signed by Paul Newman. (Series 24, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Pawn Stars </p>
+<p>The Big Dig: Time&#39;s a-ticking when a seller brings a Mr T wall clock to the shop. Meanwhile, Rick checks out James Bond&#39;s credit card and Corey plays with an Atomic Cannon toy. (Series 24, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Storage Wars </p>
+<p>Buyers head to storage unit auctions across California. They are only allowed a brief of glimpse of what&#39;s inside before deciding how much they are prepared to bid. (Series 6, episode 2)</p>
+</li>
+<li>
+<p class="programme">12:35PM: Storage Wars </p>
+<p>Buyers head to storage unit auctions across California. They are only allowed a brief of glimpse of what&#39;s inside before deciding how much they are prepared to bid. (Series 6, episode 3)</p>
+</li>
+<li>
+<p class="programme">1:05PM: Storage Wars </p>
+<p>Buyers head to storage unit auctions across California. They are only allowed a brief of glimpse of what&#39;s inside before deciding how much they are prepared to bid. (Series 6, episode 4)</p>
+</li>
+<li>
+<p class="programme">1:35PM: Storage Wars </p>
+<p>Return Of The King Of Montebello: Jarrod and Brandi split up for auctions in Montebello. Ivy hires someone to run his shop. Will his new employee be a help or a hindrance? (Series 6, episode 5)</p>
+</li>
+<li>
+<p class="programme">2:05PM: Storage Wars </p>
+<p>For a Good Time, Call Ivy: Jarrod and Brandi are under pressure and fear that if they don&#39;t score a major profit, their new Long Beach store may have to close. (Series 6, episode 6)</p>
+</li>
+<li>
+<p class="programme">2:35PM: Storage Wars </p>
+<p>LBC U LTR: Rene looks to use money to outmuscle his rival bidders, while Brandi and Jarrod deliver bad news to the staff of one of their stores. (Series 6, episode 7)</p>
+</li>
+<li>
+<p class="programme">3:05PM: Storage Wars </p>
+<p>Masters Of Manipulation: Ivy makes a career-changing bid in the latest round of auctions. Meanwhile, gossip surrounds Jarrod and Brandi&#39;s Long Beach store. (Series 6, episode 8)</p>
+</li>
+<li>
+<p class="programme">3:35PM: Storage Wars </p>
+<p>Boom Goes The Dynamite?: The buyers venture to auctions in Murieta. Will Rene&#39;s territory give Jarrod and Brandi the chance to pull themselves from their recent slump? (Series 6, episode 9)</p>
+</li>
+<li>
+<p class="programme">4:05PM: American Pickers </p>
+<p>Backroad Samurai: Mike and Frank visit the site of a former Harley-Davidson dealership, gamble on a pricey samurai uniform and unearth a rare Indian motorcycle collection. (Series 5, episode 8)</p>
+</li>
+<li>
+<p class="programme">5:05PM: American Pickers </p>
+<p>Train Wreck: The guys buy a rare train set and King Kong memorabilia in a house stacked with old toys. However, an evaluation leaves them disappointed with their purchases. (Series 5, episode 9)</p>
+</li>
+<li>
+<p class="programme">6:00PM: American Pickers </p>
+<p>Guys and Dollhouses: Mike and Frank visit Tom, whose amazing hoard includes rare opera house relics. Later, they enter into a heated negotiation over a Victorian dollhouse. (Series 5, episode 10)</p>
+</li>
+<li>
+<p class="programme">7:00PM: American Pickers </p>
+<p>Pickers in the Attic: Mike and Frank discover two barns and an attic that are overflowing with one-of-a-kind pieces. Danielle realises she can&#39;t escape the pickers&#39; calls. (Series 5, episode 11)</p>
+</li>
+<li>
+<p class="programme">8:00PM: History&#39;s Greatest Mysteries </p>
+<p>Gardner Museum Robbery: In 1990, thieves stole half a billion dollars in masterpieces from the Isabella Stewart Gardner Museum. Who orchestrated the infamous heist and why? (Series 4, episode 25)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: History&#39;s Greatest Mysteries </p>
+<p>The Hunt for Hitler: The history books say Adolf Hitler committed suicide in the final days of World War II, but did the Nazi leader die in Berlin or was he able to escape? (Series 4, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Medieval Murder Mysteries </p>
+<p>Amy Dudley: The Queen, Her Lover and His Wife: The death of Robert Dudley&#39;s wife in 1560 caused a scandal - as the nobleman was Elizabeth I&#39;s alleged lover. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Cities Of The Underworld </p>
+<p>Under The Rock (San Francisco): Despite its reputation as a hippy haven, this city houses one of the biggest military defense installations in the US. Don Wildman investigates. (Series 3, episode 9)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Cities Of The Underworld </p>
+<p>Secret Holy Land (Ethiopia): Don Wildman travels to Africa to explore the countless subterranean secrets concealed beneath seemingly mundane surfaces. (Series 3, episode 10)</p>
+</li>
+<li>
+<p class="programme">1:00AM: Cities Of The Underworld </p>
+<p>Tomb Of The Lost Mummies: Don Wildman travels to Egypt to explore the countless subterranean secrets, catacombs and burial chambers concealed beneath the desert sand. (Series 3, episode 11)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Court Cam </p>
+<p>New. Judges, witnesses and victims recount their stories of the most dramatic moments to take place inside America&#39;s courtrooms. Dan Abrams hosts. (Series 4, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Court Cam </p>
+<p>New. Judges, witnesses and victims recount their stories of the most dramatic moments to take place inside America&#39;s courtrooms. Dan Abrams hosts. (Series 4, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Rust Valley Restorers </p>
+<p>Crushing it: Mike struggles to pick just 10 cars from his collection, while Shafin convinces Avery to clean up his yard with the help of a monster truck. (Series 4, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Rust Valley Restorers </p>
+<p>The Family Circus: Mike builds a 1964 Parisienne for a big family, while Avery scores his first client of the year and puts together a 1975 Ford Bronco. (Series 4, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Rust Valley Restorers </p>
+<p>No Reserve: A major setback during a restoration blows Mike&#39;s budget, while the biggest financial gamble of his life arrives and chaos threatens to ensue. (Series 4, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Dickinson&#39;s Real Deal </p>
+<p>Wilmslow 2: Join David Dickinson as more collectors try to sell their items to dealers. Will they strike a deal or will they take a chance at auction instead? (Series 10, episode 39)</p>
+</li>
+<li>
+<p class="programme">6:45AM: New: Pawn Stars </p>
+<p>Pawns N&#39; Roses: Rick and Chum rack up points testing the merch at a pinball paradise, while Corey saddles up to an obscure piece of World War II history. (Series 25, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Storage Wars </p>
+<p>Darrell Sheets The Bed: Ivy and Rene team up in an attempt to shut Darrell and Brandon out of the bidding. Jarrod and Brandi fall in love with locker buying again. (Series 6, episode 11)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Storage Wars </p>
+<p>The Donut Effect: Darrell finds a sweet way to distract the other bidders. Meanwhile, Jarrod and Brandi plan a four-year anniversary party for their Orange Store. (Series 6, episode 12)</p>
+</li>
+<li>
+<p class="programme">8:25AM: American Pickers </p>
+<p>Sturgis or Bust!: Danielle splashes out on the skeletal remains of an Indian Chief, forcing Frank to take on an ambitious project to recoup the cash. (Series 5, episode 21)</p>
+</li>
+<li>
+<p class="programme">9:20AM: History&#39;s Greatest Mysteries </p>
+<p>Montezuma&#39;s Lost Treasure: Discover the Aztec king&#39;s glittering treasure that vanished into thin air, inspiring a 500-year search spanning continents. (Series 5, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: History&#39;s Greatest Mysteries </p>
+<p>The Garden of Eden: Investigate the mystery of the Garden of Eden - was it real, or just a place created to explain the story of human creation? (Series 5, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: History&#39;s Greatest Mysteries </p>
+<p>The Shroud of Turin: Scientists and theologians are still trying to figure out if the Shroud of Turin truly is an image of Jesus - or something very different. (Series 5, episode 3)</p>
+</li>
+<li>
+<p class="programme">12:10PM: The Curse Of Oak Island </p>
+<p>On the Money: As Rick, Marty and their team relaunch their quest to solve the Oak Island mystery, they make a number of the most historic discoveries found in the northern US. (Series 11, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Storage Hunters </p>
+<p>Bloody Battle: Husband and wife team, Brandon and Lori Bernier, travel the United States in search of rare treasures at various storage facility auctions. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">2:35PM: Storage Hunters </p>
+<p>Cash Wars: Brandon and Lori go to war over a record producer&#39;s storage unit and unearth what could be a priceless piece of rock and roll history. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">3:05PM: Storage Wars </p>
+<p>Boom Goes The Dynamite?: The buyers venture to auctions in Murieta. Will Rene&#39;s territory give Jarrod and Brandi the chance to pull themselves from their recent slump? (Series 6, episode 9)</p>
+</li>
+<li>
+<p class="programme">3:35PM: Storage Wars </p>
+<p>Zen Masters Of The Universe: Ivy learns a lesson that radically changes his mind about locker buying. A new strategy sees Darrell spend the most money ever in his career. (Series 6, episode 10)</p>
+</li>
+<li>
+<p class="programme">4:05PM: Ancient Aliens 8 </p>
+<p>Aliens And Robots: Experts investigate ancient tales and accounts of robots. If these sophisticated machines did exist in bygone days, what might have happened to them? (Series 8, episode 1)</p>
+</li>
+<li>
+<p class="programme">5:00PM: We Are Not Alone </p>
+<p>A mother and son in the UK are targeted by a glowing, intelligent orb. In Wiltshire&#39;s ancient landscape, a young woman is encircled by ominous blue entities. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Pawn Stars </p>
+<p>Pawns N&#39; Roses: Rick and Chum rack up points testing the merch at a pinball paradise, while Corey saddles up to an obscure piece of World War II history. (Series 25, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Junk &amp; Disorderly:... </p>
+<p>...Henry&#39;s Wreck-trospective. The Bromley Wreck-Trospective: Get ready for a high-octane nostalgia trip as Junk &amp; Disorderly Henry&#39;s Wreck-trospective dives into the archives.(Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">8:00PM: Dickinson&#39;s Real Deal </p>
+<p>Welwyn Garden City 2: David Dickinson and his antique dealers travel to Welwyn Garden City, where they find an unusual letter opener and some flying helmets. (Series 10, episode 6)</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: The Curse Of Oak Island </p>
+<p>Sinking in: As the team nears the Chappell Vault, a perilous event in the Money Pit forces the Fellowship to quickly adjust their plans. (Series 12, episode 16)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: History&#39;s Greatest Mysteries </p>
+<p>The Salem Witch Trials: A tragedy leads to one of the darkest chapters in early American history, as fear rips through the small town of Salem, Massachusetts. (Series 5, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: New: History&#39;s Greatest Mysteries </p>
+<p>The Lost Fortune of the Knights Templar: Discover what happened to the secret hoard of the Knights Templar - containing gold, silver and relics protected by a religious order. (Series 5, episode 15)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: World&#39;s Greatest Treasure Mysteries </p>
+<p>Captain Bellamy&#39;s Bounty: Rick, Tony and Matty join Barry join the search for artefacts and treasure connected to the Whydah shipwreck off the coast of Cape Cod. (Series 3, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: We Are Not Alone </p>
+<p>A mother and son in the UK are targeted by a glowing, intelligent orb. In Wiltshire&#39;s ancient landscape, a young woman is encircled by ominous blue entities. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Britain&#39;s Darkest Taboos </p>
+<p>&#34;My Mum Was Murdered By Her Stalker Ex&#34;: The family of Lorna Smith reflect on her murder. Killed in Brixton in 2011, Smith&#39;s death sparked new stalking laws in Britain. (Series 2, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: American Pickers </p>
+<p>Sturgis or Bust!: Danielle splashes out on the skeletal remains of an Indian Chief, forcing Frank to take on an ambitious project to recoup the cash. (Series 5, episode 21)</p>
+</li>
+<li>
+<p class="programme">3:45AM: Hardcore Pawn </p>
+<p>Rematch: Ashley&#39;s nemesis Tressa returns to sell the Rolex that got her fired. Insults start to fly and not even Les can stop Ashley leaping over the counter. (Series 5, episode 5)</p>
+</li>
+<li>
+<p class="programme">4:10AM: Hardcore Pawn </p>
+<p>Les Hunts A Thief: Les goes on the rampage when he finds out a thief has been on his premises. Plus, a customer selling a guitar signed by Kid Rock reveals a valuable secret. (Series 5, episode 7)</p>
+</li>
+<li>
+<p class="programme">4:35AM: Hardcore Pawn </p>
+<p>Full Metal Panic: Ashley comes out from behind the security glass to confront a menacing customer. Later, there&#39;s more trouble when a man claims he is robbed in the pawn shop. (Series 5, episode 8)</p>
+</li>
+<li>
+<p class="programme">5:00AM: Storage Hunters </p>
+<p>Bloody Battle: Husband and wife team, Brandon and Lori Bernier, travel the United States in search of rare treasures at various storage facility auctions. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">5:30AM: Storage Hunters </p>
+<p>Cash Wars: Brandon and Lori go to war over a record producer&#39;s storage unit and unearth what could be a priceless piece of rock and roll history. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Dickinson&#39;s Real Deal </p>
+<p>Welwyn Garden City 2: David Dickinson and his antique dealers travel to Welwyn Garden City, where they find an unusual letter opener and some flying helmets. (Series 10, episode 6)</p>
+</li>
+<li>
+<p class="programme">6:45AM: New: Pawn Stars </p>
+<p>You&#39;re a Good Man, Chumlee Russell: When a seller brings in a WWF figurine, Chum looks to a higher authority. Plus, Rick takes a stab at a 19th-century knife pistol. (Series 25, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Storage Wars </p>
+<p>The Gutfather: Rene gets superstitious as he hopes to strike it lucky for a second time at auctions in Fontana. Ivy goes with his gut. But will his instincts pay off? (Series 6, episode 17)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Storage Wars </p>
+<p>Grin And Barry It: Barry sets out to humiliate Ivy in the next set of auctions. Rene is in for a nasty surprise, while Jarrod and Brandi find themselves surrounded by pigs. (Series 6, episode 14)</p>
+</li>
+<li>
+<p class="programme">8:25AM: American Pickers </p>
+<p>New. The Million Dollar Mistake: Frank takes a wrong turn during a backstage delivery and winds up on a quiz show. Plus, he unearths a vintage Harley Sportster. (Series 5, episode 22)</p>
+</li>
+<li>
+<p class="programme">9:20AM: What On Earth? </p>
+<p>The myth of Merlin is associated with an arrangement of stones in northern France. Satellite images might finally explain this ancient riddle. (Series 3, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: What On Earth? </p>
+<p>A single image sparks a global hunt. From a wrecked plane tied to a Colombian drug lord to clues of a vampire burial in Romania and a mysterious city hidden beneath the sea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: What On Earth? </p>
+<p>The &#39;Nazi Gold Train&#39; remains one of WWII&#39;s greatest mysteries, the legend of a hidden train packed with stolen riches, buried in south-west Poland as the war drew to a close. (Series 4, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: The Curse Of Oak Island </p>
+<p>Heavy Lifting: The team continues to chase a tunnel that may run directly below the Garden Shaft and into the Baby Blob, where tests reveal silver and gold. (Series 11, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Pawn Stars </p>
+<p>Pawns N&#39; Roses: Rick and Chum rack up points testing the merch at a pinball paradise, while Corey saddles up to an obscure piece of World War II history. (Series 25, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Storage Hunters </p>
+<p>Brawlin&#39; on the Bayou: Brandon and Lori look to cash in on their first big trip to New Orleans, while the Taylor brothers fight to win a locker loaded with hunting equipment. (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">2:35PM: Storage Hunters </p>
+<p>Rednecks &amp; Riches: Local legend FJ sees big dollar signs in old voodoo artifacts, while Brandon and Lori unearth a rare find with a potentially priceless payout. (Series 1, episode 4)</p>
+</li>
+<li>
+<p class="programme">3:05PM: Storage Wars </p>
+<p>Darrell Sheets The Bed: Ivy and Rene team up in an attempt to shut Darrell and Brandon out of the bidding. Jarrod and Brandi fall in love with locker buying again. (Series 6, episode 11)</p>
+</li>
+<li>
+<p class="programme">3:35PM: Storage Wars </p>
+<p>The Donut Effect: Darrell finds a sweet way to distract the other bidders. Meanwhile, Jarrod and Brandi plan a four-year anniversary party for their Orange Store. (Series 6, episode 12)</p>
+</li>
+<li>
+<p class="programme">4:05PM: Ancient Aliens 8 </p>
+<p>Aliens B.C: Experts investigate whether the stories of a time when gods and otherworldly beings inhabited the planet are more than mere mythology. (Series 8, episode 2)</p>
+</li>
+<li>
+<p class="programme">5:00PM: We Are Not Alone </p>
+<p>A former UK officer is haunted by a childhood encounter he can&#39;t escape. In New Jersey, a mother captures a mysterious craft on camera. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Pawn Stars </p>
+<p>You&#39;re a Good Man, Chumlee Russell: When a seller brings in a WWF figurine, Chum looks to a higher authority. Plus, Rick takes a stab at a 19th-century knife pistol. (Series 25, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Junk &amp; Disorderly:... </p>
+<p>...Henry&#39;s Wreck-trospective. The Ardingly Wreck- Trospective: Dive headfirst into the archives to celebrate the very best bits from the hit series Junk &amp; Disorderly. (Series 1, episode 7)</p>
+</li>
+<li>
+<p class="programme">8:00PM: Dickinson&#39;s Real Deal </p>
+<p>Welwyn Garden City 3: Interesting items include some ivory netsukes, a collection of Beatrix Potter figures and a pair of candlesticks that once belonged to actress Diana Dors. (Series 10, episode 7)</p>
+</li>
+<li>
+<p class="programme">9:00PM: Digging For Britain </p>
+<p>War of the Roses: In the East of Britain, Dr Alice Roberts finds new revelations from &#39;Britain&#39;s Pompeii&#39; and the theatre where Shakespeare premiered Romeo and Juliet. (Series 5, episode 3)</p>
+</li>
+<li>
+<p class="programme">10:00PM: Weird Britain </p>
+<p>Weird Cuts Part 2: Haunted museums, deadly plants, urban legends and ancient fairy lore collide in a fascinating exploration of Britain&#39;s darkest myths and supernatural secrets. (Series 3, episode 9)</p>
+</li>
+<li>
+<p class="programme">11:00PM: A Cut Above </p>
+<p>Chainsaw Soapbox Derby: Chainsaws are revved as an epic soapbox derby competition gets underway. This is followed by a team challenge, which sees the master carvers join forces. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: WWE&#39;s Greatest Moments 3A </p>
+<p>Wrestlemania in the 2000s: Relive WrestleMania&#39;s greatest moments from the 2000s, as WWE&#39;s biggest Superstars collide in iconic matches on wrestling&#39;s grandest stage. (Series 3, episode 1)</p>
+</li>
+<li>
+<p class="programme">12:30AM: WWE&#39;s Greatest Moments 3A </p>
+<p>Wrestlemania in the 2010s: Relive WrestleMania&#39;s greatest moments of the 2010s, as WWE&#39;s biggest Superstars make history with iconic matches, debuts and unforgettable triumphs. (Series 3, episode 2)</p>
+</li>
+<li>
+<p class="programme">1:00AM: We Are Not Alone </p>
+<p>A former UK officer is haunted by a childhood encounter he can&#39;t escape. In New Jersey, a mother captures a mysterious craft on camera. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Britain&#39;s Darkest Taboos </p>
+<p>What Makes a Murderer?: Series revealing some of Britain&#39;s most shocking and disturbing crimes. In this special episode, experts examine what drives some people to kill.</p>
+</li>
+<li>
+<p class="programme">3:00AM: American Pickers </p>
+<p>New. The Million Dollar Mistake: Frank takes a wrong turn during a backstage delivery and winds up on a quiz show. Plus, he unearths a vintage Harley Sportster. (Series 5, episode 22)</p>
+</li>
+<li>
+<p class="programme">3:45AM: Hardcore Pawn </p>
+<p>Dirty Tape: Ashley&#39;s head is put on the chopping block when Seth and Les discover she&#39;s to blame for the shop&#39;s current cash crisis. (Series 5, episode 9)</p>
+</li>
+<li>
+<p class="programme">4:10AM: Hardcore Pawn </p>
+<p>Only In Detroit: Seth finds himself in the cross hairs after his surprise new hire makes a colossal mistake. Ashley is forced to face one of her most insulting customers yet. (Series 5, episode 10)</p>
+</li>
+<li>
+<p class="programme">4:35AM: Hardcore Pawn </p>
+<p>Blackout: As a storm threatens to knock out the shop&#39;s power, Seth scrambles together an emergency plan... only for it to be shot down by his father. (Series 4, episode 11 )</p>
+</li>
+<li>
+<p class="programme">5:00AM: Storage Hunters </p>
+<p>Brawlin&#39; on the Bayou: Brandon and Lori look to cash in on their first big trip to New Orleans, while the Taylor brothers fight to win a locker loaded with hunting equipment. (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">5:30AM: Storage Hunters </p>
+<p>Rednecks &amp; Riches: Local legend FJ sees big dollar signs in old voodoo artifacts, while Brandon and Lori unearth a rare find with a potentially priceless payout. (Series 1, episode 4)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Dickinson&#39;s Real Deal </p>
+<p>Welwyn Garden City 3: Interesting items include some ivory netsukes, a collection of Beatrix Potter figures and a pair of candlesticks that once belonged to actress Diana Dors. (Series 10, episode 7)</p>
+</li>
+<li>
+<p class="programme">6:45AM: New: Pawn Stars </p>
+<p>Say Hello to My Little Caddy: A seller shuffles into the shop with a football signed by Da Bears, while Chum strikes a jumpman pose as he checks out a Michael Jordan statue. (Series 25, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Storage Wars </p>
+<p>The Adventures of Max Profit: Ivy is on the hunt for high-end items in Moreno Valley, while Jarrod reveals to Brandi an alter ego known as Max Profit. (Series 6, episode 15)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Storage Wars </p>
+<p>Follow all the drama as the buyers bid on more abandoned storage lockers. What treasures lie inside and can the dealers sell them on for a profit? (Series 6, episode 16)</p>
+</li>
+<li>
+<p class="programme">8:25AM: American Pickers </p>
+<p>Haunted Honeyhole: Mike and Frank hunt for collectibles in a haunted farmhouse. They also come across rare toys, Beatles bobbleheads and one tough 11-year-old negotiator. (Series 5, episode 23)</p>
+</li>
+<li>
+<p class="programme">9:20AM: The UnXplained With William Shatner </p>
+<p>Evil Places: From dark forests to haunted houses, explore the places where bad things repeatedly and inexplicably happen. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">10:15AM: The UnXplained With William Shatner </p>
+<p>Mysterious Structures: A look at how Giza&#39;s Great Pyramid and Coral Castle were built. Were they were deliberately constructed in a mysterious way? (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">11:10AM: The UnXplained With William Shatner </p>
+<p>Unnatural Nature: What happens when nature defies the very laws that govern it? The answers may point to a new understanding of our planet. (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">12:10PM: The Curse Of Oak Island </p>
+<p>Taking Their Shot: While the team tracks the tunnel towards the Baby Blob, Rick and Gary discover an unusual artefact marked with similar Roman numerals. (Series 11, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Pawn Stars </p>
+<p>You&#39;re a Good Man, Chumlee Russell: When a seller brings in a WWF figurine, Chum looks to a higher authority. Plus, Rick takes a stab at a 19th-century knife pistol. (Series 25, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Storage Hunters </p>
+<p>Gamblin&#39; Gods: The buyers press their luck in Sin City where Brandon and Lori get outfoxed by a group of locals, while Jesse gambles on a locker filled with junk. (Series 1, episode 5)</p>
+</li>
+<li>
+<p class="programme">2:35PM: Storage Hunters </p>
+<p>Disaster Strikes: Jesse taunts Brandon and Lori in the hopes of instigating a fight, before seasoned local Victor throws down his bankroll for a trove of luxury goods. (Series 1, episode 6)</p>
+</li>
+<li>
+<p class="programme">3:05PM: Storage Wars </p>
+<p>The Gutfather: Rene gets superstitious as he hopes to strike it lucky for a second time at auctions in Fontana. Ivy goes with his gut. But will his instincts pay off? (Series 6, episode 17)</p>
+</li>
+<li>
+<p class="programme">3:35PM: Storage Wars </p>
+<p>Grin And Barry It: Barry sets out to humiliate Ivy in the next set of auctions. Rene is in for a nasty surprise, while Jarrod and Brandi find themselves surrounded by pigs. (Series 6, episode 14)</p>
+</li>
+<li>
+<p class="programme">4:05PM: Ancient Aliens 8 </p>
+<p>NASA&#39;s Secret Agenda: Experts investigate whether rocket scientist Wernher von Braun might have found inspiration in technology found at the alleged UFO crash in Roswell. (Series 8, episode 3)</p>
+</li>
+<li>
+<p class="programme">5:00PM: We Are Not Alone </p>
+<p>Episode 3: A South Yorkshire man is left with mysterious injuries after a close encounter, while photos hint at an alien crash in Australia. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Pawn Stars </p>
+<p>Say Hello to My Little Caddy: A seller shuffles into the shop with a football signed by Da Bears, while Chum strikes a jumpman pose as he checks out a Michael Jordan statue. (Series 25, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Junk &amp; Disorderly:... </p>
+<p>...Henry&#39;s Wreck-trospective. The Oakley Wreck-Trospective: Dive headfirst into the archives to celebrate the very best bits from the hit series Junk &amp; Disorderly. (Series 1, episode 8)</p>
+</li>
+<li>
+<p class="programme">8:00PM: Dickinson&#39;s Real Deal </p>
+<p>Welwyn Garden City 4: The team of antique dealers are in Welwyn Garden City today, where they sort the trash from the treasure, including a stunning bronze lizard by Bergman. (Series 10, episode 8)</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Unxplained With William Shatner </p>
+<p>The Lost: Without definitive explanations, these strange disappearances have fuelled numerous theories over time and have captured global attention. (Series 5, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Unxplained With William Shatner </p>
+<p>Alien Illness: While modern science has stopped many viruses and bacteria in their tracks, there is a growing concern that contagious germs could be travelling through space. (Series 5, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Secrets In The Ice </p>
+<p>Iceland&#39;s Glacier Tomb: In Russia, 34,000-year-old graves are discovered. Meanwhile, a team attempts to locate a British World War II aeroplane that went missing in Iceland. (Series 3, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Secrets In The Ice </p>
+<p>Antarctic Island Mysteries: A mysterious volcanic island off the coast of Antarctica is explored, while the mummified remains of a teenage girl are found in the Peruvian Andes. (Series 3, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: We Are Not Alone </p>
+<p>Episode 3: A South Yorkshire man is left with mysterious injuries after a close encounter, while photos hint at an alien crash in Australia. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Britain&#39;s Darkest Taboos </p>
+<p>My Sister: Driven to her Death by Her &#39;Safe Bet&#39; Husband: A look at the case of Ian Walters, who deliberately drove off the motorway at high speed to kill his wife Tracy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: American Pickers </p>
+<p>Haunted Honeyhole: Mike and Frank hunt for collectibles in a haunted farmhouse. They also come across rare toys, Beatles bobbleheads and one tough 11-year-old negotiator. (Series 5, episode 23)</p>
+</li>
+<li>
+<p class="programme">3:45AM: Hardcore Pawn </p>
+<p>Gold Day In Hell: Les discovers Seth&#39;s masterplan for a new business structure at the Gold family pawn shop, leading to a huge stand-off between father and son. (Series 5, episode 13)</p>
+</li>
+<li>
+<p class="programme">4:10AM: Hardcore Pawn </p>
+<p>Face Off: Tensions are at an all-time high in the store, as Seth and Les jockey for power. As the chaos begins to affect business, Ashley stages an intervention. (Series 6, episode 1)</p>
+</li>
+<li>
+<p class="programme">4:35AM: Hardcore Pawn </p>
+<p>Last Man Standing: All eyes are on Seth as he tries to prove he&#39;s worthy of the keys to the kingdom. But as business heats up, can he stay calm under the mounting pressure? (Series 6, episode 2)</p>
+</li>
+<li>
+<p class="programme">5:00AM: Storage Hunters </p>
+<p>Gamblin&#39; Gods: The buyers press their luck in Sin City where Brandon and Lori get outfoxed by a group of locals, while Jesse gambles on a locker filled with junk. (Series 1, episode 5)</p>
+</li>
+<li>
+<p class="programme">5:30AM: Storage Hunters </p>
+<p>Disaster Strikes: Jesse taunts Brandon and Lori in the hopes of instigating a fight, before seasoned local Victor throws down his bankroll for a trove of luxury goods. (Series 1, episode 6)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Dickinson&#39;s Real Deal </p>
+<p>Welwyn Garden City 4: The team of antique dealers are in Welwyn Garden City today, where they sort the trash from the treasure, including a stunning bronze lizard by Bergman. (Series 10, episode 8)</p>
+</li>
+<li>
+<p class="programme">6:45AM: New: Pawn Stars </p>
+<p>Extrasensory Pawn-Ception: Rick heads to the gun range to test out a deadly 1800s &#39;manstopper&#39; pistol, while Chum takes a gamble on a model of Las Vegas. (Series 25, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Storage Wars </p>
+<p>Pay The Dan: Ivy gets excited by the prospect of high-end lockers. Rene and Casey struggle to agree and Darrell tries to distract his rivals with some old-fashioned pranks. (Series 6, episode 17)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Storage Wars </p>
+<p>Robot Cowboy: The pressure falls on Darrell and Brandon to drum up merchandise for their website. Plus, Jarrod and Brandi put a bidding strategy to the test. Will it work? (Series 6, episode 18)</p>
+</li>
+<li>
+<p class="programme">8:25AM: American Pickers </p>
+<p>Ladies Know Best: Mike and Frank get frustrated when they meet a lady who loves collecting, but hates selling. They also race the clock to pick a barn before it falls down. (Series 5, episode 24)</p>
+</li>
+<li>
+<p class="programme">9:20AM: In Search Of Aliens </p>
+<p>The Roswell Rock: Ancient Aliens&#39; Giorgio Tsoukalos investigates whether aliens lie at the heart of Earth&#39;s most famous mysteries, beginning with the enigma of Roswell Rock. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">10:15AM: In Search Of Aliens </p>
+<p>The Hunt For Atlantis: New clues narrow down the possible location of Atlantis and suggest that Plato&#39;s mysterious island was the home of an advanced civilisation. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">11:10AM: In Search Of Aliens </p>
+<p>Nazi Time Travelers: Experts join the trail of purported Nazi time travel device, Die Glocke. Did it really exist? And could it have been based on alien technology? (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">12:10PM: The Curse Of Oak Island </p>
+<p>Shear Mystery: Further investigation has the fellowship suspecting multiple secretive operations took place on Lot five, possibly related to the Garden Shaft. (Series 11, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Pawn Stars </p>
+<p>Say Hello to My Little Caddy: A seller shuffles into the shop with a football signed by Da Bears, while Chum strikes a jumpman pose as he checks out a Michael Jordan statue. (Series 25, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Storage Hunters </p>
+<p>Boston&#39;s Bad Blood: Brandon returns to Boston and squares off against his former protégé, Wade, before a military hero goes all in on a locker hiding the ultimate score. (Series 1, episode 7)</p>
+</li>
+<li>
+<p class="programme">2:35PM: Storage Hunters </p>
+<p>Score of the Century: The score of a lifetime is hidden in the back of a locker, but when the bidding heats up, will our auction heroes have the cash to stay in the game? (Series 1, episode 8)</p>
+</li>
+<li>
+<p class="programme">3:05PM: Storage Wars </p>
+<p>The Adventures of Max Profit: Ivy is on the hunt for high-end items in Moreno Valley, while Jarrod reveals to Brandi an alter ego known as Max Profit. (Series 6, episode 15)</p>
+</li>
+<li>
+<p class="programme">3:35PM: Storage Wars </p>
+<p>Follow all the drama as the buyers bid on more abandoned storage lockers. What treasures lie inside and can the dealers sell them on for a profit? (Series 6, episode 16)</p>
+</li>
+<li>
+<p class="programme">4:05PM: Ancient Aliens 8 </p>
+<p>Dark Forces: From Rasputin to the Nazis, many people throughout history are thought to have tapped into dark powers. Could they have been connecting with extraterrestrials? (Series 8, episode 4)</p>
+</li>
+<li>
+<p class="programme">5:00PM: We Are Not Alone </p>
+<p>Episode 4: In Queensland, a musician wakes to find himself inexplicably transported from his bed into a remote rainforest...was this an alien abduction? (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Pawn Stars </p>
+<p>Extrasensory Pawn-Ception: Rick heads to the gun range to test out a deadly 1800s &#39;manstopper&#39; pistol, while Chum takes a gamble on a model of Las Vegas. (Series 25, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Junk &amp; Disorderly:... </p>
+<p>...Henry&#39;s Wreck-trospective. The Oakley Wreck-Trospective: Dive headfirst into the archives to celebrate the very best bits from the hit series Junk &amp; Disorderly. (Series 1, episode 9)</p>
+</li>
+<li>
+<p class="programme">8:00PM: Dickinson&#39;s Real Deal </p>
+<p>Caernarfon 1: David Dickinson and his team of antique dealers are in Caernarfon in North Wales, where a 90-year-old lady pushes Karen Dalmeny to her limits. (Series 10, episode 9)</p>
+</li>
+<li>
+<p class="programme">9:00PM: Alien Contact: The Pascagoula UFO Encounter </p>
+<p>A seminal alien abduction is re-opened as new eye witness accounts confirm the horrifying UFO encounter. Hear from lone survivor Calvin Parker with shocking new details.</p>
+</li>
+<li>
+<p class="programme">10:40PM: Close Encounters </p>
+<p>In 1968, airmen in North Dakota spot a huge UFO over one of the US&#39; most high security Air Force bases. Papua New Guinea village locals report strange objects in the sky in 1959. (Series 2, episode 5)</p>
+</li>
+<li>
+<p class="programme">11:00PM: MonsterQuest </p>
+<p>Killer Jellyfish: The team embarks on a dangerous search in the Sea of Japan and along Australia&#39;s Great Barrier Reef to investigate reports of a deadly jellyfish invasion. (Series 3, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Curse Of Skinwalker Ranch </p>
+<p>Swarm Weather: A UAP appears above Skinwalker Walker Ranch during an experiment involving hundreds of illuminated drones. What happens next leaves the team in disbelief. (Series 6, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: We Are Not Alone </p>
+<p>Episode 4: In Queensland, a musician wakes to find himself inexplicably transported from his bed into a remote rainforest...was this an alien abduction? (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Britain&#39;s Darkest Taboos </p>
+<p>The Race to Catch My Stalker: Doctor Alison Hewitt discusses how her relationship with Al Amin Dhalla turned into a terrifying nightmare amid his web of lies and deceit. (Series 4, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: American Pickers </p>
+<p>Ladies Know Best: Mike and Frank get frustrated when they meet a lady who loves collecting, but hates selling. They also race the clock to pick a barn before it falls down. (Series 5, episode 24)</p>
+</li>
+<li>
+<p class="programme">3:45AM: Hardcore Pawn </p>
+<p>Family Traitor: Seth makes a huge mistake that threatens to land the store in financial disaster. As he scrambles to correct it, Ashley spills the beans to Les. (Series 6, episode 3)</p>
+</li>
+<li>
+<p class="programme">4:10AM: Hardcore Pawn </p>
+<p>Millionaire Mayhem: Les works at breakneck pace to customise a $20,000 diamond ring. And when Ashley unjustifiably derails the sale, no-one blames Seth for hitting the roof. (Series 6, episode 4)</p>
+</li>
+<li>
+<p class="programme">4:35AM: Hardcore Pawn </p>
+<p>Urban Hillbilly: A customer hits the roof after Seth busts him for trying to flog fake goods. Later, panic grips the staff as a farmer lets an animal loose in the shop. (Series 6, episode 5)</p>
+</li>
+<li>
+<p class="programme">5:00AM: Storage Hunters </p>
+<p>Boston&#39;s Bad Blood: Brandon returns to Boston and squares off against his former protégé, Wade, before a military hero goes all in on a locker hiding the ultimate score. (Series 1, episode 7)</p>
+</li>
+<li>
+<p class="programme">5:30AM: Storage Hunters </p>
+<p>Score of the Century: The score of a lifetime is hidden in the back of a locker, but when the bidding heats up, will our auction heroes have the cash to stay in the game? (Series 1, episode 8)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Dickinson&#39;s Real Deal </p>
+<p>Caernarfon 1: David Dickinson and his team of antique dealers are in Caernarfon in North Wales, where a 90-year-old lady pushes Karen Dalmeny to her limits. (Series 10, episode 9)</p>
+</li>
+<li>
+<p class="programme">6:45AM: New: Pawn Stars </p>
+<p>Boyz II Pawn Stars: Rick swings for the fences on some major league memorabilia, while Corey and Chum go to the end of the road authenticating a Boyz II Men jacket. (Series 25, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Storage Wars </p>
+<p>It&#39;s Bring Your Kids to Work Day: It&#39;s spring break so Jarrod and Brandi bring their kids to the auction. Meanwhile, Darrel puts his &#39;Gambler&#39; nickname to the test. (Series 6, episode 19)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Storage Wars </p>
+<p>The Mom Factor: Jarrod and Brandi have some fun as they attempt to beat the competition. Meanwhile, Casey tries her hand at bidding. (Series 6, episode 20)</p>
+</li>
+<li>
+<p class="programme">8:25AM: American Pickers </p>
+<p>California Streaming: It&#39;s the pick of a lifetime for Mike and Frank as they meet a man with many classic cars, lots of movie memorabilia and a stash of aviator helmets. (Series 5, episode 25)</p>
+</li>
+<li>
+<p class="programme">9:20AM: Holy Marvels With Dennis Quaid </p>
+<p>Where Ark Thou?: In the Bible, both the Ark of the Covenant and Noah&#39;s Ark are built to protect, each designed by God himself - before they were lost to history. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Holy Marvels With Dennis Quaid </p>
+<p>The Keys to Immortality: Explores humanity&#39;s quest for immortality through legendary artifacts like the Holy Grail, Fountain of Youth and Philosopher&#39;s Stone. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Holy Marvels With Dennis Quaid </p>
+<p>Crucifixion Relics: Relics from the crucifixion of Jesus Christ have fascinated the faithful for 2,000 years. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: The Curse Of Oak Island </p>
+<p>Muon the Horizon: After two years of waiting, the team receives the Muon topography data and learns that Aladdin&#39;s Cave may have more secrets to tell. (Series 11, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Pawn Stars </p>
+<p>Extrasensory Pawn-Ception: Rick heads to the gun range to test out a deadly 1800s &#39;manstopper&#39; pistol, while Chum takes a gamble on a model of Las Vegas. (Series 25, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Storage Hunters </p>
+<p>Old Rivals, New Wars: When the Taylor brothers show up, Brandon and Lori have a new civil war on their hands. But will they score big, or bust? (Series 1, episode 9)</p>
+</li>
+<li>
+<p class="programme">2:35PM: Storage Hunters </p>
+<p>Cash Dash: A smelly bin scares away most bidders, but it ends up being a great score. Plus, Brandon and Lori win a scary bin that may or may not have value. (Series 1, episode 10)</p>
+</li>
+<li>
+<p class="programme">3:05PM: Storage Wars </p>
+<p>Pay The Dan: Ivy gets excited by the prospect of high-end lockers. Rene and Casey struggle to agree and Darrell tries to distract his rivals with some old-fashioned pranks. (Series 6, episode 17)</p>
+</li>
+<li>
+<p class="programme">3:35PM: Storage Wars </p>
+<p>Robot Cowboy: The pressure falls on Darrell and Brandon to drum up merchandise for their website. Plus, Jarrod and Brandi put a bidding strategy to the test. Will it work? (Series 6, episode 18)</p>
+</li>
+<li>
+<p class="programme">4:05PM: Ancient Aliens 8 </p>
+<p>Alien Evolution: A look at the accounts of modern-day alien abductees. Plus, could the bizarre Paracas skulls discovered by Julio Tello be of extraterrestrial origin? (Series 8, episode 5)</p>
+</li>
+<li>
+<p class="programme">5:00PM: We Are Not Alone </p>
+<p>A young Australian&#39;s life takes a startling turn when a mysterious woman claiming to be from another world presents him with an extraordinary choice that he can never forget. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Pawn Stars </p>
+<p>Boyz II Pawn Stars: Rick swings for the fences on some major league memorabilia, while Corey and Chum go to the end of the road authenticating a Boyz II Men jacket. (Series 25, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Junk &amp; Disorderly:... </p>
+<p>...Henry&#39;s Wreck-trospective. Sam Stratford Wreck-Trospective: Dive headfirst into the archives to celebrate the very best bits from the hit series Junk &amp; Disorderly. (Series 1, episode 10)</p>
+</li>
+<li>
+<p class="programme">8:00PM: Dickinson&#39;s Real Deal </p>
+<p>Caernarfon 2: Caernarfon in North Wales is the destination for David Dickinson and his team today, where a lady gives Michael Hogben a hard time for being stingy. (Series 10, episode 10)</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: WWE&#39;s Greatest Moments 3A </p>
+<p>&#39;Rowdy&#39; Roddy Piper: Relive the unforgettable career of &#39;Rowdy&#39; Roddy Piper, from legendary rivalries and WrestleMania battles to the antics that made him a WWE icon. (Series 3, episode 3)</p>
+</li>
+<li>
+<p class="programme">9:30PM: New: WWE&#39;s Greatest Moments 3A </p>
+<p>Debuts of the 90s: Relive WWE&#39;s most electrifying 1990s debuts, as a new generation of Superstars arrive in spectacular style and begin their legendary careers. (Series 3, episode 4)</p>
+</li>
+<li>
+<p class="programme">10:00PM: The UnXplained With William Shatner </p>
+<p>Monsters Among Us: Tales of monsters and beasts have always sparked both fascination and fear - but do these stories possess elements of truth? (Series 4, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Proof Is Out There </p>
+<p>Marble Mountain Bigfoot, Waldek Mine Whispers, and UFO Buzzes Jet: Examine possible Sasquatch footage, a man claiming to have heard the dead and an odd UFO incident above Nevada. (Series 3, episode 5)</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

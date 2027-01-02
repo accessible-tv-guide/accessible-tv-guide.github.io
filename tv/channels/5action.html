@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5ACTION listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>5ACTION listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="5Action.uk" data-remove="Remove 5ACTION from favourites">Add 5ACTION to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="5action.docx">Word version</a></li>
+<li><a href="5action.txt">Plain text version</a></li>
+<li><a href="5action-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:25PM the day before: Lone Survivor </p>
+<p>Mark Wahlberg stars as Marcus Luttrell, part of a team sent to capture or kill Taliban leader Ahmad Shah. When the mission goes awry, they face a desperate fight for survival. (2013)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: Lone Survivor </p>
+<p>Mark Wahlberg stars as Marcus Luttrell, part of a team sent to capture or kill Taliban leader Ahmad Shah. When the mission goes awry, they face a desperate fight for survival. (2013)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: World&#39;s Deadliest Weather: Caught on Camera </p>
+<p>A devastating typhoon in the Philippines destroys communities, leaving millions homeless, while a British hiker narrowly escapes an avalanche in Kyrgyzstan.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: World&#39;s Deadliest Weather: Caught on Camera </p>
+<p>The Meixcan holiday hotspot, Acapulco, is hit by record-breaking Hurricane Otis. In the UK, endless rainfall turns landscapes into lakes, devastating communities.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Drew&amp;Cole Clever Soup </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Nuvabar </p>
+<p>NuvaBar makes exercise easier! One Bar. Full Body. Real Confidence. Just a few controlled reps a day helps rebuild strength and coordination. No getting down on the floor and no heavy weights.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Dri Buddi Compact </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: SmartAir Dry Zone Dehumidifier </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: LoveitBookit </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: LoveitBookit </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Motorway Patrol </p>
+<p>A carload crashes into the barrier - complete with a passenger in the boot, a drunk driver transforms his car into a vomit comet and a motorway crash sends bikes flying.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: World&#39;s Strongest Man: 2026: The Final </p>
+<p>Ten elite athletes battle for the World&#39;s Strongest Man title across five gruelling events. Who will claim the crown? Eddie Hall and James Richardson host coverage. (Episode 11 of 11)</p>
+</li>
+<li>
+<p class="programme">11:00AM: Police Interceptors </p>
+<p>Cops seeking a suspect fleeing on foot, apprehend their suspect thanks to their German Shepherd. And a gang picks the wrong time and place for a burglary: a local police training area.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Police Interceptors </p>
+<p>Following an accident on the A43, cops tend to a wounded party on the side of the carriageway, but a lorry takes a calamitous wrong turn onto the other - towards oncoming traffic.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Police Interceptors </p>
+<p>A drunk driver regrets his actions when he&#39;s on the receiving end of a taser, and cops attempt to intercept a high-performance getaway car reportedly being used by a burglary gang.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Rough Night in Jericho </p>
+<p>An ex-lawman turned town boss meets his toughest opponent in the female owner of a stagecoach line who forces him into a showdown. Stars Dean Martin. (1967)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Rough Night in Jericho </p>
+<p>An ex-lawman turned town boss meets his toughest opponent in the female owner of a stagecoach line who forces him into a showdown. Stars Dean Martin. (1967)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Mackenna&#39;s Gold </p>
+<p>Western starring Gregory Peck. A marshal is kidnapped by a bandit while seeking gold on Apache land. With others searching too, the Apache try to keep the secret location undisturbed. (1969)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Mackenna&#39;s Gold </p>
+<p>Western starring Gregory Peck. A marshal is kidnapped by a bandit while seeking gold on Apache land. With others searching too, the Apache try to keep the secret location undisturbed. (1969)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45PM: U-571 </p>
+<p>WWII submarine adventure starring Matthew McConaughey and Bill Paxton. An American crew are sent to capture a German submarine containing a code-cracking Enigma machine. (2000)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50PM: U-571 </p>
+<p>WWII submarine adventure starring Matthew McConaughey and Bill Paxton. An American crew are sent to capture a German submarine containing a code-cracking Enigma machine. (2000)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Wind River </p>
+<p>Crime thriller. A wildlife officer helps an FBI agent investigate a murder on a Native American reservation. Starring Jeremy Renner and Elizabeth Olsen. (2017)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10PM: Wind River </p>
+<p>Crime thriller. A wildlife officer helps an FBI agent investigate a murder on a Native American reservation. Starring Jeremy Renner and Elizabeth Olsen. (2017)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10PM: The Big Snow of &#39;82 </p>
+<p>The &#39;snow bomb&#39; of 1982 brought 20ft drifts and giant icebergs floating down the River Severn as the UK ground to a halt. Archive footage and celebrity interviews reveal the chilly saga.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:10PM the day before: The Big Snow of &#39;82 </p>
+<p>The &#39;snow bomb&#39; of 1982 brought 20ft drifts and giant icebergs floating down the River Severn as the UK ground to a halt. Archive footage and celebrity interviews reveal the chilly saga.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40AM: Beast from the East: The Big Freeze of 2018 </p>
+<p>News archive, video and interviews reveal how Britain was frozen by a brutal weather system nicknamed &#39;The Beast from the East&#39; as temperatures fell to -10 degrees Celsius</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10AM: World&#39;s Deadliest Weather: Caught on Camera </p>
+<p>Back for a brand new series exploring the Earth&#39;s most catastrophic meteorological phenomena. Devastating earthquakes hit Turkey and Syria, trapping residents.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10AM: World&#39;s Deadliest Weather: Caught on Camera </p>
+<p>Extreme temperatures spark wildfires on England&#39;s east coast, overwhelming rescue teams, while a storm floods the Greek island of Skiathos, trapping tourists.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: SmartAir Dry Zone Dehumidifier </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: MotionSolution Mat </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Dri Buddi Compact </p>
+<p>JML Present the Dri-Buddi The compact, portable, freestanding indoor clothes-dryer.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Drew&amp;Cole Clever Soup </p>
+<p>Drew&amp;Cole Clever Soup. Create delicious homemade soups, sauces, oat milk and more with Clever Soup, the all-in-one soup maker that blends and cooks for you! Order from www.highstreettv.com</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals! Call 0800 090 3393 or visit us at www.loveitbookit.com/tv.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals! Call 0800 090 3393 or visit us at www.loveitbookit.com/tv.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Trucking Hell </p>
+<p>Highlights from the series that follows experts who transport huge and unusual loads across the nation. (Episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Ice Road Truckers </p>
+<p>Reality series. Lisa and Todd face a particularly tough mission in the form of a dangerous, little-explored trail. Elsewhere, a crash threatens to end Alex&#39;s season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: Dallas </p>
+<p>Western starring Gary Cooper. After the Civil War, ex-Confederate Blayde Hollister fakes his death and assumes a U.S. marshal&#39;s identity in Dallas to avenge his family. (1950)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Dallas </p>
+<p>Western starring Gary Cooper. After the Civil War, ex-Confederate Blayde Hollister fakes his death and assumes a U.S. marshal&#39;s identity in Dallas to avenge his family. (1950)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Rio Lobo </p>
+<p>Western adventure starring John Wayne and Jorge Rivero. A Union army colonel sets out to settle scores and find the traitors responsible for his friend&#39;s death. (1970)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Rio Lobo </p>
+<p>Western adventure starring John Wayne and Jorge Rivero. A Union army colonel sets out to settle scores and find the traitors responsible for his friend&#39;s death. (1970)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Stargate </p>
+<p>Action sci-fi with Kurt Russell and Alexis Cruz. An interstellar teleportation device, found in Egypt, leads to a planet with humans resembling ancient Egyptians who worship the god Ra. (1994)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Stargate </p>
+<p>Action sci-fi with Kurt Russell and Alexis Cruz. An interstellar teleportation device, found in Egypt, leads to a planet with humans resembling ancient Egyptians who worship the god Ra. (1994)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Live: NFL on 5: New York Giants @ Dallas Cowboys </p>
+<p>Join Sam, Osi and Efe for live action from Arlington, Texas, between these NFC East rivals. Can the Cowboys play for pride and dent the resurgent Giants&#39; post-season hopes?</p>
+</li>
+<li>
+<p class="programme">9:00PM: Cops </p>
+<p>The Air Unit and K-9 &#39;Buddy&#39; help capture a burglary suspect, bystanders help German tourists out of a flipped car, and a disgruntled woman shatters a patrol vehicle&#39;s window.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Cops </p>
+<p>...Make It. A woman claims she was driving a stolen car to get to a party, a sovereign citizen is caught with a fake plate, and tourists believe someone is hiding in their Airbnb.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Flight MH370: The Vanishing </p>
+<p>In March 2014 Malaysia Airlines flight MH370 was scheduled to fly from Kuala Lumpur to Beijing, but shortly after take-off it vanished from radar with 239 people on board.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Flight MH370: The Silence </p>
+<p>Four months after MH370 disappeared, the relatives of those on board are no closer to finding out what happened to their loved ones.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Flight MH370: Murder at 30,000 </p>
+<p>When the government lead search for MH370 finishes, a private company with cutting-edge technology steps in to try and finally find the missing plane.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: World&#39;s Deadliest Weather: Caught on Camera </p>
+<p>British travellers flee a raging wildfire on the Greek island of Rhodes. A hailstorm disrupts an outdoor concert in Colorado, giving guests an unexpected show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: World&#39;s Deadliest Weather: Caught on Camera </p>
+<p>A devastating typhoon in the Philippines destroys communities, leaving millions homeless, while a British hiker narrowly escapes an avalanche in Kyrgyzstan.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: World&#39;s Deadliest Weather: Caught on Camera </p>
+<p>The Meixcan holiday hotspot, Acapulco, is hit by record-breaking Hurricane Otis. In the UK, endless rainfall turns landscapes into lakes, devastating communities.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Smart Air Boost </p>
+<p>SmartAir BOOST. Give your heating a boost! SmartAir Boost is the heat redistributor designed to help reduce energy wastage and save you money. Order from www.highstreettv.com</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Oakhouse Foods - delicious meals delivered to your door, making mealtimes easy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Halo - Vacuum Cleaners. Buy online and get our latest TV offers at www.capsuleclean.com.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Smart Air Boost </p>
+<p>SmartAir BOOST. Give your heating a boost! SmartAir Boost is the heat redistributor designed to help reduce energy wastage and save you money. Order from www.highstreettv.com.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Motionciser </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Dri Buddi Compact </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: LoveitBookit </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: LoveitBookit </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Trucking Hell </p>
+<p>Highlights from the series that follows experts who transport huge and unusual loads across the nation. (Episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Police Interceptors </p>
+<p>The team stops an angry driver while Air Support pursues an athletic burglar.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: Police Interceptors </p>
+<p>The team joins forces with the chopper to track down a wanted criminal on a motorbike, and a young driver crashes straight into an unmarked police car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Mackenna&#39;s Gold </p>
+<p>Western starring Gregory Peck. A marshal is kidnapped by a bandit while seeking gold on Apache land. With others searching too, the Apache try to keep the secret location undisturbed. (1969)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Mackenna&#39;s Gold </p>
+<p>Western starring Gregory Peck. A marshal is kidnapped by a bandit while seeking gold on Apache land. With others searching too, the Apache try to keep the secret location undisturbed. (1969)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55PM: Rough Night in Jericho </p>
+<p>An ex-lawman turned town boss meets his toughest opponent in the female owner of a stagecoach line who forces him into a showdown. Stars Dean Martin. (1967)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Rough Night in Jericho </p>
+<p>An ex-lawman turned town boss meets his toughest opponent in the female owner of a stagecoach line who forces him into a showdown. Stars Dean Martin. (1967)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Traffic Cops </p>
+<p>In North Yorkshire, cops look out for criminals and illegal drivers moving around under the cover of darkness. After a spike in catalytic converter thefts, a stinger is used.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Motorway </p>
+<p>Documentary series. The M1&#39;s emergency patrol teams deal with whatever the motorway throws at them. Outside Leeds, two people are cut from the wreckage of a high speed crash.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Police Interceptors </p>
+<p>A torrential downpour hampers police at a major crash scene on the M1, and PC Ange Salous confronts a not-so-happy chappy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Police Interceptors </p>
+<p>An armed drink-driver leads the interceptors through a graveyard. A man is given a lesson in road safety after attempting to use a moped as a minibus.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Motorway Cops: Catching Britain&#39;s Speeders </p>
+<p>Northumbria Police deal with an angry van driver who has no MOT. And a PC faces a suspected drug driver whose vocal boyfriend won&#39;t come quietly.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Police Interceptors </p>
+<p>Doors get smashed in dawn raids on drug dealers, shots are fired in a suburban siege, and bad guys are chased at more than 100mph.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Highway Thru Hell </p>
+<p>Battling freezing rain, Ken Monkhouse heads to a job up a remote ice-covered hill and relives the worst day of his life. A friend of Jamie&#39;s is called when two semis collide head on.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Timber Titans </p>
+<p>Set in British Columbia&#39;s wilderness, this docuseries follows four logging companies. Heli-loggers battle rain and fog that could strand fallers on Vancouver Island.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Extreme Tow Truckers </p>
+<p>Wagga Towing executes a difficult crane salvage in the Turros river, while Clayton&#39;s Towing salvages a buried excavator and Truckworks moves eight massive mining trucks.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: World&#39;s Deadliest Weather: Caught on Camera </p>
+<p>Ferocious winds fuel fire in LA, threatening multi-million-dollar homes, while a historic hurricane hits Florida and volcanic eruptions strike Iceland.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Trucking Hell </p>
+<p>Kev and Gary face a herculean task extracting a fully loaded 44-tonne artic from a forest. Recovery op Bohdan finds himself under a bus in central London.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Trucking Hell </p>
+<p>When Storm Isha hits Northumberland, Mouse attempts a dangerous rescue in high winds; Mick saves a dustcart from toppling over and Steve hauls a fully loaded tanker out of the mud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Dri Buddi Compact </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: SmartAir Dry Zone Dehumidifier </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: New: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">9:00AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Cops </p>
+<p>A skittish driver&#39;s decision results in a trip to the hospital. A car full of young men swear they were trying to escape an imminent threat.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Police Interceptors </p>
+<p>Ange stands up to a couple of heavyweights and Craig is unimpressed by one man&#39;s feeble attempt to disguise his identity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: Police Interceptors </p>
+<p>A dangerous drug dealer lets far more than the cat out of the bag and name-swapping friends leave the interceptors baffled.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: The Last Sunset </p>
+<p>At a Mexican ranch, a fugitive and a sheriff pursuing him agree to help a rancher drive his herd into Texas, but the rancher&#39;s wife complicates matters. Western starring Rock Hudson. (1961)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: The Last Sunset </p>
+<p>At a Mexican ranch, a fugitive and a sheriff pursuing him agree to help a rancher drive his herd into Texas, but the rancher&#39;s wife complicates matters. Western starring Rock Hudson. (1961)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55PM: Pillars of the Sky </p>
+<p>In 1868 Oregon, after the army violates a treaty by building a road across the reservation, several Native American chiefs decide to unite their forces against the trespassers. (1956)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Pillars of the Sky </p>
+<p>In 1868 Oregon, after the army violates a treaty by building a road across the reservation, several Native American chiefs decide to unite their forces against the trespassers. (1956)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Traffic Cops </p>
+<p>The cops deal with a major drugs bust, a man linked to an alleged assault on a woman, and a gang of suspected poachers with an un-taxed van.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Motorway </p>
+<p>Documentary following the M1&#39;s emergency patrol teams. Patrollers Alex and Steve are called to an emergency when a horsebox catches fire, risking a shutdown of the entire M1.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Police Interceptors </p>
+<p>Mac stops a driver for having no insurance and unearths a huge drugs haul, and the chopper tracks down two notorious burglars.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Police Interceptors </p>
+<p>Phil pulls over a Lamborghini that is not all that it seems to be. Mac comes face to face with a gang, and Ange encounters a four-legged foe.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Motorway Cops: Catching Britain&#39;s Speeders </p>
+<p>Cases include a driver without a licence whose car reeks of cannabis, a man who can&#39;t spell the name he gives to officers, and boy racers causing car park chaos.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Traffic Cops: Elite Squad One </p>
+<p>Biker cop Joe leads the hunt for a vehicle believed to be using cloned plates, while Paddy responds to an incident after he catches a strong smell of cannabis coming from a car.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Police Raid: Minute by Minute </p>
+<p>Following the work of some of the UK&#39;s best police raid teams. Police track down the organised crime gang suspected of supplying drugs across south Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Timber Titans </p>
+<p>As the Integrated Operations crew races to prep logs for a new heavy lift helicopter, a substitute pilot is tested by the block&#39;s postage-stamp sized helipads.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Extreme Tow Truckers </p>
+<p>North Coast Towing uprights a chicken-filled B Double that is blocking the Pacific Highway, while Clayton&#39;s Towing races to remove a catamaran from a beach.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: World&#39;s Deadliest Weather: Caught on Camera </p>
+<p>Hurricane Helene triggers catastrophic floods in North Carolina, prompting dramatic rescues. A rare storm ravages downtown Houston, causing widespread destruction.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Trucking Hell </p>
+<p>In the North East a truck has taken a tumble into a ditch in the dead of night. In Leicestershire Snods has got his hands full craning a car out of a field.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Trucking Hell </p>
+<p>Mouse is tasked with recovering a delivery truck that&#39;s been blown onto its side and Dan is attempting to remove the remains of a burnt-out tar truck.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: New: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">9:00AM: Mud Mountain Haulers </p>
+<p>Trouble on the traction line leaves Craig frustrated by endless breakdowns; a driver fights a back injury to keep the trucks moving and a log hauler&#39;s crash sparks an all-night rescue.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Police Interceptors </p>
+<p>Tim is almost mown down by a desperate driver, and Ange gets spooked while on the lookout for a prowler.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Police Interceptors </p>
+<p>A gang of lorry thieves trigger a major manhunt, a young man is busted for heroin possession, and a fraudster is taken into custody.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Three Musketeers: The Queen&#39;s Diamonds </p>
+<p>Swashbuckling adventure with Michael York and Raquel Welch. A young swordsman comes to Paris and faces villains, romance and intrigue with three friends. (1973)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: The Three Musketeers: The Queen&#39;s Diamonds </p>
+<p>Swashbuckling adventure with Michael York and Raquel Welch. A young swordsman comes to Paris and faces villains, romance and intrigue with three friends. (1973)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Black Horse Canyon </p>
+<p>Frontier drama starring Joel McCrea and Mari Blanchard. Two cowhands try to capture a stallion responsible for luring all the mares from a small town into the wild. (1954)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Black Horse Canyon </p>
+<p>Frontier drama starring Joel McCrea and Mari Blanchard. Two cowhands try to capture a stallion responsible for luring all the mares from a small town into the wild. (1954)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Traffic Cops </p>
+<p>Over a Bank Holiday, near Scarborough, a high-speed pursuit ensues after a driver fails to stop. In the Dales, an operation is underway to crack down on motorists flouting the law.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Motorway </p>
+<p>A breakdown on a Smart Motorway leaves two women dangerously stranded in the path of high speed traffic.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Police Interceptors </p>
+<p>A petrol thief runs out of gas, the helicopter follows a car thief to the fair and a drunk driver does not have to travel far to be patched up.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Police Interceptors </p>
+<p>There is a hair-raising pursuit through the market town of Ripley which sees a driver mounting pavements.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Motorway Cops: Catching Britain&#39;s Speeders </p>
+<p>On the night shift, PCs see a driver with his foot down in a top-of-the-range vehicle. And after spotting some cops, a man ditches his wheels to make off on foot.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Police Interceptors </p>
+<p>The interceptors come knocking for a suspected drugs dealer who&#39;s been on the run for two years.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Police: Night Shift 999 </p>
+<p>A helicopter is sent to the scene after a car stolen in Gloucester is crashed by a pair of fleeing youths. A night worker in a petrol station is attacked by a customer.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Timber Titans </p>
+<p>Duz Cho Logging faces a sinkhole crisis, Integrated Operations seeks salvage wood for helicopter operations, while Peters Contract Logging struggles with loader issues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Extreme Tow Truckers </p>
+<p>Clayton&#39;s Towing clean up after a truck plunged down an embankment. Wagga Towing clears a rolled B-Double, and North Coast Towing rescue a farmer&#39;s gear from his flood-ravaged property. (Episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: World&#39;s Deadliest Weather: Caught on Camera </p>
+<p>Hurricane Milton unleashes devastating tornadoes across Florida and a sailor battles for his life after being struck by lightning off Panama&#39;s coast.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Trucking Hell </p>
+<p>Wild weather wreaks havoc as Gary and Kevin lift a trailer in the Pennines and Bohdan battles broken brakes on a lorry in a live lane.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Trucking Hell </p>
+<p>Ian faces danger working metres from a live lane to rescue a truck in trouble. Merrie must extract an arctic sinking in the sand without getting beached herself.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: New: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">9:00AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Mud Mountain Haulers </p>
+<p>An early spring thaw turns roadwork into a muddy mess for Brent and Taylor. Craig clashes with his son-in-law and the boss receives a call that could jeopardise his entire operation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Police Interceptors </p>
+<p>A drink driver suffers a spectacular crash, a van loses control during a chase and the helicopter comes in handy during a manhunt.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Police Interceptors </p>
+<p>A horsebox carries an illegal load, one of the team&#39;s top cars becomes a victim of a drink-driver and a road user gets a lesson.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: The Four Musketeers </p>
+<p>Star-studded adaptation of the classic Alexandre Dumas novel, with Michael York and Oliver Reed among the swashbuckling heroes saving the day in 17th century France. (1974)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: The Four Musketeers </p>
+<p>Star-studded adaptation of the classic Alexandre Dumas novel, with Michael York and Oliver Reed among the swashbuckling heroes saving the day in 17th century France. (1974)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15PM: Red Sundown </p>
+<p>Frontier action drama starring Rory Calhoun and Martha Hyer. An ex-gunslinger becomes a sheriff&#39;s deputy in order to stop a hired killer from terrorising a small town. (1956)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Red Sundown </p>
+<p>Frontier action drama starring Rory Calhoun and Martha Hyer. An ex-gunslinger becomes a sheriff&#39;s deputy in order to stop a hired killer from terrorising a small town. (1956)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Traffic Cops </p>
+<p>With North Yorkshire&#39;s roads a big draw for bikers, policing them is a top priority. A 70-year-old biker crashes down an embankment but is spared serious injury thanks to a gadget.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Motorway </p>
+<p>Motorway patrollers race to a car fire on the M60, fearing that someone may be trapped inside, and an HGV runs over a rogue wheelbarrow.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Police Interceptors </p>
+<p>Jason is short of festive cheer when a yuletide party becomes a full-blown riot. Adam and Nick uncover a drunk mother driving her daughter to the shops.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Police Interceptors </p>
+<p>Scott and Adam discover a huge stash in the boot of a car, and a runaway dealer just misses mowing down Gary.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Motorway Cops: Catching Britain&#39;s Speeders </p>
+<p>Cops race to catch an erratic driver on the M6 before there&#39;s a serious collision. And there&#39;s an operation to track an elderly man reported missing by family.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Police Interceptors </p>
+<p>When a dog handler is taken out of the chase, multiple cops and the police chopper take up the hunt for a driver who flees on foot.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Major Crimes Unit </p>
+<p>Following a targeted shooting in West Bromwich, the unit must act fast to track the perpetrators&#39; vehicle, facing a race against time to bring charges against the suspects.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Timber Titans </p>
+<p>The clock ticks for Peters Contract Logging as they continue to deal with a troublesome loader and a raging nearby wildfire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:30PM the day before: Timber Titans </p>
+<p>The clock ticks for Peters Contract Logging as they continue to deal with a troublesome loader and a raging nearby wildfire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Extreme Tow Truckers </p>
+<p>Parks Towing battles a paint-filled B Double that&#39;s blocking a highway, Clayton&#39;s Towing salvages a sinking houseboat, and North Coast towing tries to tow a tractor up a steep ravine. (Episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: World&#39;s Deadliest Weather: Caught on Camera </p>
+<p>Florida faces the fury of Hurricane Ian as it brings destructive downpours and a wild storm surge, while a wildfire rages across Portugal, forcing families to flee.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Trucking Hell </p>
+<p>A rolled over tipper truck on a busy road has the Crouch crew scrambling. A vandalised motorhome with broken steering needs saving from a driveway.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: Cops </p>
+<p>A soft-spoken cyclist finds a way to shock deputies. A family man remorsefully agrees with police that his COVID-19 fears led him to make a mistake.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: New: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">9:00AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Trucking Hell </p>
+<p>Highlights from the series that follows experts who transport huge and unusual loads across the nation. (Episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Police Interceptors </p>
+<p>Scott and Dave track a pair of mobile phone thieves with the help of GPS technology. Nick pushes his motor to the limit as he pursues a criminal gang.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Police Interceptors </p>
+<p>Observational documentary series. The high-speed pursuit specialists of Cumbria tackle a runaway knifeman, an overturned trailer full of cows and a ruptured gas main.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Rio Lobo </p>
+<p>Western adventure starring John Wayne and Jorge Rivero. A Union army colonel sets out to settle scores and find the traitors responsible for his friend&#39;s death. (1970)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Rio Lobo </p>
+<p>Western adventure starring John Wayne and Jorge Rivero. A Union army colonel sets out to settle scores and find the traitors responsible for his friend&#39;s death. (1970)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Dallas </p>
+<p>Western starring Gary Cooper. After the Civil War, ex-Confederate Blayde Hollister fakes his death and assumes a U.S. marshal&#39;s identity in Dallas to avenge his family. (1950)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Dallas </p>
+<p>Western starring Gary Cooper. After the Civil War, ex-Confederate Blayde Hollister fakes his death and assumes a U.S. marshal&#39;s identity in Dallas to avenge his family. (1950)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Traffic Cops </p>
+<p>Officers give high-speed pursuit to a van with cloned plates which smashes through traffic near Leeds, and on the A1 a driver claims a mechanical fault caused him to crash.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Motorway </p>
+<p>An M66 head-on collision during rush hour brings traffic to a standstill. Patrollers must get thousands of motorists off the road, but some drivers take matters into their own hands.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Police Interceptors </p>
+<p>Duncan receives a shock when a cyclist who has been crushed and trapped under a car turns out to be someone he knows.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Police Interceptors </p>
+<p>Cumbria&#39;s interceptor teams are called out to deal with a suspected gunman, a pedestrian under a car and to destroy a cannabis farm.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Motorway Cops: Catching Britain&#39;s Speeders </p>
+<p>A shocking hit and run leaves an elderly driver with serious head injuries, and a rude driver&#39;s outburst brings him under scrutiny which he could live to regret.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Wind River </p>
+<p>Crime thriller. A wildlife officer helps an FBI agent investigate a murder on a Native American reservation. Starring Jeremy Renner and Elizabeth Olsen. (2017)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10PM: Wind River </p>
+<p>Crime thriller. A wildlife officer helps an FBI agent investigate a murder on a Native American reservation. Starring Jeremy Renner and Elizabeth Olsen. (2017)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10PM: Timber Titans </p>
+<p>With the entire country experiencing the worst wildfire season in history, the Duz Cho Logging crew races to place a critical bridge on the block.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

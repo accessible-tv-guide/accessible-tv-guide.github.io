@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virgin Media Four listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Virgin Media Four listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="VirginMediaFour.ie" data-remove="Remove Virgin Media Four from favourites">Add Virgin Media Four to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="virgin-media-four.docx">Word version</a></li>
+<li><a href="virgin-media-four.txt">Plain text version</a></li>
+<li><a href="virgin-media-four-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Grace </p>
+<p>Grace is caught in a frantic race to save lives at a football stadium.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Sport Stories: Ian McKinley </p>
+<p>One of Leinster&#39;s brightest young prospects, Ian McKinley&#39;s life was rocked when he lost sight in his eye with a horrific rugby injury.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Alex Polizzi: Chef For Hire </p>
+<p>A culinary format that turns up the heat to find a brilliant new chef.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Dress to Impress </p>
+<p>Three fashionistas compete with each other in a shopping spree to win the ultimate prize of going on a blind date with a fashion savvy singleton.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Dress to Impress </p>
+<p>Three fashionistas compete with each other in a shopping spree to win the ultimate prize of going on a blind date with a fashion savvy singleton.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Luke Thomas &amp; The Swing... </p>
+<p>Ireland&#39;s &#39;King of Swing&#39; Luke Thomas and The Swing Cats light up Cork&#39;s Everyman Theatre with classics, big band hits and fresh takes on Wonderwall and Thin Lizzy.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Pressure Pad </p>
+<p>General knowledge quiz, hosted by John Barrowman, in which two teams of five players are pitted against each other for a chance to win £2,000.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Riddiculous </p>
+<p>?The fast-paced quiz format that&#39;s rapid, ruthless and totally Riddiculous!</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Secret Life Of Our Pets </p>
+<p>In this series we reveal the extraordinary secret superpowers of our pets, honed in the wild and brilliantly adapted for life in the pampered heart of the family.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Sport Stories </p>
+<p>Carruth talks about his life inside and outside of the boxing ring. Including that faithful night in 1992, becoming the first Irishman to win an Olympic Gold medal in boxing.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Posh Pawn </p>
+<p>An insight into the world of high-end pawnbroking, going behind the scenes at a Surrey-based firm dealing in luxurious and exclusive objects</p>
+</li>
+<li>
+<p class="programme">5:05PM: M&amp;S: Dress The Nation </p>
+<p>10 of Britain&#39;s best amateur clothes designers compete to win a dream job as a fashion designer at high street giant M&amp;S.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Michael Palin in Venezuela </p>
+<p>Michael braves Zulia&#39;s dangers, chases lightning, samples chocolate in Chuao, and joins Carnival, discovering Venezuela&#39;s spirit.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Hotel Benidorm: Sun, Sea &amp; Sangria </p>
+<p>Hotel Benidorm will take the viewers not only to one of the meds favourite towns, Benidorm, but also behind the scenes in one of the resort&#39;s most popular hotels.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Alex Polizzi&#39;s Secret Spain </p>
+<p>The series shows a whole new side to one of Europe&#39;s most beautiful countries and reveals a host of its untold secrets along the way.</p>
+</li>
+<li>
+<p class="programme">9:00PM: My Boyfriend Made Me Do It </p>
+<p>Smuggling Class-A drugs across borders, sneaking contraband into prisons, cheating relatives out thousands; meet the women who were tricked into committing unbelievable crimes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Shark: Celebrity Infested Waters </p>
+<p>Natural history meets adrenaline-fuelled entertainment as ocean-phobic celebrities come face-to-face with nature&#39;s most terrifying underwater predators.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Love Island </p>
+<p>The global reality sensation that offers gorgeous singletons a sizzling summer of romance is back for its thirteenth series with fabulous host, Maya Jama.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Love Island </p>
+<p>The global reality sensation that offers gorgeous singletons a sizzling summer of romance is back for its thirteenth series with fabulous host, Maya Jama.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Love Island </p>
+<p>The global reality sensation that offers gorgeous singletons a sizzling summer of romance is back for its thirteenth series with fabulous host, Maya Jama.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25AM: Grace </p>
+<p>Grace investigates a businessman&#39;s death at a hotel but not all is quite as it seems.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:02AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Sport Stories: Joe Brolly </p>
+<p>An activist, a barrister, a renowned pundit, Joe Brolly opens up in a rare and emotional interview about his life, his trauma, and his football controversies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: Alex Polizzi: Chef For Hire </p>
+<p>A culinary format that turns up the heat to find a brilliant new chef.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Dress to Impress </p>
+<p>Three fashionistas compete with each other in a shopping spree to win the ultimate prize of going on a blind date with a fashion savvy singleton.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Dress to Impress </p>
+<p>Three fashionistas compete with each other in a shopping spree to win the ultimate prize of going on a blind date with a fashion savvy singleton.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Chase Australia </p>
+<p>The Australian version of the hit game show.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Pressure Pad </p>
+<p>General knowledge quiz, hosted by John Barrowman, in which two teams of five players are pitted against each other for a chance to win £2,000.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Riddiculous </p>
+<p>?The fast-paced quiz format that&#39;s rapid, ruthless and totally Riddiculous!</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Secret Life Of Our Pets </p>
+<p>In this series we reveal the extraordinary secret superpowers of our pets, honed in the wild and brilliantly adapted for life in the pampered heart of the family.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Sport Stories </p>
+<p>The former Republic of Ireland midfielder talks about his life in professional football and his battles with addiction.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Storage Hoarders </p>
+<p>It&#39;s time to say goodbye to the things with no value and turn forgotten collectibles into hard cash.</p>
+</li>
+<li>
+<p class="programme">5:00PM: M&amp;S: Dress The Nation </p>
+<p>10 of Britain&#39;s best amateur clothes designers compete to win a dream job as a fashion designer at high street giant M&amp;S.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Puppy Secrets - The First </p>
+<p>Everyone loves puppies. They are cute, cuddly, and clumsy - a joy to watch, and even more of a joy to have in the home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10PM: Hotel Benidorm: Sun, Sea &amp; Sangria </p>
+<p>Hotel Benidorm will take the viewers not only to one of the meds favourite towns, Benidorm, but also behind the scenes in one of the resort&#39;s most popular hotels.</p>
+</li>
+<li>
+<p class="programme">8:05PM: Alex Polizzi&#39;s Secret Spain </p>
+<p>The series shows a whole new side to one of Europe&#39;s most beautiful countries and reveals a host of its untold secrets along the way.</p>
+</li>
+<li>
+<p class="programme">9:05PM: My Boyfriend Made Me Do It </p>
+<p>Smuggling Class-A drugs across borders, sneaking contraband into prisons, cheating relatives out thousands; meet the women who were tricked into committing unbelievable crimes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: Shark: Celebrity Infested Waters </p>
+<p>Natural history meets adrenaline-fuelled entertainment as ocean-phobic celebrities come face-to-face with nature&#39;s most terrifying underwater predators.</p>
+</li>
+<li>
+<p class="programme">11:10PM: Love Island </p>
+<p>The global reality sensation that offers gorgeous singletons a sizzling summer of romance is back for its thirteenth series with fabulous host, Maya Jama.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:10PM the day before: Love Island </p>
+<p>The global reality sensation that offers gorgeous singletons a sizzling summer of romance is back for its thirteenth series with fabulous host, Maya Jama.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20AM: Love Island </p>
+<p>The global reality sensation that offers gorgeous singletons a sizzling summer of romance is back for its thirteenth series with fabulous host, Maya Jama.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25AM: Grace </p>
+<p>Psychiatrist Hannah Belling is murdered in her own apartment. Burglars are suspected, but Grace soon discovers more suspects with motives.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Don&#39;t Look Back In Anger </p>
+<p>In a series of 20 half hours, we chronicle the news and highlights of the last 20 years in this archive and music-based series.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Sport Stories: Joe Brolly </p>
+<p>An activist, a barrister, a renowned pundit, Joe Brolly opens up in a rare and emotional interview about his life, his trauma, and his football controversies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sport Stories: Joe Brolly </p>
+<p>From blowing kisses to being knocked out cold, Derry legend Joe Brolly journeys through a colourful career in this wildly entertaining chat.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Secret Life Of Our Pets </p>
+<p>In this series we reveal the extraordinary secret superpowers of our pets, honed in the wild and brilliantly adapted for life in the pampered heart of the family.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Hotel Benidorm: Sun, Sea &amp; Sangria </p>
+<p>Hotel Benidorm will take the viewers not only to one of the meds favourite towns, Benidorm, but also behind the scenes in one of the resort&#39;s most popular hotels.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Restaurant </p>
+<p>Tonight&#39;s head chef on The Restaurant is Leinster and Ireland Rugby legend Devin Toner who pays homage to his late father with a menu of nostalgia and finesse.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Riddiculous </p>
+<p>?The fast-paced quiz format that&#39;s rapid, ruthless and totally Riddiculous!</p>
+</li>
+<li>
+<p class="programme">2:00PM: Sport Stories: Paul McGrath </p>
+<p>One of Ireland&#39;s greatest ever footballers opens up in a powerful in-depth interview about his life and a career from St. Pat&#39;s to Man United, racism and Jack Charlton.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: My Unique B&amp;B </p>
+<p>All around the country lie unique spaces, in beautiful places: campervans; sheds, attics; caravans even horseboxes! They are unloved and unused... until now!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Storage Hoarders </p>
+<p>It&#39;s time to say goodbye to the things with no value and turn forgotten collectibles into hard cash.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Call The Cleaners </p>
+<p>From hoarders to squalid homes to toxic toilets, join the trained specialist cleaners as they pull on the rubber gloves and tackle domestic dirt like you&#39;ve never seen before.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Call The Cleaners </p>
+<p>From hoarders to squalid homes to toxic toilets, join the trained specialist cleaners as they pull on the rubber gloves and tackle domestic dirt like you&#39;ve never seen before.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Gary Barlow&#39;s Wine </p>
+<p>Driven by his obsession for fantastic wines, Gary Barlow is taking us on tour with him to explore South Africa, sharing his appetite for amazing culture and great food.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05PM: Judge Judy </p>
+<p>Presided over by outspoken Judge Judith Sheindlin; with her no-nonsense, decisive approach to justice; she has established herself as a pop-culture icon for generations of viewers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Judge Judy </p>
+<p>Presided over by outspoken Judge Judith Sheindlin; with her no-nonsense, decisive approach to justice; she has established herself as a pop-culture icon for generations of viewers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Peter Andre&#39;s 60 Minute Makeover </p>
+<p>Peter and his army of helpers will be surprising deserving people across the country with a stunning home makeover - performed in a day and brought to you in 60 minutes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Finish Line </p>
+<p>Five players battle it out on an iconic racetrack set, in a series of quick-fire quiz-based races, where all that matters is that they cross the finish line.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Grace </p>
+<p>Grace faces a high pressure trial to bring down a ruthless drug lord.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Grace </p>
+<p>Grace faces a high pressure trial to bring down a ruthless drug lord.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Madeleine McCann: Searching for the Prime Suspect </p>
+<p>Dr Graham Hill profiles the prime suspect in the disappearance of Madeleine McCann.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Don&#39;t Look Back In Anger </p>
+<p>In a series of 20 half hours, we chronicle the news and highlights of the last 20 years in this archive and music-based series.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Don&#39;t Look Back In Anger </p>
+<p>In a series of 20 half hours, we chronicle the news and highlights of the last 20 years in this archive and music-based series.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Lorraine </p>
+<p>Chat show presented by Lorraine Kelly, with celebrity interviews, cooking tips, fashion features and musical guests.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Loose Women </p>
+<p>Loose Women as they chat about news, issues and life in general.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Secret Life Of Our Pets </p>
+<p>In this series we reveal the extraordinary secret superpowers of our pets, honed in the wild and brilliantly adapted for life in the pampered heart of the family.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Hotel Benidorm: Sun, Sea &amp; Sangria </p>
+<p>Hotel Benidorm will take the viewers not only to one of the meds favourite towns, Benidorm, but also behind the scenes in one of the resort&#39;s most popular hotels.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Restaurant </p>
+<p>Tonight&#39;s head chef on The Restaurant is the youngest ever. 21 year old star of Young Offenders and the Graham Norton drama holding, Demi Isaac Oviawe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Riddiculous </p>
+<p>?The fast-paced quiz format that&#39;s rapid, ruthless and totally Riddiculous!</p>
+</li>
+<li>
+<p class="programme">2:00PM: Sport Stories: Paul McGrath </p>
+<p>Paul McGrath played at three major tournaments throughout Ireland&#39;s golden era. He relives a club and international career and his battles on and off the field.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: My Unique B&amp;B </p>
+<p>All around the country lie unique spaces, in beautiful places: campervans; sheds, attics; caravans even horseboxes! They are unloved and unused... until now!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Storage Hoarders </p>
+<p>It&#39;s time to say goodbye to the things with no value and turn forgotten collectibles into hard cash.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Call The Cleaners </p>
+<p>From hoarders to squalid homes to toxic toilets, join the trained specialist cleaners as they pull on the rubber gloves and tackle domestic dirt like you&#39;ve never seen before.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Call The Cleaners </p>
+<p>From hoarders to squalid homes to toxic toilets, join the trained specialist cleaners as they pull on the rubber gloves and tackle domestic dirt like you&#39;ve never seen before.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Gary Barlow&#39;s Wine </p>
+<p>Driven by his obsession for fantastic wines, Gary Barlow is taking us on tour with him to explore South Africa, sharing his appetite for amazing culture and great food.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05PM: Judge Judy </p>
+<p>Presided over by outspoken Judge Judith Sheindlin; with her no-nonsense, decisive approach to justice; she has established herself as a pop-culture icon for generations of viewers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Judge Judy </p>
+<p>Presided over by outspoken Judge Judith Sheindlin; with her no-nonsense, decisive approach to justice; she has established herself as a pop-culture icon for generations of viewers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Peter Andre&#39;s 60 Minute Makeover </p>
+<p>Peter and his army of helpers will be surprising deserving people across the country with a stunning home makeover - performed in a day and brought to you in 60 minutes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Finish Line </p>
+<p>Five players battle it out on an iconic racetrack set, in a series of quick-fire quiz-based races, where all that matters is that they cross the finish line.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Snowpiercer </p>
+<p>Set seven years after the world has become a frozen wasteland, this star-studded futuristic thriller explores class warfare, social injustice and the politics of survival.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Snowpiercer </p>
+<p>Set seven years after the world has become a frozen wasteland, this star-studded futuristic thriller explores class warfare, social injustice and the politics of survival.</p>
+</li>
+<li>
+<p class="programme">12:05AM: This Morning </p>
+<p>A mix of celebrity interviews, entertainment news, current affairs discussions, a look at sports competitions, health columns, cooking tips and tricks, and more.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:22AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Monday With Gavan Reilly </p>
+<p>Gavan Reilly and guests break down the week&#39;s political diary, key Cabinet issues, major stories shaping the national agenda, and the impact of upcoming decisions.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Lorraine </p>
+<p>Chat show presented by Lorraine Kelly, with celebrity interviews, cooking tips, fashion features and musical guests.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Loose Women </p>
+<p>Loose Women as they chat about news, issues and life in general.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Secret Life Of Our Pets </p>
+<p>In this series we reveal the extraordinary secret superpowers of our pets, honed in the wild and brilliantly adapted for life in the pampered heart of the family.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Hotel Benidorm: Sun, Sea &amp; Sangria </p>
+<p>Hotel Benidorm will take the viewers not only to one of the meds favourite towns, Benidorm, but also behind the scenes in one of the resort&#39;s most popular hotels.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Restaurant </p>
+<p>Tonight&#39;s head chef on The Restaurant is Dublin GAA legend Philly McMahon. The winner of 8 all Ireland football medals shares his loves and his life through his menu.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Riddiculous </p>
+<p>?The fast-paced quiz format that&#39;s rapid, ruthless and totally Riddiculous!</p>
+</li>
+<li>
+<p class="programme">2:05PM: The Six O&#39;Clock Show </p>
+<p>Ireland&#39;s daily destination for celebrity chat, fun entertainment and feel-good television, bringing you closer to the stars and stories everyone is talking about.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: My Unique B&amp;B </p>
+<p>All around the country lie unique spaces, in beautiful places: campervans; sheds, attics; caravans even horseboxes! They are unloved and unused... until now!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Storage Hoarders </p>
+<p>It&#39;s time to say goodbye to the things with no value and turn forgotten collectibles into hard cash.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Heathrow: Britain&#39;s Busiest Airport </p>
+<p>This documentary series follows the daily activity at Britain&#39;s largest international airport, London Heathrow.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Heathrow: Britain&#39;s Busiest Airport </p>
+<p>This documentary series follows the daily activity at Britain&#39;s largest international airport, London Heathrow.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Gary Barlow&#39;s Wine </p>
+<p>Driven by his obsession for fantastic wines, Gary Barlow is taking us on tour with him to explore South Africa, sharing his appetite for amazing culture and great food.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Judge Judy </p>
+<p>Presided over by outspoken Judge Judith Sheindlin; with her no-nonsense, decisive approach to justice; she has established herself as a pop-culture icon for generations of viewers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Judge Judy </p>
+<p>Presided over by outspoken Judge Judith Sheindlin; with her no-nonsense, decisive approach to justice; she has established herself as a pop-culture icon for generations of viewers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Peter Andre&#39;s 60 Minute Makeover </p>
+<p>Peter and his army of helpers will be surprising deserving people across the country with a stunning home makeover - performed in a day and brought to you in 60 minutes.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Finish Line </p>
+<p>Five players battle it out on an iconic racetrack set, in a series of quick-fire quiz-based races, where all that matters is that they cross the finish line.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Snowpiercer </p>
+<p>Set seven years after the world has become a frozen wasteland, this star-studded futuristic thriller explores class warfare, social injustice and the politics of survival.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: This Morning </p>
+<p>A mix of celebrity interviews, entertainment news, current affairs discussions, a look at sports competitions, health columns, cooking tips and tricks, and more.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:19AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: The Tonight Show </p>
+<p>Comment and analysis on the big stories of the day in Ireland and abroad with a panel of guests covering the key issues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Lorraine </p>
+<p>Chat show presented by Lorraine Kelly, with celebrity interviews, cooking tips, fashion features and musical guests.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Loose Women </p>
+<p>Loose Women as they chat about news, issues and life in general.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Secret Life Of Our Pets </p>
+<p>In this series we reveal the extraordinary secret superpowers of our pets, honed in the wild and brilliantly adapted for life in the pampered heart of the family.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Hotel Benidorm: Sun, Sea &amp; Sangria </p>
+<p>Hotel Benidorm will take the viewers not only to one of the meds favourite towns, Benidorm, but also behind the scenes in one of the resort&#39;s most popular hotels.</p>
+</li>
+<li>
+<p class="programme">12:05PM: The Restaurant </p>
+<p>Tonight&#39;s head chef on The Restaurant is broadcaster, podcaster and social media star Doireann Garrihy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Riddiculous </p>
+<p>?The fast-paced quiz format that&#39;s rapid, ruthless and totally Riddiculous!</p>
+</li>
+<li>
+<p class="programme">2:05PM: The Six O&#39;Clock Show </p>
+<p>Ireland&#39;s daily destination for celebrity chat, fun entertainment and feel-good television, bringing you closer to the stars and stories everyone is talking about.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: My Unique B&amp;B </p>
+<p>All around the country lie unique spaces, in beautiful places: campervans; sheds, attics; caravans even horseboxes! They are unloved and unused... until now!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Storage Hoarders </p>
+<p>It&#39;s time to say goodbye to the things with no value and turn forgotten collectibles into hard cash.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Heathrow: Britain&#39;s Busiest Airport </p>
+<p>This documentary series follows the daily activity at Britain&#39;s largest international airport, London Heathrow.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Heathrow: Britain&#39;s Busiest Airport </p>
+<p>This documentary series follows the daily activity at Britain&#39;s largest international airport, London Heathrow.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Gary Barlow&#39;s Wine </p>
+<p>Driven by his obsession for fantastic wines, Gary Barlow is taking us on tour with him to explore South Africa, sharing his appetite for amazing culture and great food.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Judge Judy </p>
+<p>Presided over by outspoken Judge Judith Sheindlin; with her no-nonsense, decisive approach to justice; she has established herself as a pop-culture icon for generations of viewers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Judge Judy </p>
+<p>Presided over by outspoken Judge Judith Sheindlin; with her no-nonsense, decisive approach to justice; she has established herself as a pop-culture icon for generations of viewers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Peter Andre&#39;s 60 Minute Makeover </p>
+<p>Peter and his army of helpers will be surprising deserving people across the country with a stunning home makeover - performed in a day and brought to you in 60 minutes.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Finish Line </p>
+<p>Five players battle it out on an iconic racetrack set, in a series of quick-fire quiz-based races, where all that matters is that they cross the finish line.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Snowpiercer </p>
+<p>Set seven years after the world has become a frozen wasteland, this star-studded futuristic thriller explores class warfare, social injustice and the politics of survival.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: This Morning </p>
+<p>A mix of celebrity interviews, entertainment news, current affairs discussions, a look at sports competitions, health columns, cooking tips and tricks, and more.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: The Tonight Show </p>
+<p>Comment and analysis on the big stories of the day in Ireland and abroad with a panel of guests covering the key issues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Lorraine </p>
+<p>Chat show presented by Lorraine Kelly, with celebrity interviews, cooking tips, fashion features and musical guests.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Loose Women </p>
+<p>Loose Women as they chat about news, issues and life in general.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Hotel Benidorm: Sun, Sea &amp; Sangria </p>
+<p>Hotel Benidorm will take the viewers not only to one of the meds favourite towns, Benidorm, but also behind the scenes in one of the resort&#39;s most popular hotels.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Hotel Benidorm: Sun, Sea &amp; Sangria </p>
+<p>Hotel Benidorm will take the viewers not only to one of the meds favourite towns, Benidorm, but also behind the scenes in one of the resort&#39;s most popular hotels.</p>
+</li>
+<li>
+<p class="programme">12:05PM: The Restaurant </p>
+<p>Tonight&#39;s head chef on The Restaurant is Olympic Silver Medallist and World Champion rower Gary O&#39;Donovan.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Riddiculous </p>
+<p>?The fast-paced quiz format that&#39;s rapid, ruthless and totally Riddiculous!</p>
+</li>
+<li>
+<p class="programme">2:05PM: The Six O&#39;Clock Show </p>
+<p>Ireland&#39;s daily destination for celebrity chat, fun entertainment and feel-good television, bringing you closer to the stars and stories everyone is talking about.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: My Unique B&amp;B </p>
+<p>All around the country lie unique spaces, in beautiful places: campervans; sheds, attics; caravans even horseboxes! They are unloved and unused... until now!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Storage Hoarders </p>
+<p>It&#39;s time to say goodbye to the things with no value and turn forgotten collectibles into hard cash.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Red Rock </p>
+<p>Red Rock is a busy Dublin Garda station just outside of the city. Two prominent families in the neighbourhood are the Hennessys and the Kielys, who have an ongoing feud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Heathrow: Britain&#39;s Busiest Airport </p>
+<p>This documentary series follows the daily activity at Britain&#39;s largest international airport, London Heathrow.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Heathrow: Britain&#39;s Busiest Airport </p>
+<p>This documentary series follows the daily activity at Britain&#39;s largest international airport, London Heathrow.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Gary Barlow&#39;s Wine </p>
+<p>Driven by his obsession for fantastic wines, Gary Barlow is taking us on tour with him to explore South Africa, sharing his appetite for amazing culture and great food.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Judge Judy </p>
+<p>Presided over by outspoken Judge Judith Sheindlin; with her no-nonsense, decisive approach to justice; she has established herself as a pop-culture icon for generations of viewers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Judge Judy </p>
+<p>Presided over by outspoken Judge Judith Sheindlin; with her no-nonsense, decisive approach to justice; she has established herself as a pop-culture icon for generations of viewers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Peter Andre&#39;s 60 Minute Makeover </p>
+<p>Peter and his army of helpers will be surprising deserving people across the country with a stunning home makeover - performed in a day and brought to you in 60 minutes.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Finish Line </p>
+<p>Five players battle it out on an iconic racetrack set, in a series of quick-fire quiz-based races, where all that matters is that they cross the finish line.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Snowpiercer </p>
+<p>Set seven years after the world has become a frozen wasteland, this star-studded futuristic thriller explores class warfare, social injustice and the politics of survival.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

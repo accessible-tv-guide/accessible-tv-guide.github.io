@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nickelodeon audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Nickelodeon audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="Nickelodeon.uk" data-remove="Remove Nickelodeon from favourites">Add Nickelodeon to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="nickelodeon-audio-described.docx">Word version</a></li>
+<li><a href="nickelodeon-audio-described.txt">Plain text version</a></li>
+<li><a href="nickelodeon.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">8:00AM: SpongeBob SquarePants </p>
+<p>SpongeBob meets a magical fish in &#39;Sammy Suckerfish&#39;, and then in &#39;Big League Bob&#39;, SpongeBob cooks in the big leagues. (Series 15, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31AM: SpongeBob SquarePants </p>
+<p>Lady Upturn becomes Squidward&#39;s patron in &#39;UpWard&#39;, then in &#39;Unidentified Flailing Octopus&#39;, Squidward has an alien encounter. (Series 15, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Thundermans: Undercover </p>
+<p>Thundercover: Max and Phoebe bring Chloe on an undercover mission so she can experience life as a normal kid. When a new supervillain threat emerges, the trio must stay in town for longer. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31AM: The Thundermans: Undercover </p>
+<p>Faulty Powers: After a training accident causes a glitch in Chloe&#39;s powers, Max and Phoebe look for a cure. Max thinks he&#39;s solved things, but creates brand new powers Chloe can&#39;t control. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31AM: The Boss Baby: Back in Business </p>
+<p>The Coo Chi Coup: At a company retreat, Boss Baby must choose between winning and supporting his team, while Tim gets caught up in retreat rituals and accidentally regresses into baby mode. (Series 2, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Boss Baby: Back in Business </p>
+<p>Lights, Camera, Org Chart: Boss Baby&#39;s leadership is challenged when a photographer selects other babies for a cover spread, while Tim continues to struggle with his solar system project. (Series 2, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: SpongeBob SquarePants </p>
+<p>The Science Scouts raise money for a trip to Mars in &#39;Biscuit Ballyhoo&#39;, then in &#39;Student Driver Survivor&#39;, a new driving school opens in town. (Series 15, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:31PM: The Thundermans: Undercover </p>
+<p>Bummer School: Chloe, Jinx, and Booch are designing a new school mascot, but Max and Phoebe&#39;s fighting ruins the project. They realize their twin-fighting impacts Chloe in new ways now. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Thundermans: Undercover </p>
+<p>The Parent Zap: After Phoebe and Max let Chloe&#39;s friends watch a horror movie and eat sweets, Jinx and Booch&#39;s parents want to meet Chloe&#39;s. So Max and Phoebe transform into Hank and Barb. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:31PM: The Boss Baby: Back in Business </p>
+<p>Game Plan: Boss Baby tries to rename the town soccer team, but Danny&#39;s rival name sparks a divide. Boss assembles a strike team to prepare for the worst outcomes of the escalating feud. (Series 2, episode 15)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: SpongeBob SquarePants </p>
+<p>Squidward takes a new job as Manager of Weenie Hut Jr&#39;s in &#39;Wiener Takes All&#39;, then in &#39;Stuck in an Elevator&#39;, Squidward gets trapped on his way to return a nearly overdue library book. (Series 15, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31PM: SpongeBob SquarePants </p>
+<p>Squidward&#39;s amazing new life is threatened in &#39;Squidness Protection&#39;, and in &#39;Dome Alone&#39;, stuck in her dome, Sandy suspects Plankton&#39;s up to no good and recruits Patrick to investigate. (Series 15, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Thundermans: Undercover </p>
+<p>The Max of Life: Missing fame and fans, Max decides to recapture some glory by breaking Booch&#39;s sandwich-stacking record, but Chloe challenges him so that her pal can have her record back. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: The Thundermans: Undercover </p>
+<p>Thundercover: Max and Phoebe bring Chloe on an undercover mission so she can experience life as a normal kid. When a new supervillain threat emerges, the trio must stay in town for longer. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:55AM: The Marsupilamis </p>
+<p>The Twins and Marsups play a game of golf in &#39;Golfalami&#39;, then in &#39;Mar-Sleepwalker&#39;, Callie sleepwalks at a sleepover. (Series 1, episode 13)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20AM: The Smurfs </p>
+<p>The Dream Team: Handy puts together an A-team to get his jet pack back from Gargamel&#39;s hovel. (S3, ep 8b)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: The Smurfs </p>
+<p>The Tour: In order to help Scaredy to overcome his fears, Blossom, Hefty and Smurfette organize a trip into the forest for him. But as they&#39;re exploring, their car breaks down. (S3, ep 9a)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40AM: The Smurfs </p>
+<p>Storm and the Lost Talisman: Gargamel is looking for a talisman that will help him to find the Smurfies&#39; village. Storm decides that she&#39;s going to get there before him. But it&#39;s a trap! (Series 4, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: SpongeBob SquarePants </p>
+<p>SpongeBob must go to extremes when Gary refuses to go to the vet in &#39;Wary Gary&#39;, then in &#39;Pinned&#39;, SpongeBob gets stuck while working out. (Series 15, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Thundermans: Undercover </p>
+<p>Bummer School: Chloe, Jinx, and Booch are designing a new school mascot, but Max and Phoebe&#39;s fighting ruins the project. They realize their twin-fighting impacts Chloe in new ways now. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31AM: The Thundermans: Undercover </p>
+<p>The Parent Zap: After Phoebe and Max let Chloe&#39;s friends watch a horror movie and eat sweets, Jinx and Booch&#39;s parents want to meet Chloe&#39;s. So Max and Phoebe transform into Hank and Barb. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31AM: The Boss Baby: Back in Business </p>
+<p>The Big Break: After breaking his arm, Boss Baby faces the real pain of Dr. Kevin&#39;s terrible jokes and rallies the playgroup to stop the doctor, while Tim gets obsessed with protecting him. (Series 2, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Boss Baby: Back in Business </p>
+<p>Escape from Krinkle&#39;s: Boss Baby gets a chance to return, but must escape Marsha Krinkle&#39;s safe Bubbeezee playroom with help from the group, while Tim nearly misses Kabob Day at school. (Series 2, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: SpongeBob SquarePants </p>
+<p>Plankton becomes a baby food mascot in &#39;Pablum Plankton&#39;, then in &#39;MuseBob ModelPants&#39;, SpongeBob becomes Squidward&#39;s muse. (Series 15, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:31PM: The Thundermans: Undercover </p>
+<p>Save The Date: Max bets Phoebe she can&#39;t turn off being a superhero and go on a normal date. Chloe helps Phoebe do well on the date, but Max tries to sabotage it by crying wolf. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Thundermans: Undercover </p>
+<p>Cherry Bad Things: Cherry visits, and the Thundermans discover she still has her superpowers. Cherry promises to remove them after her day with Phoebe and Chloe, but there&#39;s a problem. (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Thundermans: Undercover </p>
+<p>Summer of Secrets: Chloe must attend summer school, and Max is assigned to be her teacher. While they will be busy all summer, Phoebe goes solo with a new superhero named Captain Perfect. (Series 2, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: The Thundermans: Undercover </p>
+<p>Faulty Powers: After a training accident causes a glitch in Chloe&#39;s powers, Max and Phoebe look for a cure. Max thinks he&#39;s solved things, but creates brand new powers Chloe can&#39;t control. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Boss Baby: Back in Business </p>
+<p>Bossa Nova: Boss Baby struggles with baby life in a new playgroup while Mega Fat&#39;s malfunctioning Wagby toy puts everyone at risk, and Tim tries everything to avoid doing his homework. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:25AM: The Boss Baby: Back in Business </p>
+<p>The Big Break: After breaking his arm, Boss Baby faces the real pain of Dr. Kevin&#39;s terrible jokes and rallies the playgroup to stop the doctor, while Tim gets obsessed with protecting him. (Series 2, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20AM: The Smurfs </p>
+<p>Smurfing a Masterpiece: The whole village admires Painter&#39;s new style of painting, without realizing that the artist is actually Baby Smurf. (S3, ep 9b)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: The Smurfs </p>
+<p>Monster in the Village: Lily and Farmer have to save the village from a slobbering monster! (S3, ep 10a)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: SpongeBob SquarePants </p>
+<p>Plankton becomes a baby food mascot in &#39;Pablum Plankton&#39;, then in &#39;MuseBob ModelPants&#39;, SpongeBob becomes Squidward&#39;s muse. (Series 15, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Rock, Paper, Scissors </p>
+<p>Scissors lies about Rock&#39;s birthday to get free cake in &#39;Birthday Police&#39;, then in &#39;Paper&#39;s Big Lie&#39;, Paper winds up having to defend the world from an alien invasion. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31AM: The Boss Baby: Back in Business </p>
+<p>Ga Ba Goo Ba Ga (The Babblist): A fake &#34;babblist&#34; tries to scam parents by pretending to understand baby talk, while Tim attempts to sell magazines with Boss Baby&#39;s questionable help. (Series 2, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:31PM: Rock, Paper, Scissors </p>
+<p>Trash: When Scissors neglects to take out the trash, a medieval kingdom of living garbage takes over the apartment. Paper tries to make Scissors do his one chore. (Series 1, episode 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:31PM: Rock, Paper, Scissors </p>
+<p>Paper and Pencil tell a kind of funny joke in &#39;Paper and Pencil Tell a Joke&#39;, then in &#39;Scissors&#39; Orchestra&#39;, Scissors gets a famous girlfriend. (Series 2, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31PM: The Thundermans: Undercover </p>
+<p>Thundercover: Max and Phoebe bring Chloe on an undercover mission so she can experience life as a normal kid. When a new supervillain threat emerges, the trio must stay in town for longer. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Thundermans: Undercover </p>
+<p>Faulty Powers: After a training accident causes a glitch in Chloe&#39;s powers, Max and Phoebe look for a cure. Max thinks he&#39;s solved things, but creates brand new powers Chloe can&#39;t control. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: The Thundermans: Undercover </p>
+<p>Bummer School: Chloe, Jinx, and Booch are designing a new school mascot, but Max and Phoebe&#39;s fighting ruins the project. They realize their twin-fighting impacts Chloe in new ways now. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31PM: The Boss Baby: Back in Business </p>
+<p>The Museum Job: When a bathroom crisis threatens baby love at the museum, Boss Baby leads two missions to save the day after a baby steals an artifact, and Tim tries to dodge his homework. (Series 2, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Boss Baby: Back in Business </p>
+<p>Ga Ba Goo Ba Ga (The Babblist): A fake &#34;babblist&#34; tries to scam parents by pretending to understand baby talk, while Tim attempts to sell magazines with Boss Baby&#39;s questionable help. (Series 2, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:25AM: The Boss Baby: Back in Business </p>
+<p>Escape from Krinkle&#39;s: Boss Baby gets a chance to return, but must escape Marsha Krinkle&#39;s safe Bubbeezee playroom with help from the group, while Tim nearly misses Kabob Day at school. (Series 2, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: The Marsupilamis </p>
+<p>Stan&#39;s Orchid releases a scent the Marsups love in &#39;Flower Power&#39;, then in &#39;The Recipe Thief&#39;, Marcel steals a recipe book. (Series 1, episode 16)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31AM: The Boss Baby: Back in Business </p>
+<p>The Coo Chi Coup: At a company retreat, Boss Baby must choose between winning and supporting his team, while Tim gets caught up in retreat rituals and accidentally regresses into baby mode. (Series 2, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Smurfs </p>
+<p>Gargamel meets his nephews Dwayne and Rowena in &#39;Family Time&#39;, then in &#39;Smurf vs Machine&#39;, Handy is jealous of DD. (Series 3, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31AM: The Smurfs </p>
+<p>It&#39;s Smurfies versus Gargamel in &#39;See Gargamel Run&#39;, then in &#39;Hefty Baby&#39;, Baby Smurf gets stronger. (Series 3, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31AM: The Marsupilamis </p>
+<p>A live stream almost exposes a Marsup in &#39;Jade the Influencer&#39;, then in &#39;Restaurant Review&#39;, a restaurant critic visits the Chahuta. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:31PM: Rock, Paper, Scissors </p>
+<p>Paper accidentally enrolls in third grade in &#39;Paper Attends an Elite Institution&#39;, then in &#39;The New Landlord&#39;, Catalina becomes the trio&#39;s landlord. (Series 2, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Boss Baby: Back in Business </p>
+<p>Lights, Camera, Org Chart: Boss Baby&#39;s leadership is challenged when a photographer selects other babies for a cover spread, while Tim continues to struggle with his solar system project. (Series 2, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31PM: The Thundermans: Undercover </p>
+<p>Bummer School: Chloe, Jinx, and Booch are designing a new school mascot, but Max and Phoebe&#39;s fighting ruins the project. They realize their twin-fighting impacts Chloe in new ways now. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Thundermans: Undercover </p>
+<p>The Parent Zap: After Phoebe and Max let Chloe&#39;s friends watch a horror movie and eat sweets, Jinx and Booch&#39;s parents want to meet Chloe&#39;s. So Max and Phoebe transform into Hank and Barb. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: The Thundermans: Undercover </p>
+<p>The Parent Zap: After Phoebe and Max let Chloe&#39;s friends watch a horror movie and eat sweets, Jinx and Booch&#39;s parents want to meet Chloe&#39;s. So Max and Phoebe transform into Hank and Barb. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: The Boss Baby: Back in Business </p>
+<p>The Coo Chi Coup: At a company retreat, Boss Baby must choose between winning and supporting his team, while Tim gets caught up in retreat rituals and accidentally regresses into baby mode. (Series 2, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Boss Baby: Back in Business </p>
+<p>Lights, Camera, Org Chart: Boss Baby&#39;s leadership is challenged when a photographer selects other babies for a cover spread, while Tim continues to struggle with his solar system project. (Series 2, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:25AM: The Boss Baby: Back in Business </p>
+<p>Puppy Party: A Puppy Party reunites Boss Baby with his foe Bug the Pug. (Series 2, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: The Marsupilamis </p>
+<p>The whole city is hunting critters in &#39;Critter Capture Quest&#39;, then in &#39;Mica&#39;s New Friend&#39;, Mica and Marcel become unlikely besties. (Series 1, episode 17)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Rock, Paper, Scissors </p>
+<p>Scissors helps Paper have a weekend interesting enough to impress in &#39;Weekend Story&#39;, then in &#39;Putty&#39;, Rock, Paper, and Scissors try to prove they shouldn&#39;t be replaced by their new friend.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31AM: The Boss Baby: Back in Business </p>
+<p>Lights, Camera, Org Chart: Boss Baby&#39;s leadership is challenged when a photographer selects other babies for a cover spread, while Tim continues to struggle with his solar system project. (Series 2, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Smurfs </p>
+<p>Clumsy and Dimwitty want to help cure &#39;Rowena&#39;s Plant&#39;, then in &#39;What a Doll&#39;, Rowena decides to turn Vanity and Storm into dolls to play with. (Series 3, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31AM: The Smurfs </p>
+<p>Scaredy Smurf would like a dragon in &#39;I Want a Dragon&#39;, then in &#39;Magic Meltdown&#39;, an abandoned cauldron takes revenge. (Series 3, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31AM: The Marsupilamis </p>
+<p>Jade faces Mr Best in a dance off in &#39;Dance Off&#39;, then in &#39;The Show Must Go On&#39;, the Marsups save the twins play. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Sonic Prime </p>
+<p>Escape from New Yoke: The rebels battle the Chaos Council to secure the &#34;Crystal&#34; that gives supreme power. Sonic assumes this crystal is the Paradox Prism, but he&#39;s stunned by the truth. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:31PM: Sonic Prime </p>
+<p>Escape from New Yoke: The rebels battle the Chaos Council to secure the &#34;Crystal&#34; that gives supreme power. Sonic assumes this crystal is the Paradox Prism, but he&#39;s stunned by the truth. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Boss Baby: Back in Business </p>
+<p>The Big Break: After breaking his arm, Boss Baby faces the real pain of Dr. Kevin&#39;s terrible jokes and rallies the playgroup to stop the doctor, while Tim gets obsessed with protecting him. (Series 2, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31PM: The Thundermans: Undercover </p>
+<p>Save The Date: Max bets Phoebe she can&#39;t turn off being a superhero and go on a normal date. Chloe helps Phoebe do well on the date, but Max tries to sabotage it by crying wolf. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Thundermans: Undercover </p>
+<p>Cherry Bad Things: Cherry visits, and the Thundermans discover she still has her superpowers. Cherry promises to remove them after her day with Phoebe and Chloe, but there&#39;s a problem. (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: The Thundermans: Undercover </p>
+<p>Save The Date: Max bets Phoebe she can&#39;t turn off being a superhero and go on a normal date. Chloe helps Phoebe do well on the date, but Max tries to sabotage it by crying wolf. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31PM: The Boss Baby: Back in Business </p>
+<p>The Big Break: After breaking his arm, Boss Baby faces the real pain of Dr. Kevin&#39;s terrible jokes and rallies the playgroup to stop the doctor, while Tim gets obsessed with protecting him. (Series 2, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Boss Baby: Back in Business </p>
+<p>Escape from Krinkle&#39;s: Boss Baby gets a chance to return, but must escape Marsha Krinkle&#39;s safe Bubbeezee playroom with help from the group, while Tim nearly misses Kabob Day at school. (Series 2, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:25AM: The Boss Baby: Back in Business </p>
+<p>Mega Fat: After being fired, Mega Fat begins a supposed journey to become a Good Baby, but he soon abandons it to seek revenge on Boss Baby, while ignoring the chance to find a new family. (Series 2, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31AM: The Boss Baby: Back in Business </p>
+<p>The Big Break: After breaking his arm, Boss Baby faces the real pain of Dr. Kevin&#39;s terrible jokes and rallies the playgroup to stop the doctor, while Tim gets obsessed with protecting him. (Series 2, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Smurfs </p>
+<p>The Great Smurf Games: The winning team will receive a magical sphere that grants its owner one wish. Clumsy has got his heart set on taking part so that he can win this coveted prize. (Series 3, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31AM: The Smurfs </p>
+<p>Gargamel clones himself to capture all one hundred Smurfs in &#39;His Own Worst Enemy&#39;, and in &#39;Tree of Knowledge&#39;, the Smurfs unwittingly ask Dimwitty for advice when he gets stuck in a tree. (Series 3, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Boss Baby: Back in Business </p>
+<p>Escape from Krinkle&#39;s: Boss Baby gets a chance to return, but must escape Marsha Krinkle&#39;s safe Bubbeezee playroom with help from the group, while Tim nearly misses Kabob Day at school. (Series 2, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31PM: The Thundermans: Undercover </p>
+<p>Not So Fast and Furious: A new super-fast villain is wreaking havoc in Secret Shores, but after Billy&#39;s speed accidentally triggers an avalanche, he decides to hang up his cape and retire. (Series 1, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Thundermans: Undercover </p>
+<p>For Your Spies Only: Max and Phoebe attend Parent-Teacher Night, leaving Chloe and friends home without supervision. When Jinx finds the Lair, he believes spies are targeting the school. (Series 1, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: The Thundermans: Undercover </p>
+<p>Cherry Bad Things: Cherry visits, and the Thundermans discover she still has her superpowers. Cherry promises to remove them after her day with Phoebe and Chloe, but there&#39;s a problem. (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: The Boss Baby: Back in Business </p>
+<p>Puppy Party: A Puppy Party reunites Boss Baby with his foe Bug the Pug. (Series 2, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Boss Baby: Back in Business </p>
+<p>Mega Fat: After being fired, Mega Fat begins a supposed journey to become a Good Baby, but he soon abandons it to seek revenge on Boss Baby, while ignoring the chance to find a new family. (Series 2, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:25AM: The Boss Baby: Back in Business </p>
+<p>Halloween: On Halloween night, Boss Baby sneaks into Bubbeezee Headquarters to shut it down for good, and Tim keeps Marisol distracted by taking her on a festive trick-or-treat adventure. (Series 2, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Rock, Paper, Scissors </p>
+<p>Rock, Paper, and Scissors try to transform their unusual car into a prize-winning vehicle in &#39;The Susan&#39;, then in &#39;Eyebrows&#39;, Paper gives Rock mechanical eyebrows to help with an audition.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31AM: The Boss Baby: Back in Business </p>
+<p>Escape from Krinkle&#39;s: Boss Baby gets a chance to return, but must escape Marsha Krinkle&#39;s safe Bubbeezee playroom with help from the group, while Tim nearly misses Kabob Day at school. (Series 2, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Smurfs </p>
+<p>Monkey goes looking for a star for Papa Smurf in &#39;Reaching for the Stars&#39;, then in &#39;The Dream Team&#39;, Handy puts together an A-team to get his jet pack back from Gargamel&#39;s hovel. (Series 3, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31AM: The Smurfs </p>
+<p>Scaredy discovers the forest in &#39;The Tour&#39;, and then in &#39;Smurfing a Masterpiece&#39;, Baby Smurf is the new Painter! (Series 3, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Sonic Prime </p>
+<p>Barking Up the Wrong Tree: Sonic is shocked that the Boscage Maze &#34;Monster&#34; is Amy AKA Thorn Rose. Wielding a Paradox Prism shard, Thorn wages war on the tree-dwelling Scavengers. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Patrick Star Show </p>
+<p>Bunny must punish Patrick for chocolate-flavoured crimes in &#39;At Home, On the Lam&#39;, then in &#39;Pick Patrick&#39;s Path&#39;, the Lawnies vote for what Patrick does next. (Series 2, episode 12)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:31PM: Sonic Prime </p>
+<p>Barking Up the Wrong Tree: Sonic is shocked that the Boscage Maze &#34;Monster&#34; is Amy AKA Thorn Rose. Wielding a Paradox Prism shard, Thorn wages war on the tree-dwelling Scavengers. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Boss Baby: Back in Business </p>
+<p>Puppy Party: A Puppy Party reunites Boss Baby with his foe Bug the Pug. (Series 2, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: The Thundermans: Undercover </p>
+<p>Not So Fast and Furious: A new super-fast villain is wreaking havoc in Secret Shores, but after Billy&#39;s speed accidentally triggers an avalanche, he decides to hang up his cape and retire. (Series 1, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: The Boss Baby: Back in Business </p>
+<p>Halloween: On Halloween night, Boss Baby sneaks into Bubbeezee Headquarters to shut it down for good, and Tim keeps Marisol distracted by taking her on a festive trick-or-treat adventure. (Series 2, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Boss Baby: Back in Business </p>
+<p>Who&#39;s a Good Baby?: Boss Baby breaks free from Bubbeezee and leads a townwide product takedown. (Series 2, episode 11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

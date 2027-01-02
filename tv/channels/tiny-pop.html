@@ -1,0 +1,3784 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Pop listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Tiny Pop listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="TinyPop.uk" data-remove="Remove Tiny Pop from favourites">Add Tiny Pop to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="tiny-pop.docx">Word version</a></li>
+<li><a href="tiny-pop.txt">Plain text version</a></li>
+<li><a href="tiny-pop-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:10AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:19AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:28AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:38AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:48AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:57AM: Masha and the Bear Shorties </p>
+<p>Masha tries to get on to a ride that she is is too short and too young for. In the toy store, the Bear lets Masha pick only one toy.</p>
+</li>
+<li>
+<p class="programme">1:07AM: Masha and the Bear Shorties </p>
+<p>Masha picks the most expensive pizza because she likes how it looks on the picture on the menu. Masha decided to have a fashion show! What is going on? Is Masha misbehaving? Is she being mischievous?</p>
+</li>
+<li>
+<p class="programme">1:18AM: Masha and the Bear Shorties </p>
+<p>Rose and the wolves are racing. In the dairy isle of the grocery store, Masha is doing a solo dance on top of the yogurt bottles. Masha is trying to figure out how the snack machine works.</p>
+</li>
+<li>
+<p class="programme">1:28AM: Masha and the Bear Shorties </p>
+<p>Masha is getting ready for school. Masha is trying to squeeze in a bus a stroller with her little baby Rose. Masha and the animals are dancing a Hawaiian dance.</p>
+</li>
+<li>
+<p class="programme">1:38AM: Masha and the Bear Shorties </p>
+<p>Rose is trying to take a selfie, get many likes, and become more popular than her neighbours. Masha is dancing a modern dance with so much enthusiasm that all the animals decide to join her.</p>
+</li>
+<li>
+<p class="programme">1:49AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:02AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:16AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:29AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:42AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:55AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:08AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:21AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:35AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:48AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:01AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:14AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:27AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:41AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:13AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:27AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:40AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:53AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">6:06AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">6:20AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">6:33AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">6:46AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">7:00AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">7:13AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">7:26AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">7:39AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">7:53AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">8:06AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">8:15AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">8:25AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">8:34AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">8:43AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">8:53AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">9:03AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">9:12AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">9:22AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">9:32AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">9:41AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">9:51AM: Masha and the Bear Shorties </p>
+<p>Masha tries to get on to a ride that she is is too short and too young for. In the toy store, the Bear lets Masha pick only one toy.</p>
+</li>
+<li>
+<p class="programme">10:01AM: Masha and the Bear Shorties </p>
+<p>Masha picks the most expensive pizza because she likes how it looks on the picture on the menu. Masha decided to have a fashion show! What is going on? Is Masha misbehaving? Is she being mischievous?</p>
+</li>
+<li>
+<p class="programme">10:11AM: Masha and the Bear Shorties </p>
+<p>Rose and the wolves are racing. In the dairy isle of the grocery store, Masha is doing a solo dance on top of the yogurt bottles. Masha is trying to figure out how the snack machine works.</p>
+</li>
+<li>
+<p class="programme">10:21AM: Masha and the Bear Shorties </p>
+<p>Masha is getting ready for school. Masha is trying to squeeze in a bus a stroller with her little baby Rose. Masha and the animals are dancing a Hawaiian dance.</p>
+</li>
+<li>
+<p class="programme">10:32AM: Masha and the Bear Shorties </p>
+<p>Rose is trying to take a selfie, get many likes, and become more popular than her neighbours. Masha is dancing a modern dance with so much enthusiasm that all the animals decide to join her.</p>
+</li>
+<li>
+<p class="programme">10:43AM: Masha and the Bear Shorties </p>
+<p>What is the most satisfying thing to do with a big bowl of fresh and delicious cucumbers? Masha and Rose are going to the pool to swim. Panda is trying to teach Masha how to safely cross the road.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:04AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:13AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:22AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:32AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:42AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:51AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:00PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare and his friends go on a hunt for treasure in the meadow and collect all kinds of unique gems like flowers, feathers, apples and egg-shells.</p>
+</li>
+<li>
+<p class="programme">12:14PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare watches as Blue Bird&#39;s eggs hatch into three happy, chirpy baby birds. Fascinated and charmed by these youngsters, he visits them every day and even helps teach them to sing, play</p>
+</li>
+<li>
+<p class="programme">12:27PM: Guess How Much I Love You </p>
+<p>When Little Nutbrown Hare finds a beautiful blue butterfly, he and Little Field Mouse go on a hunt for other blue treasures to bring back and show Big Nutbrown Hare, including blueberries and blue bel</p>
+</li>
+<li>
+<p class="programme">12:41PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare wakes early one Summer morning before the sun has risen. Big Nutbrown Hare sends Little Nutbrown Hare off to invite his friends for breakfast so he can rest a little longer.</p>
+</li>
+<li>
+<p class="programme">12:54PM: Guess How Much I Love You </p>
+<p>One morning in the early Springtime, Little Nutbrown Hare wakes to find the air filled with a delightful smell.</p>
+</li>
+<li>
+<p class="programme">1:07PM: Guess How Much I Love You </p>
+<p>One clear Spring night, Little Nutbrown Hare and Little Field Mouse settle in to enjoy Little White Owl&#39;s story of adventure and treasures.</p>
+</li>
+<li>
+<p class="programme">1:21PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare befriends a little yellow fluffy creature by the river, and it follows him everywhere, quacking and copying his every move.</p>
+</li>
+<li>
+<p class="programme">1:34PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare watches as Blue Bird&#39;s eggs hatch into three happy, chirpy baby birds. Fascinated and charmed by these youngsters, he visits them every day and even helps teach them.</p>
+</li>
+<li>
+<p class="programme">1:48PM: Guess How Much I Love You </p>
+<p>It&#39;s Spring blossom season and the pretty pink blossoms that come floating down the stream remind Big Nutbrown Hare of a magnificent cherry tree from his youth.</p>
+</li>
+<li>
+<p class="programme">2:01PM: THE HIVE </p>
+<p>When Postman Spider takes a tumble, Buzzbee helps out with the deliveries and is delighted to receive lots of letters thanking him for his hard work. After all, one good turn deserves another!</p>
+</li>
+<li>
+<p class="programme">2:11PM: THE HIVE </p>
+<p>It&#39;s the school&#39;s birthday and the Queen is coming to visit, but Buzzbee hasn&#39;t been picked for any of the important jobs. However his luck soon changes after a chance encounter in the playground!</p>
+</li>
+<li>
+<p class="programme">2:20PM: THE HIVE </p>
+<p>Buzzbee and Rubee are in competition to provide the most welcoming bedroom for the newest member of the family - Babee!</p>
+</li>
+<li>
+<p class="programme">2:29PM: THE HIVE </p>
+<p>Buzzbee learns how to do a new magic trick, but when Rubee disappears, he starts to wonder if the magic has gone one step too far!</p>
+</li>
+<li>
+<p class="programme">2:39PM: THE HIVE </p>
+<p>Buzzbee and Barnabee are camping in the meadow when they get scared by a mysterious noise. However, on further investigation the boys eventually discover it was only Pappa Bee snoring - phew!</p>
+</li>
+<li>
+<p class="programme">2:49PM: THE HIVE </p>
+<p>When Dr Beetle comes to Honeydew School to give a lesson in First Aid, Buzzbee and friends have to learn quickly when an emergency at Anthill Stores requires their assistance!</p>
+</li>
+<li>
+<p class="programme">2:59PM: THE HIVE </p>
+<p>Buzzbee tries to help Mamma Bee with her shopping by emailing through her order. However, he doesn&#39;t really know how to use a computer and ends up ordering 4 million eggs instead of 4!</p>
+</li>
+<li>
+<p class="programme">3:09PM: THE HIVE </p>
+<p>It&#39;s the egg and spoon race at school but Buzzbee can&#39;t stop sneezing, and keeps dropping the egg. Barnabee takes over from Buzzbee and manages to win the race!</p>
+</li>
+<li>
+<p class="programme">3:19PM: THE HIVE </p>
+<p>It&#39;s Pappa Bee&#39;s birthday and Buzzbee decides to bake him a special cake - what he doesn&#39;t realise is that Rubee&#39;s had exactly the same idea!</p>
+</li>
+<li>
+<p class="programme">3:28PM: THE HIVE </p>
+<p>Jasper teases Buzzbee for still having a Teddy Bee that he sleeps with every night. But then Rubee discovers Jasper has a blankie too!</p>
+</li>
+<li>
+<p class="programme">3:38PM: THE HIVE </p>
+<p>Katypillar gives Buzzbee some seeds and he&#39;s very impatient to see them grow. Nothing seems to work - except time.</p>
+</li>
+<li>
+<p class="programme">3:48PM: THE HIVE </p>
+<p>Buzzbee learns to always listen carefully before jumping to conclusions.</p>
+</li>
+<li>
+<p class="programme">3:58PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:07PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:16PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:25PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:34PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:43PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:52PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:01PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:10PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:19PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:28PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:37PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:46PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:55PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">6:03PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare awakes to find the leaves changing colour and falling off the trees, the flowers dropping off the bushes and the tadpoles turning into frogs.</p>
+</li>
+<li>
+<p class="programme">6:17PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare and Little Field Mouse play in the meadow when it&#39;s windy and rainy.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare and Little Field Mouse go on an adventure</p>
+</li>
+<li>
+<p class="programme">6:44PM: Guess How Much I Love You </p>
+<p>One bright moonlit Autumn night, the Nutbrown Hares are both having trouble sleeping. As they lay quietly in a pile of leaves they listen to the sounds of the night.</p>
+</li>
+<li>
+<p class="programme">6:57PM: THE HIVE </p>
+<p>When Postman Spider takes a tumble, Buzzbee helps out with the deliveries and is delighted to receive lots of letters thanking him for his hard work. After all, one good turn deserves another!</p>
+</li>
+<li>
+<p class="programme">7:07PM: THE HIVE </p>
+<p>It&#39;s the school&#39;s birthday and the Queen is coming to visit, but Buzzbee hasn&#39;t been picked for any of the important jobs. However his luck soon changes after a chance encounter in the playground!</p>
+</li>
+<li>
+<p class="programme">7:16PM: THE HIVE </p>
+<p>Buzzbee and Rubee are in competition to provide the most welcoming bedroom for the newest member of the family - Babee!</p>
+</li>
+<li>
+<p class="programme">7:26PM: THE HIVE </p>
+<p>Buzzbee learns how to do a new magic trick, but when Rubee disappears, he starts to wonder if the magic has gone one step too far!</p>
+</li>
+<li>
+<p class="programme">7:35PM: THE HIVE </p>
+<p>Buzzbee and Barnabee are camping in the meadow when they get scared by a mysterious noise. However, on further investigation the boys eventually discover it was only Pappa Bee snoring - phew!</p>
+</li>
+<li>
+<p class="programme">7:45PM: THE HIVE </p>
+<p>When Dr Beetle comes to Honeydew School to give a lesson in First Aid, Buzzbee and friends have to learn quickly when an emergency at Anthill Stores requires their assistance!</p>
+</li>
+<li>
+<p class="programme">7:55PM: THE HIVE </p>
+<p>Buzzbee tries to help Mamma Bee with her shopping by emailing through her order. However, he doesn&#39;t really know how to use a computer and ends up ordering 4 million eggs instead of 4!</p>
+</li>
+<li>
+<p class="programme">8:04PM: THE HIVE </p>
+<p>It&#39;s the egg and spoon race at school but Buzzbee can&#39;t stop sneezing, and keeps dropping the egg. Barnabee takes over from Buzzbee and manages to win the race!</p>
+</li>
+<li>
+<p class="programme">8:14PM: THE HIVE </p>
+<p>It&#39;s Pappa Bee&#39;s birthday and Buzzbee decides to bake him a special cake - what he doesn&#39;t realise is that Rubee&#39;s had exactly the same idea!</p>
+</li>
+<li>
+<p class="programme">8:23PM: THE HIVE </p>
+<p>Jasper teases Buzzbee for still having a Teddy Bee that he sleeps with every night. But then Rubee discovers Jasper has a blankie too!</p>
+</li>
+<li>
+<p class="programme">8:33PM: THE HIVE </p>
+<p>Katypillar gives Buzzbee some seeds and he&#39;s very impatient to see them grow. Nothing seems to work - except time.</p>
+</li>
+<li>
+<p class="programme">8:42PM: THE HIVE </p>
+<p>Buzzbee learns to always listen carefully before jumping to conclusions.</p>
+</li>
+<li>
+<p class="programme">8:52PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:01PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:09PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:18PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:26PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:35PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:43PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:52PM: Masha and the Bear Shorties </p>
+<p>What is the most satisfying thing to do with a big bowl of fresh and delicious cucumbers? Masha and Rose are going to the pool to swim. Panda is trying to teach Masha how to safely cross the road.</p>
+</li>
+<li>
+<p class="programme">10:04PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:13PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:22PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:31PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:41PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:51PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:00PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:10PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:19PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:28PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:38PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:47PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:57PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:57PM the day before: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:06AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:16AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:25AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:35AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:44AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:53AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:02AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:12AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:21AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:31AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:40AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:50AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:03AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:16AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:30AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:43AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:56AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:09AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:22AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:36AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:49AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:02AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:15AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:28AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:42AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:01AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:14AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:28AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:41AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:54AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">6:08AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">6:21AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">6:34AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">6:48AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">7:01AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">7:14AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">7:27AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">7:41AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">7:54AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">8:07AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">8:17AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">8:26AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">8:36AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">8:45AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">8:55AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">9:05AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">9:14AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">9:24AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">9:33AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">9:43AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">9:51AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:01AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:11AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:20AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:29AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:39AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:49AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:58AM: Masha and the Bear Shorties </p>
+<p>Masha tries to get on to a ride that she is is too short and too young for. In the toy store, the Bear lets Masha pick only one toy.</p>
+</li>
+<li>
+<p class="programme">11:08AM: Masha and the Bear Shorties </p>
+<p>Masha picks the most expensive pizza because she likes how it looks on the picture on the menu. Masha decided to have a fashion show! What is going on? Is Masha misbehaving? Is she being mischievous?</p>
+</li>
+<li>
+<p class="programme">11:19AM: Masha and the Bear Shorties </p>
+<p>Rose and the wolves are racing. In the dairy isle of the grocery store, Masha is doing a solo dance on top of the yogurt bottles. Masha is trying to figure out how the snack machine works.</p>
+</li>
+<li>
+<p class="programme">11:29AM: Masha and the Bear Shorties </p>
+<p>Masha is getting ready for school. Masha is trying to squeeze in a bus a stroller with her little baby Rose. Masha and the animals are dancing a Hawaiian dance.</p>
+</li>
+<li>
+<p class="programme">11:39AM: Masha and the Bear Shorties </p>
+<p>Rose is trying to take a selfie, get many likes, and become more popular than her neighbours. Masha is dancing a modern dance with so much enthusiasm that all the animals decide to join her.</p>
+</li>
+<li>
+<p class="programme">11:50AM: Masha and the Bear Shorties </p>
+<p>What is the most satisfying thing to do with a big bowl of fresh and delicious cucumbers? Masha and Rose are going to the pool to swim. Panda is trying to teach Masha how to safely cross the road.</p>
+</li>
+<li>
+<p class="programme">12:02PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare finds a very special feather with bright colours, spots and soft tickly bits. Just as he shows off to his friends how it can fly and float, a cheeky bird flies away with it.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Guess How Much I Love You </p>
+<p>One Spring morning a cute spotty ladybird lands on Little Nutbrown Hare and seems to want to stay with him. All his friends admire the interesting little creature and he feels very special indeed.</p>
+</li>
+<li>
+<p class="programme">12:29PM: Guess How Much I Love You </p>
+<p>It is a sunny spring day in the meadow and Little Nutbrown Hare is enjoying all it has to offer.</p>
+</li>
+<li>
+<p class="programme">12:42PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare is disappointed when a trail of ants disappears with the delicious Spring berries he&#39;s found. He&#39;s convinced that ants are not very nice.</p>
+</li>
+<li>
+<p class="programme">12:56PM: Guess How Much I Love You </p>
+<p>On Summer&#39;s hottest night Little Nutbrown Hare finds it hard to sleep.</p>
+</li>
+<li>
+<p class="programme">1:09PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare decides he wants a clever long tail like his friends, rather than a short fluffy one. They help out by making him a long tail but all the results are either too tickly or bendy.</p>
+</li>
+<li>
+<p class="programme">1:22PM: Guess How Much I Love You </p>
+<p>On a cold but sunny morning in the middle of Winter, Little Nutbrown Hare discovers his friends ice-skating on the frozen pond. He decides to give it a try but slips, slops and slides all over the ice</p>
+</li>
+<li>
+<p class="programme">1:36PM: Guess How Much I Love You </p>
+<p>One Summer&#39;s day Little Field Mouse is very excited to show Little Nutbrown Hare her new favourite thing, a very pretty flower - the prettiest ever.</p>
+</li>
+<li>
+<p class="programme">1:49PM: Guess How Much I Love You </p>
+<p>Trying to keep cool on a sticky Summer&#39;s day by the stream, Little Nutbrown Hare and Big Nutbrown Hare have lots of fun skipping stones and throwing sticks</p>
+</li>
+<li>
+<p class="programme">2:03PM: THE HIVE </p>
+<p>Buzzbee discovers that it&#39;s OK to be noisy - as long as it&#39;s a noise that everyone likes!</p>
+</li>
+<li>
+<p class="programme">2:12PM: THE HIVE </p>
+<p>Rubee is embarrassed when all her class mates laugh at her for continuing to play the recorder after everyone else has stopped during rehearsals for school concert. Buzzbee decides to make amends and</p>
+</li>
+<li>
+<p class="programme">2:22PM: THE HIVE </p>
+<p>Even though Grandma and Grandpa Bee might find it hard to keep up sometimes, Buzzbee and Rubee learn that being older and wiser can sometimes come in useful too!</p>
+</li>
+<li>
+<p class="programme">2:31PM: THE HIVE </p>
+<p>When Buzzbee ignores Barnabee by mistake, he doesn&#39;t realise that he&#39;s upset his friend. But soon the shoe is on the other foot when Barnabee introduces his new imaginary friend, Robee!</p>
+</li>
+<li>
+<p class="programme">2:41PM: THE HIVE </p>
+<p>Buzzbee lets the power go to his head after he&#39;s made classroom monitor, but he soon realises that sharing is just as important as being in charge.</p>
+</li>
+<li>
+<p class="programme">2:51PM: THE HIVE </p>
+<p>Buzzbee and Jasper want to play with Jump, but so do Rubee and Debee. Will they ever learn to compromise and play together?</p>
+</li>
+<li>
+<p class="programme">3:01PM: THE HIVE </p>
+<p>Buzzbee learns that you need to try something before deciding you don&#39;t like it!</p>
+</li>
+<li>
+<p class="programme">3:11PM: THE HIVE </p>
+<p>Buzzbee and Barnabee decide to tidy up The Hive. No more litter bugs allowed!</p>
+</li>
+<li>
+<p class="programme">3:21PM: THE HIVE </p>
+<p>Buzzbee and Jasper learn the importance of a good night&#39;s sleep.</p>
+</li>
+<li>
+<p class="programme">3:31PM: THE HIVE </p>
+<p>Buzzbee takes Jump to school to show everyone how to look after a pet. But Jump is very excitable and is a lot more jumpy than expected!</p>
+</li>
+<li>
+<p class="programme">3:41PM: THE HIVE </p>
+<p>Buzzbee learns that you can&#39;t always be good at everything!</p>
+</li>
+<li>
+<p class="programme">3:51PM: THE HIVE </p>
+<p>Buzzbee learns that you shouldn&#39;t pretend to be ill - after all, having a droopy antenna is no joke!</p>
+</li>
+<li>
+<p class="programme">4:01PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:10PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:19PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:28PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:36PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:46PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:54PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:04PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:13PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:22PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:31PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:39PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:48PM: Sunny Bunnies </p>
+<p>Due to a ridiculous accident, Shiny finds herself on the top of the castle tower, like a medieval princess. / It&#39;s Christmas time and Sunny Bunnies appear on a stage.</p>
+</li>
+<li>
+<p class="programme">5:57PM: Sunny Bunnies </p>
+<p>Shiny and Iris are extremely skilful at playing hopscotch. Their friend Big Boo wants to play as well. / Sunny Bunnies are gathering around TV to watch a circus show.</p>
+</li>
+<li>
+<p class="programme">6:06PM: Guess How Much I Love You </p>
+<p>Among the newly fallen Autumn leaves Little Nutbrown Hare finds a very peculiar little, hairy, green - &#39;something&#39;.</p>
+</li>
+<li>
+<p class="programme">6:19PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare and Little Field Mouse go on an adventure</p>
+</li>
+<li>
+<p class="programme">6:33PM: Guess How Much I Love You </p>
+<p>A fun, spooky tale from little White Owl leaves the friends a little on edge, so when they hear strange noises in the pumpkin patch, they wonder what kind of creepy creature might be lurking there.</p>
+</li>
+<li>
+<p class="programme">6:46PM: Guess How Much I Love You </p>
+<p>The friends are all playing together in the Autumn meadow. Little Redwood Fox inadvertently spoils all the games of the day,</p>
+</li>
+<li>
+<p class="programme">7:00PM: THE HIVE </p>
+<p>Buzzbee discovers that it&#39;s OK to be noisy - as long as it&#39;s a noise that everyone likes!</p>
+</li>
+<li>
+<p class="programme">7:09PM: THE HIVE </p>
+<p>Rubee is embarrassed when all her class mates laugh at her for continuing to play the recorder after everyone else has stopped during rehearsals for school concert. Buzzbee decides to make amends and</p>
+</li>
+<li>
+<p class="programme">7:19PM: THE HIVE </p>
+<p>Even though Grandma and Grandpa Bee might find it hard to keep up sometimes, Buzzbee and Rubee learn that being older and wiser can sometimes come in useful too!</p>
+</li>
+<li>
+<p class="programme">7:29PM: THE HIVE </p>
+<p>When Buzzbee ignores Barnabee by mistake, he doesn&#39;t realise that he&#39;s upset his friend. But soon the shoe is on the other foot when Barnabee introduces his new imaginary friend, Robee!</p>
+</li>
+<li>
+<p class="programme">7:38PM: THE HIVE </p>
+<p>Buzzbee lets the power go to his head after he&#39;s made classroom monitor, but he soon realises that sharing is just as important as being in charge.</p>
+</li>
+<li>
+<p class="programme">7:48PM: THE HIVE </p>
+<p>Buzzbee and Jasper want to play with Jump, but so do Rubee and Debee. Will they ever learn to compromise and play together?</p>
+</li>
+<li>
+<p class="programme">7:57PM: THE HIVE </p>
+<p>Buzzbee learns that you need to try something before deciding you don&#39;t like it!</p>
+</li>
+<li>
+<p class="programme">8:07PM: THE HIVE </p>
+<p>Buzzbee and Barnabee decide to tidy up The Hive. No more litter bugs allowed!</p>
+</li>
+<li>
+<p class="programme">8:17PM: THE HIVE </p>
+<p>Buzzbee and Jasper learn the importance of a good night&#39;s sleep.</p>
+</li>
+<li>
+<p class="programme">8:26PM: THE HIVE </p>
+<p>Buzzbee takes Jump to school to show everyone how to look after a pet. But Jump is very excitable and is a lot more jumpy than expected!</p>
+</li>
+<li>
+<p class="programme">8:36PM: THE HIVE </p>
+<p>Buzzbee learns that you can&#39;t always be good at everything!</p>
+</li>
+<li>
+<p class="programme">8:45PM: THE HIVE </p>
+<p>Buzzbee learns that you shouldn&#39;t pretend to be ill - after all, having a droopy antenna is no joke!</p>
+</li>
+<li>
+<p class="programme">8:55PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:04PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:12PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:21PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:29PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:38PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:46PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:55PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:04PM: Masha and the Bear Shorties </p>
+<p>Masha tries to get on to a ride that she is is too short and too young for. In the toy store, the Bear lets Masha pick only one toy.</p>
+</li>
+<li>
+<p class="programme">10:14PM: Masha and the Bear Shorties </p>
+<p>Masha picks the most expensive pizza because she likes how it looks on the picture on the menu. Masha decided to have a fashion show! What is going on? Is Masha misbehaving? Is she being mischievous?</p>
+</li>
+<li>
+<p class="programme">10:25PM: Masha and the Bear Shorties </p>
+<p>Rose and the wolves are racing. In the dairy isle of the grocery store, Masha is doing a solo dance on top of the yogurt bottles. Masha is trying to figure out how the snack machine works.</p>
+</li>
+<li>
+<p class="programme">10:35PM: Masha and the Bear Shorties </p>
+<p>Masha is getting ready for school. Masha is trying to squeeze in a bus a stroller with her little baby Rose. Masha and the animals are dancing a Hawaiian dance.</p>
+</li>
+<li>
+<p class="programme">10:45PM: Masha and the Bear Shorties </p>
+<p>Rose is trying to take a selfie, get many likes, and become more popular than her neighbours. Masha is dancing a modern dance with so much enthusiasm that all the animals decide to join her.</p>
+</li>
+<li>
+<p class="programme">10:56PM: Masha and the Bear Shorties </p>
+<p>What is the most satisfying thing to do with a big bowl of fresh and delicious cucumbers? Masha and Rose are going to the pool to swim. Panda is trying to teach Masha how to safely cross the road.</p>
+</li>
+<li>
+<p class="programme">11:08PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:17PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:27PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:36PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:45PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:55PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:05AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:14AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:23AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:33AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:42AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:52AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:01AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:11AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:20AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:29AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:39AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:48AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:57AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:10AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:23AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:37AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:50AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:03AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:16AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:29AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:43AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:56AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:09AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:22AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:35AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:55AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:09AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:22AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:36AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:50AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:04AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:18AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:59AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:13AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:27AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:40AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:54AM: THE HIVE </p>
+<p>When Postman Spider takes a tumble, Buzzbee helps out with the deliveries and is delighted to receive lots of letters thanking him for his hard work. After all, one good turn deserves another!</p>
+</li>
+<li>
+<p class="programme">8:04AM: THE HIVE </p>
+<p>It&#39;s the school&#39;s birthday and the Queen is coming to visit, but Buzzbee hasn&#39;t been picked for any of the important jobs. However his luck soon changes after a chance encounter in the playground!</p>
+</li>
+<li>
+<p class="programme">8:13AM: THE HIVE </p>
+<p>Buzzbee and Rubee are in competition to provide the most welcoming bedroom for the newest member of the family - Babee!</p>
+</li>
+<li>
+<p class="programme">8:23AM: THE HIVE </p>
+<p>Buzzbee learns how to do a new magic trick, but when Rubee disappears, he starts to wonder if the magic has gone one step too far!</p>
+</li>
+<li>
+<p class="programme">8:32AM: THE HIVE </p>
+<p>Buzzbee and Barnabee are camping in the meadow when they get scared by a mysterious noise. However, on further investigation the boys eventually discover it was only Pappa Bee snoring - phew!</p>
+</li>
+<li>
+<p class="programme">8:42AM: THE HIVE </p>
+<p>When Dr Beetle comes to Honeydew School to give a lesson in First Aid, Buzzbee and friends have to learn quickly when an emergency at Anthill Stores requires their assistance!</p>
+</li>
+<li>
+<p class="programme">8:51AM: THE HIVE </p>
+<p>Buzzbee tries to help Mamma Bee with her shopping by emailing through her order. However, he doesn&#39;t really know how to use a computer and ends up ordering 4 million eggs instead of 4!</p>
+</li>
+<li>
+<p class="programme">9:01AM: THE HIVE </p>
+<p>It&#39;s the egg and spoon race at school but Buzzbee can&#39;t stop sneezing, and keeps dropping the egg. Barnabee takes over from Buzzbee and manages to win the race!</p>
+</li>
+<li>
+<p class="programme">9:11AM: THE HIVE </p>
+<p>It&#39;s Pappa Bee&#39;s birthday and Buzzbee decides to bake him a special cake - what he doesn&#39;t realise is that Rubee&#39;s had exactly the same idea!</p>
+</li>
+<li>
+<p class="programme">9:20AM: THE HIVE </p>
+<p>Jasper teases Buzzbee for still having a Teddy Bee that he sleeps with every night. But then Rubee discovers Jasper has a blankie too!</p>
+</li>
+<li>
+<p class="programme">9:30AM: THE HIVE </p>
+<p>Katypillar gives Buzzbee some seeds and he&#39;s very impatient to see them grow. Nothing seems to work - except time.</p>
+</li>
+<li>
+<p class="programme">9:39AM: THE HIVE </p>
+<p>Buzzbee learns to always listen carefully before jumping to conclusions.</p>
+</li>
+<li>
+<p class="programme">9:49AM: THE HIVE </p>
+<p>Buzzbee discovers that it&#39;s OK to be noisy - as long as it&#39;s a noise that everyone likes!</p>
+</li>
+<li>
+<p class="programme">9:58AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>When Nick and Sally&#39;s boat sinks, they need to build another boat, but don&#39;t know how. Then, in Spansylvania, they meet a dragon who chases after them!</p>
+</li>
+<li>
+<p class="programme">10:26AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>The Cat takes Sally and Nick to meet Sara of Serendip, an inventor who helps them understand that you can make new discoveries through your mistakes. Then, the Cat takes them to the Soundy Sea.</p>
+</li>
+<li>
+<p class="programme">10:54AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>The kids want to get a trunk up into the treehouse and go to the Machine-a-Ma-Zoo, where they&#39;re introduced to simple machines. Then, Sally loses her &#34;slidiness&#34;!</p>
+</li>
+<li>
+<p class="programme">11:22AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>Nick and Sally are having a sleepover in the treehouse and Nick is startled by a shadow. Then, Nick unintentionally loses Sally&#39;s bouncy ball.</p>
+</li>
+<li>
+<p class="programme">11:50AM: Sunny Bunnies </p>
+<p>Due to a ridiculous accident, Shiny finds herself on the top of the castle tower, like a medieval princess. / It&#39;s Christmas time and Sunny Bunnies appear on a stage.</p>
+</li>
+<li>
+<p class="programme">11:59AM: Sunny Bunnies </p>
+<p>Shiny and Iris are extremely skilful at playing hopscotch. Their friend Big Boo wants to play as well. / Sunny Bunnies are gathering around TV to watch a circus show.</p>
+</li>
+<li>
+<p class="programme">12:08PM: Sunny Bunnies </p>
+<p>Sunny Bunnies discover a treasure map, which they tear to pieces in their impatience and set off to look for treasure individually ./ Hopper is getting in his friends&#39; way and only a kite stops him.</p>
+</li>
+<li>
+<p class="programme">12:16PM: Sunny Bunnies </p>
+<p>A UFO lands on planet Earth and it keeps stealing the Bunnies&#39; carrots. / Sunny Bunnies are playing a real snowy battle. Somehow they managed to bring the snowman to life.</p>
+</li>
+<li>
+<p class="programme">12:25PM: Sunny Bunnies </p>
+<p>Sunny Bunnies are trying to decide who among them is the fastest post-Bunny and going to win the prize. / Turbo and Big Boo managed to break a rainbow while playing football.</p>
+</li>
+<li>
+<p class="programme">12:33PM: Sunny Bunnies </p>
+<p>Everyone knows that books hold answers to all the questions. But Sunny Bunnies think they can solve a puzzle with no help. / Hopper is sure that fish can fly which means they live in the trees.</p>
+</li>
+<li>
+<p class="programme">12:42PM: Sunny Bunnies </p>
+<p>Sometimes Bunny-boys get lazy and try to get out of doing any work! / Sunny Bunnies find a delicious, juicy orange. But there are lots of Bunnies and only one orange.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Sunny Bunnies </p>
+<p>It&#39;s a lot of fun to whizz down an enormous slide but it takes a long time to get back to the top. / Sunny Bunnies set off to draw some beautiful landscapes but their drawings come out as quite simple</p>
+</li>
+<li>
+<p class="programme">12:59PM: Sunny Bunnies </p>
+<p>When there is no honey left, the Bunnies are ready to do anything to get their hands on it. / Big Boo accidentally discovers a lovely old steam train and decides to jump on.</p>
+</li>
+<li>
+<p class="programme">1:07PM: Sunny Bunnies </p>
+<p>There is a new cafe in the park and Turbo decides to try his hand at being a waiter. It can&#39;t be difficult, can it? / Turbo finds a pair of brand new rugby boots and now he&#39;s faced with a dilemma:.</p>
+</li>
+<li>
+<p class="programme">1:16PM: Sunny Bunnies </p>
+<p>Every day Sunny Bunnies do their morning workout. All apart from sleepy head Boo, who tries to catch a nap whenever he can. / Sunny Bunnies discover a huge coconut.</p>
+</li>
+<li>
+<p class="programme">1:25PM: Sunny Bunnies </p>
+<p>It&#39;s Halloween and Hopper is wearing a bat&#39;s costume. He&#39;s doing to his best to to scare his friends but they only laugh. / Sunny Bunnies find a very tall apple tree.</p>
+</li>
+<li>
+<p class="programme">1:33PM: Sunny Bunnies </p>
+<p>Sunny Bunnies are busy trying to make a nice Thanksgiving table display but always hungry Boo is finding it difficult to resist. / Hopper&#39;s silly idea turns Christmas stockings alive.</p>
+</li>
+<li>
+<p class="programme">1:42PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:50PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:00PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:09PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:18PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:27PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:37PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:47PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:57PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:07PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:16PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:26PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:36PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:46PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:56PM: Sunny Bunnies </p>
+<p>Due to a ridiculous accident, Shiny finds herself on the top of the castle tower, like a medieval princess. / It&#39;s Christmas time and Sunny Bunnies appear on a stage.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Sunny Bunnies </p>
+<p>Shiny and Iris are extremely skilful at playing hopscotch. Their friend Big Boo wants to play as well. / Sunny Bunnies are gathering around TV to watch a circus show.</p>
+</li>
+<li>
+<p class="programme">4:14PM: Sunny Bunnies </p>
+<p>Sunny Bunnies discover a treasure map, which they tear to pieces in their impatience and set off to look for treasure individually ./ Hopper is getting in his friends&#39; way and only a kite stops him.</p>
+</li>
+<li>
+<p class="programme">4:23PM: Sunny Bunnies </p>
+<p>A UFO lands on planet Earth and it keeps stealing the Bunnies&#39; carrots. / Sunny Bunnies are playing a real snowy battle. Somehow they managed to bring the snowman to life.</p>
+</li>
+<li>
+<p class="programme">4:32PM: Sunny Bunnies </p>
+<p>Sunny Bunnies are trying to decide who among them is the fastest post-Bunny and going to win the prize. / Turbo and Big Boo managed to break a rainbow while playing football.</p>
+</li>
+<li>
+<p class="programme">4:41PM: Sunny Bunnies </p>
+<p>Everyone knows that books hold answers to all the questions. But Sunny Bunnies think they can solve a puzzle with no help. / Hopper is sure that fish can fly which means they live in the trees.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Sunny Bunnies </p>
+<p>Sometimes Bunny-boys get lazy and try to get out of doing any work! / Sunny Bunnies find a delicious, juicy orange. But there are lots of Bunnies and only one orange.</p>
+</li>
+<li>
+<p class="programme">4:59PM: Sunny Bunnies </p>
+<p>It&#39;s a lot of fun to whizz down an enormous slide but it takes a long time to get back to the top. / Sunny Bunnies set off to draw some beautiful landscapes but their drawings come out as quite simple</p>
+</li>
+<li>
+<p class="programme">5:08PM: Sunny Bunnies </p>
+<p>When there is no honey left, the Bunnies are ready to do anything to get their hands on it. / Big Boo accidentally discovers a lovely old steam train and decides to jump on.</p>
+</li>
+<li>
+<p class="programme">5:17PM: Sunny Bunnies </p>
+<p>There is a new cafe in the park and Turbo decides to try his hand at being a waiter. It can&#39;t be difficult, can it? / Turbo finds a pair of brand new rugby boots and now he&#39;s faced with a dilemma:.</p>
+</li>
+<li>
+<p class="programme">5:26PM: Sunny Bunnies </p>
+<p>Every day Sunny Bunnies do their morning workout. All apart from sleepy head Boo, who tries to catch a nap whenever he can. / Sunny Bunnies discover a huge coconut.</p>
+</li>
+<li>
+<p class="programme">5:35PM: Sunny Bunnies </p>
+<p>It&#39;s Halloween and Hopper is wearing a bat&#39;s costume. He&#39;s doing to his best to to scare his friends but they only laugh. / Sunny Bunnies find a very tall apple tree.</p>
+</li>
+<li>
+<p class="programme">5:44PM: Sunny Bunnies </p>
+<p>Sunny Bunnies are busy trying to make a nice Thanksgiving table display but always hungry Boo is finding it difficult to resist. / Hopper&#39;s silly idea turns Christmas stockings alive.</p>
+</li>
+<li>
+<p class="programme">5:53PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">6:01PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:15PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:29PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:43PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:56PM: THE HIVE </p>
+<p>When Postman Spider takes a tumble, Buzzbee helps out with the deliveries and is delighted to receive lots of letters thanking him for his hard work. After all, one good turn deserves another!</p>
+</li>
+<li>
+<p class="programme">7:06PM: THE HIVE </p>
+<p>It&#39;s the school&#39;s birthday and the Queen is coming to visit, but Buzzbee hasn&#39;t been picked for any of the important jobs. However his luck soon changes after a chance encounter in the playground!</p>
+</li>
+<li>
+<p class="programme">7:15PM: THE HIVE </p>
+<p>Buzzbee and Rubee are in competition to provide the most welcoming bedroom for the newest member of the family - Babee!</p>
+</li>
+<li>
+<p class="programme">7:25PM: THE HIVE </p>
+<p>Buzzbee learns how to do a new magic trick, but when Rubee disappears, he starts to wonder if the magic has gone one step too far!</p>
+</li>
+<li>
+<p class="programme">7:34PM: THE HIVE </p>
+<p>Buzzbee and Barnabee are camping in the meadow when they get scared by a mysterious noise. However, on further investigation the boys eventually discover it was only Pappa Bee snoring - phew!</p>
+</li>
+<li>
+<p class="programme">7:44PM: THE HIVE </p>
+<p>When Dr Beetle comes to Honeydew School to give a lesson in First Aid, Buzzbee and friends have to learn quickly when an emergency at Anthill Stores requires their assistance!</p>
+</li>
+<li>
+<p class="programme">7:54PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare and his friends go on a hunt for treasure in the meadow and collect all kinds of unique gems like flowers, feathers, apples and egg-shells.</p>
+</li>
+<li>
+<p class="programme">8:07PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare watches as Blue Bird&#39;s eggs hatch into three happy, chirpy baby birds. Fascinated and charmed by these youngsters, he visits them every day and even helps teach them to sing, play</p>
+</li>
+<li>
+<p class="programme">8:21PM: Guess How Much I Love You </p>
+<p>When Little Nutbrown Hare finds a beautiful blue butterfly, he and Little Field Mouse go on a hunt for other blue treasures to bring back and show Big Nutbrown Hare, including blueberries and blue bel</p>
+</li>
+<li>
+<p class="programme">8:34PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare wakes early one Summer morning before the sun has risen. Big Nutbrown Hare sends Little Nutbrown Hare off to invite his friends for breakfast so he can rest a little longer.</p>
+</li>
+<li>
+<p class="programme">8:48PM: Guess How Much I Love You </p>
+<p>One morning in the early Springtime, Little Nutbrown Hare wakes to find the air filled with a delightful smell.</p>
+</li>
+<li>
+<p class="programme">9:01PM: Mr. Men and Little Miss </p>
+<p>Little Miss Splendid is getting ready to go on holiday. She decides to throw a big party and invites all the Mr Men and Little Misses in town to give them a life-size statue of herself.</p>
+</li>
+<li>
+<p class="programme">9:08PM: Mr. Men and Little Miss </p>
+<p>Mr Rush has only one day left to paint his house before Autumn arrives when Mr Clumsy calls on him and offers to lend a helping hand.</p>
+</li>
+<li>
+<p class="programme">9:16PM: Mr. Men and Little Miss </p>
+<p>Thoroughly fed up with Mr Perfect&#39;s unfailing good humour and kindness, Mr Uppity and Mr Grumble do their level best to put him in a bad mood.</p>
+</li>
+<li>
+<p class="programme">9:23PM: Mr. Men and Little Miss </p>
+<p>Mr Uppity decides to open his huge house to the public in order to make some money. He puts an advertisement in the paper for a Mr Man to come and do the housework and it&#39;s Mr Clumsy who turns up!</p>
+</li>
+<li>
+<p class="programme">9:30PM: Mr. Men and Little Miss </p>
+<p>Little Miss Busy spends her days and nights cleaning her house. Thinking she is lending a helping hand, Little Miss Magic puts a spell on it so that it will always be neat and tidy.</p>
+</li>
+<li>
+<p class="programme">9:38PM: Mr. Men and Little Miss </p>
+<p>Mr Mischief decides to play a joke on his friends. He gives some parcels to the postman who, himself victim of Mr Mischief&#39;s pranks, hands them to Little Miss Scatterbrain to distribute them.</p>
+</li>
+<li>
+<p class="programme">9:45PM: Mr. Men and Little Miss </p>
+<p>Little Miss Tidy returns from holiday to find that Little Miss Trouble and Little Miss Tiny have invited them round to her house.</p>
+</li>
+<li>
+<p class="programme">9:52PM: Mr. Men and Little Miss </p>
+<p>All the Mr Men are very excited because today the circus is coming to Misterland. But to everyone&#39;s great disappointment, all the performers are ill and the show has to be cancelled.</p>
+</li>
+<li>
+<p class="programme">9:59PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:09PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:18PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:27PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:36PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:46PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:56PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:05PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:15PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:24PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:33PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:43PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:52PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:52PM the day before: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:02AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:11AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:20AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:30AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:39AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:48AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:57AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:07AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:16AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:26AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:36AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:45AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:55AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:08AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:21AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:34AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:48AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:01AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:14AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:27AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:40AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:54AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:07AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:20AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:33AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:46AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:13AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:27AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:41AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:55AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:08AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:22AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:36AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:03AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:17AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:31AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:44AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:58AM: THE HIVE </p>
+<p>Rubee is embarrassed when all her class mates laugh at her for continuing to play the recorder after everyone else has stopped during rehearsals for school concert. Buzzbee decides to make amends and</p>
+</li>
+<li>
+<p class="programme">8:08AM: THE HIVE </p>
+<p>Even though Grandma and Grandpa Bee might find it hard to keep up sometimes, Buzzbee and Rubee learn that being older and wiser can sometimes come in useful too!</p>
+</li>
+<li>
+<p class="programme">8:17AM: THE HIVE </p>
+<p>When Buzzbee ignores Barnabee by mistake, he doesn&#39;t realise that he&#39;s upset his friend. But soon the shoe is on the other foot when Barnabee introduces his new imaginary friend, Robee!</p>
+</li>
+<li>
+<p class="programme">8:27AM: THE HIVE </p>
+<p>Buzzbee lets the power go to his head after he&#39;s made classroom monitor, but he soon realises that sharing is just as important as being in charge.</p>
+</li>
+<li>
+<p class="programme">8:37AM: THE HIVE </p>
+<p>Buzzbee and Jasper want to play with Jump, but so do Rubee and Debee. Will they ever learn to compromise and play together?</p>
+</li>
+<li>
+<p class="programme">8:46AM: THE HIVE </p>
+<p>Buzzbee learns that you need to try something before deciding you don&#39;t like it!</p>
+</li>
+<li>
+<p class="programme">8:56AM: THE HIVE </p>
+<p>Buzzbee and Barnabee decide to tidy up The Hive. No more litter bugs allowed!</p>
+</li>
+<li>
+<p class="programme">9:06AM: THE HIVE </p>
+<p>Buzzbee and Jasper learn the importance of a good night&#39;s sleep.</p>
+</li>
+<li>
+<p class="programme">9:15AM: THE HIVE </p>
+<p>Buzzbee takes Jump to school to show everyone how to look after a pet. But Jump is very excitable and is a lot more jumpy than expected!</p>
+</li>
+<li>
+<p class="programme">9:25AM: THE HIVE </p>
+<p>Buzzbee learns that you can&#39;t always be good at everything!</p>
+</li>
+<li>
+<p class="programme">9:34AM: THE HIVE </p>
+<p>Buzzbee learns that you shouldn&#39;t pretend to be ill - after all, having a droopy antenna is no joke!</p>
+</li>
+<li>
+<p class="programme">9:44AM: THE HIVE </p>
+<p>Buzzbee learns to find his own rhythm and dance to his own beat!</p>
+</li>
+<li>
+<p class="programme">9:54AM: THE HIVE </p>
+<p>Buzzbee and Jasper are asked to look after Anthill Stores, but they land themselves in trouble by eating all the pollen stoppers!</p>
+</li>
+<li>
+<p class="programme">10:03AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>Nick and Sally need a strong piece of string to pull their train but it breaks and they don&#39;t have anything stronger. Later, they notice a bird flying back and forth into the tree branches.</p>
+</li>
+<li>
+<p class="programme">10:31AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>The Cat takes Nick and Sally to the Magnetic Fields where they learn how magnets work. Later, Nick tries to learn how to ride his bike.</p>
+</li>
+<li>
+<p class="programme">10:59AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>Sally wants to fly her kite but can&#39;t seem to work out the timing to get the wind right. Later, Cat takes Nick and Sally to Gravity Drop.</p>
+</li>
+<li>
+<p class="programme">11:27AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>The Cat takes Nick and Sally on a journey but has to make an emergency landing on Lagoona-Maroon. Later, Nick and Sally go to a water park and learn that water always seeks the lowest level.</p>
+</li>
+<li>
+<p class="programme">11:55AM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:04PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:12PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:21PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:29PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:38PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:47PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:55PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:04PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:12PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:21PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:29PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:38PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:47PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:55PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:04PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:14PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:23PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:32PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:41PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:51PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:01PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:11PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:21PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:31PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:41PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:51PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:09PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:18PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:27PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:36PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:45PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:54PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:03PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:12PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:21PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:30PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:39PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:48PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:56PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">6:05PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:19PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:33PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:46PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:00PM: THE HIVE </p>
+<p>Buzzbee tries to help Mamma Bee with her shopping by emailing through her order. However, he doesn&#39;t really know how to use a computer and ends up ordering 4 million eggs instead of 4!</p>
+</li>
+<li>
+<p class="programme">7:10PM: THE HIVE </p>
+<p>It&#39;s the egg and spoon race at school but Buzzbee can&#39;t stop sneezing, and keeps dropping the egg. Barnabee takes over from Buzzbee and manages to win the race!</p>
+</li>
+<li>
+<p class="programme">7:19PM: THE HIVE </p>
+<p>It&#39;s Pappa Bee&#39;s birthday and Buzzbee decides to bake him a special cake - what he doesn&#39;t realise is that Rubee&#39;s had exactly the same idea!</p>
+</li>
+<li>
+<p class="programme">7:29PM: THE HIVE </p>
+<p>Jasper teases Buzzbee for still having a Teddy Bee that he sleeps with every night. But then Rubee discovers Jasper has a blankie too!</p>
+</li>
+<li>
+<p class="programme">7:38PM: THE HIVE </p>
+<p>Katypillar gives Buzzbee some seeds and he&#39;s very impatient to see them grow. Nothing seems to work - except time.</p>
+</li>
+<li>
+<p class="programme">7:48PM: THE HIVE </p>
+<p>Buzzbee learns to always listen carefully before jumping to conclusions.</p>
+</li>
+<li>
+<p class="programme">7:58PM: Guess How Much I Love You </p>
+<p>One clear Spring night, Little Nutbrown Hare and Little Field Mouse settle in to enjoy Little White Owl&#39;s story of adventure and treasures.</p>
+</li>
+<li>
+<p class="programme">8:11PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare befriends a little yellow fluffy creature by the river, and it follows him everywhere, quacking and copying his every move.</p>
+</li>
+<li>
+<p class="programme">8:25PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare watches as Blue Bird&#39;s eggs hatch into three happy, chirpy baby birds. Fascinated and charmed by these youngsters, he visits them every day and even helps teach them.</p>
+</li>
+<li>
+<p class="programme">8:38PM: Guess How Much I Love You </p>
+<p>It&#39;s Spring blossom season and the pretty pink blossoms that come floating down the stream remind Big Nutbrown Hare of a magnificent cherry tree from his youth.</p>
+</li>
+<li>
+<p class="programme">8:52PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare finds a very special feather with bright colours, spots and soft tickly bits. Just as he shows off to his friends how it can fly and float, a cheeky bird flies away with it.</p>
+</li>
+<li>
+<p class="programme">9:05PM: Mr. Men and Little Miss </p>
+<p>Little Miss Tiny finds herself by mischance in the farmer&#39;s pocket as he sets off in his tractor to do his shopping.</p>
+</li>
+<li>
+<p class="programme">9:12PM: Mr. Men and Little Miss </p>
+<p>Mr Chatterbox is unhappy because he can never find anyone to talk to. So, when he meets Little Miss Curious, who never stops asking questions, he is as happy as Larry for now he can talk, talk, talk..</p>
+</li>
+<li>
+<p class="programme">9:20PM: Mr. Men and Little Miss </p>
+<p>As her name suggests, Little Miss Shy is a very shy little person, so you can imagine the scene when the lion Balthazar escapes from the nearby circus and takes refuge in her house!</p>
+</li>
+<li>
+<p class="programme">9:27PM: Mr. Men and Little Miss </p>
+<p>Mr Messy is invited to Little Miss Scatterbrain&#39;s house, which is extremely surprising when you know Mr Messy, who makes a mess everywhere he goes!</p>
+</li>
+<li>
+<p class="programme">9:34PM: Mr. Men and Little Miss </p>
+<p>Mr Clever has to run an errand and asks Mr Dizzy to look after his dog, Medor, who is every bit as intelligent as his master.</p>
+</li>
+<li>
+<p class="programme">9:42PM: Mr. Men and Little Miss </p>
+<p>When you are as fickle as Little Miss Fickle, making choices is practically impossible and this can cause real problems... like the day Little Miss Fickle is invited out by three different Mr Men.</p>
+</li>
+<li>
+<p class="programme">9:49PM: Mr. Men and Little Miss </p>
+<p>It&#39;s Christmas Day and all the Mr Men are thrilled to bits... That is, except for Mr Worry, who is worried whether all his friends&#39; house have a Christmas tree beautiful enough to welcome Santa Claus!</p>
+</li>
+<li>
+<p class="programme">9:56PM: Mr. Men and Little Miss </p>
+<p>Mr Bump is very excited this morning because he is going on a trip. But he is so unlucky that he manages to make himself late, on account of a series of unexpected incidents.</p>
+</li>
+<li>
+<p class="programme">10:03PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:13PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:22PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:31PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:40PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:50PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:00PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:09PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:19PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:28PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:38PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:47PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:56PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:56PM the day before: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:06AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:15AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:24AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:34AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:43AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:52AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:01AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:11AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:20AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:30AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:40AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:50AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:59AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:12AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:25AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:38AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:52AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:05AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:18AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:31AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:44AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:58AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:11AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:24AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:37AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:12AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:25AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:39AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:53AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:06AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:34AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:47AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:01AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:29AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:42AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:56AM: THE HIVE </p>
+<p>Buzzbee and Rubee learn to appreciate how hard Mamma Bee works when they volunteer to &#39;be Mamma&#39; for the day!</p>
+</li>
+<li>
+<p class="programme">8:06AM: THE HIVE </p>
+<p>Buzzbee discovers that sometimes you can be useful when others are least expecting it!</p>
+</li>
+<li>
+<p class="programme">8:15AM: THE HIVE </p>
+<p>Buzzbee and Rubee are convinced that they&#39;re going to get Babee to talk. But as Mamma Bee points out, everyone does things in their own time!</p>
+</li>
+<li>
+<p class="programme">8:24AM: THE HIVE </p>
+<p>Buzzbee discovers that sometimes it&#39;s fun to do different things with different people.</p>
+</li>
+<li>
+<p class="programme">8:34AM: THE HIVE </p>
+<p>Jump comes to the rescue when Buzzbee&#39;s Teddy Bee goes missing.</p>
+</li>
+<li>
+<p class="programme">8:44AM: THE HIVE </p>
+<p>When Grandpa gives his old xylophone to Buzzbee and Rubee, they have to learn to play together. After all, it&#39;s much more fun to share!</p>
+</li>
+<li>
+<p class="programme">8:53AM: THE HIVE </p>
+<p>Buzzbee decides to make a special effort to try and be punctual and learns that it&#39;s always best to &#39;Bee on Time&#39;!</p>
+</li>
+<li>
+<p class="programme">9:03AM: THE HIVE </p>
+<p>Debee has the giggles, but she&#39;s supposed to be reading a poem with Rubee for the Queen! Luckily, she manages to contain her laughter in the nick of time!</p>
+</li>
+<li>
+<p class="programme">9:12AM: THE HIVE </p>
+<p>When Rubee and Debee fall out, Buzzbee and Barnabee come up with a cunning plan to re-unite them!</p>
+</li>
+<li>
+<p class="programme">9:22AM: THE HIVE </p>
+<p>When Buzzbee and Barnabee borrow Postman Spider&#39;s old metal detector, they&#39;re initially disappointed with what they find.</p>
+</li>
+<li>
+<p class="programme">9:32AM: THE HIVE </p>
+<p>Buzzbee overcomes his fear of the unknown and gets a nice surprise when the medical check-up at school is much better than he was expecting!</p>
+</li>
+<li>
+<p class="programme">9:42AM: THE HIVE </p>
+<p>When Buzzbee discovers an old photograph at school, he&#39;s determined to discover who is in the picture and finds the answer very close to home!</p>
+</li>
+<li>
+<p class="programme">9:51AM: THE HIVE </p>
+<p>Buzzbee and Jasper discover that the grass isn&#39;t always greener on the other side and you have to be careful what you swap!</p>
+</li>
+<li>
+<p class="programme">10:01AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>Sally is trying to make a vase for her mother but each one she tries falls over. Later, the Cat takes Nick and Sally to Arcade Island where they discover what will and won&#39;t be attracted to a magnet.</p>
+</li>
+<li>
+<p class="programme">10:29AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>The Cat takes Sally and Nick to Machine-a-Ma-Zoo where they learn how a lever can solve their problem. Then, in Gongolia, they find out that bigger things make lower sounds.</p>
+</li>
+<li>
+<p class="programme">10:57AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>Sally keeps getting found when they play Hide and Seek. Cat takes them to Tagaloo to meet a great seeker. Then, Cat takes them to the Hole-Lot-of Funhouse.</p>
+</li>
+<li>
+<p class="programme">11:24AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>When Nick&#39;s magic trick causes his toy car to disappear under the porch, the Cat takes them to Arcade Island to win a Grasper-ma-clasper. Then, Cat takes them to Coldsnap Island.</p>
+</li>
+<li>
+<p class="programme">11:53AM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:01PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:10PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:18PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:27PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:35PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:44PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:53PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:01PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:10PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:18PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:27PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:35PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:44PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:53PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:02PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:11PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:20PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:30PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:40PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:49PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:59PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:09PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:19PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:28PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:39PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:49PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:58PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:07PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:16PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:25PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:34PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:43PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:52PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:01PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:10PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:19PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:28PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:37PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:46PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:55PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">6:03PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:17PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:31PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:45PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:58PM: THE HIVE </p>
+<p>Buzzbee discovers that it&#39;s OK to be noisy - as long as it&#39;s a noise that everyone likes!</p>
+</li>
+<li>
+<p class="programme">7:08PM: THE HIVE </p>
+<p>Rubee is embarrassed when all her class mates laugh at her for continuing to play the recorder after everyone else has stopped during rehearsals for school concert. Buzzbee decides to make amends and</p>
+</li>
+<li>
+<p class="programme">7:18PM: THE HIVE </p>
+<p>Even though Grandma and Grandpa Bee might find it hard to keep up sometimes, Buzzbee and Rubee learn that being older and wiser can sometimes come in useful too!</p>
+</li>
+<li>
+<p class="programme">7:27PM: THE HIVE </p>
+<p>When Buzzbee ignores Barnabee by mistake, he doesn&#39;t realise that he&#39;s upset his friend. But soon the shoe is on the other foot when Barnabee introduces his new imaginary friend, Robee!</p>
+</li>
+<li>
+<p class="programme">7:37PM: THE HIVE </p>
+<p>Buzzbee lets the power go to his head after he&#39;s made classroom monitor, but he soon realises that sharing is just as important as being in charge.</p>
+</li>
+<li>
+<p class="programme">7:47PM: THE HIVE </p>
+<p>Buzzbee and Jasper want to play with Jump, but so do Rubee and Debee. Will they ever learn to compromise and play together?</p>
+</li>
+<li>
+<p class="programme">7:56PM: Guess How Much I Love You </p>
+<p>One Spring morning a cute spotty ladybird lands on Little Nutbrown Hare and seems to want to stay with him. All his friends admire the interesting little creature and he feels very special indeed.</p>
+</li>
+<li>
+<p class="programme">8:10PM: Guess How Much I Love You </p>
+<p>It is a sunny spring day in the meadow and Little Nutbrown Hare is enjoying all it has to offer.</p>
+</li>
+<li>
+<p class="programme">8:23PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare is disappointed when a trail of ants disappears with the delicious Spring berries he&#39;s found. He&#39;s convinced that ants are not very nice.</p>
+</li>
+<li>
+<p class="programme">8:37PM: Guess How Much I Love You </p>
+<p>On Summer&#39;s hottest night Little Nutbrown Hare finds it hard to sleep.</p>
+</li>
+<li>
+<p class="programme">8:50PM: Guess How Much I Love You </p>
+<p>Little Nutbrown Hare decides he wants a clever long tail like his friends, rather than a short fluffy one. They help out by making him a long tail but all the results are either too tickly or bendy.</p>
+</li>
+<li>
+<p class="programme">9:04PM: Mr. Men and Little Miss </p>
+<p>Mr Nosey loves poking his nose into everything and when he reads in the paper that Mr Worry is looking for a detective to clear up the mystery of his disappearing apples, he rushes round to see him.</p>
+</li>
+<li>
+<p class="programme">9:11PM: Mr. Men and Little Miss </p>
+<p>Mr Greedy has NOTHING left to eat! The fridge and cupboards are bare! He hurries off to the shops, but there is no bread left at the bakery and he realises a little later that he hasn&#39;t enough money!</p>
+</li>
+<li>
+<p class="programme">9:18PM: Mr. Men and Little Miss </p>
+<p>Little Miss Lucky invites her friends round every Sunday to play at parlour games. But she is so lucky that she wins every time and her friends have rapidly grown tired of this situation.</p>
+</li>
+<li>
+<p class="programme">9:25PM: Mr. Men and Little Miss </p>
+<p>Mr Daydream magically gives Mr Happy wonderful dreams. As he walks through Misterland the next day, he realises that everything in his dream has indeed come true!</p>
+</li>
+<li>
+<p class="programme">9:33PM: Mr. Men and Little Miss </p>
+<p>Little Miss Bossy cannot help ordering people around. So, when her birthday arrives and she &#34;orders&#34; her guests round to her house, she is astonished to find that no-one turns up.</p>
+</li>
+<li>
+<p class="programme">9:40PM: Mr. Men and Little Miss </p>
+<p>Mr Forgetful is the kind of person who always forgets everything. So, what a palaver when he goes to buy some milk! He has hardly left the house when he has already forgotten what he is doing!</p>
+</li>
+<li>
+<p class="programme">9:47PM: Mr. Men and Little Miss </p>
+<p>Mr Jelly lives in a little house on the edge of a wood. Little Miss Tiny drops in on Mr Jelly who, delighted by this unexpected visit, invites Little Miss Tiny to breakfast after her stroll.</p>
+</li>
+<li>
+<p class="programme">9:54PM: Mr. Men and Little Miss </p>
+<p>Mr Strong gets his strength from the huge quantity of the eggs that he swallows every morning. One day, during a Circus parade, one of the caravans overturns!</p>
+</li>
+<li>
+<p class="programme">10:02PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:11PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:20PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:29PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:39PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:49PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:58PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:07PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:17PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:26PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:36PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:45PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:55PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:04AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:13AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:23AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:32AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:42AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:50AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:00AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:10AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:19AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:28AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:38AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:48AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:57AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:10AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:23AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:37AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:50AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:03AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:16AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:29AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:43AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:56AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:09AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:22AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:35AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:49AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:02AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:16AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:29AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:43AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">5:57AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:11AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:24AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:38AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:52AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:19AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:33AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:46AM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">8:00AM: THE HIVE </p>
+<p>When Buzzbee finds himself torn between two commitments, he learns that honesty is the best policy!</p>
+</li>
+<li>
+<p class="programme">8:10AM: THE HIVE </p>
+<p>Buzzbee turns film-maker for the day when he decides to direct his very own documentary!</p>
+</li>
+<li>
+<p class="programme">8:19AM: THE HIVE </p>
+<p>Buzzbee discovers that being tidy is much less trouble than being messy!</p>
+</li>
+<li>
+<p class="programme">8:29AM: THE HIVE </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">8:39AM: THE HIVE </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">8:48AM: THE HIVE </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">8:58AM: THE HIVE </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:08AM: THE HIVE </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:17AM: THE HIVE </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:27AM: THE HIVE </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:37AM: THE HIVE </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:46AM: THE HIVE </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">9:56AM: THE HIVE </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">10:05AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>Nick and Sally can&#39;t agree on the &#34;right&#34; way to sort their toys. The Cat takes them to Toborrowland. Then, the kids are making bubbles and want to save one for Sally&#39;s mum but they always pop!</p>
+</li>
+<li>
+<p class="programme">10:33AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>When Nick&#39;s water glass suddenly falls over without anyone touching it, Cat comes to help them solve the mystery. Then, Cat takes them to the Jingly Jungle for a concert by the great Vibrato.</p>
+</li>
+<li>
+<p class="programme">11:01AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>Nick and Sally&#39;s soccer game is obstructed by a large log that they can&#39;t lift out of the way. Then, Nick&#39;s new plane is flying well but is a little dull so the kids add buttons and glitter.</p>
+</li>
+<li>
+<p class="programme">11:28AM: The Cat in the Hat Knows a Lot About Tha </p>
+<p>Cat shrinka-ma-doodles them so they&#39;re small enough to be in the train set. Then, Cat takes Sally and Nick to a place where they can get more sticks.</p>
+</li>
+<li>
+<p class="programme">11:57AM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:05PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:14PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:22PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:31PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:39PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:48PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">12:57PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:05PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:14PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:22PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:31PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:39PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:48PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">1:57PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:06PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:15PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:25PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:34PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:43PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:53PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:02PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:12PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:22PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:32PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:42PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">3:52PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">4:01PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:11PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:20PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:29PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:38PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:47PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">4:56PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:05PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:14PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:23PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:32PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:41PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:49PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">5:58PM: Sunny Bunnies </p>
+<p>No further information...</p>
+</li>
+<li>
+<p class="programme">6:07PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:34PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">6:48PM: Pikwik Pack </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+</li>
+<li>
+<p class="programme">7:02PM: THE HIVE </p>
+<p>Buzzbee learns that you need to try something before deciding you don&#39;t like it!</p>
+</li>
+<li>
+<p class="programme">7:11PM: THE HIVE </p>
+<p>Buzzbee and Barnabee decide to tidy up The Hive. No more litter bugs allowed!</p>
+</li>
+<li>
+<p class="programme">7:21PM: THE HIVE </p>
+<p>Buzzbee and Jasper learn the importance of a good night&#39;s sleep.</p>
+</li>
+<li>
+<p class="programme">7:31PM: THE HIVE </p>
+<p>Buzzbee takes Jump to school to show everyone how to look after a pet. But Jump is very excitable and is a lot more jumpy than expected!</p>
+</li>
+<li>
+<p class="programme">7:40PM: THE HIVE </p>
+<p>Buzzbee learns that you can&#39;t always be good at everything!</p>
+</li>
+<li>
+<p class="programme">7:50PM: THE HIVE </p>
+<p>Buzzbee learns that you shouldn&#39;t pretend to be ill - after all, having a droopy antenna is no joke!</p>
+</li>
+<li>
+<p class="programme">7:59PM: Guess How Much I Love You </p>
+<p>On a cold but sunny morning in the middle of Winter, Little Nutbrown Hare discovers his friends ice-skating on the frozen pond. He decides to give it a try but slips, slops and slides all over the ice</p>
+</li>
+<li>
+<p class="programme">8:13PM: Guess How Much I Love You </p>
+<p>One Summer&#39;s day Little Field Mouse is very excited to show Little Nutbrown Hare her new favourite thing, a very pretty flower - the prettiest ever.</p>
+</li>
+<li>
+<p class="programme">8:26PM: Guess How Much I Love You </p>
+<p>Trying to keep cool on a sticky Summer&#39;s day by the stream, Little Nutbrown Hare and Big Nutbrown Hare have lots of fun skipping stones and throwing sticks</p>
+</li>
+<li>
+<p class="programme">8:40PM: Guess How Much I Love You </p>
+<p>Summer is at its hottest and Little Nutbrown Hare and Little Field Mouse want to run and play but the sun is just too hot and strong.</p>
+</li>
+<li>
+<p class="programme">8:53PM: Guess How Much I Love You </p>
+<p>Summer in the meadow is a great time to find tasty snacks to eat. Big Nutbrown Hare seems to know all the best tricks and hiding spots for the yummy treats.</p>
+</li>
+<li>
+<p class="programme">9:07PM: Mr. Men and Little Miss </p>
+<p>Mr Nonsense is a very peculiar character. For example, he loves feeding sweets to the birds! What a waste! Or so thinks Mr Mean as he passes by and starts cramming them into his huge bag.</p>
+</li>
+<li>
+<p class="programme">9:14PM: Mr. Men and Little Miss </p>
+<p>Mr Fussy is getting ready to go on holiday with Coco, his parrot. Although his taxi will arrive at any minute, he decides to spring clean his house from top to bottom because it&#39;s far too dirty.</p>
+</li>
+<li>
+<p class="programme">9:21PM: Mr. Men and Little Miss </p>
+<p>Mr Clumsy has been chosen to take part in the television program &#34;The Brains and the Brawn&#34;. He is to be &#34;the Brawn&#34; and Mr Dizzy &#34;the Brains&#34;.</p>
+</li>
+<li>
+<p class="programme">9:29PM: Mr. Men and Little Miss </p>
+<p>Mr Brave is awarded a medal for bravery after saving Mr Bounce... much to the annoyance of Mr Uppity and Little Miss Trouble, who decide to play a trick on him.</p>
+</li>
+<li>
+<p class="programme">9:36PM: Mr. Men and Little Miss </p>
+<p>Little Miss Trouble learns from Mr Dizzy that Mr Greedy and Little Miss Splendid don&#39;t like her. Having decided to get her own back by playing a joke, she sends booby-trap gifts to them both.</p>
+</li>
+<li>
+<p class="programme">9:43PM: Mr. Men and Little Miss </p>
+<p>Poor Little Miss Giggles never manages to keep a job because she giggles all the time and the Mr Men think that she is laughing at them. Things always turn out very badly.</p>
+</li>
+<li>
+<p class="programme">9:51PM: Mr. Men and Little Miss </p>
+<p>Little Miss Contrary has invited Little Miss Wise to her house for the weekend. But Little Miss wise is in for a big surprise because everything is reverse in Muddleland!</p>
+</li>
+<li>
+<p class="programme">9:58PM: Mr. Men and Little Miss </p>
+<p>Mr Grumpy is fed up with the Mr Men&#39;s unfailing joie de vivre, he would much rather everyone was like him: grumpy.</p>
+</li>
+<li>
+<p class="programme">10:05PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:14PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:24PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:33PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:42PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">10:52PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:02PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:11PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:20PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:30PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:39PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:49PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">11:58PM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:58PM the day before: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:08AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:17AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:26AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:36AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:45AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">12:54AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:03AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:13AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:22AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:32AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:42AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">1:51AM: Masha And The Bear </p>
+<p>Meet a lively and mischievous little girl named Masha and her best friend the Bear!</p>
+</li>
+<li>
+<p class="programme">2:01AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:14AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:27AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:40AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">2:53AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:06AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:20AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:33AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:46AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">3:59AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:12AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:26AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:39AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">4:52AM: Billy The Cowboy Hamster </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Tiny Pop </p>
+<p>Growing up in the Wild West and raised on the exciting stories told by his father, Billy with his cowboy outfit has a burning desire to hit the trail!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Tiny Pop </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Tiny Pop </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Tiny Pop </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Tiny Pop </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Tiny Pop </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Tiny Pop </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Tiny Pop </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Tiny Pop </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Tiny Pop </p>
+<p>Pikwik Pack follows four adorable animals as they deliver magical packages filled with love.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

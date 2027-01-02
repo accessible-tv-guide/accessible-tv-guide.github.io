@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIGS listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>GIGS listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="GIGS.uk" data-remove="Remove GIGS from favourites">Add GIGS to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="gigs.docx">Word version</a></li>
+<li><a href="gigs.txt">Plain text version</a></li>
+<li><a href="gigs-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:18AM: The Cure: Live Hyde Park </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">2:57AM: Peter Frampton: Live In Detroit (1999) </p>
+<p>Filmed on 17 July 1999 at Pine Knob Amphitheatre in Detroit, Michigan, Live In Detroit captures a classic Peter Frampton performance that has become well established as a fan&#39;s favourite. The show fea</p>
+</li>
+<li>
+<p class="programme">4:59AM: Phil Collins: Face Value (Classic Albums </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Lindsey Buckingham: Songs From the Small </p>
+<p>Lindsey Buckingham performs solo favourites, Fleetwood Mac classics and Seeds We Sow in an intimate 2011 concert.</p>
+</li>
+<li>
+<p class="programme">8:16AM: Bryan Ferry: Live in Lyon (2011) </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">10:11AM: Toto: 25th Anniversary - Live in Amsterd </p>
+<p>Discover the story of Toto, the LA session musicians who became one of rock&#39;s most successful bands.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Don McLean: American Pie (Classic Albums </p>
+<p>Classic Albums explores Don McLean&#39;s iconic American Pie and its enduring musical legacy.</p>
+</li>
+<li>
+<p class="programme">1:19PM: ELO: Discovery </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">2:04PM: Def Leppard: Hysteria (Classic Albums) </p>
+<p>Def Leppard explores the making of Hysteria with tapes, stories and performances.</p>
+</li>
+<li>
+<p class="programme">3:04PM: Foreigner: Live At The Rainbow 1978 </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Peter Gabriel: Secret World Live (1993) </p>
+<p>Filmed in Modena, Italy across two nights in November 1993 as part of Peter Gabriel&#39;s acclaimed Secret World Live tour, the show is elaborately presented and choreographed with two stages joined by a</p>
+</li>
+<li>
+<p class="programme">6:35PM: Mike &amp; The Mechanics: Live at Shepherds </p>
+<p>Mike &amp; The Mechanics reunite for a 2004 London show, with Paul Carrack leading classics and songs from Rewired.</p>
+</li>
+<li>
+<p class="programme">7:42PM: Peter Gabriel: Growing Up Live (2003) </p>
+<p>With a backdrop of stunning theatrical sets, Peter Gabriel performs all of his greatest hits to a sold out audience in the Fila Forum, Milan, in 2003. Included in this musical-tour-de-force are the hi</p>
+</li>
+<li>
+<p class="programme">10:24PM: Black Sabbath: The End </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:24PM the day before: Black Sabbath: The End </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">12:32AM: Def Leppard: Live At The Leadmill (2023) </p>
+<p>In May 2023, on the eve of their biggest ever European tour and the launch of new album, Drastic Symphonies, Def Leppard headed to their birthplace in Sheffield, UK to perform for one night only at ic</p>
+</li>
+<li>
+<p class="programme">1:50AM: Scorpions: Forever and A Day </p>
+<p>Forever And A Day - The Concert documents the crowning show of that world tour in Munichs Olympic Hall in Germany on December 14, 2012: 15,000 people witnessed the Scorpions perform 25 of their greate</p>
+</li>
+<li>
+<p class="programme">3:59AM: Simply Red: Stars (Classic Albums) </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">4:58AM: Buddy Holly: Rave On (Documentary) </p>
+<p>The story of Buddy Holly&#39;s brief but groundbreaking career, and the enduring legacy that shaped rock, pop and generations of artists.</p>
+</li>
+<li>
+<p class="programme">6:25AM: The Police: Everyone Stares </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">7:53AM: John Mellencamp: Plain Spoken - Live Fro </p>
+<p>John Mellencamp reflects on his career in an intimate Chicago concert film featuring live performances and personal narration.</p>
+</li>
+<li>
+<p class="programme">9:27AM: Tom Petty: Damn the Torpedoes (Classic A </p>
+<p>Explore the story behind a landmark rock album and its lasting impact on the band&#39;s career.</p>
+</li>
+<li>
+<p class="programme">10:33AM: Simply Red: Live in Montreux (2003) </p>
+<p>Simply Red live at Montreux 2003, performing songs from Home plus classic hits in a polished show led by Mick Hucknall.</p>
+</li>
+<li>
+<p class="programme">12:20PM: U2: Live Through the Years </p>
+<p>U2 at their live best - from Red Rocks in Colorado to The Sphere in Las Vegas, tracks include One, Sunday Bloody Sunday, Elevation and Where The Streets Have No Name.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Dire Straits: Live in Concert </p>
+<p>Some of the bands best performances of their most iconic tracks.</p>
+</li>
+<li>
+<p class="programme">5:22PM: Bryan Adams - The Best Of </p>
+<p>Listen to the best tunes by Bryan Adams.</p>
+</li>
+<li>
+<p class="programme">6:45PM: Dire Straits </p>
+<p>Best of Dire Straits...</p>
+</li>
+<li>
+<p class="programme">8:43PM: Peter Frampton: Live In Detroit (1999) </p>
+<p>Filmed on 17 July 1999 at Pine Knob Amphitheatre in Detroit, Michigan, Live In Detroit captures a classic Peter Frampton performance that has become well established as a fan&#39;s favourite. The show fea</p>
+</li>
+<li>
+<p class="programme">10:45PM: Def Leppard: Hysteria Live at the O2 (20 </p>
+<p>Sheffield&#39;s finest make their long-awaited debut at London&#39;s O2m Arena in November 2018. Marking the 31st anniversary of Hysteria they played the whole of the ground breaking album in chronological or</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:45PM the day before: Def Leppard: Hysteria Live at the O2 (20 </p>
+<p>Sheffield&#39;s finest make their long-awaited debut at London&#39;s O2m Arena in November 2018. Marking the 31st anniversary of Hysteria they played the whole of the ground breaking album in chronological or</p>
+</li>
+<li>
+<p class="programme">12:43AM: Iron Maiden: The Number Of The Beast (Cl </p>
+<p>Band interviews reveal the making of Iron Maiden&#39;s landmark album The Number of the Beast.</p>
+</li>
+<li>
+<p class="programme">1:43AM: U2: Joshua Tree (Classic Albums) </p>
+<p>The making of U2&#39;s chart topping album through interviews and live performances.</p>
+</li>
+<li>
+<p class="programme">2:44AM: Phil Lynott: Songs For While I&#39;m Away </p>
+<p>A feature documentary on the life and music of Phil Lynott, telling the story of how a young black boy from working class 1950&#39;s Dublin, became Ireland&#39;s Greatest Rock Star. As lead singer of Thin Liz</p>
+</li>
+<li>
+<p class="programme">4:58AM: Norah Jones: Live In New Orleans 2003 </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">6:05AM: Jeff Healey Band: Live At Montreux 1999 </p>
+<p>Captured here for the first time ever is the Jeff Healey Band&#39;s 1999 performance at Montreux, Featuring 10 songs from their set, the band (Healey, Joe Rockman on bass, Pat Rush on guitar, and Tom Step</p>
+</li>
+<li>
+<p class="programme">7:41AM: The Band: The Band (Classic Albums) </p>
+<p>Discover the story behind The Band&#39;s classic album with insights from Eric Clapton, George Harrison and more.</p>
+</li>
+<li>
+<p class="programme">9:07AM: Norah Jones and The Handsome Band: Nashv </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">10:31AM: Various Artists: The Strat Pack Live - W </p>
+<p>Rock legends including Joe Walsh, Gary Moore, Brian May, Hank Marvin, David Gilmour and Mike Rutherford, celebrate the Fender Stratocaster&#39;s 50th anniversary in an all-star Wembley concert for charity</p>
+</li>
+<li>
+<p class="programme">1:29PM: Deep Purple: They All Came Down To Montr </p>
+<p>Few bands are more closely associated with Montreux than Deep Purple and there was simply no other contender when it came to choosing the act to headline the closing night of the 40th Festival in 2006</p>
+</li>
+<li>
+<p class="programme">3:31PM: Take That: The Circus Live </p>
+<p>Relive Take That&#39;s record-breaking Circus Live tour, featuring the band&#39;s biggest live production.</p>
+</li>
+<li>
+<p class="programme">5:53PM: Peter Gabriel: Taking The Pulse - Live I </p>
+<p>Taking The Pulse sees Peter Gabriel performing many of the best loved songs from his own catalogue with the New Blood Orchestra. Each song is remoulded by Peter and arranger John Metcalfe using the se</p>
+</li>
+<li>
+<p class="programme">7:52PM: Mike &amp; The Mechanics: Live at Shepherds </p>
+<p>Mike &amp; The Mechanics reunite for a 2004 London show, with Paul Carrack leading classics and songs from Rewired.</p>
+</li>
+<li>
+<p class="programme">8:59PM: Peter Gabriel: Secret World Live (1993) </p>
+<p>Filmed in Modena, Italy across two nights in November 1993 as part of Peter Gabriel&#39;s acclaimed Secret World Live tour, the show is elaborately presented and choreographed with two stages joined by a</p>
+</li>
+<li>
+<p class="programme">11:03PM: ZZ Top: Live At Montreux 2013 </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:03PM the day before: ZZ Top: Live At Montreux 2013 </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">12:38AM: Alice Cooper: Welcome To My Nightmare (1 </p>
+<p>Welcome To My Nightmare features hits and classic songs, including I&#39;m Eighteen, School&#39;s Out, Only Women Bleed, No More Mr. Nice Guy and the trademark title track. The nightmare vividly comes to life</p>
+</li>
+<li>
+<p class="programme">2:11AM: Robbie Williams: Live at Knebworth (2003 </p>
+<p>Relive Robbie Williams&#39; legendary 2003 Knebworth concert featuring Angels, Let Me Entertain You and more.</p>
+</li>
+<li>
+<p class="programme">4:16AM: Peter Gabriel: Live In Athens (1987) </p>
+<p>Peter Gabriel&#39;s acclaimed 1987 Athens concerts, filmed during the So tour, capturing a landmark live performance in full flight.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Def Leppard: Hits Vegas (2019) </p>
+<p>Join Def Leppard during their final nights at their infamous Sin City residency at the Zappos Theatre in Planet Hollywood. Stunning video walls, two stages, great musicianship and a frenzied crowd mak</p>
+</li>
+<li>
+<p class="programme">9:21AM: Journey: Escape + Frontiers - Live at th </p>
+<p>Journey perform Escape and Frontiers live at Tokyo&#39;s Budokan in a spectacular concert from the Rock Hall legends.</p>
+</li>
+<li>
+<p class="programme">11:51AM: Don McLean: American Pie (Classic Albums </p>
+<p>Classic Albums explores Don McLean&#39;s iconic American Pie and its enduring musical legacy.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Foreigner: Live At The Rainbow 1978 </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">2:27PM: John Mellencamp: Plain Spoken - Live Fro </p>
+<p>John Mellencamp reflects on his career in an intimate Chicago concert film featuring live performances and personal narration.</p>
+</li>
+<li>
+<p class="programme">4:01PM: Tom Petty: Damn the Torpedoes (Classic A </p>
+<p>Explore the story behind a landmark rock album and its lasting impact on the band&#39;s career.</p>
+</li>
+<li>
+<p class="programme">5:07PM: Duran Duran: A Diamond In The Mind Live </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">6:58PM: Bryan Adams - The Best Of </p>
+<p>Listen to the best tunes by Bryan Adams.</p>
+</li>
+<li>
+<p class="programme">8:21PM: Dire Straits </p>
+<p>Best of Dire Straits...</p>
+</li>
+<li>
+<p class="programme">10:20PM: Scorpions: Forever and A Day </p>
+<p>Forever And A Day - The Concert documents the crowning show of that world tour in Munichs Olympic Hall in Germany on December 14, 2012: 15,000 people witnessed the Scorpions perform 25 of their greate</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:20PM the day before: Scorpions: Forever and A Day </p>
+<p>Forever And A Day - The Concert documents the crowning show of that world tour in Munichs Olympic Hall in Germany on December 14, 2012: 15,000 people witnessed the Scorpions perform 25 of their greate</p>
+</li>
+<li>
+<p class="programme">12:29AM: Lenny Kravitz: Lenny Live </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">2:02AM: Alice Cooper: Theatre Of Death Live At H </p>
+<p>The godfather of shock-rock Alice Cooper completed his 2009 Theatre of Death World Tour by filming the final show at London&#39;s legendary Hammersmith Apollo. The concert features many of Cooper&#39;s massiv</p>
+</li>
+<li>
+<p class="programme">3:50AM: The Band: The Band (Classic Albums) </p>
+<p>Discover the story behind The Band&#39;s classic album with insights from Eric Clapton, George Harrison and more.</p>
+</li>
+<li>
+<p class="programme">5:17AM: U2 - The Best Of </p>
+<p>Listen to the best tunes by U2.</p>
+</li>
+<li>
+<p class="programme">7:03AM: Bryan Ferry: Live in Lyon (2011) </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">8:58AM: Lindsey Buckingham: Songs From the Small </p>
+<p>Lindsey Buckingham performs solo favourites, Fleetwood Mac classics and Seeds We Sow in an intimate 2011 concert.</p>
+</li>
+<li>
+<p class="programme">11:04AM: Peter Gabriel: Growing Up Live (2003) </p>
+<p>With a backdrop of stunning theatrical sets, Peter Gabriel performs all of his greatest hits to a sold out audience in the Fila Forum, Milan, in 2003. Included in this musical-tour-de-force are the hi</p>
+</li>
+<li>
+<p class="programme">1:46PM: Peter Frampton: Live In Detroit (1999) </p>
+<p>Filmed on 17 July 1999 at Pine Knob Amphitheatre in Detroit, Michigan, Live In Detroit captures a classic Peter Frampton performance that has become well established as a fan&#39;s favourite. The show fea</p>
+</li>
+<li>
+<p class="programme">3:48PM: Mike &amp; The Mechanics: Live at Shepherds </p>
+<p>Mike &amp; The Mechanics reunite for a 2004 London show, with Paul Carrack leading classics and songs from Rewired.</p>
+</li>
+<li>
+<p class="programme">4:55PM: Def Leppard: Live At The Leadmill (2023) </p>
+<p>In May 2023, on the eve of their biggest ever European tour and the launch of new album, Drastic Symphonies, Def Leppard headed to their birthplace in Sheffield, UK to perform for one night only at ic</p>
+</li>
+<li>
+<p class="programme">6:13PM: Elvis Costello: Detour Live At Liverpool </p>
+<p>Elvis Costello brings his solo show Detour to the Liverpool Philharmonic Hall. Combining classic songs performed with guitar or at the piano with reminiscences of his family, life and career, it is by</p>
+</li>
+<li>
+<p class="programme">8:15PM: The Police: Everyone Stares </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">9:42PM: Aerosmith: Rock For The Rising Sun (2011 </p>
+<p>Aerosmith&#39;s emotional 2011 Japan tour, blending powerful live performances with intimate behind-the-scenes moments after Fukushima.</p>
+</li>
+<li>
+<p class="programme">11:33PM: Phil Lynott: Songs For While I&#39;m Away </p>
+<p>A feature documentary on the life and music of Phil Lynott, telling the story of how a young black boy from working class 1950&#39;s Dublin, became Ireland&#39;s Greatest Rock Star. As lead singer of Thin Liz</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:33PM the day before: Phil Lynott: Songs For While I&#39;m Away </p>
+<p>A feature documentary on the life and music of Phil Lynott, telling the story of how a young black boy from working class 1950&#39;s Dublin, became Ireland&#39;s Greatest Rock Star. As lead singer of Thin Liz</p>
+</li>
+<li>
+<p class="programme">1:47AM: Buddy Holly: Rave On (Documentary) </p>
+<p>The story of Buddy Holly&#39;s brief but groundbreaking career, and the enduring legacy that shaped rock, pop and generations of artists.</p>
+</li>
+<li>
+<p class="programme">3:15AM: Simply Red: Live in Montreux (2003) </p>
+<p>Simply Red live at Montreux 2003, performing songs from Home plus classic hits in a polished show led by Mick Hucknall.</p>
+</li>
+<li>
+<p class="programme">5:02AM: Take That: The Circus Live </p>
+<p>Relive Take That&#39;s record-breaking Circus Live tour, featuring the band&#39;s biggest live production.</p>
+</li>
+<li>
+<p class="programme">7:23AM: Don McLean: American Pie (Classic Albums </p>
+<p>Classic Albums explores Don McLean&#39;s iconic American Pie and its enduring musical legacy.</p>
+</li>
+<li>
+<p class="programme">8:32AM: Florence &amp; The Machine: Live At The Wilt </p>
+<p>Florence + The Machine deliver an electrifying live performance, with Florence&#39;s powerful stage presence making every show unique.</p>
+</li>
+<li>
+<p class="programme">10:09AM: Duran Duran: A Diamond In The Mind Live </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Who: Live in Hyde Park (2015) </p>
+<p>The Who&#39;s spectacular 2015 Hyde Park concert, celebrating 50 years with 65,000 fans.</p>
+</li>
+<li>
+<p class="programme">2:08PM: Dire Straits </p>
+<p>Best of Dire Straits...</p>
+</li>
+<li>
+<p class="programme">4:06PM: Deep Purple: They All Came Down To Montr </p>
+<p>Few bands are more closely associated with Montreux than Deep Purple and there was simply no other contender when it came to choosing the act to headline the closing night of the 40th Festival in 2006</p>
+</li>
+<li>
+<p class="programme">6:09PM: Jeff Healey Band: Live At Montreux 1999 </p>
+<p>Captured here for the first time ever is the Jeff Healey Band&#39;s 1999 performance at Montreux, Featuring 10 songs from their set, the band (Healey, Joe Rockman on bass, Pat Rush on guitar, and Tom Step</p>
+</li>
+<li>
+<p class="programme">7:45PM: John Mellencamp: Plain Spoken - Live Fro </p>
+<p>John Mellencamp reflects on his career in an intimate Chicago concert film featuring live performances and personal narration.</p>
+</li>
+<li>
+<p class="programme">9:19PM: The Moody Blues: Threshold of a Dream - </p>
+<p>The Moody Blues&#39; legendary 1970 Isle of Wight Festival performance is captured on film for the first time.</p>
+</li>
+<li>
+<p class="programme">10:50PM: Fall Out Boy: Boys of Zummer Chicago </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:50PM the day before: Fall Out Boy: Boys of Zummer Chicago </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">12:09AM: GIGS </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+</li>
+<li>
+<p class="programme">2:00AM: GIGS </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">4:00AM: GIGS </p>
+<p>Join Def Leppard during their final nights at their infamous Sin City residency at the Zappos Theatre in Planet Hollywood. Stunning video walls, two stages, great musicianship and a frenzied crowd mak</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">6:00AM: GIGS </p>
+<p>Journey perform Escape and Frontiers live at Tokyo&#39;s Budokan in a spectacular concert from the Rock Hall legends.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">8:00AM: GIGS </p>
+<p>With a backdrop of stunning theatrical sets, Peter Gabriel performs all of his greatest hits to a sold out audience in the Fila Forum, Milan, in 2003. Included in this musical-tour-de-force are the hi</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">10:00AM: GIGS </p>
+<p>Listen to the best tunes by U2.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">12:00PM: GIGS </p>
+<p>Filmed in Modena, Italy across two nights in November 1993 as part of Peter Gabriel&#39;s acclaimed Secret World Live tour, the show is elaborately presented and choreographed with two stages joined by a</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">2:00PM: GIGS </p>
+<p>Lindsey Buckingham performs solo favourites, Fleetwood Mac classics and Seeds We Sow in an intimate 2011 concert.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">4:00PM: GIGS </p>
+<p>Peter Gabriel&#39;s acclaimed 1987 Athens concerts, filmed during the So tour, capturing a landmark live performance in full flight.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">6:00PM: GIGS </p>
+<p>The Who&#39;s spectacular 2015 Hyde Park concert, celebrating 50 years with 65,000 fans.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">8:00PM: GIGS </p>
+<p>GFull length concert films, documentaries and classic tracks from the likes of U2, Dire Straits, Bryan Ferry, Roxy Music and The Police.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">10:00PM: GIGS </p>
+<p>No further information...</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

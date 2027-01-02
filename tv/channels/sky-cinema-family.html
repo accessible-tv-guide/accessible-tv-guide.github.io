@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Cinema Family listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Cinema Family listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkyCinemaFamily.uk" data-remove="Remove Sky Cinema Family from favourites">Add Sky Cinema Family to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-cinema-family.docx">Word version</a></li>
+<li><a href="sky-cinema-family.txt">Plain text version</a></li>
+<li><a href="sky-cinema-family-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:35PM the day before: Goosebumps </p>
+<p>All hell breaks loose when the monsters from RL Stine&#39;s bestselling books come to life. Horror-comedy with Jack Black. Contains flashing images. (2015)(100 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Goosebumps 2 </p>
+<p>Halloween lurches into life when a group of youngsters unwittingly unleash all manner of monsters from an RL Stine book. Creepy comedy sequel. (2018)(90 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10AM: Cats &amp; Dogs </p>
+<p>Fur flies as the kung fu cats of power-hungry Mr Tinkles battle for world domination against a pack of canine commandos. Animal antics. Mild violence/flashing images. (2001)(84 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Cats &amp; Dogs: The Revenge Of... </p>
+<p>...Kitty Galore: With a feline superspy plotting world domination, cats and dogs must put their rivalries aside to defeat her. Family fun. Mild violence/flashing images. (2010)(79 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: The Cinema List: Family Favourites </p>
+<p>Discover some of the very best Sky Originals to watch with the whole family, from Monster Family to The Amazing Maurice.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Hobbit: An Unexpected Journey </p>
+<p>In Middle-earth, a reluctant hobbit begins a treacherous journey to the lair of a dragon. Peter Jackson directs this epic quest. (2012)(163 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Hobbit: The Desolation Of... </p>
+<p>Martin Freeman returns as Bilbo Baggins, whose journey across Middle Earth edges closer to an epic showdown. (2013)(161 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50AM: The Hobbit: The Battle Of The Five Armies </p>
+<p>The future of Middle-earth hangs is at stake as Peter Jackson&#39;s epic trilogy concludes. Martin Freeman stars. (2014)(139 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: The Hobbit: An Unexpected Journey </p>
+<p>In Middle-earth, a reluctant hobbit begins a treacherous journey to the lair of a dragon. Peter Jackson directs this epic quest. (2012)(163 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: The Hobbit: The Desolation Of... </p>
+<p>Martin Freeman returns as Bilbo Baggins, whose journey across Middle Earth edges closer to an epic showdown. (2013)(161 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Hobbit: The Battle Of The Five Armies </p>
+<p>The future of Middle-earth hangs is at stake as Peter Jackson&#39;s epic trilogy concludes. Martin Freeman stars. (2014)(139 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: The Hobbit: An Unexpected Journey </p>
+<p>In Middle-earth, a reluctant hobbit begins a treacherous journey to the lair of a dragon. Peter Jackson directs this epic quest. (2012)(163 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:30PM the day before: The Hobbit: An Unexpected Journey </p>
+<p>In Middle-earth, a reluctant hobbit begins a treacherous journey to the lair of a dragon. Peter Jackson directs this epic quest. (2012)(163 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Hobbit: The Desolation Of... </p>
+<p>Martin Freeman returns as Bilbo Baggins, whose journey across Middle Earth edges closer to an epic showdown. (2013)(161 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20AM: The Hobbit: The Battle Of The Five Armies </p>
+<p>The future of Middle-earth hangs is at stake as Peter Jackson&#39;s epic trilogy concludes. Martin Freeman stars. (2014)(139 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: The Hobbit: An Unexpected Journey </p>
+<p>In Middle-earth, a reluctant hobbit begins a treacherous journey to the lair of a dragon. Peter Jackson directs this epic quest. (2012)(163 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50AM: The Hobbit: The Desolation Of... </p>
+<p>Martin Freeman returns as Bilbo Baggins, whose journey across Middle Earth edges closer to an epic showdown. (2013)(161 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40PM: The Hobbit: The Battle Of The Five Armies </p>
+<p>The future of Middle-earth hangs is at stake as Peter Jackson&#39;s epic trilogy concludes. Martin Freeman stars. (2014)(139 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: The Hobbit: An Unexpected Journey </p>
+<p>In Middle-earth, a reluctant hobbit begins a treacherous journey to the lair of a dragon. Peter Jackson directs this epic quest. (2012)(163 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Hobbit: The Desolation Of... </p>
+<p>Martin Freeman returns as Bilbo Baggins, whose journey across Middle Earth edges closer to an epic showdown. (2013)(161 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45PM: The Hobbit: The Battle Of The Five Armies </p>
+<p>The future of Middle-earth hangs is at stake as Peter Jackson&#39;s epic trilogy concludes. Martin Freeman stars. (2014)(139 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15PM: The Hobbit: An Unexpected Journey </p>
+<p>In Middle-earth, a reluctant hobbit begins a treacherous journey to the lair of a dragon. Peter Jackson directs this epic quest. (2012)(163 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: The Hobbit: An Unexpected Journey </p>
+<p>In Middle-earth, a reluctant hobbit begins a treacherous journey to the lair of a dragon. Peter Jackson directs this epic quest. (2012)(163 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10AM: The Hobbit: The Desolation Of... </p>
+<p>Martin Freeman returns as Bilbo Baggins, whose journey across Middle Earth edges closer to an epic showdown. (2013)(161 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Sky Cinema Preview - Jan 2027 1 </p>
+<p>Previews of the great films now playing on Sky Cinema, plus other highlights showing on Sky.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Open Season </p>
+<p>Pampered bear Boog (Martin Lawrence) teams up with fast-talking deer Elliott (Ashton Kutcher) after becoming stranded in the woods three days before open season. Animation. (2006)(83 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Open Season 2 </p>
+<p>Elliot the mule deer and Boog the bear set out to free their friend from a gang of preening pets. Animated sequel with the voice of Billy Connolly. Contains flashing images. (2008)(73 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:50AM: Open Season 3 </p>
+<p>A topsy-turvy adventure begins when Boog finds himself on the way to Russia with a circus. Elliot and the gang race to rescue him, but will they make it in time? (2010)(71 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40AM: The Rugrats Movie </p>
+<p>Tommy and co try to return his new baby brother to the hospital in this fun animation. With the voices of Whoopi Goldberg and Busta Rhymes. Contains flashing images. (1998)(76 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Rugrats Go Wild </p>
+<p>It&#39;s cartoon chaos when the little terrors are marooned on an island with the nature-nutty Thornberrys. Messy fun with the voice of Bruce Willis. (2003)(78 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Peter Rabbit </p>
+<p>Beatrix Potter adaptation with James Corden voicing the mischievous rabbit whose feud with the McGregors reaches new heights. (2018)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: David (2025) </p>
+<p>David&#39;s journey from humble shepherd to anointed king is tested by faith, courage and love as he faces Goliath and fights for his kingdom. (2025)(115 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Jack The Giant Slayer </p>
+<p>Nicholas Hoult plays the farmhand who opens up a gateway to a world of hungry giants in this exciting retelling of the beanstalk fairytale. (2013)(114mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Spider-Man: Into The Spider-Verse </p>
+<p>Academy Award-winning animated film exploring the weaves, webs and alternate realities of the incredible Spider-Man universe. (2018)(117 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35PM: Karate Kid: Legends </p>
+<p>Li Fong relocates to New York City and attracts unwanted attention from a local karate champion. He embarks on a journey to enter the ultimate karate competition. (2025)(94 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:35PM the day before: Karate Kid: Legends </p>
+<p>Li Fong relocates to New York City and attracts unwanted attention from a local karate champion. He embarks on a journey to enter the ultimate karate competition. (2025)(94 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20AM: Journey 2: The Mysterious Island </p>
+<p>After intercepting a cryptic radio message, intrepid Josh Hutcherson and stepdad Dwayne Johnson set off across the Pacific on a magical voyage of discovery. Flashing images. (2012)(91 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05AM: Gabby&#39;s Dollhouse: The Movie </p>
+<p>Gabby and Grandma Gigi&#39;s road trip takes an unexpected turn when Gabby&#39;s prized dollhouse ends up with eccentric cat lady Vera. (2025)(98 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: The Bad Guys 2 </p>
+<p>Struggling to adjust to their new lives, the Bad Guys are offered one last job by a group of all-female criminals. (2025)(104 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Cats &amp; Dogs </p>
+<p>Fur flies as the kung fu cats of power-hungry Mr Tinkles battle for world domination against a pack of canine commandos. Animal antics. Mild violence/flashing images. (2001)(84 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Cats &amp; Dogs: The Revenge Of... </p>
+<p>...Kitty Galore: With a feline superspy plotting world domination, cats and dogs must put their rivalries aside to defeat her. Family fun. Mild violence/flashing images. (2010)(79 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Yogi Bear </p>
+<p>Yogi and Boo-Boo must save Jellystone Park in this live action version of the classic cartoon. Dan Aykroyd and Justin Timberlake voice the misbehaving bears. (2010)(78mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: David (2025) </p>
+<p>David&#39;s journey from humble shepherd to anointed king is tested by faith, courage and love as he faces Goliath and fights for his kingdom. (2025)(115 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Spider-Man: Into The Spider-Verse </p>
+<p>Academy Award-winning animated film exploring the weaves, webs and alternate realities of the incredible Spider-Man universe. (2018)(117 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: A Minecraft Movie </p>
+<p>Four misfits are suddenly pulled through a mysterious portal into a bizarre cubic wonderland that thrives on imagination. (2025)(101 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45PM: Adventures Of Tom Thumb And... </p>
+<p>... Thumbelina: Tom Thumb and Thumbelina reunite 15 years after their village was ransacked by a giant. Animated adventure with the voice of Elijah Wood. (2002)(72 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05PM: Open Season </p>
+<p>Pampered bear Boog (Martin Lawrence) teams up with fast-talking deer Elliott (Ashton Kutcher) after becoming stranded in the woods three days before open season. Animation. (2006)(83 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35PM: Open Season 2 </p>
+<p>Elliot the mule deer and Boog the bear set out to free their friend from a gang of preening pets. Animated sequel with the voice of Billy Connolly. Contains flashing images. (2008)(73 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: Open Season 3 </p>
+<p>A topsy-turvy adventure begins when Boog finds himself on the way to Russia with a circus. Elliot and the gang race to rescue him, but will they make it in time? (2010)(71 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Open Season 3 </p>
+<p>A topsy-turvy adventure begins when Boog finds himself on the way to Russia with a circus. Elliot and the gang race to rescue him, but will they make it in time? (2010)(71 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: Open Season: Scared Silly </p>
+<p>A case of mistaken identity leads to concerns that there&#39;s a monstrous werewolf on the prowl in the Timberline National Forest. Animated comedy. (2015)(81 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: The Golden Compass </p>
+<p>In a parallel universe, a young girl called Lyra comes into possession of a magical compass that is the beginning of an epic quest to save her friends and her world. (2007)(113 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40AM: A Dog&#39;s Purpose </p>
+<p>Over the course of several lifetimes a loveable dog tries to figure out what it means to be man&#39;s best friend. Family drama with Dennis Quaid. (2017)(97 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25AM: The Borrowers </p>
+<p>Fun comic adventure about a four-inch high family who fall foul of nasty lawyer John Goodman. Tom Felton - Draco Malfoy in the Harry Potter films - makes his acting debut. (1997)(83 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Megamind </p>
+<p>An evil genius finds his dastardly resolve weakening when he falls for a beautiful reporter. Super-powered animation with the voice of Will Ferrell. Flashing images. (2010)(92 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Bee Movie </p>
+<p>Everybee Jerry Seinfeld escapes the hive and falls for human florist Renée Zellweger. Together, can they stop humans stealing bees&#39; honey? Fantastically funny animation. (2007)(91 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Boss Baby </p>
+<p>Animated comedy about a youngster concerned that his baby brother is actually a power-hungry tycoon sent to destroy his perfect family life. (2017)(94 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: The Grinch (2018) </p>
+<p>The grumpy old Grinch hatches a dastardly scheme to ruin Christmas in Whoville. Animated Dr Seuss adaptation with the voices of Benedict Cumberbatch and Pharrell Williams. (2018)(86 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: David (2025) </p>
+<p>David&#39;s journey from humble shepherd to anointed king is tested by faith, courage and love as he faces Goliath and fights for his kingdom. (2025)(115 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Jack The Giant Slayer </p>
+<p>Nicholas Hoult plays the farmhand who opens up a gateway to a world of hungry giants in this exciting retelling of the beanstalk fairytale. (2013)(114mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Karate Kid: Legends </p>
+<p>Li Fong relocates to New York City and attracts unwanted attention from a local karate champion. He embarks on a journey to enter the ultimate karate competition. (2025)(94 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15PM: Peter Rabbit </p>
+<p>Beatrix Potter adaptation with James Corden voicing the mischievous rabbit whose feud with the McGregors reaches new heights. (2018)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: Peter Rabbit </p>
+<p>Beatrix Potter adaptation with James Corden voicing the mischievous rabbit whose feud with the McGregors reaches new heights. (2018)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Cats &amp; Dogs: The Revenge Of... </p>
+<p>...Kitty Galore: With a feline superspy plotting world domination, cats and dogs must put their rivalries aside to defeat her. Family fun. Mild violence/flashing images. (2010)(79 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: The SpongeBob Movie: Search for </p>
+<p>SpongeBob journeys to the ocean&#39;s depths to face the Flying Dutchman&#39;s ghost, encountering challenges and uncovering marine mysteries. (2025)(96 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05AM: Dr. Seuss&#39; The Lorax </p>
+<p>In the synthetic town of Thneedville, a besotted boy takes up a quest to find the last real tree on earth. Animation with the voice of Danny DeVito. (2012)(86 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Smallfoot </p>
+<p>An epic journey ensues when a Yeti named Migo stumbles across a real human being - but is banished from his snowy home when no-one believes him. With Channing Tatum. (2018)(96 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: The Grinch (2018) </p>
+<p>The grumpy old Grinch hatches a dastardly scheme to ruin Christmas in Whoville. Animated Dr Seuss adaptation with the voices of Benedict Cumberbatch and Pharrell Williams. (2018)(86 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: The Smurfs </p>
+<p>The little blue critters find themselves hiding out in New York when evil wizard Gargamel chases them out of their village. Family fun. Flashing images. (2011)(99 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40PM: The Smurfs 2 </p>
+<p>Evil wizard Gargamel kidnaps Smurfette so she can turn his mischievous Smurf-like creatures into real Smurfs. Contains flashing images. (2013)(100 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Smurfs: The Lost Village </p>
+<p>A mysterious map sends Smurfette, Brainy, Clumsy and Hefty on a thrilling adventure into the Forbidden Forest. Animated fun with the voices of Demi Lovato and Julia Roberts. (2017)(86 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Smurfs (2025) </p>
+<p>When Papa Smurf is taken by evil wizards Razamel and Gargamel, Smurfette leads the Smurfs on a mission to the real world to save him. (2025)(89 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Shrek </p>
+<p>Classic animated adventure with grumpy ogre Mike Myers setting out to rescue feisty princess Cameron Diaz. (2001)(89 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40PM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10PM: Bee Movie </p>
+<p>Everybee Jerry Seinfeld escapes the hive and falls for human florist Renée Zellweger. Together, can they stop humans stealing bees&#39; honey? Fantastically funny animation. (2007)(91 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: Peter Pan </p>
+<p>Jason Issacs plays Hook in this captivating adaptation of the classic tale. Rachel Hurd-Wood plays Wendy, who is whisked away to Neverland by the Lost Boys. Flashing images. (2003)(109mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:50PM the day before: Peter Pan </p>
+<p>Jason Issacs plays Hook in this captivating adaptation of the classic tale. Rachel Hurd-Wood plays Wendy, who is whisked away to Neverland by the Lost Boys. Flashing images. (2003)(109mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Jack The Giant Slayer </p>
+<p>Nicholas Hoult plays the farmhand who opens up a gateway to a world of hungry giants in this exciting retelling of the beanstalk fairytale. (2013)(114mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Peter Rabbit </p>
+<p>Beatrix Potter adaptation with James Corden voicing the mischievous rabbit whose feud with the McGregors reaches new heights. (2018)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Karate Kid: Legends </p>
+<p>Li Fong relocates to New York City and attracts unwanted attention from a local karate champion. He embarks on a journey to enter the ultimate karate competition. (2025)(94 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: The Smurfs </p>
+<p>The little blue critters find themselves hiding out in New York when evil wizard Gargamel chases them out of their village. Family fun. Flashing images. (2011)(99 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: The Smurfs 2 </p>
+<p>Evil wizard Gargamel kidnaps Smurfette so she can turn his mischievous Smurf-like creatures into real Smurfs. Contains flashing images. (2013)(100 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40AM: Shrek </p>
+<p>Classic animated adventure with grumpy ogre Mike Myers setting out to rescue feisty princess Cameron Diaz. (2001)(89 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: The Grinch (2018) </p>
+<p>The grumpy old Grinch hatches a dastardly scheme to ruin Christmas in Whoville. Animated Dr Seuss adaptation with the voices of Benedict Cumberbatch and Pharrell Williams. (2018)(86 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Chicken Run </p>
+<p>Top animation from the makers of Wallace and Gromit. A tale of battery hens and freedom, with star voices including Mel Gibson. (2000)(80 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Shrek 2 </p>
+<p>It&#39;s time for odorous ogre Mike Myers to meet the new in-laws with his princess bride Cameron Diaz. Animated antics with the voices of Antonio Banderas and Eddie Murphy. (2004)(89mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40PM: David (2025) </p>
+<p>David&#39;s journey from humble shepherd to anointed king is tested by faith, courage and love as he faces Goliath and fights for his kingdom. (2025)(115 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:40PM: Spider-Man: Into The Spider-Verse </p>
+<p>Academy Award-winning animated film exploring the weaves, webs and alternate realities of the incredible Spider-Man universe. (2018)(117 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45PM: Goosebumps </p>
+<p>All hell breaks loose when the monsters from RL Stine&#39;s bestselling books come to life. Horror-comedy with Jack Black. Contains flashing images. (2015)(100 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

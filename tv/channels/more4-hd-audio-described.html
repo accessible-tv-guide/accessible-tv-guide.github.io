@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More4 HD audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>More4 HD audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="More4HD.uk" data-remove="Remove More4 HD from favourites">Add More4 HD to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="more4-hd-audio-described.docx">Word version</a></li>
+<li><a href="more4-hd-audio-described.txt">Plain text version</a></li>
+<li><a href="more4-hd.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: 24 Hours in A&amp;E </p>
+<p>Psychiatric nurse Christie has severe burns after being attacked by a patient. Joe&#39;s cousin accidentally stabbed him in the thigh. Freddie, who&#39;s two, has pain in his eye.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20AM: 24 Hours in Police Custody </p>
+<p>Burying Horror: The investigation into one of the country&#39;s worst serial paedophiles takes detectives to even darker places when several large bones are found in the offender&#39;s old garden.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25AM: 24 Hours in A&amp;E </p>
+<p>This shocking episode follows three women who are rushed to St George&#39;s after being stabbed in broad daylight in a random attack in a Surrey supermarket car park.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: 24 Hours in A&amp;E </p>
+<p>Psychiatric nurse Christie has severe burns after being attacked by a patient. Joe&#39;s cousin accidentally stabbed him in the thigh. Freddie, who&#39;s two, has pain in his eye.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:40PM: Come Dine with Me </p>
+<p>Winchester. Live wire Ptol is convinced that high-quality food and fine wine will win him the prize. But his guests find his menu underwhelming and his hosting style over the top. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Come Dine with Me </p>
+<p>Winchester. DJ Francis Leigh serves a Thai meal with a twist, on a weird and wonderful night featuring dead flowers on the table and a song about spring rolls. (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Come Dine with Me </p>
+<p>Winchester. Patricia plans a Latin party with Peruvian food, on a night of singing and dancing. But Ptol mistakenly thinks he&#39;s eating llama instead of lamb... (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Come Dine with Me </p>
+<p>Winchester. Care home worker Georgia hosts a black-tie affair, complete with red carpet, posh frocks... and a spray tan booth. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Come Dine with Me </p>
+<p>Winchester. Estate agent William serves up a vegetarian menu and a blind-tasting food game. But one guest ends up spitting wine over another... (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: 24 Hours in A&amp;E </p>
+<p>Billy, who&#39;s 25, is brought to St George&#39;s by helicopter after a van ran over his chest in a motorcycle accident. Two-year-old Freddie has jammed his thumb in a door.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: 24 Hours in A&amp;E </p>
+<p>This episode meets patients whose visions of the world are rocked by life-changing events. Sergio, who&#39;s 44, and Alan, who&#39;s 71, have both been badly injured in cycling accidents.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: 999: On the Front Line </p>
+<p>Paramedics are called to a patient with hypoglycaemia, a young woman who is in agony with severe stomach cramps, a feverish toddler and a man with chest pains.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: 999: On the Front Line </p>
+<p>Paramedics are called to a patient with hypoglycaemia, a young woman who is in agony with severe stomach cramps, a feverish toddler and a man with chest pains.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: 24 Hours in A&amp;E </p>
+<p>Billy, who&#39;s 25, is brought to St George&#39;s by helicopter after a van ran over his chest in a motorcycle accident. Two-year-old Freddie has jammed his thumb in a door.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15AM: 24 Hours in A&amp;E </p>
+<p>This episode meets patients whose visions of the world are rocked by life-changing events. Sergio, who&#39;s 44, and Alan, who&#39;s 71, have both been badly injured in cycling accidents.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: George Clarke&#39;s Amazing Spaces </p>
+<p>George transforms a rusty lift into a cabin in the sky, and heads to Denmark to visit a modern Viking longhouse. Plus: the pinkest thing to ever appear on the show!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35PM: Come Dine with Me </p>
+<p>North Kent. Clairvoyant and medium Yvette hosts the first night, which gets off to a spooky start when two of her guests find a ghostbusting machine. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Come Dine with Me </p>
+<p>North Kent. Data analyst John has a passion for military re-enactment and barks orders at the dinner table. But not everyone likes his Filipino pork stew and psychedelic dessert. (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:40PM: Come Dine with Me </p>
+<p>North Kent. Competitive project manager Yemi adds some heat to the competition with a Nigerian-inspired menu. But is her main too spicy for her guests? (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Come Dine with Me </p>
+<p>North Kent. Account manager Jono hosts with a wholesome and hearty menu. But some of his guests aren&#39;t convinced by his cooking. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Come Dine with Me </p>
+<p>North Kent. Party-loving Lisa hosts the final night with a mysterious menu of French fancies and innovative human roulette entertainment. (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: 24 Hours in A&amp;E </p>
+<p>Paul, who&#39;s 66, is brought in with a dangerously high heart rate. Nicky has a swelling in her throat. Seven-year-old Kit has injured his chest in a golf buggy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Paramedics </p>
+<p>Brand new series: Cameras follow Australia&#39;s ambulance crews. Mike and Eamon treat the victim of an assault. The air ambulance crew help an unlucky gardener with a bizarre injury.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Paramedics </p>
+<p>Australia&#39;s ambulance crews race against time to save lives. Taz and Amanda treat a swimmer who&#39;s collapsed after leaving a sauna. And a two-year-old girl is found unconscious.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: 24 Hours in A&amp;E </p>
+<p>Paul, who&#39;s 66, is brought in with a dangerously high heart rate. Nicky has a swelling in her throat. Seven-year-old Kit has injured his chest in a golf buggy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10AM: 24 Hours in A&amp;E </p>
+<p>Milly, who&#39;s four, has fallen on her face. Ten-year-old Ryan has badly damaged his spleen. And Maureen, who has multiple system atrophy, is struggling to breathe.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Find It, Fix It, Flog It </p>
+<p>Max McMurdo and Henry Cole visit a motorbike fan. Henry makes table lamps from motorbike engines, while Max turns a pallet and iron wheels into a stylish, modern coffee table.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Come Dine with Me </p>
+<p>Merseyside. Fun-loving oil and gas co-ordinator Danielle hopes to impress her guests with her down-to-earth menu and warm and welcoming style of hosting. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Come Dine with Me </p>
+<p>Merseyside. Pastoral care manager Steven names each of his courses after songs by his favourite singer, Tina Turner. But tensions rise when one guest puts her foot in it. (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Come Dine with Me </p>
+<p>Merseyside. Glamorous PR professional Jade places her bets on a casino-themed evening featuring a high-class menu, lashings of champagne and a game of roulette. (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15PM: Come Dine with Me </p>
+<p>Merseyside. Primary school teacher Anna plans a fairy-tale evening, featuring a Mad Hatter&#39;s soup and a special pork dish cooked three ways. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Come Dine with Me </p>
+<p>Merseyside. Michael Bublé impersonator Jamie hosts the final night. Can Jamie and Jade overcome their differences? (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Car S.O.S </p>
+<p>Mazda MX-5 Mk2: Katie&#39;s car has huge sentimental value, but it&#39;s drowning in rust. Can Tim Shaw and Fuzz Townshend save this rotten roadster from the scrapyard?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Car S.O.S </p>
+<p>Toyota Celica GT-Four: Tim Shaw and Fuzz Townshend take on Michael&#39;s rare road-going version of the 90s World Rally Championship-winning car driven by Carlos Sainz Senior.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Car S.O.S </p>
+<p>Brand new series: Austin-Healey Frogeye Sprite: When 50 years of neglect leaves a Frogeye Sprite rust-rotted and garage-bound, Tim and Fuzz restore it to its former glory.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Patience </p>
+<p>A Monk&#39;s Tale: Crime drama set in York. Unholy secrets surface when a monk is found dead in a chapel. Patience rethinks her decision about Elliot, and finds herself centre stage.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: 24 Hours in A&amp;E </p>
+<p>Katrina, who&#39;s 26, has injured her knee. Mark, who&#39;s 35, is struggling to breathe. Three-year-old Thomas, who was born with a rare blood condition, has a high temperature.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: 24 Hours in A&amp;E </p>
+<p>Richard has come to A&amp;E with sore joints, Max has a severely damaged knee, and Stanlie is airlifted by helicopter paramedics after being impaled on a metal rod.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: 24 Hours in A&amp;E </p>
+<p>Richard has come to A&amp;E with sore joints, Max has a severely damaged knee, and Stanlie is airlifted by helicopter paramedics after being impaled on a metal rod.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: 24 Hours in A&amp;E </p>
+<p>Katrina, who&#39;s 26, has injured her knee. Mark, who&#39;s 35, is struggling to breathe. Three-year-old Thomas, who was born with a rare blood condition, has a high temperature.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15AM: 24 Hours in A&amp;E </p>
+<p>Richard has come to A&amp;E with sore joints, Max has a severely damaged knee, and Stanlie is airlifted by helicopter paramedics after being impaled on a metal rod.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Find It, Fix It, Flog It </p>
+<p>In Newark, Simon O&#39;Brien finds an antique European threshing board, which he turns into a coffee table, and Henry Cole&#39;s all at sea with a ship&#39;s porthole.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Come Dine with Me </p>
+<p>Cardiff. The first host, dog-loving shop manager Nicola, serves up prawn cocktail, meat-free lasagne, doggy surprises and unusual entertainment. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Come Dine with Me </p>
+<p>Cardiff. King of the name-droppers Jerry hosts at his cousin&#39;s mansion, where he serves up dollops of food and a side order of celebrity. (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Come Dine with Me </p>
+<p>Cardiff. Extremely competitive army wife Rachael hosts the third night. She isn&#39;t used to losing, and things might get ugly if she doesn&#39;t win the prize! (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15PM: Come Dine with Me </p>
+<p>Cardiff. Flamboyant costume designer Sam hosts a Mexican night full of sizzle and spice. But a game makes everyone cry... are they tears of joy, sorrow or pain? (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Come Dine with Me </p>
+<p>Cardiff. Childminder Andrea plans a warm welcome, a traditional Welsh menu and some fun and games on the last night. (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Car S.O.S </p>
+<p>VW Dune Buggy: Can Tim Shaw and Fuzz Townshend transform devoted dad Paul&#39;s shipwreck of a VW Dune Buggy into the car of his dreams?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Car S.O.S </p>
+<p>Ford Escort XR3i: It&#39;s convertible versus hardtop, as Tim Shaw and Fuzz Townshend set out to return an 80s relic to a hot hatch icon in time for Jake&#39;s 21st birthday surprise.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Grand Designs </p>
+<p>In West Yorkshire&#39;s rolling hills, Kara and Jonny build a striking stone and zinc home. The challenges come in thick and fast, but can they pull it off and redefine accessible design?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Patience </p>
+<p>Hostage: Crime drama. In a tense finale, Patience and Frankie are held at gunpoint as Frankie&#39;s past emerges. And Patience follows her heart and learns life-changing news.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: 24 Hours in A&amp;E </p>
+<p>This episode examines the paths people take when they reach a crossroads in their lives. Dave, who&#39;s 56, has fallen from a ladder. Three-year-old Alf has been hit by a car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: 24 Hours in A&amp;E </p>
+<p>Paul, who&#39;s 60, has been in a collision with a van. Four-year-old Jeremy, who has a series of chronic conditions including microcephaly and epilepsy, is struggling to breathe.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: 24 Hours in A&amp;E </p>
+<p>Paul, who&#39;s 60, has been in a collision with a van. Four-year-old Jeremy, who has a series of chronic conditions including microcephaly and epilepsy, is struggling to breathe.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: 24 Hours in A&amp;E </p>
+<p>This episode examines the paths people take when they reach a crossroads in their lives. Dave, who&#39;s 56, has fallen from a ladder. Three-year-old Alf has been hit by a car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15AM: 24 Hours in A&amp;E </p>
+<p>Paul, who&#39;s 60, has been in a collision with a van. Four-year-old Jeremy, who has a series of chronic conditions including microcephaly and epilepsy, is struggling to breathe.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Find It, Fix It, Flog It </p>
+<p>Simon O&#39;Brien converts tank parts into garden furniture, and Henry Cole takes his life in his hands with a motorised skateboard. Plus: a model Hurricane and a retro petrol pump.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Come Dine with Me </p>
+<p>Rochdale. Glamorous fitness instructor Tanya serves up a Mediterranean feast. But is this host more style than substance? (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Come Dine with Me </p>
+<p>Rochdale. Business coach and passionate foodie Rod is determined to impress. But he&#39;s already offended Tanya - and HR manager Claire predicts fireworks... (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Come Dine with Me </p>
+<p>Rochdale. HR manager Claire hopes that her hosting skills will compensate for her &#39;imperfect&#39; cooking. But tension rises when Tanya barely touches her food. (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15PM: Come Dine with Me </p>
+<p>Rochdale. Psychic medium Dean plans to put his supernatural skills to good use on his night. The main goes down well - even with Tanya - but his boozy berry cheesecake bombs. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Come Dine with Me </p>
+<p>Rochdale. Will the tension between Sadiya and Tanya finally explode as Sadiya hosts the final night? And Dean&#39;s clairvoyant powers are put to the test. (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Car S.O.S </p>
+<p>Ferrari 308 GTS: Tim Shaw and Fuzz Townshend are on the case of a neglected 1984 Ferrari 308 GTS - the car made famous by Magnum, P.I. Can they save the day for owner John?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Car S.O.S </p>
+<p>Land Rover Discovery: Tim Shaw and Fuzz Townshend resurrect James&#39;s rotting Discovery Series 1, unpack Mike Sampson&#39;s legendary design, and line up a celeb for the big reveal!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Grand Designs </p>
+<p>In Lincolnshire, high-flyers Zara and Giuliano set out to build a 400-square-metre malthouse-inspired home, but run into problems from the get-go. Can they get the project off the ground?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Britain&#39;s Favourite Railway... </p>
+<p>...Stations with Si King: Si King uncovers the history of our railway stations, from York and Huddersfield&#39;s Victorian grandeur to Lowestoft&#39;s wartime tragedies. (Episode 1 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:10AM: 24 Hours in A&amp;E </p>
+<p>On Harry and Meghan&#39;s royal wedding day, patients including David, who&#39;s fallen from a ladder, and John, who&#39;s also had a fall, and their relatives reflect on love and commitment.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: Britain&#39;s Favourite Railway... </p>
+<p>...Stations with Si King: Si King uncovers the history of our railway stations, from York and Huddersfield&#39;s Victorian grandeur to Lowestoft&#39;s wartime tragedies. (Episode 1 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Find It, Fix It, Flog It </p>
+<p>Henry Cole and Simon O&#39;Brien visit a private railway, where Simon transforms a lantern into a stylish table, and Henry converts a fire extinguisher into a steampunk lamp.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Come Dine with Me </p>
+<p>Northamptonshire. Make-up artist Jules hopes that her Indian/Moroccan fusion menu and laid-back attitude will be the winning combination. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Come Dine with Me </p>
+<p>Northamptonshire. Funeral service manager Peter throws a 1920s dinner party. But his guests are put off by his bread and butter pudding, and there&#39;s a shock revelation from Jules. (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Come Dine with Me </p>
+<p>Northamptonshire. Stephanie plans a menu of classics with a twist and a glamorous &#39;swishing&#39; session. But will her nerves get the better of her? (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15PM: Come Dine with Me </p>
+<p>Northamptonshire. Super-organised business planning manager Lauren runs her kitchen like a military operation and brings a few surprise guests to the table. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Come Dine with Me </p>
+<p>Northamptonshire. Chilled-out northerner Carl takes a relaxed approach to hosting on a night featuring a picture-perfect poser and a dessert disaster that has everyone in hysterics. (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Car S.O.S </p>
+<p>BMW M3 E46: Can Tim Shaw and Fuzz Townshend overcome major mechanical challenges to get Rick&#39;s prized BMW back on the road after a decade? Johnny Vegas revs up for the reveal.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Car S.O.S </p>
+<p>Wolseley Hornet: Fuzz is buzzing to restore John&#39;s rare 1934 Hornet, but there&#39;s no driver&#39;s manual and parts are scarce. Can Fuzz win Tim over to pre-war cars?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Grand Designs </p>
+<p>Four years after Leigh and Richard set out to turn a derelict Cornish flour mill into their home, it was still unfinished. Has the grind finally paid off?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Bettany Hughes&#39; Lost Worlds:... </p>
+<p>...The Nabataeans: With special access to astonishing new research, historian Bettany Hughes unravels the enigma of the Nabataeans, the influential ancient people who history forgot. (Episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: 24 Hours in A&amp;E </p>
+<p>Tania, who&#39;s 40, is in resus after being knocked over by a car. Edwin, who&#39;s 77, is rushed to A&amp;E bleeding from a tumour. And footballer Lilli has damaged her eye socket.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: 24 Hours in A&amp;E </p>
+<p>Xintong, who&#39;s 28, has been flung from a go-kart at speed. Doctors are concerned there may be damage to her spine. Gary, who&#39;s 58, has trapped his finger in two shopping trolleys.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: 24 Hours in A&amp;E </p>
+<p>Xintong, who&#39;s 28, has been flung from a go-kart at speed. Doctors are concerned there may be damage to her spine. Gary, who&#39;s 58, has trapped his finger in two shopping trolleys.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: 24 Hours in A&amp;E </p>
+<p>Tania, who&#39;s 40, is in resus after being knocked over by a car. Edwin, who&#39;s 77, is rushed to A&amp;E bleeding from a tumour. And footballer Lilli has damaged her eye socket.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20AM: 24 Hours in A&amp;E </p>
+<p>Xintong, who&#39;s 28, has been flung from a go-kart at speed. Doctors are concerned there may be damage to her spine. Gary, who&#39;s 58, has trapped his finger in two shopping trolleys.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Find It, Fix It, Flog It </p>
+<p>Max McMurdo restores a pair of iconic designer chairs, while Henry Cole transforms a decrepit garden table into a colourful and valuable new one.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Come Dine with Me </p>
+<p>Exeter. New Zealander and royalist Steve goes to town with a menu inspired by his homeland and regales his guests with patriotic tales. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Come Dine with Me </p>
+<p>Exeter. Music-mad foodie Richard is confident that he can impress his guests with his culinary know-how. And he hopes to dazzle one guest in particular... (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Come Dine with Me </p>
+<p>Exeter. Self-assured PR bod Glen King aims to be the &#39;hostess with the mostest&#39; and goes all out to impress, even co-ordinating her dishes with her surname! (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15PM: Come Dine with Me </p>
+<p>Exeter. Sarah has been holding back all week, but now she&#39;s ready to come out of her shell, on a lively night featuring a terrifying welcome and some very unusual cocktails. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Come Dine with Me </p>
+<p>Exeter. Free spirit Estelle hopes to spook her guests with a ghoulish theme featuring ghostly grub and scary surprises. (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Car S.O.S </p>
+<p>VW Polo G40: Tim Shaw and Fuzz Townshend celebrate the VW Polo&#39;s 50th birthday by fixing up Anthony&#39;s rare 1991 G40. And from Germany, the story behind this supercharged spec.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Car S.O.S </p>
+<p>Suzuki Jimny: Former nurse Joanna&#39;s Jimny has huge sentimental value. But a gearbox fault that even Suzuki can&#39;t solve sent the compact offroader off the road.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Grand Designs </p>
+<p>Kevin McCloud revisits Graeme and Melanie, whose hugely ambitious Hackney haven was hampered by a basement bombshell. Have they finally got out of the red and into their modernist home?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: 24 Hours in A&amp;E </p>
+<p>Jeremy, who&#39;s 71, arrives at St George&#39;s in an air ambulance after crashing his bicycle at speed, and café worker Amy comes to the rescue of complete stranger James.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Paramedics </p>
+<p>Brand new series: A motorcycle accident leaves a man in critical condition. While he fights for his life, the crew perform emergency surgery on him in the back of an ambulance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

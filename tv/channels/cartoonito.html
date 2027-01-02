@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartoonito listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Cartoonito listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="Cartoonito.uk" data-remove="Remove Cartoonito from favourites">Add Cartoonito to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="cartoonito.docx">Word version</a></li>
+<li><a href="cartoonito.txt">Plain text version</a></li>
+<li><a href="cartoonito-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">1:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">4:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Fireman Sam </p>
+<p>Lost in the Caves; Shape Up and Shine; The Pontypandy Pioneers go exploring in some mountain caves.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Dino Ranch: Island Explorers </p>
+<p>The Best Brother; The Perfect Last Day; The kids must rescue Uncle Jack and Pa when their race to prove who&#39;s the best brother gets out of hand.</p>
+</li>
+<li>
+<p class="programme">7:00AM: New: Karters </p>
+<p>A Sticky Situation; Teleporting Trouble; When Reesy and Victoria&#39;s karts get stuck together by Euclid&#39;s invention, they must realize how well they can work together.</p>
+</li>
+<li>
+<p class="programme">7:31AM: Batwheels </p>
+<p>Bat-Blast-Off!; Bat-Buds Forever; When King Tut steals an ancient artifact that makes his Carcophagus magically fast, Bam musty find a super-fast way to catch him.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fireman Sam: Christmas Special </p>
+<p>Join Fireman Sam and his team save the day in these Christmas special Episodes.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Fireman Sam: Alien Alert </p>
+<p>Buck Douglas, the famous &#34;Alien Quest&#34; TV show host visits Pontypandy and everyone in town searches for aliens.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Fireman Sam </p>
+<p>Pioneer Peril. The Pontypandy Pioneers are out to earn their raft building badge. James learns a lesson when some faulty wires for his tablet charger start a fire.</p>
+</li>
+<li>
+<p class="programme">4:31PM: Fireman Sam </p>
+<p>Space Sandwich; Operation Sea Turtle; Hannah, James and Sarah launch a sandwich into space and a surprise rescue mission when their space images capture a flare in the mountains!</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Karters </p>
+<p>Ash and the Volcano; The Muffin of All Muffins; The Karters save a captured Unifirenewt from Ash and Liti, showing Ash that teamwork and friendship are more important than competition.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Batwheels </p>
+<p>Bat-Light Blow-Out; Batcomputer for a Day; When Ducky and Quizz steal the Bat-Signal&#39;s one-of-a-kind lightbulb, Bam and Batwing must find a way to restore the legendary light.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Fireman Sam </p>
+<p>Escape from Dinosaur Island; Caribbean Cookout; It&#39;s Dinosaur Experience Day and Norman does his best to convince Derek that there is a real live dinosaur on Pontypandy Island.</p>
+</li>
+<li>
+<p class="programme">6:31PM: New: Karters </p>
+<p>Do I Know You?; Big Baby; When Ash kidnaps a Unioctopus with the power to take the appearance of whoever she wants, she uses this power to discredit the Karters.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Batwheels </p>
+<p>Batdraft; Bats in Show; Batman, Buff, and Ace put their new firefighter training to the test when a magical fire breaks out in Poison Ivy&#39;s fortress.</p>
+</li>
+<li>
+<p class="programme">8:31PM: Fireman Sam </p>
+<p>Car Wash Chaos; Firework Party; When the kids set up a car wash competition, Sarah finds herself trapped in a car up to its windows in water. Time to call Ocean Rescue!</p>
+</li>
+<li>
+<p class="programme">9:00PM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">1:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">4:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Fireman Sam </p>
+<p>Pizza in the Park; New Dog On The Block; It&#39;s the day of the Pontypandy Pizza in the Park contest! When Charlie drops burning hot embers, the fire team race to the park to put out the blaze.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Dino Ranch: Island Explorers </p>
+<p>Can&#39;t Stop the Squawk; We Need Kelp!; While herding a large group of dinos, the Rancher&#39;s mission is thrown off track by a loud psittacosaurus named Squawk.</p>
+</li>
+<li>
+<p class="programme">7:00AM: New: Karters </p>
+<p>A Long Shortcut; Nature&#39;s Touch; Victoria and Coralise want to use the super scent of a Unihound to find their friends who are lost, but Euclid has other plans for the Unipet...</p>
+</li>
+<li>
+<p class="programme">7:31AM: Batwheels </p>
+<p>Bats of Clay; Batty Body Swap; Clayface is back in town, and this time he may be too much, and too many, for the Batwheels to handle!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fireman Sam: Set for Action! </p>
+<p>Fireman Sam stars in a Hollywood movie remake of his most daring rescue ever.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Fireman Sam: Action Adventures </p>
+<p>Join Fireman Sam and his team for action packed adventures in Pontypandy.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Fireman Sam </p>
+<p>Swift Drift. When Norman and new boy Peter get lost at sea, Krystyna must pilot the new rescue plane and save them before their ship sinks!</p>
+</li>
+<li>
+<p class="programme">4:31PM: Fireman Sam </p>
+<p>Let&#39;s Go Fly a Kite; Go Team Wildman; Peter fixes Joe&#39;s giant kite and gets it off the ground... unfortunately he also gets his feet tangled up in the string and is pulled into the air!</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Karters </p>
+<p>Frozen In Fear; Time Travelers; A Unihamster causes chaos around him with its petrification powers. Reesy must overcome her fear of Unihamsters to save the day.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Batwheels </p>
+<p>Batty Race; Batwing and the Nets; When the Legion of Zoom plan to cheat to win the Gotham Grand Prix, the Batwheels zoom into action to ensure the race is won fair and square!</p>
+</li>
+<li>
+<p class="programme">6:00PM: Fireman Sam </p>
+<p>Dilys&#39;s Sizzling Sauce; On the Rocks; When Dilys takes her eye off the stove for a split second, the Cut Price Store catches on fire, trapping Norman upstairs!</p>
+</li>
+<li>
+<p class="programme">6:31PM: New: Karters </p>
+<p>Not Without My Unipet; The Bull&#39;s Eye of the Beholder; When Bella is kidnapped by Glitterdrop, the special connection she has with Coralise is put to the test!</p>
+</li>
+<li>
+<p class="programme">7:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Batwheels </p>
+<p>Betterwheels; Bibi and the Bad Seed; The Legion of Zoom wants to prove they&#39;re better than the Batwheels at doing good for Gotham, so they form their own super-team!</p>
+</li>
+<li>
+<p class="programme">8:31PM: Fireman Sam </p>
+<p>Tidal Turmoil; Norman Takes Off; Hannah and Norman help at the Pontypandy Vets but end up losing the sheep and Prince the Horse, who gets stuck in sinking mud at the tidal flats!</p>
+</li>
+<li>
+<p class="programme">9:00PM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">1:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">4:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Fireman Sam </p>
+<p>A Day with Scoop Dooley; A Stinky Rescue; Sarah and Mandy are filming a piece for the Scoop Dooley Show, and Scoop Dooley is trying to make everything more &#39;sensational.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Dino Ranch: Island Explorers </p>
+<p>Jon and the Giant Croc; Miguel and the Smooth-a-tron; The Ranchers arrive on the legendary Dino Island to meet their equally legendary Uncle Jack, excited for an epic summer of dino-sized adventure.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Karters </p>
+<p>Licensed to Kart; Time to Slow Down; Reesy is so stressed about her kart exam that she lets Glitterdrop steal a Uniechidna. She must learn to breathe and relax to save the day.</p>
+</li>
+<li>
+<p class="programme">7:31AM: Batwheels </p>
+<p>Stop That Ducky!; Buff&#39;s BFF; After snagging an ultra-fuel-cell upgrade, Penguin&#39;s Ducky Boat suddenly becomes the fastest vehicle in Gotham.; Buff befriends Mr. Freeze&#39;s snowcrawler Snowy.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">11:00AM: Bugs Bunny Builders </p>
+<p>Bugs Bunny and Lola Bunny manage a crew of builders that, quite frankly, should not be anywhere near a construction site.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Karters </p>
+<p>A series fueled with adventures and magic... welcome to the fast and furiously cool world of &#34;Karters&#34;!</p>
+</li>
+<li>
+<p class="programme">2:00PM: Fireman Sam </p>
+<p>Runaway Horse; Sam&#39;s Birthday; Sam and the crew arrive at Lizzie&#39;s Vet Surgery to find that Woolly is stuck on the roof!</p>
+</li>
+<li>
+<p class="programme">2:31PM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Dino Ranch: Island Explorers </p>
+<p>Clara and the Giant Ants; Enter the Dragonflies; The Dino Ranchers and Atticus must rescue Clara from a colony of giant fire ants inside a volcano.</p>
+</li>
+<li>
+<p class="programme">3:31PM: Bugs Bunny Builders </p>
+<p>Super Builders; Carnaval; The Looney Builders play superheroes and decide to upgrade their vehicles and headquarters.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Karters </p>
+<p>Eat to Bleat; The Road of a Thousand Dangers; Max must stop Euclid&#39;s latest invention powered by a voracious Unigoat without damaging his cherished replica of the Kartopia Roadsters&#39; Race crown.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Batwheels </p>
+<p>Up in the Air; Bibi&#39;s Do-Over; Bam becomes obsessed with making it up to Batwing.; Bibi, Batgirl, and Robin capture Toyman.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Karters </p>
+<p>Rocky Rorks; Diggin In; When Max fails to stop a Rork&#39;s kart turned indestructible by the power of a Unirhino, he learns that strength alone cannot solve every problem.</p>
+</li>
+<li>
+<p class="programme">7:31PM: Batwheels </p>
+<p>Sidekicked to the Curb; Keep Calm and Roll On; When Bam is sent out to take on Prank, Redbird asks to join the fight, but Bam insists he hangs back - that Van&#39;s too dangerous!</p>
+</li>
+<li>
+<p class="programme">8:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">8:31PM: Fireman Sam </p>
+<p>Bus Trouble; Cadet Catastrophe; Mrs Chen is taking a school trip to the ruins but when Trevor turns up the bus is not running well.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">1:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">4:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Fireman Sam </p>
+<p>Calamity Cat; Calendar Challenge; Mandy offers to look after Miss Pawdry, claiming that she&#39;s great with animals. But the cat escapes and ends up in a basket drifting towards the sea!</p>
+</li>
+<li>
+<p class="programme">6:31AM: Dino Ranch: Island Explorers </p>
+<p>Clover and the Copycat; A Sticky Situation; When the rumbling volcano threatens a pterosaur nest filled with eggs, Min and Miguel work hard to relocate it to safety.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Karters </p>
+<p>The Unipet Crystal; Bubble Party; When Ash gets a crystal that allows her to steal the Karters&#39; powers, they must learn that friendship is the strongest power of all.</p>
+</li>
+<li>
+<p class="programme">7:31AM: Batwheels </p>
+<p>Bam&#39;s Upgrade; Redbird&#39;s Bogus Beach Day; Feeling neglected after being passed over on missions, Bam asks MOE to install experimental upgrades to curry Batman&#39;s favor.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">11:00AM: Bugs Bunny Builders </p>
+<p>Bugs Bunny and Lola Bunny manage a crew of builders that, quite frankly, should not be anywhere near a construction site.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Karters </p>
+<p>A series fueled with adventures and magic... welcome to the fast and furiously cool world of &#34;Karters&#34;!</p>
+</li>
+<li>
+<p class="programme">2:00PM: Fireman Sam </p>
+<p>Castles and Kings; Pizza Pandemonium; When Norman James Sarah and Mandy go to play Castles and Kings at the ruins Gareth builds them a cardboard dragon to use in their game.</p>
+</li>
+<li>
+<p class="programme">2:31PM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Dino Ranch: Island Explorers </p>
+<p>Clara and the Baby Croc; Treasure Trouble; Jon and the team must find Clara, who has mistakenly taken a baby croc from its mother.; When the Jr.</p>
+</li>
+<li>
+<p class="programme">3:31PM: Bugs Bunny Builders </p>
+<p>This Sand is Your Sand; Surf&#39;s Up; Wile E. Coyote hires The Looney Builders to build him a house in the desert so he can be alone.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Karters </p>
+<p>Sparkly Show-Off; Chill out, Euclid; Reesy wants to impress the Queen by using a Unipeacock with dazzling powers, but Glitterdrop get her hands on it and uses in order to steal the crown.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Batwheels </p>
+<p>Cave Sweet Cave; Scaredy-Bat; After the Joker floods the Batcave, the Batwheels evacuate and relocate to a nearby parking garage.; Can Bam learn to not give in to the bully&#39;s dares?</p>
+</li>
+<li>
+<p class="programme">6:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Karters </p>
+<p>A Sticky Situation; Teleporting Trouble; When Reesy and Victoria&#39;s karts get stuck together by Euclid&#39;s invention, they must realize how well they can work together.</p>
+</li>
+<li>
+<p class="programme">7:31PM: Batwheels </p>
+<p>Riddle Me This; Zoomsday; After struggling to solve a riddle from Riddler&#39;s helicopter Quizz, Redbird must learn to speak up and share his ideas with the Batwheels.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Fireman Sam </p>
+<p>Car Wash Chaos; Firework Party; When the kids set up a car wash competition, Sarah finds herself trapped in a car up to its windows in water. Time to call Ocean Rescue!</p>
+</li>
+<li>
+<p class="programme">8:31PM: Fireman Sam </p>
+<p>Dog Versus Sheep; Dogs Versus Cats; When Woolly the sheep slips his paddock, Derek, Gareth, James and Sarah find out that Nipper is not a natural sheepdog after all!</p>
+</li>
+<li>
+<p class="programme">9:00PM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">1:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">4:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Dino Ranch: Island Explorers </p>
+<p>Compy Chaos; Enter Thunderfin; Uncle Jack&#39;s grand opening on the Dino Explorers HQ is thwarted by three mischievous compys and an angry Big Rex.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Karters </p>
+<p>Ash and the Volcano; The Muffin of All Muffins; The Karters save a captured Unifirenewt from Ash and Liti, showing Ash that teamwork and friendship are more important than competition.</p>
+</li>
+<li>
+<p class="programme">7:31AM: Batwheels </p>
+<p>Rev and Let Rev; Batcomputer for a Day; Redbird sacrifices his muffler to sound louder.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">11:00AM: Bugs Bunny Builders </p>
+<p>Bugs Bunny and Lola Bunny manage a crew of builders that, quite frankly, should not be anywhere near a construction site.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Karters </p>
+<p>A series fueled with adventures and magic... welcome to the fast and furiously cool world of &#34;Karters&#34;!</p>
+</li>
+<li>
+<p class="programme">2:00PM: Fireman Sam </p>
+<p>Dog Day Disaster; Bus Trouble; Norman wants a dog so is looking after Auntie Phyllis&#39; dog to prove what a good owner he can be. But the dog won&#39;t do anything that Norman asks...</p>
+</li>
+<li>
+<p class="programme">2:31PM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Dino Ranch: Island Explorers </p>
+<p>Min the Expert; Turtle Trouble; When Min volunteers to look after the dino patients in the Dino Explorers HQ all by herself, she finds it hard to admit that she needs help!</p>
+</li>
+<li>
+<p class="programme">3:31PM: Bugs Bunny Builders </p>
+<p>Sam&#39;s Stylin&#39; Salon; Looney Games; Sam Sheepdog hires The Looney Builders to build him a salon. Sam offers his custom cut only to learn that different folks want different styles.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Karters </p>
+<p>Do I Know You?; Big Baby; When Ash kidnaps a Unioctopus with the power to take the appearance of whoever she wants, she uses this power to discredit the Karters.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Batwheels </p>
+<p>Grass is Greener; Bam&#39;s Clawful Mistake; MOE wants to know what it&#39;s like to be in the Batwheels.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Karters </p>
+<p>A Long Shortcut; Nature&#39;s Touch; Victoria and Coralise want to use the super scent of a Unihound to find their friends who are lost, but Euclid has other plans for the Unipet...</p>
+</li>
+<li>
+<p class="programme">7:31PM: Batwheels </p>
+<p>Harley Did It; Buff in a China Shop; Everyone assumes that Harley Quinn is the culprit in a recent burglary. Bibi and Redbird begin to suspect that she may actually be innocent.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Fireman Sam </p>
+<p>Pizza in the Park; New Dog On The Block; It&#39;s the day of the Pontypandy Pizza in the Park contest! When Charlie drops burning hot embers, the fire team race to the park to put out the blaze.</p>
+</li>
+<li>
+<p class="programme">8:31PM: Fireman Sam </p>
+<p>Go-Cart Challenge; Going Out With a Bang; A Go-Kart Challenge goes topsy-turvy when Peter&#39;s Go-Kart catches fire and sets ablaze everything in its path!</p>
+</li>
+<li>
+<p class="programme">9:00PM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">1:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">4:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Dino Ranch: Island Explorers </p>
+<p>Miguel&#39;s Very Bad No Good Day; Min and the Sleepy Dino; On a trip to collect Fire Berries, Miguel and Tango must put aside their fear of the jungle to save their friends from rising lava!</p>
+</li>
+<li>
+<p class="programme">7:00AM: Karters </p>
+<p>Frozen In Fear; Time Travelers; A Unihamster causes chaos around him with its petrification powers. Reesy must overcome her fear of Unihamsters to save the day.</p>
+</li>
+<li>
+<p class="programme">7:31AM: Batwheels </p>
+<p>A Tale of Two Bibis; Batty Race; Badcomputer captures Bibi and disguises Jestah to take her place with the Batwheels so that Jestah can steal the Batcomputer&#39;s motherboard.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">11:00AM: Bugs Bunny Builders </p>
+<p>Bugs Bunny and Lola Bunny manage a crew of builders that, quite frankly, should not be anywhere near a construction site.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Karters </p>
+<p>A series fueled with adventures and magic... welcome to the fast and furiously cool world of &#34;Karters&#34;!</p>
+</li>
+<li>
+<p class="programme">2:00PM: Fireman Sam </p>
+<p>Spy Games; Fox on the Run; Norman is making the &#34;best spy movie ever&#34; about an international spy but unfortunately poor James has been roped in as his stunt double.</p>
+</li>
+<li>
+<p class="programme">2:31PM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Dino Ranch: Island Explorers </p>
+<p>The Dino Boss; Big Baby Rescue; When Miguel saves Big Rex from a rockslide, he imprints on him, becoming as docile as a puppy -- and leaves the island a total mess.</p>
+</li>
+<li>
+<p class="programme">3:31PM: Bugs Bunny Builders </p>
+<p>Bugs and the Beanstalk; Prizeworthy Birdie; The Looney Builders build a castle for Elmer the Giant. They admire his toys and use them without his permission.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Karters </p>
+<p>Not Without My Unipet; The Bull&#39;s Eye of the Beholder; When Bella is kidnapped by Glitterdrop, the special connection she has with Coralise is put to the test!</p>
+</li>
+<li>
+<p class="programme">5:31PM: Batwheels </p>
+<p>When You&#39;re A Jet; Ride Along; Green Arrow and his Arrowplane, Goldie, come to help Batman take on the Riddler.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Karters </p>
+<p>Runaway Roborhino; Laugh Yourself Silly; The Karters must stop the Roborhino, Euclid&#39;s latest invention gone haywire, from wreaking havoc everywhere it goes!</p>
+</li>
+<li>
+<p class="programme">7:31PM: Batwheels </p>
+<p>Wheels Just Wanna Have Fun; Tough Buff Blues; Bibi wishes she could live a rule-free life like Jestah, so she decides to only focus on having fun instead.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Fireman Sam </p>
+<p>Too Many Peas, Too Many Plugs; Pioneer Party; When Dilys overloads a socket at the Cut Price Store and starts a fire, Mandy learns that every job on the Fire Rescue team is the most important job!</p>
+</li>
+<li>
+<p class="programme">8:31PM: Fireman Sam </p>
+<p>King of the Mountain; Kite Catastrophe; Tom and Moose take the Pontypandy Pioneers on a mountain climbing expedition.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">1:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">4:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Fireman Sam </p>
+<p>Let&#39;s Go Fly a Kite; Lighthouse Lock Out; Peter fixes Joe&#39;s giant kite and gets it off the ground... unfortunately he also gets his feet tangled up in the string and is pulled into the air!</p>
+</li>
+<li>
+<p class="programme">6:31AM: Dino Ranch: Island Explorers </p>
+<p>Critters in the Litter; Tinhorn Triceratops; After a weird encounter with Thunderfin, the kids travel to his underwater home to figure out what&#39;s wrong with him.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Karters </p>
+<p>Out of Control; True Colors; Max helps Euclid perfect his new machine that can recreate Unipet powers, but things quickly spiral out of control!</p>
+</li>
+<li>
+<p class="programme">7:31AM: Batwheels </p>
+<p>Wheel Side Story; Ace in the Hole; After being zapped by Penguin&#39;s Songinator ray, the Batwheels find themselves only able to communicate through song!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Grizzy and The Lemmings </p>
+<p>He is big as a bear, strong as a bear, smart... as a bear. No other animal dares to contest Grizzy. Except the lemmings...</p>
+</li>
+<li>
+<p class="programme">11:00AM: Bugs Bunny Builders </p>
+<p>Bugs Bunny and Lola Bunny manage a crew of builders that, quite frankly, should not be anywhere near a construction site.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Karters </p>
+<p>A series fueled with adventures and magic... welcome to the fast and furiously cool world of &#34;Karters&#34;!</p>
+</li>
+<li>
+<p class="programme">2:00PM: Fireman Sam </p>
+<p>The Great Party Panic; The Break-Up; Sarah and James plan to host a spooky party in the Wholefish Cafe for their friends. But Sarah takes over all of the organising and leaves James with just one job.</p>
+</li>
+<li>
+<p class="programme">2:31PM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Dino Ranch: Island Explorers </p>
+<p>Raptor Raiders; Noodles Finds Some Friends; The Dino Ranchers come up with ingenious ways to protect a scared baby Ankylosaur from Raptors entering the Dino Explorers HQ.</p>
+</li>
+<li>
+<p class="programme">3:31PM: Bugs Bunny Builders </p>
+<p>Hare Ball; Outer Space; Marvin the Martian hires The Looney Builders to build an outer space ball court on Mars.; The Looney Builders build Marvin the Martian and his Martian crew a space station.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Karters </p>
+<p>Licensed to Kart; Time to Slow Down; Reesy is so stressed about her kart exam that she lets Glitterdrop steal a Uniechidna. She must learn to breathe and relax to save the day.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Batwheels </p>
+<p>Mechanic Panic; Improvise My Ride; When Jestah injures herself preparing for an extreme sports competition, Bibi helps her overcome her fear of going to the mechanic so she can compete.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Karters </p>
+<p>Eat to Bleat; The Road of a Thousand Dangers; Max must stop Euclid&#39;s latest invention powered by a voracious Unigoat without damaging his cherished replica of the Kartopia Roadsters&#39; Race crown.</p>
+</li>
+<li>
+<p class="programme">7:31PM: Batwheels </p>
+<p>Dynamic Du-Oh-No; To the Batmobile!; When Snowy and Jestah team up to execute a mysterious plan involving rare freeze-berries, Batwing and Buff pair up to take on the dastardly duo.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Fireman Sam </p>
+<p>Sparkes in the Sky; Hold Your Horses; When Hannah uses her dad&#39;s JoeJet2000 to propel their hot air balloon, she loses control and needs the Ocean Rescue team to get them back to safety!</p>
+</li>
+<li>
+<p class="programme">8:31PM: Fireman Sam </p>
+<p>Norman and the Sea; Norman Burns Up the Dancefloor; Mike and Charlie are looking for the rare spotted ray, when they lose control and the boat begins sinking. Quick! Call Ocean Rescue!</p>
+</li>
+<li>
+<p class="programme">9:00PM: Baby Lemmings </p>
+<p>For the Baby Lemmings, the world is a playground. With animal friends in the Canadian forest, their joy turns every challenge into fun.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Fireman Sam </p>
+<p>Be it a lost kite or cat, Sam and his team of Elvis, Station Officer Steele and Jupiter, their big fire engine, are always on hand to save the day.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

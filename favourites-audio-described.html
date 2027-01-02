@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Favourites: audio described programmes</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="index.html">Home</a></li>
+</ul>
+</nav>
+<main>
+<h1>Favourites: audio described programmes</h1>
+<noscript><p>Favourites need JavaScript, which is turned off in your browser. The rest of this website works without it.</p></noscript>
+<p id="status" role="status" data-loading="Loading your favourites." data-blocked="Your browser does not let this website save favourites. Check that cookies and site data are allowed." data-not-loaded="Your favourites could not be loaded. Please check your connection and reload this page."></p>
+<div id="empty" hidden>
+<p>You have no favourites yet. To add some, use the buttons next to each channel or station on these pages.</p>
+<ul role="list" class="links">
+<li><a href="tv/channels/index.html">TV listings by channel</a></li>
+<li><a href="radio/stations/index.html">Radio listings by station</a></li>
+</ul>
+</div>
+<p id="deleted" hidden>If you had favourites before, your browser may have deleted them. Safari, and other browsers on iPhone and iPad, can do this if you do not use this website for about a week.</p>
+<ul id="switch" hidden role="list" class="links" data-audio-described>
+<li><a href="favourites.html">Show all programmes</a></li>
+</ul>
+<div id="messages"></div>
+<section id="on-now" hidden>
+<h2 class="group">On now</h2>
+<p>This section lists the audio described programmes that are on now on your favourite channels. It was correct at {time}. To update it, reload the page.</p>
+<ul role="list"></ul>
+</section>
+<div id="listings"></div>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script>
+// Builds the favourites page from channels.json, wording.json and the JSON of
+// each favourite. The result is the same as the other listing pages: see
+// listing.html.j2 and shared.j2. A test compares them.
+"use strict";
+
+(async () => {
+  const main = document.querySelector("main");
+  const status = document.getElementById("status");
+  const audioDescribed = main.querySelector("[data-audio-described]") !== null;
+  const show = (id) => { document.getElementById(id).hidden = false; };
+
+  const fill = (text, values) =>
+    text.replace(/\{(\w+)\}/g, (place, name) => (name in values ? values[name] : place));
+
+  const names = (items) =>
+    items.length > 1 ? items.slice(0, -1).join(", ") + " and " + items[items.length - 1] : items[0];
+
+  const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+
+  // Dates and times are read from the text, which is in UK time, so the time
+  // zone of the device makes no difference.
+  const dayOf = (time) => time.slice(0, 10);
+
+  function clock(time) {
+    const hour = Number(time.slice(11, 13));
+    return (hour % 12 || 12) + time.slice(13, 16) + (hour < 12 ? "AM" : "PM");
+  }
+
+  function longDate(day) {
+    const parts = {};
+    const format = new Intl.DateTimeFormat("en-GB", {
+      weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+    });
+    for (const part of format.formatToParts(new Date(day + "T00:00:00Z"))) {
+      parts[part.type] = part.value;
+    }
+    return `${parts.weekday} ${parts.day} ${parts.month} ${parts.year}`;
+  }
+
+  function dayAfter(day) {
+    const date = new Date(day + "T00:00:00Z");
+    date.setUTCDate(date.getUTCDate() + 1);
+    return date.toISOString().slice(0, 10);
+  }
+
+  // Written like the times in the JSON, so that dayOf and clock can read it.
+  function inUK(moment) {
+    const parts = {};
+    const format = new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/London",
+    });
+    for (const part of format.formatToParts(moment)) parts[part.type] = part.value;
+    return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+  }
+
+  async function load(path) {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`${path}: ${response.status}`);
+    return response.json();
+  }
+
+  function element(tag, className, text) {
+    const made = document.createElement(tag);
+    if (className) made.className = className;
+    if (text !== undefined) made.textContent = text;
+    return made;
+  }
+
+  function build(wording, channels, feeds) {
+    const page = document.createDocumentFragment();
+    const now = new Date();
+    const today = dayOf(inUK(now));
+
+    const heading = (day) => {
+      const name = { [today]: wording.today, [dayAfter(today)]: wording.tomorrow }[day];
+      return name ? fill(wording.day_with_name, { name, date: longDate(day) }) : longDate(day);
+    };
+
+    const services = (programme, value, text) => {
+      const found = Object.keys(wording.services).filter((key) => programme[key] === value);
+      return found.length
+        ? fill(text, { services: capitalize(names(found.map((key) => wording.services[key]))) })
+        : "";
+    };
+
+    // The name of the channel is only given where there is no heading with it.
+    const item = (programme, day, name) => {
+      const made = element("li");
+      const time = clock(programme.start);
+      const start = dayOf(programme.start) < day ? fill(wording.the_day_before, { time }) : time;
+      made.append(
+        element("p", "programme", `${name ? name + ", " : ""}${start}: ${programme.title} `),
+        element("p", "", programme.description || wording.no_description),
+      );
+      const available = services(programme, true, wording.available);
+      const notKnown = services(programme, null, wording.not_known);
+      if (available) made.append(element("p", "available", available));
+      if (notKnown) made.append(element("p", "not_known", notKnown));
+      return made;
+    };
+
+    const button = (channel) => {
+      const made = element("button", "favourite", fill(wording.add_favourite, channel));
+      made.type = "button";
+      made.dataset.channel = channel.id;
+      made.dataset.remove = fill(wording.remove_favourite, channel);
+      const actions = element("div", "actions");
+      actions.append(made);
+      return actions;
+    };
+
+    const programmesOn = (feed, day) => {
+      const section = feed.sections.find((other) => other.date === day);
+      const programmes = section ? section.programmes : [];
+      return audioDescribed ? programmes.filter((p) => p.audio_description === true) : programmes;
+    };
+
+    const nothing = audioDescribed ? wording.no_programmes_audio_described : wording.no_programmes;
+
+    // Programmes that cross midnight are on both days, so today has all of them.
+    const isOn = (programme) =>
+      Date.parse(programme.start) <= now && now < Date.parse(programme.stop);
+
+    let days = [...new Set(feeds.flatMap((feed) => feed.sections.map((s) => s.date)))].sort();
+    // Just after midnight the site may still be yesterday's. If the whole site
+    // is old, old listings with their dates are better than none.
+    const current = days.filter((day) => day >= today);
+    if (current.length) days = current;
+
+    for (const day of days) {
+      const section = element("section");
+      section.append(element("h2", "group", heading(day)));
+      channels.forEach((channel, index) => {
+        const programmes = programmesOn(feeds[index], day);
+        section.append(element("h3", "", channel.name), button(channel));
+        if (programmes.length) {
+          const list = element("ul");
+          list.setAttribute("role", "list");
+          list.append(...programmes.map((programme) => item(programme, day)));
+          section.append(list);
+        } else {
+          section.append(element("p", "nothing", nothing));
+        }
+      });
+      page.append(section);
+    }
+
+    // Left out if the listings do not cover today, or if the browser kept a file
+    // from before there were stop times: "No programmes listed" would be wrong.
+    const onNow = document.getElementById("on-now");
+    const hasStops = feeds.every((feed) =>
+      programmesOn(feed, today).every((programme) => programme.stop));
+    if (days.includes(today) && hasStops) {
+      const about = onNow.querySelector("p");
+      about.textContent = fill(about.textContent, { time: clock(inUK(now)) });
+      // One list, not a heading for each channel, as there is only one thing on each.
+      const list = onNow.querySelector("ul");
+      channels.forEach((channel, index) => {
+        const programmes = programmesOn(feeds[index], today).filter(isOn);
+        list.append(...programmes.map((programme) => item(programme, today, channel.name)));
+        if (!programmes.length) {
+          const made = element("li");
+          made.append(element("p", "programme", `${channel.name}: ${nothing}`));
+          list.append(made);
+        }
+      });
+      onNow.hidden = false;
+    }
+
+    const unknown = channels.filter((channel, index) =>
+      feeds[index].sections.some((section) =>
+        days.includes(section.date) && section.programmes.some((p) => p.audio_description === null)));
+    const note = audioDescribed && unknown.length
+      ? fill(wording.not_listed, { channels: names(unknown.map((channel) => channel.name)) }) : "";
+    return { page, note };
+  }
+
+  if (!favourites.available()) {
+    status.textContent = status.dataset.blocked;
+    return;
+  }
+
+  const saved = favourites.list();
+  // Coming back to a page the browser kept, after changing favourites elsewhere.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && favourites.list().join() !== saved.join()) location.reload();
+  });
+
+  if (!saved.length) {
+    status.hidden = true;
+    show("empty");
+    if (favourites.isWebKit) show("deleted");
+    return;
+  }
+
+  status.textContent = status.dataset.loading;
+  show("switch");
+  try {
+    const [wording, guide] = await Promise.all([load("wording.json"), load("channels.json")]);
+    const known = new Set(guide.map((channel) => channel.id));
+    const inGuide = guide.filter((channel) => saved.includes(channel.id)); // in the guide's order
+    const wanted = inGuide.filter((channel) => !audioDescribed || channel.type === "tv");
+
+    const results = await Promise.all(wanted.map((channel) =>
+      load(channel.path + ".json").catch(() => null)));
+    const loaded = wanted.filter((channel, index) => results[index]);
+    const feeds = results.filter(Boolean);
+    const failed = wanted.filter((channel, index) => !results[index]);
+
+    const messages = document.getElementById("messages");
+    const say = (text) => messages.append(element("p", "message", text));
+
+    if (feeds.length) {
+      const { page, note } = build(wording, loaded, feeds);
+      if (note) say(note);
+      document.getElementById("listings").append(page);
+      favourites.showButtons();
+      const updated = feeds[0].updated;
+      status.textContent = fill(wording.last_updated,
+        { date: longDate(dayOf(updated)), time: clock(updated) });
+    } else {
+      status.textContent = failed.length ? status.dataset.notLoaded : "";
+      if (!failed.length && inGuide.length) say(wording.favourites_only_radio);
+    }
+    if (feeds.length && failed.length) {
+      say(fill(wording.channels_not_loaded, { channels: names(failed.map((c) => c.name)) }));
+    }
+    if (saved.some((id) => !known.has(id))) {
+      say(wording.favourites_not_in_guide);
+      const forget = element("button", "", wording.forget_not_in_guide);
+      forget.type = "button";
+      forget.addEventListener("click", () => {
+        favourites.save((ids) => ids.filter((id) => known.has(id)));
+        location.reload();
+      });
+      messages.append(forget);
+    }
+  } catch (error) {
+    status.textContent = status.dataset.notLoaded;
+  }
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Sports+ listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Sports+ listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkySportsPlus.uk" data-remove="Remove Sky Sports+ from favourites">Add Sky Sports+ to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-sports-plus.docx">Word version</a></li>
+<li><a href="sky-sports-plus.txt">Plain text version</a></li>
+<li><a href="sky-sports-plus-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Live United Cup Tennis: FRA v GBR </p>
+<p>Great Britain&#39;s United Cup campaign starts out in Sydney, where Emma Raducanu goes up against France&#39;s Diane Parry before Wimbledon star Arthur Fery encounters Arthur Fils.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Live United Cup Tennis: ITA v DEN </p>
+<p>Holger Rune and Clara Tauson represent Denmark in singles action against Italians Flavio Cobolli and Elisabetta Cocciaretto before the two nations collide in mixed-doubles competition.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Live United Cup Tennis: ITA v DEN </p>
+<p>Holger Rune and Clara Tauson represent Denmark in singles action against Italians Flavio Cobolli and Elisabetta Cocciaretto before the two nations collide in mixed-doubles competition.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Live United Cup Tennis: CZE v GRE </p>
+<p>Laura Samson steps in to face Greek star Maria Sakkari for Czechia, while Jiri Lehecka battles Stefanos Tsitsipas ahead of the mixed doubles clash.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Live United Cup Tennis: USA v KAZ </p>
+<p>With Ben Shelton set to debut at the United Cup for Team USA against Kazakhstan&#39;s Alexander Shevchenko, Coco Gauff leads the way by facing Yulia Putintseva.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Live EFL: Plymouth v Luton Town </p>
+<p>A fixture from the 2026-27 Sky Bet League One season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: WHOOP Soccer Saturday Reaction </p>
+<p>As the full-time whistles sound around the grounds, join live studio reaction to the day&#39;s football up and down the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Live NBA: Cavaliers @ Hornets </p>
+<p>The Charlotte Hornets take on the Cleveland Cavaliers in a clash from the 2026-27 NBA regular season.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Sky Sports Catch-Up </p>
+<p>Take a moment to catch-up with the all biggest sports stories hitting the headlines.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Live NFL Commanders @ Jaguars </p>
+<p>Needing two wins in their last two to boost their chances of reaching the playoffs, the Washington Commanders go to AFC South champions Jacksonville during week 17 of the 2026 NFL season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">9:00PM the day before: Live NFL Commanders @ Jaguars </p>
+<p>Needing two wins in their last two to boost their chances of reaching the playoffs, the Washington Commanders go to AFC South champions Jacksonville during week 17 of the 2026 NFL season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45AM: Live: United Cup/ATP &amp; WTA Tennis </p>
+<p>Enjoy live action from the ATP and WTA Tours.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Live: United Cup/ATP &amp; WTA Tennis </p>
+<p>Enjoy live action from the ATP and WTA Tours.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Live BBL: Sydney S v Adelaide S </p>
+<p>Sydney Sixers face Adelaide Strikers in the BBL.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Live United Cup Tennis: CAN v ITA </p>
+<p>Victoria Mboko gets Canada&#39;s United Cup campaign up and running against Elisabetta Cocciaretto before the explosive Felix Auger-Aliassime faces Flavio Cobolli.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Soccer Sunday </p>
+<p>Stay in touch with the news, as studio guests join the team for live reports and the latest scores from all the afternoon&#39;s sporting events.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Soccer Sunday </p>
+<p>Stay in touch with the news, as studio guests join the team for live reports and the latest scores from all the afternoon&#39;s sporting events.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Soccer Sunday </p>
+<p>Stay in touch with the news, as studio guests join the team for live reports and the latest scores from all the afternoon&#39;s sporting events.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Live NFL Vikings @ Jets </p>
+<p>A win away from securing a playoff berth, the Minnesota Vikings go to the MetLife Stadium for a week 17 contest with the 6-9 New York Jets.</p>
+</li>
+<li>
+<p class="programme">9:25PM: Live NFL Eagles @ 49ers </p>
+<p>The San Francisco 49ers, eyeing the number one seed, a first-round bye and home-field advantage, host the Philadelphia Eagles. The Niners were beaten by the Chiefs previously.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Live United Cup/ATP &amp; WTA Tennis </p>
+<p>Enjoy live action from the ATP and WTA Tours.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Live: United Cup/ATP &amp; WTA Tennis </p>
+<p>Enjoy live action from the ATP and WTA Tours.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Live BBL Melbourne S v Melbourne R </p>
+<p>Melbourne Stars face Melbourne Renegades in the BBL.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Live BBL: Perth S v Brisbane H </p>
+<p>Perth Scorchers face Brisbane Heat in the BBL.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Jimmy Anderson&#39;s Greatest Spells </p>
+<p>A look at some of Jimmy Anderson&#39;s greatest spells in an England shirt, as the legendary fast bowler closes in on the end of an unforgettable career. Ep 1.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The EFL Show </p>
+<p>Stay across all the latest news and big talking points from across all three EFL divisions throughout the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Sports Desk </p>
+<p>A breakdown of the stories hitting the news desk this afternoon, with live analysis and comment plus extended interviews with the headline makers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Transfer Show </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Sports Desk </p>
+<p>A breakdown of the stories hitting the news desk this afternoon, with live analysis and comment plus extended interviews with the headline makers.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Live: The Premier League Show </p>
+<p>Your essential daily guide to the Premier League. With exclusive interviews, topical debate and the latest news from all 20 top-flight clubs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Live: The Premier League Show </p>
+<p>Your essential daily guide to the Premier League. With exclusive interviews, topical debate and the latest news from all 20 top-flight clubs.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Live: The Premier League Show </p>
+<p>Your essential daily guide to the Premier League. With exclusive interviews, topical debate and the latest news from all 20 top-flight clubs.</p>
+</li>
+<li>
+<p class="programme">7:00PM: World Darts Champ&#39; Final </p>
+<p>The 2026-27 World Darts Championship reaches its climax at Ally Pally as the winner of the Sid Waddell Trophy is crowned in the final.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Paper Talk </p>
+<p>A look at the big stories dominating the news headlines, with discussion and analysis of sport&#39;s major topics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Sky Sports News </p>
+<p>Round-up of the sports news with live analysis and comments, plus extended interviews with the headline makers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Live NBA: Bulls @ Pacers </p>
+<p>The Indiana Pacers take on the Chicago Bulls in the NBA.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:30PM the day before: Live NBA: Bulls @ Pacers </p>
+<p>The Indiana Pacers take on the Chicago Bulls in the NBA.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Live: United Cup/ATP &amp; WTA Tennis </p>
+<p>Enjoy live action from the ATP and WTA Tours.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Live: United Cup/ATP &amp; WTA Tennis </p>
+<p>Enjoy live action from the ATP and WTA Tours.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Live BBL: Hobart H v Sydney T </p>
+<p>Hobart Hurricanes face Sydney Thunder in the BBL.</p>
+</li>
+<li>
+<p class="programme">11:45AM: The Best of The Big Bash League </p>
+<p>Rewind to the final of the 2014-15 Big Bash League season, as the Sydney Sixers and Perth Scorchers duelled in a classic game that went down to the very last ball.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Transfer Centre </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Transfer Centre </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Sports Desk </p>
+<p>A breakdown of the stories hitting the news desk this afternoon, with live analysis and comment plus extended interviews with the headline makers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Sports Desk </p>
+<p>A breakdown of the stories hitting the news desk this afternoon, with live analysis and comment plus extended interviews with the headline makers.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Transfer 360: Harry Maguire </p>
+<p>Find out why Harry Maguire swapped Leicester for Manchester United, turning down the Red Devils&#39; rivals Manchester City in the process.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Transfer Show </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Sports Desk </p>
+<p>A breakdown of the stories hitting the news desk this afternoon, with live analysis and comment plus extended interviews with the headline makers.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Live: The Premier League Show </p>
+<p>Your essential daily guide to the Premier League. With exclusive interviews, topical debate and the latest news from all 20 top-flight clubs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Live PL: Brighton v Bournemouth </p>
+<p>Brighton play host to Bournemouth at the Amex Stadium in the Premier League.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: WHOOP Soccer Special </p>
+<p>Stay up to speed with the evening&#39;s football up and down the country as goals go in and updates arrive in the studio from around the grounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Paper Talk </p>
+<p>A look at the big stories dominating the news headlines, with discussion and analysis of sport&#39;s major topics.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Sky Sports News </p>
+<p>Round-up of the sports news with live analysis and comments, plus extended interviews with the headline makers.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Live NBA: Timberwolves @ Rockets </p>
+<p>The Houston Rockets meet the Minnesota Timberwolves in the NBA.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Live NBA: Suns @ Nuggets </p>
+<p>The Denver Nuggets meet the Phoenix Sun in a match-up from the 2026-27 NBA regular season.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Sky Sports News </p>
+<p>Round-up of the sports news with live analysis and comments, plus extended interviews with the headline makers.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Sky Sports Breakfast </p>
+<p>Stay across the biggest sports stories this morning with a wrap-up of the headlines.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Best of The WBBL </p>
+<p>A look back at a memorable encounter from the 2022 season of the Women&#39;s Big Bash League, as the Adelaide Strikers went toe to toe with the Brisbane Heat.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Live BBL: Adelaide S v Melbourne R </p>
+<p>Adelaide Strikers face Melbourne Renegades in the BBL.</p>
+</li>
+<li>
+<p class="programme">11:45AM: The Best of The Big Bash League </p>
+<p>Go back to December 2021, as the Melbourne Renegades and Adelaide Strikers set the BBL&#39;s opening week alight, highlighted by a thrilling run chase.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Transfer Centre </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Transfer Centre </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Sports Desk </p>
+<p>A breakdown of the stories hitting the news desk this afternoon, with live analysis and comment plus extended interviews with the headline makers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Sports Desk </p>
+<p>A breakdown of the stories hitting the news desk this afternoon, with live analysis and comment plus extended interviews with the headline makers.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Transfer Show </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Sports Desk </p>
+<p>A breakdown of the stories hitting the news desk this afternoon, with live analysis and comment plus extended interviews with the headline makers.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Live: The Premier League Show </p>
+<p>Your essential daily guide to the Premier League. With exclusive interviews, topical debate and the latest news from all 20 top-flight clubs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Transfer Show </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Live PL: Ipswich Town v Coventry </p>
+<p>Ipswich Town play host to Coventry City at Portman Road in the Premier League.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: WHOOP Soccer Special </p>
+<p>Stay up to speed with the evening&#39;s football up and down the country as goals go in and updates arrive in the studio from around the grounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Paper Talk </p>
+<p>A look at the big stories dominating the news headlines, with discussion and analysis of sport&#39;s major topics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Sky Sports News </p>
+<p>Round-up of the sports news with live analysis and comments, plus extended interviews with the headline makers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Live: WTA Auckland </p>
+<p>Enjoy live action from the ATP and WTA Tours.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Live: ATP/WTA Tennis </p>
+<p>Enjoy live action from the ATP and WTA Tours.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Live: ATP/WTA Tennis </p>
+<p>Enjoy live action from the ATP and WTA Tours.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Live BBL: Melbourne S v Sydney S </p>
+<p>Melbourne Stars face Sydney Sixers in the BBL.</p>
+</li>
+<li>
+<p class="programme">11:45AM: The Best of The Big Bash League </p>
+<p>Remember one of the most extraordinary batting performances in T20 history, as Glenn Maxwell, Marcus Stoinis and the Melbourne Stars put the Hobart Hurricanes to the sword.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Transfer Centre </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Transfer Centre </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The World Football Show </p>
+<p>A look at some of the headline news from around the world of football.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Sports Desk </p>
+<p>A breakdown of the stories hitting the news desk this afternoon, with live analysis and comment plus extended interviews with the headline makers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Transfer Show </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Sports Desk </p>
+<p>A breakdown of the stories hitting the news desk this afternoon, with live analysis and comment plus extended interviews with the headline makers.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Live: The Premier League Show </p>
+<p>Your essential daily guide to the Premier League. With exclusive interviews, topical debate and the latest news from all 20 top-flight clubs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Live: The Premier League Show </p>
+<p>Your essential daily guide to the Premier League. With exclusive interviews, topical debate and the latest news from all 20 top-flight clubs.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Transfer Show </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Sports Centre </p>
+<p>Round-up of the sports news with live analysis and comments, plus extended interviews with the headline makers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Sports Centre </p>
+<p>Round-up of the sports news with live analysis and comments, plus extended interviews with the headline makers.</p>
+</li>
+<li>
+<p class="programme">10:00PM: SSN @ 10 </p>
+<p>Join the Sky Sports News team for an evening round up of the day&#39;s biggest stories.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Paper Talk </p>
+<p>A look at the big stories dominating the news headlines, with discussion and analysis of sport&#39;s major topics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Sky Sports News </p>
+<p>Round-up of the sports news with live analysis and comments, plus extended interviews with the headline makers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: EFL P/O 97-98: Charlton v Sun&#39;land </p>
+<p>A chance to relive some classic matches from the English Football League. Here, the Division One play-off final from the 1997-98 season between Charlton and Sunderland at Wembley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: EFL P/O 98-99: Gill&#39;ham v Man City </p>
+<p>A chance to relive some classic matches from the English Football League. Here, Manchester City met Gillingham in the Division Two play-off final as part of the 1998-99 campaign.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: EFL P/O 99-00: Bolton v Watford </p>
+<p>A chance to relive some classic matches from the English Football League. Here, the 1998-99 Division One play-off final between Bolton Wanderers and Watford.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45AM: EFL P/O 99-00: Barnsley v Ipswich </p>
+<p>A chance to relive some classic matches from the English Football League. Here, Ipswich Town met Barnsley in the 1999-00 Division One play-off final at the old Wembley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Live: ATP/WTA Tennis </p>
+<p>Enjoy live action from the ATP and WTA Tours.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Live: ATP/WTA Tennis </p>
+<p>Enjoy live action from the ATP and WTA Tours.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Live ATP Hong Kong </p>
+<p>Enjoy live action from the ATP and WTA Tours.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Total Football </p>
+<p>Get the definitive take from the managers and players themselves, with live press conferences, interviews and the biggest headlines ahead of the weekend to come.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Total Football </p>
+<p>Get the definitive take from the managers and players themselves, with live press conferences, interviews and the biggest headlines ahead of the weekend to come.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Transfer Show </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Total Football </p>
+<p>Get the definitive take from the managers and players themselves, with live press conferences, interviews and the biggest headlines ahead of the weekend to come.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Live: The Premier League Show </p>
+<p>Your essential daily guide to the Premier League. With exclusive interviews, topical debate and the latest news from all 20 top-flight clubs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Live: The Premier League Show </p>
+<p>Your essential daily guide to the Premier League. With exclusive interviews, topical debate and the latest news from all 20 top-flight clubs.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Transfer Show </p>
+<p>Join Sky Sports News for all the latest updates and stories from around the transfer market, with analysis of the big talking points.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Sports Centre </p>
+<p>Round-up of the sports news with live analysis and comments, plus extended interviews with the headline makers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Sports Centre </p>
+<p>Round-up of the sports news with live analysis and comments, plus extended interviews with the headline makers.</p>
+</li>
+<li>
+<p class="programme">10:00PM: SSN @ 10 </p>
+<p>Join the Sky Sports News team for an evening round up of the day&#39;s biggest stories.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Paper Talk </p>
+<p>A look at the big stories dominating the news headlines, with discussion and analysis of sport&#39;s major topics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Sky Sports News </p>
+<p>Round-up of the sports news with live analysis and comments, plus extended interviews with the headline makers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virgin Media Two listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Virgin Media Two listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="VirginMediaTwo.ie" data-remove="Remove Virgin Media Two from favourites">Add Virgin Media Two to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="virgin-media-two.docx">Word version</a></li>
+<li><a href="virgin-media-two.txt">Plain text version</a></li>
+<li><a href="virgin-media-two-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:50PM the day before: Friends </p>
+<p>Ross spirals at an awkward dinner with Rachel, Joey and Charlie, while Chandler upsets an adoptive couple and Frank Jr. struggles with his energetic triplets.</p>
+</li>
+<li>
+<p class="programme">12:25AM: The Beckham Feud: Truth &amp; Lies </p>
+<p>A revealing documentary examining the explosive rift inside Britain&#39;s most famous family: The Beckhams.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20AM: The Real Housewives of New Jersey </p>
+<p>Featuring returning Housewives Teresa Giudice, Melissa Gorga, Margaret Josephs, Dolores Catania and Jennifer Aydin, plus new Housewives Danielle Cabral and Rachel Fuda.</p>
+</li>
+<li>
+<p class="programme">2:04AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Pressure Pad </p>
+<p>The ultimate test of nerve, skill and mental agility Pressure Pad is a high-tech games arena where two teams face each other across a giant interactive screen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Pressure Pad </p>
+<p>The ultimate test of nerve, skill and mental agility Pressure Pad is a high-tech games arena where two teams face each other across a giant interactive screen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: The Chase </p>
+<p>Bradley Walsh presents as contestants pit their wits against ruthless quiz genius the Chaser in the hope of winning a potential prize pot worth thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: The Chase </p>
+<p>Bradley Walsh presents as contestants pit their wits against ruthless quiz genius the Chaser in the hope of winning a potential prize pot worth thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Inside Steelers </p>
+<p>Inside Steelers: Exclusive access, player features and interviews, with insights from Head Coach Mike McCarthy.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Golf&#39;s Greatest Holes </p>
+<p>Ryder Cup captain Paul McGinley and TV&#39;s Chris Hollins takes viewers on a dream journey across Ireland, playing the courses they have always wanted to play.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Heathrow: Britain&#39;s Busiest Airport </p>
+<p>This documentary series follows the daily activity at Britain&#39;s largest international airport, London Heathrow.</p>
+</li>
+<li>
+<p class="programme">12:45PM: The Voice UK </p>
+<p>The Voice UK is back! Sir Tom Jones, will. i. am, Tom Fletcher and Danny Jones join new coach Kelly Rowland, with Emma Willis hosting and the game-changing Rewind button.</p>
+</li>
+<li>
+<p class="programme">2:00PM: How To Lose Weight Well </p>
+<p>The ultimate diet show, How to Lose Weight Well has all the answers, following real-life dieters as tehy try to drop the pounds.</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Finish Line </p>
+<p>5 players race against each other by answering general knowledge questions as quickly as possible. The last one standing could win thousands of pounds.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Peter Andre&#39;s 60 Minute Makeover </p>
+<p>Peter and his army of helpers will be surprising deserving people across the country with a stunning home makeover - performed in a day and brought to you in 60 minutes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Fantastic Mr. Fox </p>
+<p>An urbane fox cannot resist returning to his farm raiding ways and then must help his community survive the farmers&#39; retaliation.</p>
+</li>
+<li>
+<p class="programme">7:10PM: Marmaduke </p>
+<p>A suburban family moves to a new neighbourhood with their large, yet lovable Great Dane, who has a tendency to wreak havoc in his own oblivious way.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Graham Norton Show </p>
+<p>Graham Norton is getting up close and personal with various celebrities on his famous sofa.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15PM: Fanning at Whelan&#39;s </p>
+<p>Back for series 7, Fanning At Whelans sees Dave Fanning showcase the very best of the Irish music scene from Dublin&#39;s iconic venue, Whelan&#39;s of Wexford Street.</p>
+</li>
+<li>
+<p class="programme">11:15PM: Heat </p>
+<p>A group of high-end professional thieves start to feel the heat from the LAPD when they unknowingly leave a verbal clue at their latest heist.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: Heat </p>
+<p>A group of high-end professional thieves start to feel the heat from the LAPD when they unknowingly leave a verbal clue at their latest heist.</p>
+</li>
+<li>
+<p class="programme">2:25AM: Dubai Hustle </p>
+<p>A look into the lives of a group of 20-something real estate brokers from across the UK, Chris, Jess, Ellie and James, as they try to earn the big bucks.</p>
+</li>
+<li>
+<p class="programme">2:55AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Pressure Pad </p>
+<p>The ultimate test of nerve, skill and mental agility Pressure Pad is a high-tech games arena where two teams face each other across a giant interactive screen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Pressure Pad </p>
+<p>The ultimate test of nerve, skill and mental agility Pressure Pad is a high-tech games arena where two teams face each other across a giant interactive screen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Harbour Cops </p>
+<p>Dyfed Powys police may be the smallest force in the UK, but it&#39;s full of big characters and covers the largest land area - taking in national parks and a spectacular coastline.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: The Chase </p>
+<p>Bradley Walsh presents as contestants pit their wits against ruthless quiz genius the Chaser in the hope of winning a potential prize pot worth thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: The Chase </p>
+<p>Bradley Walsh presents as contestants pit their wits against ruthless quiz genius the Chaser in the hope of winning a potential prize pot worth thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: The Chase </p>
+<p>Bradley Walsh presents as contestants pit their wits against ruthless quiz genius the Chaser in the hope of winning a potential prize pot worth thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: The Voice UK </p>
+<p>Sir Tom Jones, will. i. am, Tom Fletcher and Danny Jones continue their hunt for the UK&#39;s best new talent as the Blind Auditions raise the stakes.</p>
+</li>
+<li>
+<p class="programme">2:00PM: How To Lose Weight Well </p>
+<p>The ultimate diet show, How to Lose Weight Well has all the answers, following real-life dieters as tehy try to drop the pounds.</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Finish Line </p>
+<p>5 players race against each other by answering general knowledge questions as quickly as possible. The last one standing could win thousands of pounds.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Peter Andre&#39;s 60 Minute Makeover </p>
+<p>Peter and his army of helpers will be surprising deserving people across the country with a stunning home makeover - performed in a day and brought to you in 60 minutes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Storage Hoarders </p>
+<p>It&#39;s time to say goodbye to the things with no value and turn forgotten collectibles into hard cash.</p>
+</li>
+<li>
+<p class="programme">6:01PM: Posh Pawn </p>
+<p>This series goes beind-the-scenes with the kings of high-end pawn broking. Just where do the rich sell their fast cars, fine wines and designer goods when they need money?</p>
+</li>
+<li>
+<p class="programme">7:00PM: Shine On </p>
+<p>In a talk show straight from the heart, actor and producer Reese Witherspoon visits groundbreaking women to discuss their inspiring journeys.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Shine On </p>
+<p>In a talk show straight from the heart, actor and producer Reese Witherspoon visits groundbreaking women to discuss their inspiring journeys.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Force of Nature </p>
+<p>As extreme weather grows ever wilder, can animals adapt quick enough to survive?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Stranger Than Fiction </p>
+<p>I. R. S. auditor Harold Crick suddenly finds his mundane Chicago life to be the subject of narration only he can hear: narration that begins to affect his entire existence.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15PM: Love &amp; Other Drugs </p>
+<p>In 1990s Pittsburgh, a medicine peddler starts a relationship with a young woman suffering from Parkinson&#39;s disease. Staring Jake Gyllenhaal and Anne Hathaway.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: Love &amp; Other Drugs </p>
+<p>In 1990s Pittsburgh, a medicine peddler starts a relationship with a young woman suffering from Parkinson&#39;s disease. Staring Jake Gyllenhaal and Anne Hathaway.</p>
+</li>
+<li>
+<p class="programme">1:25AM: Side Hustlers </p>
+<p>Successful investors Emma Grede and Ashley Graham help tenacious female entrepreneurs transform their side hustles into investment-worthy main hustles - all in just 40 days.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:13AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Cooking With The Stars </p>
+<p>Emma Willis &amp; Tom Allen host with eight celebrities, each paired with an accomplished chef who will mentor, teach and take them from passionate amateur to restaurant level chefs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: The Chase </p>
+<p>Four contestants take on the formidable Chasers in a thrilling battle of general knowledge, teamwork and strategy, hoping to win thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55AM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Riddiculous </p>
+<p>?The fast-paced quiz format that&#39;s rapid, ruthless and totally Riddiculous!</p>
+</li>
+<li>
+<p class="programme">11:55AM: Pressure Pad </p>
+<p>The ultimate test of nerve, skill and mental agility Pressure Pad is a high-tech games arena where two teams face each other across a giant interactive screen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55PM: Friends </p>
+<p>The group deals with romantic fallout in Barbados as Joey/Rachel and Ross/Charlie try to confess their feelings, while Monica battles disastrous humidity hair.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Friends </p>
+<p>Ross spirals at an awkward dinner with Rachel, Joey and Charlie, while Chandler upsets an adoptive couple and Frank Jr. struggles with his energetic triplets.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Gift Wrapped </p>
+<p>Gift wrapped is a fun quiz which sees four couples compete to win their perfect gift list. Each couple builds a unique list by selecting their own personal dream prizes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Beat The Chasers </p>
+<p>Contestants from across the UK take on a team of Chasers, hoping to win big money. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Chase </p>
+<p>Four contestants take on the formidable Chasers in a thrilling battle of general knowledge, teamwork and strategy, hoping to win thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Chase </p>
+<p>Bradley Walsh presents as contestants pit their wits against ruthless quiz genius the Chaser in the hope of winning a potential prize pot worth thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Time is Money </p>
+<p>Time is Money, TV&#39;s quickest quiz sees five players race to save their prize money. Sara Davies hosts.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Deal or No Deal </p>
+<p>Will today&#39;s player &#39;Deal&#39; with the banker or withstand the banker&#39;s offers saying &#39;No Deal&#39; as they go in search for the red box containing £100,000?</p>
+</li>
+<li>
+<p class="programme">10:00PM: Friends </p>
+<p>Ross botches a spray tan, Joey and Rachel hesitate as they try to move forward romantically, and Monica and Phoebe clash with their old friend Amanda.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Friends </p>
+<p>On Emma&#39;s birthday, Monica and Chandler delay a trip, chaos ensues over a mix up with an adult cake, and Joey tries to keep everyone in the apartment.</p>
+</li>
+<li>
+<p class="programme">11:01PM: Shark: Celebrity Infested Waters </p>
+<p>Natural history meets adrenaline-fuelled entertainment as ocean-phobic celebrities come face-to-face with nature&#39;s most terrifying underwater predators.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Love Island </p>
+<p>A group of men and women participate in a series of tasks with a partner that they keep swapping until they meet the love of their life.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Love Island </p>
+<p>A group of men and women participate in a series of tasks with a partner that they keep swapping until they meet the love of their life.</p>
+</li>
+<li>
+<p class="programme">1:48AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Cooking With The Stars </p>
+<p>Emma Willis &amp; Tom Allen host with eight celebrities, each paired with an accomplished chef who will mentor, teach and take them from passionate amateur to restaurant level chefs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Chase </p>
+<p>Four contestants take on the formidable Chasers in a thrilling battle of general knowledge, teamwork and strategy, hoping to win thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Riddiculous </p>
+<p>?The fast-paced quiz format that&#39;s rapid, ruthless and totally Riddiculous!</p>
+</li>
+<li>
+<p class="programme">12:00PM: Pressure Pad </p>
+<p>The ultimate test of nerve, skill and mental agility Pressure Pad is a high-tech games arena where two teams face each other across a giant interactive screen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Friends </p>
+<p>Ross botches a spray tan, Joey and Rachel hesitate as they try to move forward romantically, and Monica and Phoebe clash with their old friend Amanda.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Friends </p>
+<p>On Emma&#39;s birthday, Monica and Chandler delay a trip, chaos ensues over a mix up with an adult cake, and Joey tries to keep everyone in the apartment.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Gift Wrapped </p>
+<p>Gift wrapped is a fun quiz which sees four couples compete to win their perfect gift list. Each couple builds a unique list by selecting their own personal dream prizes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Beat The Chasers </p>
+<p>Bradley Walsh hosts a spin-off from The Chase in which contestants take on two, three, four or all five of the quiz&#39;s resident experts at once.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Chase </p>
+<p>Four contestants take on the formidable Chasers in a thrilling battle of general knowledge, teamwork and strategy, hoping to win thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Chase </p>
+<p>Bradley Walsh presents as contestants pit their wits against ruthless quiz genius the Chaser in the hope of winning a potential prize pot worth thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Heathrow </p>
+<p>Britain&#39;s busiest airport opens its doors for an exclusive look at life inside one of the world&#39;s most famous transport hubs.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Deal or No Deal </p>
+<p>Will today&#39;s player &#39;Deal&#39; with the banker or withstand the banker&#39;s offers saying &#39;No Deal&#39; as they go in search for the red box containing £100,000?</p>
+</li>
+<li>
+<p class="programme">10:00PM: Friends </p>
+<p>Rachel lets Amy babysit Emma with disastrous results, Phoebe ruins Mike&#39;s surprise, and Joey writes an over the top adoption letter for Monica and Chandler.</p>
+</li>
+<li>
+<p class="programme">10:35PM: Friends </p>
+<p>Ross is offered a major grant-but only if he dumps Charlie. Phoebe gifts a disturbing painting, and Joey&#39;s hurt when Chandler avoids watching his demo reel.</p>
+</li>
+<li>
+<p class="programme">11:10PM: Shark: Celebrity Infested Waters </p>
+<p>Natural history meets adrenaline-fuelled entertainment as ocean-phobic celebrities come face-to-face with nature&#39;s most terrifying underwater predators.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:10PM the day before: Shark: Celebrity Infested Waters </p>
+<p>Natural history meets adrenaline-fuelled entertainment as ocean-phobic celebrities come face-to-face with nature&#39;s most terrifying underwater predators.</p>
+</li>
+<li>
+<p class="programme">12:05AM: Love Island </p>
+<p>A group of men and women participate in a series of tasks with a partner that they keep swapping until they meet the love of their life.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Love Island </p>
+<p>A group of men and women participate in a series of tasks with a partner that they keep swapping until they meet the love of their life.</p>
+</li>
+<li>
+<p class="programme">1:51AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Cooking With The Stars </p>
+<p>Emma Willis &amp; Tom Allen host with eight celebrities, each paired with an accomplished chef who will mentor, teach and take them from passionate amateur to restaurant level chefs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: The Chase </p>
+<p>Four contestants take on the formidable Chasers in a thrilling battle of general knowledge, teamwork and strategy, hoping to win thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55AM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Riddiculous </p>
+<p>?The fast-paced quiz format that&#39;s rapid, ruthless and totally Riddiculous!</p>
+</li>
+<li>
+<p class="programme">11:55AM: Pressure Pad </p>
+<p>The ultimate test of nerve, skill and mental agility Pressure Pad is a high-tech games arena where two teams face each other across a giant interactive screen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55PM: Friends </p>
+<p>Rachel lets Amy babysit Emma with disastrous results, Phoebe ruins Mike&#39;s surprise, and Joey writes an over the top adoption letter for Monica and Chandler.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Friends </p>
+<p>Ross is offered a major grant-but only if he dumps Charlie. Phoebe gifts a disturbing painting, and Joey&#39;s hurt when Chandler avoids watching his demo reel.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Gift Wrapped </p>
+<p>Gift wrapped is a fun quiz which sees four couples compete to win their perfect gift list. Each couple builds a unique list by selecting their own personal dream prizes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Beat The Chasers </p>
+<p>Bradley Walsh hosts a spin-off from The Chase in which contestants take on two, three, four or all five of the quiz&#39;s resident experts at once.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Chase </p>
+<p>Four contestants take on the formidable Chasers in a thrilling battle of general knowledge, teamwork and strategy, hoping to win thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Chase </p>
+<p>Bradley Walsh presents as contestants pit their wits against ruthless quiz genius the Chaser in the hope of winning a potential prize pot worth thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Beat The Chasers </p>
+<p>Bradley Walsh hosts a spin-off from The Chase in which contestants take on two, three, four or all five of the quiz&#39;s resident experts at once.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Beat The Chasers </p>
+<p>Bradley Walsh hosts a spin-off from The Chase in which contestants take on two, three, four or all five of the quiz&#39;s resident experts at once.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Friends </p>
+<p>Monica and Chandler panic when an adoption worker once dated Joey. Phoebe and Mike debate wedding costs, and Ross helps Rachel face playground fears.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Friends </p>
+<p>Monica&#39;s Thanksgiving feast is ruined when the group shows up late after various mishaps, leaving her furious and refusing to let them in.</p>
+</li>
+<li>
+<p class="programme">11:01PM: Shark: Celebrity Infested Waters </p>
+<p>Natural history meets adrenaline-fuelled entertainment as ocean-phobic celebrities come face-to-face with nature&#39;s most terrifying underwater predators.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Love Island </p>
+<p>A group of men and women participate in a series of tasks with a partner that they keep swapping until they meet the love of their life.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Love Island </p>
+<p>A group of men and women participate in a series of tasks with a partner that they keep swapping until they meet the love of their life.</p>
+</li>
+<li>
+<p class="programme">1:46AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Cooking With The Stars </p>
+<p>Emma Willis &amp; Tom Allen host with eight celebrities, each paired with an accomplished chef who will mentor, teach and take them from passionate amateur to restaurant level chefs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Chase </p>
+<p>Four contestants take on the formidable Chasers in a thrilling battle of general knowledge, teamwork and strategy, hoping to win thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Riddiculous </p>
+<p>?The fast-paced quiz format that&#39;s rapid, ruthless and totally Riddiculous!</p>
+</li>
+<li>
+<p class="programme">12:00PM: Pressure Pad </p>
+<p>The ultimate test of nerve, skill and mental agility Pressure Pad is a high-tech games arena where two teams face each other across a giant interactive screen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Friends </p>
+<p>Monica and Chandler panic when an adoption worker once dated Joey. Phoebe and Mike debate wedding costs, and Ross helps Rachel face playground fears.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Friends </p>
+<p>Monica&#39;s Thanksgiving feast is ruined when the group shows up late after various mishaps, leaving her furious and refusing to let them in.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Gift Wrapped </p>
+<p>Gift wrapped is a fun quiz which sees four couples compete to win their perfect gift list. Each couple builds a unique list by selecting their own personal dream prizes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Beat The Chasers </p>
+<p>Bradley Walsh hosts a spin-off from The Chase in which contestants take on two, three, four or all five of the quiz&#39;s resident experts at once.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Chase </p>
+<p>Four contestants take on the formidable Chasers in a thrilling battle of general knowledge, teamwork and strategy, hoping to win thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Chase </p>
+<p>Bradley Walsh presents as contestants pit their wits against ruthless quiz genius the Chaser in the hope of winning a potential prize pot worth thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:01PM: NFL Overtime </p>
+<p>Join Michael McQuaid and Mark Hogan for sharp NFL debate, bold predictions and the stories every Irish fan is talking about.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Chase Bloopers 2025 </p>
+<p>Bloopers of the huge global hit game show The Chase. It&#39;s the ultimate heart-racing, high-pressure quiz.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Friends </p>
+<p>Monica and Chandler meet Erica, who mistakenly believes they&#39;re a minister and doctor, while Joey annoys Phoebe&#39;s friend and Ross buys a bold new outfit.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Friends </p>
+<p>Phoebe and Rachel think Chandler is cheating, only to learn he and Monica are house hunting. A montage reflects their memories in the apartment.</p>
+</li>
+<li>
+<p class="programme">11:01PM: Shark: Celebrity Infested Waters </p>
+<p>Natural history meets adrenaline-fuelled entertainment as ocean-phobic celebrities come face-to-face with nature&#39;s most terrifying underwater predators.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Love Island </p>
+<p>A group of men and women participate in a series of tasks with a partner that they keep swapping until they meet the love of their life.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Love Island </p>
+<p>A group of men and women participate in a series of tasks with a partner that they keep swapping until they meet the love of their life.</p>
+</li>
+<li>
+<p class="programme">1:46AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Cooking With The Stars </p>
+<p>Celebs clash in the kitchen. Flames, fame, and flavour in every dramatic dish.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Cooking With The Stars </p>
+<p>Celebs clash in the kitchen. Flames, fame, and flavour in every dramatic dish.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Chase </p>
+<p>Four contestants take on the formidable Chasers in a thrilling battle of general knowledge, teamwork and strategy, hoping to win thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Riddiculous </p>
+<p>?The fast-paced quiz format that&#39;s rapid, ruthless and totally Riddiculous!</p>
+</li>
+<li>
+<p class="programme">12:00PM: Pressure Pad </p>
+<p>The ultimate test of nerve, skill and mental agility Pressure Pad is a high-tech games arena where two teams face each other across a giant interactive screen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Friends </p>
+<p>Monica and Chandler meet Erica, who mistakenly believes they&#39;re a minister and doctor, while Joey annoys Phoebe&#39;s friend and Ross buys a bold new outfit.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Friends </p>
+<p>Phoebe and Rachel think Chandler is cheating, only to learn he and Monica are house hunting. A montage reflects their memories in the apartment.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Gift Wrapped </p>
+<p>Gift wrapped is a fun quiz which sees four couples compete to win their perfect gift list. Each couple builds a unique list by selecting their own personal dream prizes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Beat The Chasers </p>
+<p>Bradley Walsh hosts a spin-off from The Chase in which contestants take on two, three, four or all five of the quiz&#39;s resident experts at once.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Chase </p>
+<p>Four contestants take on the formidable Chasers in a thrilling battle of general knowledge, teamwork and strategy, hoping to win thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Chase </p>
+<p>Bradley Walsh presents as contestants pit their wits against ruthless quiz genius the Chaser in the hope of winning a potential prize pot worth thousands of pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Chase </p>
+<p>Four players answer trivia questions. Then as a team, face a quiz champion (The Chaser) to win thousands of pounds in a timed final quiz. Bradley Walsh hosts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Rich House, Poor House </p>
+<p>Two families are trading houses and budgets for a week. Will this social experiment make them reassess their own day-to-day lives and the value they have on money?</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Celebrity Chase </p>
+<p>Celebrity series of The Chase. Contestants must pit their wits against the Chaser, a ruthless quiz genius determined to stop them winning the cash prize. Hosted by Bradley Walsh.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Friends </p>
+<p>Joey bombs on a game show, Monica and Rachel hire an unexpected stripper for Phoebe, and Chandler and Ross reconnect with a woman from college.</p>
+</li>
+<li>
+<p class="programme">10:35PM: Friends </p>
+<p>A blizzard derails Phoebe&#39;s wedding plans, Monica is fired as planner, and Joey overcommits to his role as her stand in father.</p>
+</li>
+<li>
+<p class="programme">11:15PM: Shark: Celebrity Infested Waters </p>
+<p>Natural history meets adrenaline-fuelled entertainment as ocean-phobic celebrities come face-to-face with nature&#39;s most terrifying underwater predators.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

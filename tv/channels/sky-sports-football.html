@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Sports Football listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Sports Football listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkySportsFootball.uk" data-remove="Remove Sky Sports Football from favourites">Add Sky Sports Football to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-sports-football.docx">Word version</a></li>
+<li><a href="sky-sports-football.txt">Plain text version</a></li>
+<li><a href="sky-sports-football-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: EFL 26/27: Millwall v Wolves </p>
+<p>Millwall play host to Wolves at the Den in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">12:15AM: EFL 26/27:Acc Stanley v Shrewsbury </p>
+<p>Accrington Stanley play host to Shrewsbury Town in Sky Bet League Two. (01.01)</p>
+</li>
+<li>
+<p class="programme">12:30AM: EFL 26/27: Birmingham v Portsmouth </p>
+<p>Birmingham City play host to Portsmouth at St Andrew&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">12:45AM: EFL 26/27: Bristol City v West Ham </p>
+<p>Bristol City play host to West Ham at Ashton Gate in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:00AM: EFL 26/27: Derby v Blackburn </p>
+<p>Derby County play host to Blackburn Rovers at Pride Park in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:15AM: EFL 26/27: M&#39;boro v Preston NE </p>
+<p>Middlesbrough play host to Preston North End at the Riverside in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:30AM: EFL 26/27: Norwich City v Lincoln </p>
+<p>Norwich City play host to Lincoln City at Carrow Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:45AM: EFL 26/27: Southampton v Cardiff </p>
+<p>Southampton play host to Cardiff City at St Mary&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">2:00AM: EFL 26/27: Swansea City v Charlton </p>
+<p>Swansea City play host to Charlton Athletic at the Swansea.com Stadium in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">2:15AM: EFL 26/27: Watford v QPR </p>
+<p>Watford play host to Queens Park Rangers at Vicarage Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">2:30AM: EFL 26/27: West Brom v Stoke City </p>
+<p>West Brom play host to Stoke City at the Hawthorns in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">2:45AM: EFL 26/27: Wrexham v Bolton </p>
+<p>Wrexham play host to Bolton Wanderers at the SToK Racecourse in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:00AM: SPFL 24/25: Celtic v Rangers </p>
+<p>For the final time this Scottish Premiership season, Celtic Park sees Glasgow rivals Celtic and Rangers lock horns as Barry Ferguson enters the dugout for his first Old Firm derby. (16.03)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: EFL 17/18: Cardiff v Wolves </p>
+<p>A chance to relive a classic match from the EFL. Here, Cardiff City host Wolves at the Cardiff City Stadium in 2018 in a match that had a dramatic ending.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: EFL 17/18: Derby County v Cardiff </p>
+<p>A chance to relive a classic match from the EFL. Here, Derby County take on Cardiff City at Pride Park in the 2017-18 campaign in a match with implications in the play-off race.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Retro EFL Cup 14:Man City v S&#39;land </p>
+<p>Relive a classic League Cup final from years gone by, as Man City and Sunderland go head-to-head at Wembley back in the 2013-14 campaign for the season&#39;s first silverware.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: EFL 26/27: Millwall v Wolves </p>
+<p>Millwall play host to Wolves at the Den in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:15AM: EFL 26/27: Burnley v Sheffield Utd </p>
+<p>Burnley play host to Sheffield United at Turf Moor in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:30AM: EFL 26/27: Birmingham v Portsmouth </p>
+<p>Birmingham City play host to Portsmouth at St Andrew&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:45AM: EFL 26/27: Bristol City v West Ham </p>
+<p>Bristol City play host to West Ham at Ashton Gate in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">7:00AM: EFL 26/27: Derby v Blackburn </p>
+<p>Derby County play host to Blackburn Rovers at Pride Park in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">7:15AM: EFL 26/27: M&#39;boro v Preston NE </p>
+<p>Middlesbrough play host to Preston North End at the Riverside in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">7:30AM: EFL 26/27: Norwich City v Lincoln </p>
+<p>Norwich City play host to Lincoln City at Carrow Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">7:45AM: EFL 26/27: Southampton v Cardiff </p>
+<p>Southampton play host to Cardiff City at St Mary&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">8:00AM: EFL 26/27: Swansea City v Charlton </p>
+<p>Swansea City play host to Charlton Athletic at the Swansea.com Stadium in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">8:15AM: EFL 26/27: Watford v QPR </p>
+<p>Watford play host to Queens Park Rangers at Vicarage Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">8:30AM: EFL 26/27: West Brom v Stoke City </p>
+<p>West Brom play host to Stoke City at the Hawthorns in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">8:45AM: EFL 26/27: Wrexham v Bolton </p>
+<p>Wrexham play host to Bolton Wanderers at the SToK Racecourse in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">9:00AM: New: Saturday Social - Live </p>
+<p>Julien Laurens and Zac Djellab join Joe and Smithy this week. Plus, Liverpool stars take on Chaser Shaun Wallace AKA The Dark Destroyer and much more.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: SPFL: Dundee United - Champions 83 </p>
+<p>This is the story of Dundee United&#39;s 1982-83 title triumph under the revolutionary management of Jim McLean. With interviews from club legends including Paul Hegarty and Maurice Malpas.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: SPFL 21/22: Dundee Utd v Dundee </p>
+<p>The Dundee derby arrives as Dundee United meet Dundee at Tannadice Park in the cinch Premiership. The visitors are still looking for their first league win here.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: SPFL 24/25: Dundee Utd v Dundee </p>
+<p>On the opening weekend of the Scottish Premiership season, a Dundee derby unfolds as Jim Goodwin&#39;s Tangerines mark their top flight return by hosting neighbours Dundee at Tannadice. (04.08)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: SPFL 24/25: Dundee v Dundee Utd </p>
+<p>The second Scottish Premiership city derby of the day, as Dundee entertain Dundee United at the Scot Foam Stadium at Dens Park. The Tangerines defeated Aberdeen last weekend. (02.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: SPFL 25/26: Dundee Utd v Dundee </p>
+<p>Derby day in the Scottish Premiership continues at the CalForth Construction Arena at Tannadice Park as Dundee United host neighbours Dundee. (03.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Live SPFL: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: WHOOP Soccer Saturday Live Scores </p>
+<p>Stay up to speed with the afternoon&#39;s football up and down the country as goals go in and updates arrive in the studio from around the grounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: WHOOP Soccer Saturday Reaction </p>
+<p>As the full-time whistles sound around the grounds, join live studio reaction to the day&#39;s football up and down the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: EFL 26/27: Millwall v Wolves </p>
+<p>Millwall play host to Wolves at the Den in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:15PM: EFL 26/27: Burnley v Sheffield Utd </p>
+<p>Burnley play host to Sheffield United at Turf Moor in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:30PM: EFL 26/27: Birmingham v Portsmouth </p>
+<p>Birmingham City play host to Portsmouth at St Andrew&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:45PM: EFL 26/27: Bristol City v West Ham </p>
+<p>Bristol City play host to West Ham at Ashton Gate in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">7:00PM: EFL 26/27: Derby v Blackburn </p>
+<p>Derby County play host to Blackburn Rovers at Pride Park in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">7:15PM: EFL 26/27: M&#39;boro v Preston NE </p>
+<p>Middlesbrough play host to Preston North End at the Riverside in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">7:30PM: SPFL: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand.</p>
+</li>
+<li>
+<p class="programme">9:30PM: EFL 26/27: Norwich City v Lincoln </p>
+<p>Norwich City play host to Lincoln City at Carrow Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">9:45PM: EFL 26/27: Southampton v Cardiff </p>
+<p>Southampton play host to Cardiff City at St Mary&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:00PM: EFL 26/27: Swansea City v Charlton </p>
+<p>Swansea City play host to Charlton Athletic at the Swansea.com Stadium in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:15PM: EFL 26/27: Watford v QPR </p>
+<p>Watford play host to Queens Park Rangers at Vicarage Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:30PM: EFL 26/27: West Brom v Stoke City </p>
+<p>West Brom play host to Stoke City at the Hawthorns in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:45PM: EFL 26/27: Wrexham v Bolton </p>
+<p>Wrexham play host to Bolton Wanderers at the SToK Racecourse in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:00PM: EFL 26/27:Acc Stanley v Shrewsbury </p>
+<p>Accrington Stanley play host to Shrewsbury Town in Sky Bet League Two. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:15PM: EFL 26/27: Millwall v Wolves </p>
+<p>Millwall play host to Wolves at the Den in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:30PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">11:45PM: EFL 26/27: Burnley v Sheffield Utd </p>
+<p>Burnley play host to Sheffield United at Turf Moor in the Sky Bet Championship. (01.01)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: EFL Play-Off Final: League 2 21/22 </p>
+<p>Promotion awaits as Mansfield Town take on Port Vale in the Sky Bet League 2 Play-Off final at Wembley. Who will secure their place next season in England&#39;s third tier?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: EFL Play-Off Final: League 1 21/22 </p>
+<p>After a long, gruelling Sky Bet League 1 campaign - the play-off final has arrived at Wembley Stadium. Will it be Sunderland or Wycombe who secure promotion to the Championship?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: EFL Play-Off Final: C&#39;Ship 21/22 </p>
+<p>After 46 games and a two-legged semi-final, it all comes down to this - the Sky Bet Championship Play-Off Final. One place remains in the Premier League, will it be Huddersfield or Forest?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: SPFL 24/25: Rangers v Celtic </p>
+<p>The last Old Firm derby of the 2024-25 Scottish Premiership season sees Rangers host newly crowned champions Celtic. Will Brendan Rodgers&#39; side continue their celebrations at Ibrox? (04.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: EFL 18/19: Aston Villa v Leeds Utd </p>
+<p>In the dying embers of an 2018-19 Sky Bet Championship clash at Villa Park, Kemar Roofe&#39;s last-gasp goal sealed a famous Leeds comeback having trailed 2-0 to Aston Villa.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: EFL 18/19: Aston Villa v Sheff Utd </p>
+<p>In 2019 at Villa Park, Tyrone Mings, Tammy Abraham and Andre Green saved Villa&#39;s blushes, scoring three goals in the final 10 minutes to steal a point from the visiting Sheffield United.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Retro EFL Cup 15: Chelsea v Spurs </p>
+<p>A chance to relive a classic encounter as Chelsea and Tottenham Hotspur meet at Wembley in the final of the 2014-15 League Cup. The sides last met at this stage in the 2007-08 final.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">6:15AM: Celtic&#39;s Invincibles </p>
+<p>Go behind the scenes of Celtic&#39;s remarkable 2016-2017 campaign in the SPFL Premiership, in which they completed their title-winning season without losing a league match.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Remembering The Ibrox Disaster </p>
+<p>A chance to remember the 1971 Ibrox disaster.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">7:45AM: SPFL 25/26: Rangers v Celtic </p>
+<p>Celtic are put to the test in the first Old Firm derby of the 2025-26 Scottish Premiership season as Rangers - still chasing their first win - host their city rivals at Ibrox. (31.08)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: SPFL 25/26: Celtic v Rangers </p>
+<p>Old Firm rivals Celtic and Rangers get 2026 off to a bang with the first SPFL encounter of the New Year. The visitors can match Celtic&#39;s tally with three points here. (03.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: SPFL 25/26: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic - both competing with leaders Hearts for the title - collide on derby day at Ibrox in a pivotal Scottish Premiership contest. (01.03)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: SPFL 25/26: Celtic v Rangers </p>
+<p>Having kept Celtic in the hunt, the steadying presence of a 74-year-old Martin O&#39;Neill pits his side against Old Firm rivals Rangers in a bid to keep leaders Hearts within reach. (10.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: SPFL 26/27: Celtic v Rangers </p>
+<p>The first Old Firm derby of the Scottish Premiership season, as the reigning champions Celtic entertain bitter Glasgow city rivals Rangers at Celtic Park. (20.09)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: SPFL: Old Firm Derby Goals </p>
+<p>A look at some of the very best goals scored in Old Firm derby clashes between Celtic and Rangers over the years.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: Remembering The Ibrox Disaster </p>
+<p>A chance to remember the 1971 Ibrox disaster.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Live SPFL: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory here for the league leaders Rangers would open up a seven-point gap over the champions Celtic.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">3:15PM: SPFL: Old Firm Derby Goals </p>
+<p>A look at some of the very best goals scored in Old Firm derby clashes between Celtic and Rangers over the years.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Bundesliga: Midseason Review </p>
+<p>As the German Bundesliga pauses for its winter break, find out what&#39;s happened in the first half of the 2026-27 season.</p>
+</li>
+<li>
+<p class="programme">4:45PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">5:00PM: EFL 26/27: Watford v QPR </p>
+<p>Watford play host to Queens Park Rangers at Vicarage Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">5:15PM: EFL 26/27: West Brom v Stoke City </p>
+<p>West Brom play host to Stoke City at the Hawthorns in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">5:30PM: Live NFL Seahawks @ Panthers </p>
+<p>Reigning Super Bowl champions Seattle, closing in on a playoff berth, head to Carolina during week 17 of the NFL. A win here for the Seahawks would clinch their postseason place.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15PM: Live NFL Lions @ Bears </p>
+<p>In a Soldier Field showdown for the NFC North title, the Chicago Bears and Detroit Lions battle it out. The winner of this clash will remain in contention for the number one seed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">9:15PM the day before: Live NFL Lions @ Bears </p>
+<p>In a Soldier Field showdown for the NFC North title, the Chicago Bears and Detroit Lions battle it out. The winner of this clash will remain in contention for the number one seed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: SPFL 26/27: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory for the league leaders Rangers would open up a seven-point gap over the champions Celtic. (02.01)</p>
+</li>
+<li>
+<p class="programme">1:00AM: EFL League One Goals Show </p>
+<p>A round-up of the Sky Bet League One goals from the latest batch of fixtures during the 2026-27 season.</p>
+</li>
+<li>
+<p class="programme">1:30AM: EFL League Two Goals Show </p>
+<p>A round-up of the Sky Bet League Two goals from the latest batch of fixtures during the 2026-27 season.</p>
+</li>
+<li>
+<p class="programme">2:00AM: SPFL: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory here for the league leaders Rangers would open up a seven-point gap over the champions Celtic.</p>
+</li>
+<li>
+<p class="programme">4:00AM: EFL League One Goals Show </p>
+<p>A round-up of the Sky Bet League One goals from the latest batch of fixtures during the 2026-27 season.</p>
+</li>
+<li>
+<p class="programme">4:30AM: EFL League Two Goals Show </p>
+<p>A round-up of the Sky Bet League Two goals from the latest batch of fixtures during the 2026-27 season.</p>
+</li>
+<li>
+<p class="programme">5:00AM: SPFL 25/26: Rangers v Celtic </p>
+<p>Celtic are put to the test in the first Old Firm derby of the 2025-26 Scottish Premiership season as Rangers - still chasing their first win - host their city rivals at Ibrox. (31.08)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: EFL 00/01: Bolton v Preston </p>
+<p>A chance to relive a classic clash from the Football League. Here, Bolton Wanderers and Preston North End meet in the First Division play-off final at the Millennium Stadium back in 2001.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: EFL 02/03: Sheff Utd v Wolves </p>
+<p>A chance to relive a classic English Football League clash. Here, Sheffield United and Wolves meet in the First Division play-off final at the Millennium Stadium in Cardiff back in 2003.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Retro C&#39;Ship 13:Watford v L&#39;cester </p>
+<p>A chance to relive a classic match from the Championship. Here the most incredible Championship play-off semi-final second leg between Watford and Leicester.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Jimmy Glass: The Great Escape </p>
+<p>20 years on from Carlisle&#39;s remarkable escape from relegation, take a look back at one of football&#39;s most extraordinary events. Hear from Jimmy Glass, captain David Brightwell and others.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: SPFL 26/27: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory for the league leaders Rangers would open up a seven-point gap over the champions Celtic. (02.01)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">9:15AM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">9:30AM: EFL 26/27: Norwich City v Lincoln </p>
+<p>Norwich City play host to Lincoln City at Carrow Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">9:45AM: EFL 26/27: Southampton v Cardiff </p>
+<p>Southampton play host to Cardiff City at St Mary&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:00AM: EFL 26/27: Swansea City v Charlton </p>
+<p>Swansea City play host to Charlton Athletic at the Swansea.com Stadium in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:15AM: EFL 26/27: Watford v QPR </p>
+<p>Watford play host to Queens Park Rangers at Vicarage Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:30AM: EFL 26/27: West Brom v Stoke City </p>
+<p>West Brom play host to Stoke City at the Hawthorns in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:45AM: EFL 26/27: Wrexham v Bolton </p>
+<p>Wrexham play host to Bolton Wanderers at the SToK Racecourse in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:00AM: SPFL: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory here for the league leaders Rangers would open up a seven-point gap over the champions Celtic.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: EFL 16/17: Man Utd v Southampton </p>
+<p>Remember some classic matches from English football. Here, Manchester United take on Southampton in the final of the EFL Cup at Wembley Stadium in March 2017.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: EFL: Leeds United v Derby County </p>
+<p>A chance to relive some classic matches from the English Football League, from goal-packed thrillers to those twisting, turning, tension-filled games.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">1:30PM: EFL 26/27:Acc Stanley v Shrewsbury </p>
+<p>Accrington Stanley play host to Shrewsbury Town in Sky Bet League Two. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:45PM: EFL 26/27: Millwall v Wolves </p>
+<p>Millwall play host to Wolves at the Den in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">2:00PM: The EFL Show </p>
+<p>Stay across all the latest news and big talking points from across all three EFL divisions throughout the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: EFL 26/27: Burnley v Sheffield Utd </p>
+<p>Burnley play host to Sheffield United at Turf Moor in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:15PM: EFL 26/27: Birmingham v Portsmouth </p>
+<p>Birmingham City play host to Portsmouth at St Andrew&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:30PM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">3:45PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">4:00PM: SPFL 26/27: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory for the league leaders Rangers would open up a seven-point gap over the champions Celtic. (02.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: EFL League One Goals Show </p>
+<p>A round-up of the Sky Bet League One goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: EFL League Two Goals Show </p>
+<p>A round-up of the Sky Bet League Two goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: EFL 26/27: Bristol City v West Ham </p>
+<p>Bristol City play host to West Ham at Ashton Gate in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">5:45PM: EFL 26/27: Derby v Blackburn </p>
+<p>Derby County play host to Blackburn Rovers at Pride Park in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:00PM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">6:15PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">6:30PM: SPFL 26/27: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory for the league leaders Rangers would open up a seven-point gap over the champions Celtic. (02.01)</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Bundesliga: Analysis I </p>
+<p>Throughout the German top-flight season, enjoy a range of Bundesliga specials covering iconic rivalries, standout figures, gripping storylines, reviews, previews and much more.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: EFL League One Goals Show </p>
+<p>A round-up of the Sky Bet League One goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: EFL League Two Goals Show </p>
+<p>A round-up of the Sky Bet League Two goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: EFL 26/27: M&#39;boro v Preston NE </p>
+<p>Middlesbrough play host to Preston North End at the Riverside in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">8:45PM: EFL 26/27: Norwich City v Lincoln </p>
+<p>Norwich City play host to Lincoln City at Carrow Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">9:00PM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">9:15PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">9:30PM: SPFL 26/27: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory for the league leaders Rangers would open up a seven-point gap over the champions Celtic. (02.01)</p>
+</li>
+<li>
+<p class="programme">10:00PM: EFL 26/27: Southampton v Cardiff </p>
+<p>Southampton play host to Cardiff City at St Mary&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:15PM: EFL 26/27: Swansea City v Charlton </p>
+<p>Swansea City play host to Charlton Athletic at the Swansea.com Stadium in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:30PM: EFL 26/27: Watford v QPR </p>
+<p>Watford play host to Queens Park Rangers at Vicarage Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:45PM: EFL 26/27: West Brom v Stoke City </p>
+<p>West Brom play host to Stoke City at the Hawthorns in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:00PM: EFL 26/27: Wrexham v Bolton </p>
+<p>Wrexham play host to Bolton Wanderers at the SToK Racecourse in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:15PM: EFL 26/27:Acc Stanley v Shrewsbury </p>
+<p>Accrington Stanley play host to Shrewsbury Town in Sky Bet League Two. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:30PM: EFL 26/27: Millwall v Wolves </p>
+<p>Millwall play host to Wolves at the Den in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:45PM: EFL 26/27: Burnley v Sheffield Utd </p>
+<p>Burnley play host to Sheffield United at Turf Moor in the Sky Bet Championship. (01.01)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: EFL Play-Off Final: League 2 23/24 </p>
+<p>The Sky Bet League Two play-off final at Wembley sees Crawley - hot off an 8-1 aggregate win over MK Dons - face Crewe Alexandra, who overturned a 2-0 first-leg deficit to get here. (19.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: EFL Play-Off Final: League 1 23/24 </p>
+<p>Wembley Stadium hosts the Sky Bet League One play-off final, as Bolton Wanderers face Oxford United. Who will emerge victorious and climb back into the second tier? (18.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: EFL Play-Off Final: C&#39;Ship 23/24 </p>
+<p>Wembley Stadium sees the Sky Bet Championship play-off final between Leeds and Southampton. After their respective relegations, who will earn an immediate return to the top flight? (26.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: SPFL 25/26: Celtic v Rangers </p>
+<p>Old Firm rivals Celtic and Rangers get 2026 off to a bang with the first SPFL encounter of the New Year. The visitors can match Celtic&#39;s tally with three points here. (03.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: EFL 10/11: Peterborough v So&#39;ton </p>
+<p>A chance to relive a classic clash from the English Football League. Here, Peterborough and Southampton meet in an eight-goal thriller in League 1 in February 2011.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: EFL 12/13: Watford v Leicester </p>
+<p>A chance to relive a classic clash from the English Football League. Here, Watford meet Leicester City in the famous second leg of their Championship play-off semi-final in May 2013.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Retro EFL Cup 18:ManCity v Arsenal </p>
+<p>A chance to relive a classic EFL Cup final. Here, the 2017-18 final between Arsenal and Manchester City at Wembley. City were looking to reclaim the title after winning it in 2016.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Retro L1 15: Swindon v Sheff Utd </p>
+<p>A chance to relive a classic match from years gone by in the EFL. Here, Swindon and Sheffield United go head-to-head in the second leg of their 2015 play-off semi-final.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: EFL Rivalries: East Midlands Derby </p>
+<p>A special look at some of the EFL&#39;s biggest derby rivalries. Here, the rivalry between East Midlands clubs Nottingham Forest and Derby County, a match with a storied history.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: EFL Rivalries: Second City Derby </p>
+<p>A look at some of the great derbies in English football. This episode celebrates the &#39;Second City Derby&#39;, contested between rivals Birmingham City and Aston Villa.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: SPFL 20/21: Celtic v Rangers </p>
+<p>Celtic meet Rangers at Celtic Park in a huge derby from the Scottish Premiership. Rangers won their last league meeting 1-0 back in January.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: EFL 13/14: Sheff Weds v Leeds Utd </p>
+<p>Relive a classic match from the Football League. Here, Yorkshire rivals Sheffield Wednesday and Leeds United meet at Hillsborough in January 2014 in a memorable game for the Owls.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: EFL 13/14: Derby County v N.Forest </p>
+<p>A chance to relive a classic clash from the English Football League. Here, Derby County meet Nottingham Forest in the Sky Bet Championship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: EFL Cup 16/17: Man Utd v So&#39;ton </p>
+<p>Manchester United take on Southampton in the EFL Cup final at Wembley. United are looking to win the trophy for a fifth time, while Southampton are aiming to win it for the first time.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: SPFL: Old Firm Derby Goals </p>
+<p>A look at some of the very best goals scored in Old Firm derby clashes between Celtic and Rangers over the years.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Bundesliga: Analysis I </p>
+<p>Throughout the German top-flight season, enjoy a range of Bundesliga specials covering iconic rivalries, standout figures, gripping storylines, reviews, previews and much more.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">12:15PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">12:30PM: SPFL 26/27: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory for the league leaders Rangers would open up a seven-point gap over the champions Celtic. (02.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: EFL 26/27: Birmingham v Portsmouth </p>
+<p>Birmingham City play host to Portsmouth at St Andrew&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:15PM: EFL 26/27: Bristol City v West Ham </p>
+<p>Bristol City play host to West Ham at Ashton Gate in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:30PM: EFL League One Goals Show </p>
+<p>A round-up of the Sky Bet League One goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: EFL League Two Goals Show </p>
+<p>A round-up of the Sky Bet League Two goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: EFL 26/27: Derby v Blackburn </p>
+<p>Derby County play host to Blackburn Rovers at Pride Park in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">2:45PM: EFL 26/27: M&#39;boro v Preston NE </p>
+<p>Middlesbrough play host to Preston North End at the Riverside in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:00PM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">3:15PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">3:30PM: SPFL 26/27: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory for the league leaders Rangers would open up a seven-point gap over the champions Celtic. (02.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: EFL 26/27: Norwich City v Lincoln </p>
+<p>Norwich City play host to Lincoln City at Carrow Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">4:15PM: EFL 26/27: Southampton v Cardiff </p>
+<p>Southampton play host to Cardiff City at St Mary&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">4:30PM: EFL 26/27: Swansea City v Charlton </p>
+<p>Swansea City play host to Charlton Athletic at the Swansea.com Stadium in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">4:45PM: EFL 26/27: Watford v QPR </p>
+<p>Watford play host to Queens Park Rangers at Vicarage Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">5:00PM: EFL 26/27: West Brom v Stoke City </p>
+<p>West Brom play host to Stoke City at the Hawthorns in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">5:15PM: EFL 26/27: Wrexham v Bolton </p>
+<p>Wrexham play host to Bolton Wanderers at the SToK Racecourse in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">5:30PM: EFL 26/27:Acc Stanley v Shrewsbury </p>
+<p>Accrington Stanley play host to Shrewsbury Town in Sky Bet League Two. (01.01)</p>
+</li>
+<li>
+<p class="programme">5:45PM: EFL 26/27: Millwall v Wolves </p>
+<p>Millwall play host to Wolves at the Den in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:00PM: Live PL: Everton v Aston Villa </p>
+<p>Everton play host to Aston Villa at the Hill Dickinson Stadium in the Premier League.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: WHOOP Soccer Special </p>
+<p>Stay up to speed with the evening&#39;s football up and down the country as goals go in and updates arrive in the studio from around the grounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Bundesliga: Analysis I </p>
+<p>Throughout the German top-flight season, enjoy a range of Bundesliga specials covering iconic rivalries, standout figures, gripping storylines, reviews, previews and much more.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">11:15PM: EFL 26/27: Wrexham v Bolton </p>
+<p>Wrexham play host to Bolton Wanderers at the SToK Racecourse in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:30PM: EFL 26/27: Burnley v Sheffield Utd </p>
+<p>Burnley play host to Sheffield United at Turf Moor in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:45PM: EFL 26/27: Birmingham v Portsmouth </p>
+<p>Birmingham City play host to Portsmouth at St Andrew&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: EFL Play-Off Final: League 2 24/25 </p>
+<p>Wembley Stadium sets the stage for AFC Wimbledon and Walsall in the 2024-25 Sky Bet League Two play-off final, with the winner ascending to England&#39;s third tier. (26.05)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: EFL Play-Off Final: League 1 24/25 </p>
+<p>Wembley Stadium hosts the Sky Bet League One play-off final, as Charlton Athletic and Leyton Orient go toe to toe for promotion. Charlton emerged victorious in both league games. (25.05)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: EFL Play-Off Final: C&#39;Ship 24/25 </p>
+<p>Sheffield United and Sunderland face off for a place in next year&#39;s Premier League, as Wembley Stadium hosts the 2024-25 Sky Bet Championship play-off final. (24.05)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: SPFL 25/26: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic - both competing with leaders Hearts for the title - collide on derby day at Ibrox in a pivotal Scottish Premiership contest. (01.03)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: EFL 14/15: Derby County v N.Forest </p>
+<p>Relive some classic English Football League action. Here, a Midlands derby in the Sky Bet Championship between Derby County and Nottingham Forest at the iPro Stadium in January 2015.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: EFL 14/15: Norwich v Ipswich </p>
+<p>A chance to relive some classic action from the EFL. Here, Norwich City and Ipswich Town clash in an East Anglian derby at Carrow Road back in March 2015.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Retro EFL Cup 20:A.Villa v ManCity </p>
+<p>Relive the 2019-20 Carabao Cup final as Aston Villa and Manchester City went head-to-head at Wembley. City were looking for a third consecutive trophy in this competition.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Retro L1 19: Charlton v S&#39;land </p>
+<p>A chance to look back at a classic League One play-off final, as Charlton and Sunderland go head-to-head in the 2019 final at Wembley. It was to go right to the wire...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Best C&#39;Ship Moments 1993-2019 </p>
+<p>All the way from 1993 through to 2019, take a look back over the years and enjoy the very best moments from the Championship Play-Off final as teams battle to reach the Premier League.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Best League 1&amp;2 Moments 1993-2019 </p>
+<p>All the way from 1993 through to 2019, take a look back over the years and enjoy the very best moments from the League 1 and 2 Play-Off finals.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: SPFL 20/21: Rangers v Celtic </p>
+<p>The Old Firm Derby returns as Rangers host Celtic at Ibrox in the Scottish Premiership.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: EFL 14/15: Wolves v Leeds Utd </p>
+<p>A chance to relive some classic action from the EFL. Here, Wolverhampton Wanderers host Leeds United at Molineux in April 2015 in a thrilling game that saw seven goals.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: EFL 14/15: Swindon v Sheff Utd </p>
+<p>Relive a classic match from the English Football League. Here, Swindon Town host Sheffield United at the County Ground in a 10-goal thriller in the play-offs back in May 2015.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: EFL Cup 17/18: Arsenal v Man City </p>
+<p>Arsenal and Manchester City go head-to-head in the final of the Carabao Cup at Wembley. Arsenal have not won this competition since 1993, Man City last won this cup in 2016.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Best Championship Goals 2017/18 </p>
+<p>Enjoy some of the finest goals from the Sky Bet Championship during the 2017-2018 season.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: SPFL: Edinburgh Derby Goals </p>
+<p>A look at some of the very best goals scored in Edinburgh derby clashes between rivals Hearts and Hibs over the years.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: EFL 14/15: Norwich v Ipswich </p>
+<p>Relive some classic action from the English Football League. Here, East Anglian rivals Norwich City and Ipswich Town meet at Carrow Road in the Sky Bet play-offs in May 2015.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: EFL 14/15: Derby County v Leeds </p>
+<p>A chance to relive some classic action from the EFL. Here, Derby County take on Leeds United at Pride Park in August 2015 in a game that saw a thrilling late winner.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: EFL League One Goals Show </p>
+<p>A round-up of the Sky Bet League One goals from the latest batch of fixtures during the 2026-27 season.</p>
+</li>
+<li>
+<p class="programme">12:30PM: EFL League Two Goals Show </p>
+<p>A round-up of the Sky Bet League Two goals from the latest batch of fixtures during the 2026-27 season.</p>
+</li>
+<li>
+<p class="programme">1:00PM: EFL 26/27: Bristol City v West Ham </p>
+<p>Bristol City play host to West Ham at Ashton Gate in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:15PM: EFL 26/27: Derby v Blackburn </p>
+<p>Derby County play host to Blackburn Rovers at Pride Park in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:30PM: EFL 26/27: M&#39;boro v Preston NE </p>
+<p>Middlesbrough play host to Preston North End at the Riverside in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:45PM: EFL 26/27: Norwich City v Lincoln </p>
+<p>Norwich City play host to Lincoln City at Carrow Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">2:00PM: Bundesliga: Analysis I </p>
+<p>Throughout the German top-flight season, enjoy a range of Bundesliga specials covering iconic rivalries, standout figures, gripping storylines, reviews, previews and much more.</p>
+</li>
+<li>
+<p class="programme">2:30PM: EFL 26/27: Southampton v Cardiff </p>
+<p>Southampton play host to Cardiff City at St Mary&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">2:45PM: EFL 26/27: Swansea City v Charlton </p>
+<p>Swansea City play host to Charlton Athletic at the Swansea.com Stadium in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:00PM: EFL 26/27: Watford v QPR </p>
+<p>Watford play host to Queens Park Rangers at Vicarage Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:15PM: EFL 26/27: West Brom v Stoke City </p>
+<p>West Brom play host to Stoke City at the Hawthorns in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:30PM: EFL League One Goals Show </p>
+<p>A round-up of the Sky Bet League One goals from the latest batch of fixtures during the 2026-27 season.</p>
+</li>
+<li>
+<p class="programme">4:00PM: EFL League Two Goals Show </p>
+<p>A round-up of the Sky Bet League Two goals from the latest batch of fixtures during the 2026-27 season.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">4:45PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">5:00PM: SPFL 26/27: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory for the league leaders Rangers would open up a seven-point gap over the champions Celtic. (02.01)</p>
+</li>
+<li>
+<p class="programme">5:30PM: EFL 26/27: Wrexham v Bolton </p>
+<p>Wrexham play host to Bolton Wanderers at the SToK Racecourse in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">5:45PM: EFL 26/27:Acc Stanley v Shrewsbury </p>
+<p>Accrington Stanley play host to Shrewsbury Town in Sky Bet League Two. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:00PM: EFL 26/27: Millwall v Wolves </p>
+<p>Millwall play host to Wolves at the Den in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:15PM: EFL 26/27: Burnley v Sheffield Utd </p>
+<p>Burnley play host to Sheffield United at Turf Moor in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:30PM: Live PL: Fulham v Spurs </p>
+<p>Fulham play host to Tottenham Hotspur at Craven Cottage in the Premier League.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: WHOOP Soccer Special </p>
+<p>Stay up to speed with the evening&#39;s football up and down the country as goals go in and updates arrive in the studio from around the grounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Paper Talk </p>
+<p>A look at the big stories dominating the news headlines, with discussion and analysis of sport&#39;s major topics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: EFL 26/27: Norwich City v Lincoln </p>
+<p>Norwich City play host to Lincoln City at Carrow Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:15PM: EFL 26/27: Southampton v Cardiff </p>
+<p>Southampton play host to Cardiff City at St Mary&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:30PM: EFL 26/27: Swansea City v Charlton </p>
+<p>Swansea City play host to Charlton Athletic at the Swansea.com Stadium in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:45PM: EFL 26/27: Watford v QPR </p>
+<p>Watford play host to Queens Park Rangers at Vicarage Road in the Sky Bet Championship. (01.01)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: League Two Playoff Final: 2025-26 </p>
+<p>The EFL play-offs conclude at Wembley Stadium with Notts County and Salford City competing for the last remaining spot in next season&#39;s third tier. (25.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: League One Playoff Final: 2025-26 </p>
+<p>In the Sky Bet League One play-off final, Bolton Wanderers and Stockport County compete under the Wembley arch for a place in the second tier next season. (24.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: C&#39;Ship Playoff Final: 2025-26 </p>
+<p>The last remaining spot in next season&#39;s Premier League is decided at Wembley as Hull and Middlesbrough contest one of football&#39;s richest games - the Championship play-off final. (23.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: SPFL 25/26: Celtic v Rangers </p>
+<p>Having kept Celtic in the hunt, the steadying presence of a 74-year-old Martin O&#39;Neill pits his side against Old Firm rivals Rangers in a bid to keep leaders Hearts within reach. (10.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: EFL 15/16: Hull City v Reading </p>
+<p>A chance to relive some classic action from the EFL. Here, Hull City take on Reading at the KC Stadium in December 2015 in a thrilling clash that saw a late winner.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: EFL 15/16: QPR v Middlesbrough </p>
+<p>A chance to relive some classic action from the English Football League. Here, QPR host Middlesbrough in a five-goal thriller at Loftus Road in the 2015-16 season.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: SPFL Greatest: Motherwell v Hibs </p>
+<p>A chance to look back at the highest scoring game of the SPL era. Motherwell and Hibernian meet at Fir Park in May 2010 in a 12-goal thriller.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Retro C&#39;Ship SF 19: Leeds v Derby </p>
+<p>A chance to relive a classic clash from the Championship play-offs. Here, a dramatic semi-final second leg from the 2018-19 season as Leeds and Derby went head-to-head at Elland Road.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: EFL P/O 09-10: Cardiff v Leicester </p>
+<p>A chance to relive some classic matches from the English Football League. Here, Cardiff and Leicester met for the second leg of a play-off semi-final during the 2009-10 Championship season.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: EFL P/O 09-10: Blackpool v Cardiff </p>
+<p>A chance to relive the memorable 2010 Championship play-off final, as Blackpool and Cardiff City go head-to-head at Wembley in a thrilling final with a lot on the line.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: EFL P/O 11-12:Blackpool v West Ham </p>
+<p>A chance to relive some classic matches from the English Football League. Here, West Ham and Blackpool would clash in the Championship play-off final during the 2011-12 campaign.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: EFL P/O 12-13: Watford v Leicester </p>
+<p>A chance to relive some classic matches from the English Football League. Here, a semi-final second leg from the Championship&#39;s 2012-13 play-offs as Watford met Leicester at Vicarage Road.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: SPFL 21/22: Rangers v Celtic </p>
+<p>Steven Gerrard&#39;s Rangers host Ange Postecoglou&#39;s Celtic at Ibrox in a huge match from the early stages of the 2021-22 cinch Premiership season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: EFL 15/16: B&#39;ham v Middlesbrough </p>
+<p>Relive some classic action from the English Football League. Here, Birmingham City take on Middlesbrough at St Andrew&#39;s in a four-goal thriller in the 2015-16 season.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: EFL 15/16:Middlesbrough v Brighton </p>
+<p>A look back at some classic matches from the English Football League. Here, Middlesbrough take on Brighton and Hove Albion in a tense Championship promotion decider in May 2016.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: EFL Cup 18/19: Chelsea v Man City </p>
+<p>Chelsea and Manchester City go head-to-head in the Carabao Cup final at Wembley. City won 6-0 when the sides met recently in the league.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: EFL Cup Best Goals: 2018/19 </p>
+<p>A look at all the very best goals scored from across another memorable season in the 2018-19 Carabao Cup.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Story of Frank Soo </p>
+<p>Frank Soo was the first player of Asian heritage to play for England, featuring nine times during WWII. Recognised as a trailblazer, his family received a posthumous cap in his honour.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: EFL 26/27: West Brom v Stoke City </p>
+<p>West Brom play host to Stoke City at the Hawthorns in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">12:15PM: EFL 26/27: Wrexham v Bolton </p>
+<p>Wrexham play host to Bolton Wanderers at the SToK Racecourse in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">12:30PM: EFL 26/27:Acc Stanley v Shrewsbury </p>
+<p>Accrington Stanley play host to Shrewsbury Town in Sky Bet League Two. (01.01)</p>
+</li>
+<li>
+<p class="programme">12:45PM: EFL 26/27: Millwall v Wolves </p>
+<p>Millwall play host to Wolves at the Den in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:00PM: EFL 26/27: Burnley v Sheffield Utd </p>
+<p>Burnley play host to Sheffield United at Turf Moor in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:15PM: EFL 26/27: Birmingham v Portsmouth </p>
+<p>Birmingham City play host to Portsmouth at St Andrew&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:30PM: EFL 26/27: Bristol City v West Ham </p>
+<p>Bristol City play host to West Ham at Ashton Gate in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">1:45PM: EFL 26/27: Derby v Blackburn </p>
+<p>Derby County play host to Blackburn Rovers at Pride Park in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">2:00PM: The World Football Show </p>
+<p>A look at some of the headline news from around the world of football.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: EFL 26/27: M&#39;boro v Preston NE </p>
+<p>Middlesbrough play host to Preston North End at the Riverside in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:15PM: EFL 26/27: Norwich City v Lincoln </p>
+<p>Norwich City play host to Lincoln City at Carrow Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:30PM: EFL 26/27: Southampton v Cardiff </p>
+<p>Southampton play host to Cardiff City at St Mary&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:45PM: EFL 26/27: Swansea City v Charlton </p>
+<p>Swansea City play host to Charlton Athletic at the Swansea.com Stadium in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">4:00PM: Bundesliga: Analysis I </p>
+<p>Throughout the German top-flight season, enjoy a range of Bundesliga specials covering iconic rivalries, standout figures, gripping storylines, reviews, previews and much more.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: SPFL 26/27: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory for the league leaders Rangers would open up a seven-point gap over the champions Celtic. (02.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: EFL 26/27: Watford v QPR </p>
+<p>Watford play host to Queens Park Rangers at Vicarage Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">5:15PM: EFL 26/27: West Brom v Stoke City </p>
+<p>West Brom play host to Stoke City at the Hawthorns in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">5:30PM: EFL 26/27: Wrexham v Bolton </p>
+<p>Wrexham play host to Bolton Wanderers at the SToK Racecourse in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">5:45PM: EFL 26/27:Acc Stanley v Shrewsbury </p>
+<p>Accrington Stanley play host to Shrewsbury Town in Sky Bet League Two. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:00PM: EFL 26/27: Millwall v Wolves </p>
+<p>Millwall play host to Wolves at the Den in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:15PM: EFL 26/27: Burnley v Sheffield Utd </p>
+<p>Burnley play host to Sheffield United at Turf Moor in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:30PM: New: Bundesliga Weekly </p>
+<p>A preview ahead of the weekend&#39;s Bundesliga action from the 2026-2027 German top-flight season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: EFL League One Goals Show </p>
+<p>A round-up of the Sky Bet League One goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: EFL League Two Goals Show </p>
+<p>A round-up of the Sky Bet League Two goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">8:15PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">8:30PM: SPFL 26/27: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory for the league leaders Rangers would open up a seven-point gap over the champions Celtic. (02.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: EFL 26/27: Birmingham v Portsmouth </p>
+<p>Birmingham City play host to Portsmouth at St Andrew&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">9:15PM: EFL 26/27: Bristol City v West Ham </p>
+<p>Bristol City play host to West Ham at Ashton Gate in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">9:30PM: EFL 26/27: Derby v Blackburn </p>
+<p>Derby County play host to Blackburn Rovers at Pride Park in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">9:45PM: EFL 26/27: M&#39;boro v Preston NE </p>
+<p>Middlesbrough play host to Preston North End at the Riverside in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:00PM: Bundesliga Weekly </p>
+<p>A preview ahead of the weekend&#39;s Bundesliga action from the 2026-2027 German top-flight season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: EFL League One Goals Show </p>
+<p>A round-up of the Sky Bet League One goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: EFL League Two Goals Show </p>
+<p>A round-up of the Sky Bet League Two goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: EFL 26/27: Norwich City v Lincoln </p>
+<p>Norwich City play host to Lincoln City at Carrow Road in the Sky Bet Championship. (01.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45PM: EFL 26/27: Southampton v Cardiff </p>
+<p>Southampton play host to Cardiff City at St Mary&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Retro EFL Cup 08: Chelsea v Spurs </p>
+<p>A look back at the 2008 Football League Cup Final as defending champions Chelsea and Tottenham Hotspur went head-to-head at the new Wembley Stadium.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: EFL P/O 97-98: Charlton v Sun&#39;land </p>
+<p>A chance to relive some classic matches from the English Football League. Here, the Division One play-off final from the 1997-98 season between Charlton and Sunderland at Wembley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: SPFL 1998/99: Rangers v Celtic </p>
+<p>Classic action from the Scottish Premiership. Here, Rangers take on Celtic in the top flight back in 1999.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: SPFL 1998/99: Celtic v Rangers </p>
+<p>Classic action from the Scottish Premiership. Here, Rangers travel to Celtic Park in 1999, knowing a win against rivals Celtic would clinch the Scottish title.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: EFL 00/01: Bolton v Preston </p>
+<p>A chance to relive a classic clash from the Football League. Here, Bolton Wanderers and Preston North End meet in the First Division play-off final at the Millennium Stadium back in 2001.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: EFL 02/03: Sheff Utd v Wolves </p>
+<p>A chance to relive a classic English Football League clash. Here, Sheffield United and Wolves meet in the First Division play-off final at the Millennium Stadium in Cardiff back in 2003.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Championship Season Review 13/14 </p>
+<p>A season review of the 2013-2014 season in the Sky Bet Championship, with a look at all of the biggest stories and key matches from across the season.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: SPFL 2017/18: Hearts v Rangers </p>
+<p>Relive some classic action from the Scottish Premiership. Here, Hearts host Rangers in October 2017 in a four-goal thriller that saw the Ibrox club come from behind.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: SPFL 2017/18: Rangers v Aberdeen </p>
+<p>Relive some classic action from the Scottish Premiership. Here, Rangers host rivals Aberdeen at Ibrox in November 2017 in a game that saw the Glasgow club dominate.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: EFL 06/07: N. Forest v Yeovil </p>
+<p>Relive a classic clash from the English Football League. Here, Nottingham Forest face Yeovil in their Sky Bet League One play-off semi-final second leg at the City Ground in 2007.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: EFL 08/09: Cardiff v Swansea </p>
+<p>A chance to relive a classic clash from the English Football League. Here, Cardiff City meet Swansea City in a thrilling south Wales derby at Ninian Park in 2009.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Retro C&#39;Ship 19: A.Villa v Derby </p>
+<p>A chance to relive a classic match from years gone by in the Championship play-offs. Here, the 2019 play-off final between Aston Villa and Derby County.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: EFL P/O 13-14: Derby County v QPR </p>
+<p>A chance to relive some classic matches from the English Football League. Here, Derby and QPR met at Wembley in the 2013-14 play-off final.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: EFL P/O 14-15: Preston v Chester&#39;d </p>
+<p>A chance to relive some classic matches from the English Football League. Here, Preston&#39;s semi-final second leg with Chesterfield in the 2014-15 League One play-offs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: EFL P/O 14-15: Swindon v Sheff Utd </p>
+<p>A chance to relive some classic matches from the English Football League. Here, Swindon and Sheffield United met in the second leg of their 2014-15 League One play-off semi-final.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: EFL P/O 16-17: Bradford v Millwall </p>
+<p>A chance to relive some classic matches from the English Football League. Here, Bradford City and Millwall contested the 2016-17 League One play-off final at Wembley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: SPFL 21/22: Celtic v Rangers </p>
+<p>Celtic and Rangers collide in the Old Firm derby to kick off 2022 in the Scottish Premiership. Rangers came out on top back in August with a 1-0 win at Ibrox.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: EFL 16/17: Aston Villa v N. Forest </p>
+<p>A look back at some classic matches from the English Football League. Here, Aston Villa play Nottingham Forest in a thrilling draw in September 2016 in the Sky Bet Championship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: EFL 16/17: Cardiff v Bristol City </p>
+<p>Relive some classic matches in English football. Here, Cardiff City face Bristol City in a Severnside derby in the Sky Bet Championship, in what was Neil Warnock&#39;s first game at Cardiff.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: EFL Cup 19/20: A.Villa v Man City </p>
+<p>It all comes down to this: Aston Villa and Manchester City go toe-to-toe for the first silverware of the season in the Carabao Cup final at Wembley. City are the reigning champions.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: EFL Cup Best Goals: 2019/20 </p>
+<p>A look at the very best goals from across another dramatic campaign in the 2019-20 Carabao Cup, all the way to the final between Aston Villa and Man City.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: EFL Trophy Final 2019/20 </p>
+<p>Portsmouth and Salford City go head-to-head in the rearranged 2020 Papa John&#39;s Trophy final at Wembley Stadium.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: EFL 26/27: Swansea City v Charlton </p>
+<p>Swansea City play host to Charlton Athletic at the Swansea.com Stadium in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">12:15PM: EFL 26/27: Watford v QPR </p>
+<p>Watford play host to Queens Park Rangers at Vicarage Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">12:30PM: Bundesliga Weekly </p>
+<p>A preview ahead of the weekend&#39;s Bundesliga action from the 2026-2027 German top-flight season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: EFL League One Goals Show </p>
+<p>A round-up of the Sky Bet League One goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: EFL League Two Goals Show </p>
+<p>A round-up of the Sky Bet League Two goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">2:15PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">2:30PM: SPFL 26/27: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory for the league leaders Rangers would open up a seven-point gap over the champions Celtic. (02.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: EFL 26/27: West Brom v Stoke City </p>
+<p>West Brom play host to Stoke City at the Hawthorns in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:15PM: EFL 26/27: Wrexham v Bolton </p>
+<p>Wrexham play host to Bolton Wanderers at the SToK Racecourse in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:30PM: EFL 26/27:Acc Stanley v Shrewsbury </p>
+<p>Accrington Stanley play host to Shrewsbury Town in Sky Bet League Two. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:45PM: EFL 26/27: Millwall v Wolves </p>
+<p>Millwall play host to Wolves at the Den in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">4:00PM: Bundesliga Weekly </p>
+<p>A preview ahead of the weekend&#39;s Bundesliga action from the 2026-2027 German top-flight season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: EFL League One Goals Show </p>
+<p>A round-up of the Sky Bet League One goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: EFL League Two Goals Show </p>
+<p>A round-up of the Sky Bet League Two goals from the latest batch of fixtures during the 2026-27 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: EFL 26/27: Burnley v Sheffield Utd </p>
+<p>Burnley play host to Sheffield United at Turf Moor in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">5:45PM: EFL 26/27: Birmingham v Portsmouth </p>
+<p>Birmingham City play host to Portsmouth at St Andrew&#39;s in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">6:00PM: New: Scottish Football VAR Review </p>
+<p>Gordon Duncan and SFA Head of Refereeing Willie Collum dissect the major talking points and decisions within Scottish football.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">6:45PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">7:00PM: EFL League One Goals Show </p>
+<p>A round-up of the Sky Bet League One goals from the latest batch of fixtures during the 2026-27 season.</p>
+</li>
+<li>
+<p class="programme">7:30PM: EFL League Two Goals Show </p>
+<p>A round-up of the Sky Bet League Two goals from the latest batch of fixtures during the 2026-27 season.</p>
+</li>
+<li>
+<p class="programme">8:00PM: EFL 26/27: Swansea City v Charlton </p>
+<p>Swansea City play host to Charlton Athletic at the Swansea.com Stadium in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">8:15PM: EFL 26/27: Watford v QPR </p>
+<p>Watford play host to Queens Park Rangers at Vicarage Road in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">8:30PM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">8:45PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">9:00PM: SPFL 26/27: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory for the league leaders Rangers would open up a seven-point gap over the champions Celtic. (02.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: EFL 26/27: West Brom v Stoke City </p>
+<p>West Brom play host to Stoke City at the Hawthorns in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">9:45PM: EFL 26/27: Wrexham v Bolton </p>
+<p>Wrexham play host to Bolton Wanderers at the SToK Racecourse in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:00PM: EFL 26/27:Acc Stanley v Shrewsbury </p>
+<p>Accrington Stanley play host to Shrewsbury Town in Sky Bet League Two. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:15PM: EFL 26/27: Millwall v Wolves </p>
+<p>Millwall play host to Wolves at the Den in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">10:30PM: Scottish Premiership Round Up Show </p>
+<p>A round-up of the Scottish Premiership action from the latest round of fixtures in the 2026-2027 season.</p>
+</li>
+<li>
+<p class="programme">10:45PM: SPFL 26/27: Dundee v Dundee Utd </p>
+<p>Rivals Dundee and Dundee United collide in the Scottish Premiership. The visitors hold a six-point advantage over the hosts, plus a game in hand. (02.01)</p>
+</li>
+<li>
+<p class="programme">11:00PM: SPFL 26/27: Rangers v Celtic </p>
+<p>Old Firm rivals Rangers and Celtic collide at Ibrox in the Scottish Premiership. Victory for the league leaders Rangers would open up a seven-point gap over the champions Celtic. (02.01)</p>
+</li>
+<li>
+<p class="programme">11:30PM: EFL 26/27: Bristol City v West Ham </p>
+<p>Bristol City play host to West Ham at Ashton Gate in the Sky Bet Championship. (01.01)</p>
+</li>
+<li>
+<p class="programme">11:45PM: EFL 26/27: Derby v Blackburn </p>
+<p>Derby County play host to Blackburn Rovers at Pride Park in the Sky Bet Championship. (01.01)</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

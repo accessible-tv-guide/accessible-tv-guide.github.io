@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Sports Premier League audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Sports Premier League audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkySportsPremierLeague.uk" data-remove="Remove Sky Sports Premier League from favourites">Add Sky Sports Premier League to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-sports-premier-league-audio-described.docx">Word version</a></li>
+<li><a href="sky-sports-premier-league-audio-described.txt">Plain text version</a></li>
+<li><a href="sky-sports-premier-league.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:00AM: PL Greatest Games:Newc/Arsenal &#39;11 </p>
+<p>A chance to relive some classic Premier League matches. Here, Newcastle&#39;s dramatic comeback against Arsenal back in the 2010-11 season that saw the Magpies recover from four goals down.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: PL Greatest Games:Man U/L&#39;Pool &#39;92 </p>
+<p>Classic action from the Premier League. Here, a memorable meeting of arch rivals Manchester United and Liverpool back in 1992 that saw four goals.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: PL Greatest Games:Chelsea/Wigan&#39;10 </p>
+<p>A chance to relive a classic match from the Premier League. Here, Chelsea secure the title back in the 2009-10 season in a match against Wigan that saw the Blues score eight times.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: PL Greatest: Man City/Man Utd &#39;13 </p>
+<p>A chance to relive a classic match from the Premier League. Here, a captivating Manchester derby back in 2013 at the Etihad Stadium that saw five goals and one side run rampant.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Best Premier League Goals 93/94 </p>
+<p>Sky Sports takes a look at some of the best goals from Premier League seasons in years gone by. Here, a look at some of the stunning goals from the 93-94 season.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: PL Legends: Peter Schmeichel </p>
+<p>Series profiling some of the greatest players to grace the Barclays Premier League. Here the focus is on former Manchester United goalkeeper Peter Schmeichel.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: PL 100: Alan Shearer </p>
+<p>A celebration of the Premier League stars who have achieved iconic milestones. Here, a look at all-time record goalscorer Alan Shearer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: PL Greatest Games: Chelsea/Arsenal </p>
+<p>A chance to remember a classic match from the Premier League. Here, Arsene Wenger&#39;s Arsenal meet Chelsea in a five-goal thriller back in 1997.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: PL Greatest Games:West H/Spurs &#39;07 </p>
+<p>A chance to relive a classic match from the Premier League. Here, London rivals West Ham and Spurs meet at Upton Park back in 2007 in a seven-goal thriller that saw some late, late drama.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: PL Greatest Games:Man U/Chelsea&#39;00 </p>
+<p>A chance to relive a classic match from the Premier League. Here, Manchester United take on Chelsea back in September 2000 in a thrilling game that saw six goals.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: PL Greatest: Chelsea/Man Utd 1999 </p>
+<p>A chance to relive a classic match from the Premier League. Here, Chelsea meet Manchester United back in October 1999 in what was an excellent game for the Blues.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Live SNF: Bournemouth v A. Villa </p>
+<p>Bournemouth return to the South Coast after Wednesday&#39;s win in the capital, taking on an Aston Villa side whose impressive unbeaten run came to an end in dramatic fashion against Liverpool.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:00AM: PL Greatest Games: B&#39;ming/A.Villa </p>
+<p>A classic Premier League clash between Birmingham and Aston Villa in 2002. There was an intense atmosphere at St Andrew&#39;s with just a single point separating the bitter rivals.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: PL Greatest: WBA v Man Utd 2013 </p>
+<p>A chance to relive a classic Premier League match. Here, West Bromwich Albion take on Man Utd back in 2013 in a ten-goal thriller in what was Sir Alex Ferguson&#39;s final game in charge.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: PL Greatest: Cardiff v Liverpool </p>
+<p>A chance to relive a classic Premier League match. Here, Cardiff City take on Liverpool at the Cardiff City Stadium back in 2014, in a match that saw nine goals and a Luis Suarez hat-trick.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: PL Greatest: L&#39;pool/Arsenal 09 </p>
+<p>Remember a classic match from the Premier League. Here, Liverpool and Arsenal play out an absolute thriller at Anfield that saw Arsenal striker Andrey Arshavin steal the show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Best Premier League Goals 95/96 </p>
+<p>Sky Sports takes a look at some of the best goals from Premier League seasons in years gone by. Here, enjoy some of the best goals from the 95-96 season.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: PL Legends: Shearer </p>
+<p>Series profiling some of the greatest players to grace the Barclays Premier League. Here the focus is on former Blackburn Rovers and Newcastle United striker Alan Shearer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Live PL: Manchester City v Spurs </p>
+<p>Bidding to keep in touch with Arsenal, Manchester City welcome the league leaders&#39; north London rivals Tottenham to the Etihad. Both sides had to settle for a point in midweek.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Newcastle: The Entertainers </p>
+<p>With new interviews with David Ginola, Les Ferdinand, Andrew Cole and more, explore the fascinating history of Kevin Keegan&#39;s exhilarating Newcastle United side during the 1990s.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:00AM: PL Greatest Games:Arsenal/Spurs 08 </p>
+<p>A chance to relive a classic match from the Premier League. Here, Arsenal meet Tottenham Hotspur in the north London derby in 2008-09 season, in a match that saw a stunning comeback.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: PL Greatest: Man U/Arsenal &#39;98 </p>
+<p>Remember a classic match from the Premier League. Here, Arsenal visit Alex Ferguson&#39;s Manchester United at Old Trafford back in the 1997-98 season.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: PL Greatest: Man Utd/Everton 2012 </p>
+<p>A chance to relive a classic match from the Premier League. Here, Man Utd host Everton at Old Trafford in a captivating eight-goal thriller back in 2012.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: PL Greatest Games:Newc/Leics &#39;97 </p>
+<p>A chance to relive a classic Premier League match. Here, Newcastle United host Leicester City in a seven-goal thriller at St James&#39; Park in the 1996-97 season.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Best Premier League Goals 96/97 </p>
+<p>Sky Sports takes a look at some of the best goals from Premier League seasons in years gone by. Here, enjoy some of the finest strikes from the 1996-97 campaign.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: PL Legends: Michael Owen </p>
+<p>Series profiling some of the greatest players to grace the Barclays Premier League. Here the focus is on former Liverpool and Newcastle United striker Michael Owen.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: PL Greatest : Watford/Fulham 2006 </p>
+<p>A chance to relive a classic Premier League match. Here, Watford meet Fulham at Vicarage Road in October 2006 in a remarkable match that had a dramatic late finish.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: PL Greatest:Liverpool/Chelsea 2001 </p>
+<p>Relive a classic Premier League match. Here, Liverpool play host to Chelsea at Anfield in the 2000-2001 season, with both sides battling for places in Europe near the season&#39;s end.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Premier League Icons: Carlos Tevez </p>
+<p>A look at some of the most famous, iconic stars to have graced the Premier League. Here, the spotlight is on Argentine forward Carlos Tevez, who enjoyed success with both Manchester clubs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Premier League Years 1994/95 </p>
+<p>Take a look at all the most memorable moments from the 1994-95 Premier League season. Kenny Dalglish&#39;s Blackburn side were the league&#39;s surprise package this year.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Premier League Years 1994/95 </p>
+<p>Take a look at all the most memorable moments from the 1994-95 Premier League season. Kenny Dalglish&#39;s Blackburn side were the league&#39;s surprise package this year.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: PL Greatest : Watford/Fulham 2006 </p>
+<p>A chance to relive a classic Premier League match. Here, Watford meet Fulham at Vicarage Road in October 2006 in a remarkable match that had a dramatic late finish.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: PL Greatest:Liverpool/Chelsea 2001 </p>
+<p>Relive a classic Premier League match. Here, Liverpool play host to Chelsea at Anfield in the 2000-2001 season, with both sides battling for places in Europe near the season&#39;s end.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: PL Greatest Games:Wigan/WHU &#39;11 </p>
+<p>Relive a classic Premier League match. Here, Wigan Athletic meet West Ham United at the DW Stadium in May 2011 in a crucial clash in the battle against relegation.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Best Premier League Goals 00/01 </p>
+<p>Sky Sports takes a look at some of the best goals from Premier League seasons in years gone by. Here, enjoy some incredible goals from the 2000-01 season.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: PL Legends: Neville </p>
+<p>Series profiling some of the greatest players to grace the Premier League. Here the focus is on former Manchester United full-back Gary Neville.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: PL 100: Peter Schmeichel </p>
+<p>A look at Peter Schmeichel, who secured 128 clean sheets in the English top flight and is firmly regarded as one the best goalkeepers to ever play in the Premier League.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Live PL: Sunderland v Liverpool </p>
+<p>Sunderland play host to Liverpool at the Stadium of Light in the Premier League.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">4:00AM: Best Premier League Goals 04/05 </p>
+<p>Enjoy some of the best Premier League goals from years gone by. Here, the finest strikes from the 2004-2005 season, a year in which Chelsea strolled to their first title in 50 years.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: PL Legends: Ian Wright </p>
+<p>Series profiling some of the greatest players to grace the Barclays Premier League. Here the focus is on former Arsenal striker Ian Wright.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: PL 100 Club: Didier Drogba </p>
+<p>A celebration of some of the finest goalscorers in Barclays Premier League history. This episode features the best of Didier Drogba&#39;s 100 top-flight goals.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Arsenal Champions Show </p>
+<p>A look at Arsenal&#39;s 2025-26 Premier League-winning campaign.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: PL Greatest Games:Leics/Man U &#39;14 </p>
+<p>A chance to relive a classic match from the Premier League. Here, Leicester City host Manchester United in an eight-goal thriller at the King Power Stadium back in 2014.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: PL Greatest Games:Man Utd/Derby&#39;97 </p>
+<p>Relive a Premier League classic. Here, Derby County visit Manchester United at Old Trafford back in 1997 on what would be one of the Rams&#39; most memorable Premier League afternoons.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:00AM: PL Greatest Games:Leics/Man U &#39;14 </p>
+<p>A chance to relive a classic match from the Premier League. Here, Leicester City host Manchester United in an eight-goal thriller at the King Power Stadium back in 2014.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: PL Greatest Games:Man Utd/Derby&#39;97 </p>
+<p>Relive a Premier League classic. Here, Derby County visit Manchester United at Old Trafford back in 1997 on what would be one of the Rams&#39; most memorable Premier League afternoons.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: PL Greatest: B&#39;mouth/Liverpool &#39;16 </p>
+<p>A chance to relive a Premier League classic. Here, Bournemouth host Liverpool at the Vitality Stadium in the 2016-17 season in a game that saw the Cherries complete a thrilling comeback.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Best Premier League Goals 12/13 </p>
+<p>Enjoy some of the best Premier League goals from years gone by. Here, the finest strikes from the 2012-2013 season, in which Man Utd won the title in Sir Alex&#39;s final year in charge.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: PL Legends: Robert Pires </p>
+<p>Series profiling some of the greatest players to have graced the Premier League. Here the focus is on former Arsenal winger Robert Pires.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: PL 100 Club: Peter Crouch </p>
+<p>A celebration of the players to have bagged 100 goals or more in the Premier League. Here, a look at Peter Crouch, who has scored across a career at Liverpool, Spurs, Portsmouth and Stoke.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45PM: Newcastle: The Entertainers </p>
+<p>With new interviews with David Ginola, Les Ferdinand, Andrew Cole and more, explore the fascinating history of Kevin Keegan&#39;s exhilarating Newcastle United side during the 1990s.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:45PM the day before: Newcastle: The Entertainers </p>
+<p>With new interviews with David Ginola, Les Ferdinand, Andrew Cole and more, explore the fascinating history of Kevin Keegan&#39;s exhilarating Newcastle United side during the 1990s.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: PL Greatest: Man City/Fulham 2008 </p>
+<p>Fulham: Enjoy the greatest Premier League game for each of the league&#39;s 47 clubs, as voted for by fans. For Fulham, the 3-2 fightback at Man City in 2008 that ignited their survival run.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Best Premier League Goals 14/15 </p>
+<p>Enjoy some of the best Premier League goals from years gone by. Here, the best strikes from the 2014-15 season, a year in which Chelsea ran away with the title.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: PL Legends: Van Nistelrooy </p>
+<p>A profile of former Manchester United striker Ruud van Nistelrooy. The Dutchman scored 95 goals in 150 appearances for the Red Devils before moving to Real Madrid.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Best Premier League Goals 15/16 </p>
+<p>A look back at some of the best Premier League goals in seasons gone by. Here, take a look at the best strikes from the 2015-16 season, as Leicester stunned the world with their title win.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: PL Icons: Ruud Van Nistelrooy </p>
+<p>A look at some of the most iconic players to have graced the Premier League. Here, the focus is on former Man Utd forward Ruud van Nistelrooy - a prolific goalscorer in his prime.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Premier League Years 2002/03 </p>
+<p>Enjoy all of the most memorable moments from the 2002-03 Premier League season, accompanied by hit music from the time, major news stories and more.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

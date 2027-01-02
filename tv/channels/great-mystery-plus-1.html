@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GREAT! Mystery +1 listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>GREAT! Mystery +1 listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="GreatMysteryPlus1.uk" data-remove="Remove GREAT! Mystery +1 from favourites">Add GREAT! Mystery +1 to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="great-mystery-plus-1.docx">Word version</a></li>
+<li><a href="great-mystery-plus-1.txt">Plain text version</a></li>
+<li><a href="great-mystery-plus-1-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Mystery 101: Deadly History </p>
+<p>Mystery thriller starring Jill Wagner and Kristoffer Polaha. Amy and Travis face a maze of clues and suspects when her uncle vanishes - along with all his research into a decades-old case... (2021)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45AM: Lost Letter Mysteries: Home Again </p>
+<p>Mystery drama with Eric Mabius. The Postables find a letter in an antique vase, which could be sold to save a family&#39;s farm. But the vase&#39;s suspicious origin leaves them with a moral dilemma... (2017)</p>
+</li>
+<li>
+<p class="programme">2:41AM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">2:46AM: Lost Letter Mysteries: Home Again </p>
+<p>Mystery drama with Eric Mabius. The Postables find a letter in an antique vase, which could be sold to save a family&#39;s farm. But the vase&#39;s suspicious origin leaves them with a moral dilemma... (2017)</p>
+</li>
+<li>
+<p class="programme">3:40AM: Dating to Kill </p>
+<p>Cradle-robbing thriller with Clare Kramer. Jessica is shocked when her daughter starts dating an older man. But that soon turns to terror when she discovers her lethal connection to him. (2019)</p>
+</li>
+<li>
+<p class="programme">5:10AM: Diagnosis Murder </p>
+<p>The Killer Within: Dr Sloan is asked to investigate a series of suspicious deaths at a drug rehabilitation centre. Will he be able to unearth the truth and prove a patient&#39;s innocence?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Diagnosis Murder </p>
+<p>Gangland: Part 1: Dr Sloan&#39;s safety is compromised when his doppelganger, mob boss Mr.G, is released from prison and moves into a nearby beachside house. Part 1 of 2.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Mystery 101: Deadly History </p>
+<p>Mystery thriller starring Jill Wagner and Kristoffer Polaha. Amy and Travis face a maze of clues and suspects when her uncle vanishes - along with all his research into a decades-old case... (2021)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Lost Letter Mysteries: The Vows... </p>
+<p>...We&#39;ve Made: Mystery drama starring Eric Mabius. Shane and Oliver help a young boy fighting leukaemia reunite with his long-lost friend, while preparing for their wedding. (2021)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:56PM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:01PM: Lost Letter Mysteries: The Vows... </p>
+<p>...We&#39;ve Made: Mystery drama starring Eric Mabius. Shane and Oliver help a young boy fighting leukaemia reunite with his long-lost friend, while preparing for their wedding. (2021)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55PM: Ruby Herring Mysteries: Silent... </p>
+<p>...Witness: Mystery drama starring Taylor Cole. When a reporter uncovers a murder at her sister&#39;s wedding venue, she finds herself with an unexpected knack for crime solving. (2019)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Nelly Knows: All Manner of Murder </p>
+<p>Crime mystery with Pascale Hutton and Kavan Smith. After helping a widow reconnect with her estranged family, Nelly is entangled in a murder case where everyone has something to hide. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35PM: Nelly Knows: A Fatal Engagement </p>
+<p>Crime mystery with Pascale Hutton and Kavan Smith. Not much goes on in town without advice columnist Nelly knowing about it. But when her friend is suspected of murder, can she find a killer? (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25PM: Sweet Revenge: A Hannah Swensen... </p>
+<p>...Mystery: Delicious whodunnit with Alison Sweeney. When a murder at the gym interrupts her wedding planning, will solving the crime be a piece of cake for our expert baker and amateur sleuth? (2021)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15PM: True Justice </p>
+<p>Crime drama with Katherine McNamara. After her brother is convicted of murder, a law student sets out to prove his innocence. But the closer she gets to the truth, the more danger she&#39;s in... (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: Morning Show Mysteries: Death... </p>
+<p>...By Design: Billie&#39;s old friend Marian is hired to redecorate the TV studio. But reconnecting turns to detecting when Marian&#39;s twin winds up dead. (2019)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: Morning Show Mysteries: Death... </p>
+<p>...By Design: Billie&#39;s old friend Marian is hired to redecorate the TV studio. But reconnecting turns to detecting when Marian&#39;s twin winds up dead. (2019)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Garage Sale Mysteries: Murder... </p>
+<p>...By Text: Mystery thriller with Lori Loughlin and Sarah Strange. After texting a suicide note to her bandmates, a bassist is found dead. (2017)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:51AM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:56AM: Garage Sale Mysteries: Murder... </p>
+<p>...By Text: Mystery thriller with Lori Loughlin and Sarah Strange. After texting a suicide note to her bandmates, a bassist is found dead. (2017)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: What The Nanny Saw </p>
+<p>Thriller with Revell Carpenter. When nanny Kimberly uncovers her employer&#39;s affair with a lady who later turns up dead, she dives into the couple&#39;s dark secrets, fearing she might be next. (2021)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20AM: Killer In My Home </p>
+<p>Sinister thriller starring Bree Williamson. Allison&#39;s world falls apart when her husband dies suddenly. But then his secret family turn up, who have everything but good intentions... (2020)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Ruby Herring Mysteries:... </p>
+<p>...Prediction Murder: Mystery starring Taylor Cole. A reporter and detective reunite to crack a new case - this time delving into the secrets surrounding a murdered local psychic. (2020)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Murder, She Wrote </p>
+<p>We&#39;re Off To Kill The Wizard: Jessica gets involved mixed up with a shifty scheme involving a theme-park tycoon. When he ends up dead Jessica notices some revealing clues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Murder, She Wrote </p>
+<p>Hit, Run And Homicide: A driverless car has both the police and Jessica baffled when it is involved in a murder.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Murder, She Wrote </p>
+<p>Birds Of A Feather: Jessica&#39;s niece, Victoria, is horrified when her fiancé is arrested following the murder of a San Francisco drag club owner.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Murder, She Wrote </p>
+<p>My Johnny Lies Over: Jessica&#39;s niece, on a cruise after her husband&#39;s suicide, is terrorized by mementos that could only have come from him.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Murder, She Wrote </p>
+<p>Tough Guys Don&#39;t Die: A private detective, hired by Jessica to research an old case, is murdered leaving only Jessica to get to the bottom of the mystery.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Murder, She Wrote </p>
+<p>Sudden Death: Jessica inherits a controlling interest in a professional football team, one of whose major owners is murdered, and discovers the true meaning of sportsmanship.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Murder, She Wrote </p>
+<p>Murder To A Jazz Beat: Jessica&#39;s trip to New Orleans gets off to an eventful start when a jazzman is murdered, almost as though it was taken out of one of Jessica&#39;s own novels.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Murder, She Wrote </p>
+<p>Paint Me A Murder: On a Mediterranean isle, an attempt on a famous artist&#39;s life fails; but then, it&#39;s only the first attempt.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Lost Letter Mysteries: Second... </p>
+<p>...Chances: Cosy drama with Eric Mabius and Kristin Booth. The postal detectives are faced with the chance to redeem a wrongfully accused man and to reunite him with his lost love. (2013)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:56PM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">8:01PM: Lost Letter Mysteries: Second... </p>
+<p>...Chances: Cosy drama with Eric Mabius and Kristin Booth. The postal detectives are faced with the chance to redeem a wrongfully accused man and to reunite him with his lost love. (2013)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55PM: Lost Letter Mysteries: To The... </p>
+<p>...Altar: Mystery drama with Eric Mabius. Before Rita and Norman&#39;s wedding, the postal detectives work to reunite a mother and daughter, as well as delivering a lost wedding dress. (2016)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:51PM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">9:56PM: Lost Letter Mysteries: To The... </p>
+<p>...Altar: Mystery drama with Eric Mabius. Before Rita and Norman&#39;s wedding, the postal detectives work to reunite a mother and daughter, as well as delivering a lost wedding dress. (2016)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: Lost Letter Mysteries: Truth Be... </p>
+<p>...Told: Experts at delivering the undeliverable, the postal detectives take on a brand-new mission: getting a soldier&#39;s letter to a bullied teen. (2015)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:46PM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">11:51PM: Lost Letter Mysteries: Truth Be... </p>
+<p>...Told: Experts at delivering the undeliverable, the postal detectives take on a brand-new mission: getting a soldier&#39;s letter to a bullied teen. (2015)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:51PM the day before: Lost Letter Mysteries: Truth Be... </p>
+<p>...Told: Experts at delivering the undeliverable, the postal detectives take on a brand-new mission: getting a soldier&#39;s letter to a bullied teen. (2015)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45AM: Morning Show Mysteries: Murder </p>
+<p>Ever After: After finding bones in an old friend&#39;s basement, can Billie Blessings also dig up enough evidence to clear her pal&#39;s name? (2021)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">2:45AM: Famous and Fatal </p>
+<p>Thriller with Sarah Roemer and Jon Prescott. After saving Jack from a kidnapper, Casey is quickly drawn into his famous father&#39;s life. But fame has a price, and his stalker has a new target... (2019)</p>
+</li>
+<li>
+<p class="programme">4:10AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">4:20AM: A Mother Betrayed </p>
+<p>Tense drama with Lynn Collins. After a whirlwind wedding, a single mother finds herself committed to an institution when her husband plans to take everything she has...including her daughter. (2015)</p>
+</li>
+<li>
+<p class="programme">5:50AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Garage Sale Mysteries: Murder... </p>
+<p>...By Text: Mystery thriller with Lori Loughlin and Sarah Strange. After texting a suicide note to her bandmates, a bassist is found dead. (2017)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:06AM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">10:11AM: Garage Sale Mysteries: Murder... </p>
+<p>...By Text: Mystery thriller with Lori Loughlin and Sarah Strange. After texting a suicide note to her bandmates, a bassist is found dead. (2017)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Murder, She Wrote </p>
+<p>Murder Takes The Bus: Jessica is forced t to take refuge with her fellow bus passengers when a storm hits. But it&#39;s not just the roads that are getting iced.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Murder, She Wrote </p>
+<p>Hooray For Homicide: Jessica is the prime suspect in the murder of a movie producer she castigated for mangling her bestseller into a tacky B-movie horror flick.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Monk </p>
+<p>Mr. Monk and the Candidate: When a mayoral candidate&#39;s bodyguard is murdered, grieving ex-detective Adrian Monk is called out of forced retirement and finds the case is not what it seems.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Castle </p>
+<p>Deep In Death: Beckett and Castle are forced back together to investigate a murder that soon sees them seated at a high-stakes, poker table with the drug-smuggling, Russian mob.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Diagnosis Murder </p>
+<p>Gangland: Part 2: Confusion reigns and the danger levels are increased further when Mr. G&#39;s adversaries step-up their pursuit of the gangster. Part 2 of 2.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Diagnosis Murder </p>
+<p>The Mouth That Roared: Dr Sloan and Steve investigate the murder of a radio DJ&#39;s biological mother. Meanwhile, Jesse gets a surprise visit.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Murder, She Wrote </p>
+<p>It&#39;s A Dog&#39;s Life: There&#39;s in-fighting and backstabbing galore when a millionaire snubs his family and leaves most of his estate to a dog.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Murder, She Wrote </p>
+<p>Lovers And Other Killers: Whilst in Seattle for a series of lectures, Jessica is drawn into a dangerous case involving a young man accused of murdering his wealthy older lady friend.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Castle </p>
+<p>The Double Down: When the cases turn out to be strangely intertwined the teams must unite to solve this curious case.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Monk </p>
+<p>Mr. Monk and the Candidate: When a mayoral candidate&#39;s bodyguard is murdered, grieving ex-detective Adrian Monk is called out of forced retirement and finds the case is not what it seems.</p>
+</li>
+<li>
+<p class="programme">10:35PM: Morning Show Mysteries: Death... </p>
+<p>...By Design: Billie&#39;s old friend Marian is hired to redecorate the TV studio. But reconnecting turns to detecting when Marian&#39;s twin winds up dead. (2019)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:35PM the day before: Morning Show Mysteries: Death... </p>
+<p>...By Design: Billie&#39;s old friend Marian is hired to redecorate the TV studio. But reconnecting turns to detecting when Marian&#39;s twin winds up dead. (2019)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Lost Letter Mysteries: The Vows... </p>
+<p>...We&#39;ve Made: Mystery drama starring Eric Mabius. Shane and Oliver help a young boy fighting leukaemia reunite with his long-lost friend, while preparing for their wedding. (2021)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:26AM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:31AM: Lost Letter Mysteries: The Vows... </p>
+<p>...We&#39;ve Made: Mystery drama starring Eric Mabius. Shane and Oliver help a young boy fighting leukaemia reunite with his long-lost friend, while preparing for their wedding. (2021)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: True Justice </p>
+<p>Crime drama with Katherine McNamara. After her brother is convicted of murder, a law student sets out to prove his innocence. But the closer she gets to the truth, the more danger she&#39;s in... (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">4:25AM: A Mother Betrayed </p>
+<p>Tense drama with Lynn Collins. After a whirlwind wedding, a single mother finds herself committed to an institution when her husband plans to take everything she has...including her daughter. (2015)</p>
+</li>
+<li>
+<p class="programme">5:50AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Morning Show Mysteries: Murder </p>
+<p>Ever After: After finding bones in an old friend&#39;s basement, can Billie Blessings also dig up enough evidence to clear her pal&#39;s name? (2021)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Murder, She Wrote </p>
+<p>Murder At The Oasis: An unpopular show-business personality discovers that elaborate security systems are no guarantee of safety, especially when your loved ones have little love for you.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Diagnosis Murder </p>
+<p>Gangland: Part 2: Confusion reigns and the danger levels are increased further when Mr. G&#39;s adversaries step-up their pursuit of the gangster. Part 2 of 2.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Monk </p>
+<p>Mr. Monk and the Psychic: A wealthy commissioner&#39;s wife vanishes and her body later turns up. With a fake psychic muddying the waters, Monk sets out to trap the grieving husband.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Monk </p>
+<p>Mr. Monk Meets Dale the Whale: A judge is murdered and the prime suspect is an 800lb recluse who can&#39;t leave his bed. Monk must prove you don&#39;t have to be there to be guilty.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Castle </p>
+<p>The Double Down: When the cases turn out to be strangely intertwined the teams must unite to solve this curious case.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Diagnosis Murder </p>
+<p>The Seven Deadly Sins: Can Dr Sloan and Steve prove whether a renowned diamond thief is innocent of murder?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Diagnosis Murder </p>
+<p>Santa Claude: Claude, a terminally ill patient, and the hospital&#39;s caretaker, asks Dr Sloan for his help to prove he is innocent of his wife&#39;s murder.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Murder, She Wrote </p>
+<p>If A Body Met A Body: During a routine murder investigation the police make a shocking discovery that a coffin contains the wrong body!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Murder, She Wrote </p>
+<p>Trail By Error: It&#39;s a bad day for the jurors when Jessica is the foreperson of the jury hearing the case of a man claiming self-defense in the death of an enraged husband.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Castle </p>
+<p>Inventing The Girl: When a promising young model is found dead during fashion week, Castle and Beckett are forced to investigate the ruthless world of the New York fashion industry.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Monk </p>
+<p>Mr. Monk and the Psychic: A wealthy commissioner&#39;s wife vanishes and her body later turns up. With a fake psychic muddying the waters, Monk sets out to trap the grieving husband.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Monk </p>
+<p>Mr. Monk Meets Dale the Whale: A judge is murdered and the prime suspect is an 800lb recluse who can&#39;t leave his bed. Monk must prove you don&#39;t have to be there to be guilty.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Morning Show Mystery: Mortal... </p>
+<p>...Mishaps: The heat is rising for beloved TV show host and chef Billie Blessings when a poisoned cake leaves her mixed up in murder... (2018)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Morning Show Mystery: Mortal... </p>
+<p>...Mishaps: The heat is rising for beloved TV show host and chef Billie Blessings when a poisoned cake leaves her mixed up in murder... (2018)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: Nelly Knows: All Manner of Murder </p>
+<p>Crime mystery with Pascale Hutton and Kavan Smith. After helping a widow reconnect with her estranged family, Nelly is entangled in a murder case where everyone has something to hide. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40AM: Time Of Death </p>
+<p>Starring Kathleen Robertson. A top FBI agent is sent to crack a chilling case-key executives murdered at exactly 10:44 p.m. Can she stop the killer before the clock strikes again? (2013)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">4:20AM: Cheer Squad Secrets </p>
+<p>Thriller with Anita Brown. After her daughter becomes cheerleading captain, a woman is horrified to find that someone is giving the girl steroids - and will do anything to cover their tracks. (2020)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Lost Letter Mysteries: Home Again </p>
+<p>Mystery drama with Eric Mabius. The Postables find a letter in an antique vase, which could be sold to save a family&#39;s farm. But the vase&#39;s suspicious origin leaves them with a moral dilemma... (2017)</p>
+</li>
+<li>
+<p class="programme">11:00AM: Murder, She Wrote </p>
+<p>Murder Digs Deep: An archaeological dig at Coronado&#39;s City of Gold does not please everyone as it digs up much more than expected.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Diagnosis Murder </p>
+<p>The Seven Deadly Sins: Can Dr Sloan and Steve prove whether a renowned diamond thief is innocent of murder?</p>
+</li>
+<li>
+<p class="programme">1:00PM: Monk </p>
+<p>Mr. Monk Goes to the Carnival: Stottlemeyer&#39;s former partner is found stabbed on a Ferris wheel. With the captain suspended, Monk must prove someone else is the killer.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Monk </p>
+<p>Mr. Monk Goes to the Asylum: After a breakdown at Trudy&#39;s old house, Monk checks into a psychiatric hospital, where he uncovers a four-year-old murder and suspects a patient was framed.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Castle </p>
+<p>Inventing The Girl: When a promising young model is found dead during fashion week, Castle and Beckett are forced to investigate the ruthless world of the New York fashion industry.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Diagnosis Murder </p>
+<p>Man Overboard: Dr Sloan&#39;s working holiday aboard a cruise ship soon descends into chaos when the body of a wealthy passenger is discovered.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Diagnosis Murder </p>
+<p>Frontier Dad: Steve goes undercover on the set of a television programme after a stuntman is killed in suspicious circumstances.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Murder, She Wrote </p>
+<p>Murder In The Afternoon: Jessica&#39;s actress Niece becomes a suspect when the head writer for the daytime drama she works on is found murder. Can Jessica clear her name?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Murder, She Wrote </p>
+<p>The Perfect Foil: It&#39;s festival time in New Orleans as Mardi Gras kicks off. But not everyone is in high spirits as a distant cousin of Jessica&#39;s is accused of murder.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Castle </p>
+<p>Fool Me Once: The mysterious murder case of an Arctic explorer takes Castle and Beckett&#39;s investigation from the Arctic Circle all the way up to the Pentagon, but someone&#39;s being fooled...</p>
+</li>
+<li>
+<p class="programme">9:00PM: Monk </p>
+<p>Mr. Monk Goes to the Carnival: Stottlemeyer&#39;s former partner is found stabbed on a Ferris wheel. With the captain suspended, Monk must prove someone else is the killer.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Monk </p>
+<p>Mr. Monk Goes to the Asylum: After a breakdown at Trudy&#39;s old house, Monk checks into a psychiatric hospital, where he uncovers a four-year-old murder and suspects a patient was framed.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Darrow and Darrow: Body... </p>
+<p>...of Evidence: Cosy crime mystery starring Kimberly Williams-Paisley. Lawyer Claire Darrow discovers a convicted murderer might be innocent - but can she find the evidence to prove it? (2018)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:56PM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:56PM the day before: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">12:01AM: Darrow and Darrow: Body... </p>
+<p>...of Evidence: Cosy crime mystery starring Kimberly Williams-Paisley. Lawyer Claire Darrow discovers a convicted murderer might be innocent - but can she find the evidence to prove it? (2018)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Garage Sale Mysteries: Murder... </p>
+<p>...By Text: Mystery thriller with Lori Loughlin and Sarah Strange. After texting a suicide note to her bandmates, a bassist is found dead. (2017)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:51AM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:56AM: Garage Sale Mysteries: Murder... </p>
+<p>...By Text: Mystery thriller with Lori Loughlin and Sarah Strange. After texting a suicide note to her bandmates, a bassist is found dead. (2017)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: Eyewitness </p>
+<p>Thriller starring Lindy Booth. When the presumed murderer of her fiancé and father escapes from prison, Diana finds herself confronting her worst fears all over again. (2017)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20AM: Nowhere To Be Found </p>
+<p>Thriller starring Kate Drummond. When her daughter goes missing shortly after they move to a new town, Claire realises the locals will do anything to keep their darkest secrets hidden... (2019)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Morning Show Mystery: Mortal... </p>
+<p>...Mishaps: The heat is rising for beloved TV show host and chef Billie Blessings when a poisoned cake leaves her mixed up in murder... (2018)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Murder, She Wrote </p>
+<p>A Lady In The Lake: Jessica is relaxing at lakeside Inn. But still she can&#39;t get away from the action when she witnesses what appears to be a struggle and woman falling in the lake.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Diagnosis Murder </p>
+<p>Man Overboard: Dr Sloan&#39;s working holiday aboard a cruise ship soon descends into chaos when the body of a wealthy passenger is discovered.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Monk </p>
+<p>Mr. Monk and the Billionaire Mugger: A computer billionaire is shot while mugging a couple outside a cinema, and a uniformed officer is seen fleeing. Monk suspects the cases are connected.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Monk </p>
+<p>Mr. Monk and the Other Woman: Investigating the murder of a lawyer and his secretary, Monk meets a woman who is fascinated by him, but then the prime suspect is killed at her home.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Castle </p>
+<p>Fool Me Once: The mysterious murder case of an Arctic explorer takes Castle and Beckett&#39;s investigation from the Arctic Circle all the way up to the Pentagon, but someone&#39;s being fooled...</p>
+</li>
+<li>
+<p class="programme">4:00PM: Diagnosis Murder </p>
+<p>Too Many Cooks: Dr Sloan opens a murder investigation when a famed television chef dies during the making of a charity cookery show.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Diagnosis Murder </p>
+<p>Jake&#39;s Women: Two women become the prime suspects for murder when their bigamist husband is killed. Will Dr Sloan and the team&#39;s investigation unearth more secrets and lies?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Murder, She Wrote </p>
+<p>Murder Takes The Bus: Jessica is forced t to take refuge with her fellow bus passengers when a storm hits. But it&#39;s not just the roads that are getting iced.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Murder, She Wrote </p>
+<p>Hooray For Homicide: Jessica is the prime suspect in the murder of a movie producer she castigated for mangling her bestseller into a tacky B-movie horror flick.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Castle </p>
+<p>When The Bough Breaks: Castle&#39;s first book featuring Beckett&#39;s alter-ego is released to rave reviews and he is forced to choose between his partnership with Beckett.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Monk </p>
+<p>Mr. Monk and the Billionaire Mugger: A computer billionaire is shot while mugging a couple outside a cinema, and a uniformed officer is seen fleeing. Monk suspects the cases are connected.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Monk </p>
+<p>Mr. Monk and the Other Woman: Investigating the murder of a lawyer and his secretary, Monk meets a woman who is fascinated by him, but then the prime suspect is killed at her home.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Darrow and Darrow: In... </p>
+<p>...the Key of Murder: Lawyer Claire Darrow takes on her first murder case when her new beau DA Miles&#39; half-sister Phoebe is arrested for killing her ex-producer. (2018)</p>
+</li>
+<li>
+<p class="programme">11:56PM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:56PM the day before: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">12:01AM: Darrow and Darrow: In... </p>
+<p>...the Key of Murder: Lawyer Claire Darrow takes on her first murder case when her new beau DA Miles&#39; half-sister Phoebe is arrested for killing her ex-producer. (2018)</p>
+</li>
+<li>
+<p class="programme">1:00AM: Garage Sale Mysteries: Pandora... </p>
+<p>...Box Murders: Whodunnit with Lori Loughlin and Sarah Strange. Garage sale guru and amateur sleuth Jennifer comes into possession of an old puzzle that may contain the key to a murder. (2018)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:56AM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">2:01AM: Garage Sale Mysteries: Pandora... </p>
+<p>...Box Murders: Whodunnit with Lori Loughlin and Sarah Strange. Garage sale guru and amateur sleuth Jennifer comes into possession of an old puzzle that may contain the key to a murder. (2018)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: Hidden Truth </p>
+<p>Intense thriller with Sarah Lind. After her brother is accused of murder, Jamie tries to clear his name, uncovering dark secrets and a killer who will do anything to get away with it... (2016)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25AM: A Night To Regret </p>
+<p>Disturbing thriller starring Mollee Gray. When Chelsea makes an appearance on her former friend&#39;s webcam, it&#39;s all one voyeur needs to make her his new obsession... (2018)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Morning Show Mysteries: Death... </p>
+<p>...By Design: Billie&#39;s old friend Marian is hired to redecorate the TV studio. But reconnecting turns to detecting when Marian&#39;s twin winds up dead... (2019)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:06AM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">10:11AM: Morning Show Mysteries: Death... </p>
+<p>...By Design: Billie&#39;s old friend Marian is hired to redecorate the TV studio. But reconnecting turns to detecting when Marian&#39;s twin winds up dead... (2019)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Murder, She Wrote </p>
+<p>It&#39;s A Dog&#39;s Life: There&#39;s in-fighting and backstabbing galore when a millionaire snubs his family and leaves most of his estate to a dog.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Diagnosis Murder </p>
+<p>Too Many Cooks: Dr Sloan opens a murder investigation when a famed television chef dies during the making of a charity cookery show.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Monk </p>
+<p>Mr. Monk and the Marathon Man: Monk believes a furniture tycoon threw his young mistress from a balcony, but must break the man&#39;s alibi: he was running a marathon at the time.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Monk </p>
+<p>Mr. Monk Takes a Vacation: On holiday, Sharona&#39;s son Benjy sees a murder through a telescope. Monk teams with a hotel security chief who learned detecting from films as evidence vanishes.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Castle </p>
+<p>When The Bough Breaks: Castle&#39;s first book featuring Beckett&#39;s alter-ego is released to rave reviews and he is forced to choose between his partnership with Beckett.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Diagnosis Murder </p>
+<p>Murder by Remote: Steve and the team investigate the mysterious death of a wealthy woman killed in suspicious circumstances in her high-tech home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Diagnosis Murder </p>
+<p>Teacher&#39;s Pet: Dr Sloan and Steve are shocked when they return home from a fishing trip to discover that their house sitter, a medical student, has been murdered in Mark&#39;s home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Murder, She Wrote </p>
+<p>Lovers And Other Killers: Whilst in Seattle for a series of lectures, Jessica is drawn into a dangerous case involving a young man accused of murdering his wealthy older lady friend.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Murder, She Wrote </p>
+<p>Murder At The Oasis: An unpopular show-business personality discovers that elaborate security systems are no guarantee of safety, especially when your loved ones have little love for you.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Castle </p>
+<p>Vampire Weekend: As Halloween approaches Castle and Beckett must plunge themselves into the world of the supernatural after a young man is mysteriously found dead.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Monk </p>
+<p>Mr. Monk and the Marathon Man: Monk believes a furniture tycoon threw his young mistress from a balcony, but must break the man&#39;s alibi: he was running a marathon at the time.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Monk </p>
+<p>Mr. Monk Takes a Vacation: On holiday, Sharona&#39;s son Benjy sees a murder through a telescope. Monk teams with a hotel security chief who learned detecting from films as evidence vanishes.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Chronicle Mysteries: Helped to... </p>
+<p>...Death: Murder mystery with Alison Sweeney. A true-crime podcaster investigates a death at a self-help retreat. Can she piece together the clues, or will the killer mute her investigation? (2021)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:56PM: Good News on GREAT! </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

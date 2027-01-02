@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHK World HD listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>NHK World HD listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="NHKWorldJapan.jp" data-remove="Remove NHK World HD from favourites">Add NHK World HD to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="nhk-world-hd.docx">Word version</a></li>
+<li><a href="nhk-world-hd.txt">Plain text version</a></li>
+<li><a href="nhk-world-hd-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">12:10AM: The North Korean Abductions </p>
+<p>Part 1: North Korean agents abducted at least 17 Japanese citizens in the late 1970s - only 5 returned. We interview over 100 former investigators and others to reveal why the case remains unresolved.</p>
+</li>
+<li>
+<p class="programme">1:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:10AM: Daitokuji: Japan&#39;s Heart of Zen </p>
+<p>Daitokuji, once hailed by the Emperor as Japan&#39;s peerless Zen temple, has turned 700. Actor Matsushige Yutaka explores the stories behind its sacred treasures, immersing himself in the world of Zen.</p>
+</li>
+<li>
+<p class="programme">1:55AM: Trails to Oishii Tokyo mini 5min. </p>
+<p>Somen traditional white noodles that are thin like threads. Test out and savour the hidden strength of Japan&#39;s ultra-thin somen noodles!</p>
+</li>
+<li>
+<p class="programme">2:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:10AM: Train Cruise </p>
+<p>Criss-cross Japan by rail. Enjoy an amazing diversity of nature and scenery across the four seasons, exploring both well-known and hidden Japan.</p>
+</li>
+<li>
+<p class="programme">2:55AM: Japanology Plus mini </p>
+<p>In Japan, garbage is incinerated before being used for land reclamation, but space is running out. We explore new approaches to waste, such as biogas power generation and a litter-picking app.</p>
+</li>
+<li>
+<p class="programme">3:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:10AM: Design X Stories </p>
+<p>Crafts, fashion, products, buildings, and food: explore a diverse range of Japanese designs and the ideas and values of their creators. Our presenters visit designers at work to reveal new stories.</p>
+</li>
+<li>
+<p class="programme">3:40AM: Story Land in Classical Japanese </p>
+<p>This programme presents masterpieces of classical Japanese literature in both their original forms and modern translations, with easy-to-understand imagery that conveys the worldview of ancient Japan.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Mitateru-phose </p>
+<p>This programme employs &#39;mitateru,&#39; a Japanese technique, to inspire children&#39;s imagination by encouraging them to view objects differently and develop their unique perspectives and creativity. (#10)</p>
+</li>
+<li>
+<p class="programme">4:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:10AM: Samurai Wisdom </p>
+<p>Samurai Kusunoki Masashige rose to fame in just five years. Fighting with cunning and resolve, he became a legend inspiring generations of warriors.</p>
+</li>
+<li>
+<p class="programme">4:40AM: My Street Piano </p>
+<p>Tokyo&#39;s Arakawa Ward has a shopping street with over 100 years of history. There sits a piano, which passersby love to visit and play from the heart.</p>
+</li>
+<li>
+<p class="programme">5:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:10AM: Bosai: Science That Can Save Your Life </p>
+<p>Heavy snow falling in a short time can threaten lives when it piles up on roofs, paralyses roads, and brings social functions to a halt. We&#39;ll learn why heavy snows falls on Japan.</p>
+</li>
+<li>
+<p class="programme">5:25AM: Design Museum Japan </p>
+<p>Yamagata / Minagawa Akira (designer). To make a &#39;dantsu&#39; carpet, everything from yarn-making to weaving is done by hand. Minagawa experiences the deep allure of handmade goods.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Kabuki Kool </p>
+<p>Actor Kataoka Ainosuke reveals the wide variety of props used by tachiyaku, the male roles in kabuki. Explore the all-important katana sword, tobacco pipes, footwear and gold coins.</p>
+</li>
+<li>
+<p class="programme">6:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">6:10AM: The North Korean Abductions </p>
+<p>Part 1: North Korean agents abducted at least 17 Japanese citizens in the late 1970s - only 5 returned. We interview over 100 former investigators and others to reveal why the case remains unresolved.</p>
+</li>
+<li>
+<p class="programme">7:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Daitokuji: Japan&#39;s Heart of Zen </p>
+<p>Daitokuji, once hailed by the Emperor as Japan&#39;s peerless Zen temple, has turned 700. Actor Matsushige Yutaka explores the stories behind its sacred treasures, immersing himself in the world of Zen.</p>
+</li>
+<li>
+<p class="programme">7:55AM: Trails to Oishii Tokyo mini 5min. </p>
+<p>Somen traditional white noodles that are thin like threads. Test out and savour the hidden strength of Japan&#39;s ultra-thin somen noodles!</p>
+</li>
+<li>
+<p class="programme">8:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Samurai Wisdom </p>
+<p>Samurai Kusunoki Masashige rose to fame in just five years. Fighting with cunning and resolve, he became a legend inspiring generations of warriors.</p>
+</li>
+<li>
+<p class="programme">8:40AM: My Street Piano </p>
+<p>Tokyo&#39;s Arakawa Ward has a shopping street with over 100 years of history. There sits a piano, which passersby love to visit and play from the heart.</p>
+</li>
+<li>
+<p class="programme">9:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Design X Stories </p>
+<p>Crafts, fashion, products, buildings, and food: explore a diverse range of Japanese designs and the ideas and values of their creators. Our presenters visit designers at work to reveal new stories.</p>
+</li>
+<li>
+<p class="programme">9:40AM: Story Land in Classical Japanese </p>
+<p>This programme presents masterpieces of classical Japanese literature in both their original forms and modern translations, with easy-to-understand imagery that conveys the worldview of ancient Japan.</p>
+</li>
+<li>
+<p class="programme">9:50AM: Mitateru-phose </p>
+<p>This programme employs &#39;mitateru,&#39; a Japanese technique, to inspire children&#39;s imagination by encouraging them to view objects differently and develop their unique perspectives and creativity. (#10)</p>
+</li>
+<li>
+<p class="programme">10:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Train Cruise </p>
+<p>Criss-cross Japan by rail. Enjoy an amazing diversity of nature and scenery across the four seasons, exploring both well-known and hidden Japan.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Japanology Plus mini </p>
+<p>In Japan, garbage is incinerated before being used for land reclamation, but space is running out. We explore new approaches to waste, such as biogas power generation and a litter-picking app.</p>
+</li>
+<li>
+<p class="programme">11:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Bosai: Science That Can Save Your Life </p>
+<p>Heavy snow falling in a short time can threaten lives when it piles up on roofs, paralyses roads, and brings social functions to a halt. We&#39;ll learn why heavy snows falls on Japan.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Design Museum Japan </p>
+<p>Yamagata / Minagawa Akira (designer). To make a &#39;dantsu&#39; carpet, everything from yarn-making to weaving is done by hand. Minagawa experiences the deep allure of handmade goods.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Kabuki Kool </p>
+<p>Actor Kataoka Ainosuke reveals the wide variety of props used by tachiyaku, the male roles in kabuki. Explore the all-important katana sword, tobacco pipes, footwear and gold coins.</p>
+</li>
+<li>
+<p class="programme">12:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">12:10PM: The North Korean Abductions </p>
+<p>Part 1: North Korean agents abducted at least 17 Japanese citizens in the late 1970s - only 5 returned. We interview over 100 former investigators and others to reveal why the case remains unresolved.</p>
+</li>
+<li>
+<p class="programme">1:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Daitokuji: Japan&#39;s Heart of Zen </p>
+<p>Daitokuji, once hailed by the Emperor as Japan&#39;s peerless Zen temple, has turned 700. Actor Matsushige Yutaka explores the stories behind its sacred treasures, immersing himself in the world of Zen.</p>
+</li>
+<li>
+<p class="programme">1:55PM: Trails to Oishii Tokyo mini 5min. </p>
+<p>Somen traditional white noodles that are thin like threads. Test out and savour the hidden strength of Japan&#39;s ultra-thin somen noodles!</p>
+</li>
+<li>
+<p class="programme">2:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Darwin&#39;s Amazing Animals </p>
+<p>A mysterious claim has drawn the Darwin team to Tanzania. Legend has it that the largest creatures on land actually climb Kilimanjaro, Africa&#39;s highest mountain. The result: a worldwide exclusive!</p>
+</li>
+<li>
+<p class="programme">2:35PM: Time-Lapse Journey </p>
+<p>Oze National Park contains the largest mountain wetland in Japan. See the beauty of Oze as time-lapse photography makes the flowers and the morning dew come alive.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Story Land in Classical Japanese </p>
+<p>This programme presents masterpieces of classical Japanese literature in both their original forms and modern translations, with easy-to-understand imagery that conveys the worldview of ancient Japan.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Mitateru-phose </p>
+<p>This programme employs &#39;mitateru,&#39; a Japanese technique, to inspire children&#39;s imagination by encouraging them to view objects differently and develop their unique perspectives and creativity. (#10)</p>
+</li>
+<li>
+<p class="programme">3:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Train Cruise </p>
+<p>Criss-cross Japan by rail. Enjoy an amazing diversity of nature and scenery across the four seasons, exploring both well-known and hidden Japan.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Japanology Plus mini </p>
+<p>In Japan, garbage is incinerated before being used for land reclamation, but space is running out. We explore new approaches to waste, such as biogas power generation and a litter-picking app.</p>
+</li>
+<li>
+<p class="programme">4:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Samurai Wisdom </p>
+<p>Samurai Kusunoki Masashige rose to fame in just five years. Fighting with cunning and resolve, he became a legend inspiring generations of warriors.</p>
+</li>
+<li>
+<p class="programme">4:40PM: My Street Piano </p>
+<p>Tokyo&#39;s Arakawa Ward has a shopping street with over 100 years of history. There sits a piano, which passersby love to visit and play from the heart.</p>
+</li>
+<li>
+<p class="programme">5:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:10PM: Bosai: Science That Can Save Your Life </p>
+<p>Heavy snow falling in a short time can threaten lives when it piles up on roofs, paralyses roads, and brings social functions to a halt. We&#39;ll learn why heavy snows falls on Japan.</p>
+</li>
+<li>
+<p class="programme">5:25PM: Design Museum Japan </p>
+<p>Yamagata / Minagawa Akira (designer). To make a &#39;dantsu&#39; carpet, everything from yarn-making to weaving is done by hand. Minagawa experiences the deep allure of handmade goods.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Kabuki Kool </p>
+<p>Actor Kataoka Ainosuke reveals the wide variety of props used by tachiyaku, the male roles in kabuki. Explore the all-important katana sword, tobacco pipes, footwear and gold coins.</p>
+</li>
+<li>
+<p class="programme">6:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">6:10PM: The North Korean Abductions </p>
+<p>Part 1: North Korean agents abducted at least 17 Japanese citizens in the late 1970s - only 5 returned. We interview over 100 former investigators and others to reveal why the case remains unresolved.</p>
+</li>
+<li>
+<p class="programme">7:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">7:10PM: Daitokuji: Japan&#39;s Heart of Zen </p>
+<p>Daitokuji, once hailed by the Emperor as Japan&#39;s peerless Zen temple, has turned 700. Actor Matsushige Yutaka explores the stories behind its sacred treasures, immersing himself in the world of Zen.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Trails to Oishii Tokyo mini 5min. </p>
+<p>Somen traditional white noodles that are thin like threads. Test out and savour the hidden strength of Japan&#39;s ultra-thin somen noodles!</p>
+</li>
+<li>
+<p class="programme">8:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:10PM: Darwin&#39;s Amazing Animals </p>
+<p>A mysterious claim has drawn the Darwin team to Tanzania. Legend has it that the largest creatures on land actually climb Kilimanjaro, Africa&#39;s highest mountain. The result: a worldwide exclusive!</p>
+</li>
+<li>
+<p class="programme">8:35PM: Time-Lapse Journey </p>
+<p>Oze National Park contains the largest mountain wetland in Japan. See the beauty of Oze as time-lapse photography makes the flowers and the morning dew come alive.</p>
+</li>
+<li>
+<p class="programme">8:40PM: Story Land in Classical Japanese </p>
+<p>This programme presents masterpieces of classical Japanese literature in both their original forms and modern translations, with easy-to-understand imagery that conveys the worldview of ancient Japan.</p>
+</li>
+<li>
+<p class="programme">8:50PM: Mitateru-phose </p>
+<p>This programme employs &#39;mitateru,&#39; a Japanese technique, to inspire children&#39;s imagination by encouraging them to view objects differently and develop their unique perspectives and creativity. (#10)</p>
+</li>
+<li>
+<p class="programme">9:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:10PM: Train Cruise </p>
+<p>Criss-cross Japan by rail. Enjoy an amazing diversity of nature and scenery across the four seasons, exploring both well-known and hidden Japan.</p>
+</li>
+<li>
+<p class="programme">9:55PM: Japanology Plus mini </p>
+<p>In Japan, garbage is incinerated before being used for land reclamation, but space is running out. We explore new approaches to waste, such as biogas power generation and a litter-picking app.</p>
+</li>
+<li>
+<p class="programme">10:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">10:10PM: Samurai Wisdom </p>
+<p>Samurai Kusunoki Masashige rose to fame in just five years. Fighting with cunning and resolve, he became a legend inspiring generations of warriors.</p>
+</li>
+<li>
+<p class="programme">10:40PM: My Street Piano </p>
+<p>Tokyo&#39;s Arakawa Ward has a shopping street with over 100 years of history. There sits a piano, which passersby love to visit and play from the heart.</p>
+</li>
+<li>
+<p class="programme">11:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">11:10PM: Bosai: Science That Can Save Your Life </p>
+<p>Heavy snow falling in a short time can threaten lives when it piles up on roofs, paralyses roads, and brings social functions to a halt. We&#39;ll learn why heavy snows falls on Japan.</p>
+</li>
+<li>
+<p class="programme">11:25PM: Design Museum Japan </p>
+<p>Yamagata / Minagawa Akira (designer). To make a &#39;dantsu&#39; carpet, everything from yarn-making to weaving is done by hand. Minagawa experiences the deep allure of handmade goods.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Kabuki Kool </p>
+<p>Actor Kataoka Ainosuke reveals the wide variety of props used by tachiyaku, the male roles in kabuki. Explore the all-important katana sword, tobacco pipes, footwear and gold coins.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Documentary 360 </p>
+<p>From monumental anti-war murals to a shrouded Guernica tapestry, we uncover the stories behind the treasures entrusted by countries around the world to the United Nations over 81 years.</p>
+</li>
+<li>
+<p class="programme">1:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:10AM: Masterpieces Performed by NSO </p>
+<p>The NHK Symphony Orchestra celebrates its 100th anniversary last year. Enjoy a rare 1995 recording of a concert with the late Seiji Ozawa conducting Bach&#39;s Air and Bartok&#39;s Concerto for Orchestra.</p>
+</li>
+<li>
+<p class="programme">2:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:10AM: J-Melo </p>
+<p>Japan&#39;s exciting music scene! Pop, rock, traditional and more! Live performances, artist interviews, plus all the latest news.</p>
+</li>
+<li>
+<p class="programme">2:40AM: Little Charo </p>
+<p>Little Charo is an animation series about a Japanese dog who got lost in NY. &#39;I want to see my owner again!&#39; Charo starts his adventure back home. Season 2-17.</p>
+</li>
+<li>
+<p class="programme">2:50AM: Japanology Plus mini </p>
+<p>Japan&#39;s population is aging, but &#39;active seniors&#39; energetically participate in work and hobbies. We meet a salesperson and a clockmaker who are both centenarians and learn the secrets to good health.</p>
+</li>
+<li>
+<p class="programme">2:55AM: A Cat&#39;s-Eye View of Japan </p>
+<p>At a seaside cafe, Nyanchu loves to climb trees and run on the beach. When tired, she takes a catnap. Kuro strolls about an aquarium when visitors are gone. A fish and turtle take notice.</p>
+</li>
+<li>
+<p class="programme">3:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:10AM: Cycle Around Japan Highlights </p>
+<p>We travel to Gunma, surrounded by mountains, meeting people who share what they love, such as a girls&#39; dance team arranging a folk song and a corn stall owner keeping the memory of her husband.</p>
+</li>
+<li>
+<p class="programme">3:40AM: The Wakey Show </p>
+<p>This episode features &#39;Wakey&#39;s Door&#39; on clouds, &#39;Become an Athlete for Three Minutes,&#39; with boxing exercises, and a music performance, &#39;A Musical Journey.&#39; It energises kids.</p>
+</li>
+<li>
+<p class="programme">4:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:10AM: Somewhere Street </p>
+<p>Known as the City of Angels, Puebla was founded during the Spanish colonial era in the mountains of central Mexico. Its historic centre is a UNESCO World Heritage Site.</p>
+</li>
+<li>
+<p class="programme">5:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:10AM: Through the Kitchen Window </p>
+<p>For over 300 years, Onta pottery has been shaped by hand and nature. The Kuroki family carries on the traditional craft while sharing meals together.</p>
+</li>
+<li>
+<p class="programme">5:25AM: Core Kyoto Mini </p>
+<p>Kata-yuzen, the stencilled beauty of dyeing. Dive deep into the ancient capital, still innovative 1,200 years after its foundation.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Easy Japanese for Work </p>
+<p>This time: relaying messages. Dong Quoc Dung was transferred to the Japanese headquarters in 2018. He is expected to return one day and be a hub for HQ. He&#39;ll learn how to take messages accurately.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Zero Waste Life </p>
+<p>Nakajima Deco is obsessed with finding ways to live a waste-free life. Diners at her cafe are served vegetables - peels, leaves and all - conveying the value of life through her cooking.</p>
+</li>
+<li>
+<p class="programme">6:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Steve Jobs and Japan </p>
+<p>Apple founder Steve Jobs revolutionized the way we live with his creations. And he loved Japanese culture. Close friends, colleagues and design experts shed new light on how this came to be.</p>
+</li>
+<li>
+<p class="programme">7:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Masterpieces Performed by NSO </p>
+<p>The NHK Symphony Orchestra celebrates its 100th anniversary last year. Enjoy a rare 1995 recording of a concert with the late Seiji Ozawa conducting Bach&#39;s Air and Bartok&#39;s Concerto for Orchestra.</p>
+</li>
+<li>
+<p class="programme">8:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Somewhere Street </p>
+<p>Known as the City of Angels, Puebla was founded during the Spanish colonial era in the mountains of central Mexico. Its historic centre is a UNESCO World Heritage Site.</p>
+</li>
+<li>
+<p class="programme">9:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Cycle Around Japan Highlights </p>
+<p>We travel to Gunma, surrounded by mountains, meeting people who share what they love, such as a girls&#39; dance team arranging a folk song and a corn stall owner keeping the memory of her husband.</p>
+</li>
+<li>
+<p class="programme">9:40AM: The Wakey Show </p>
+<p>This episode features &#39;Wakey&#39;s Door&#39; on clouds, &#39;Become an Athlete for Three Minutes,&#39; with boxing exercises, and a music performance, &#39;A Musical Journey.&#39; It energises kids.</p>
+</li>
+<li>
+<p class="programme">10:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">10:10AM: J-Melo </p>
+<p>Japan&#39;s exciting music scene! Pop, rock, traditional and more! Live performances, artist interviews, plus all the latest news.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Little Charo </p>
+<p>Little Charo is an animation series about a Japanese dog who got lost in NY. &#39;I want to see my owner again!&#39; Charo starts his adventure back home. Season 2-17.</p>
+</li>
+<li>
+<p class="programme">10:50AM: Japanology Plus mini </p>
+<p>Japan&#39;s population is aging, but &#39;active seniors&#39; energetically participate in work and hobbies. We meet a salesperson and a clockmaker who are both centenarians and learn the secrets to good health.</p>
+</li>
+<li>
+<p class="programme">10:55AM: A Cat&#39;s-Eye View of Japan </p>
+<p>At a seaside cafe, Nyanchu loves to climb trees and run on the beach. When tired, she takes a catnap. Kuro strolls about an aquarium when visitors are gone. A fish and turtle take notice.</p>
+</li>
+<li>
+<p class="programme">11:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Through the Kitchen Window </p>
+<p>For over 300 years, Onta pottery has been shaped by hand and nature. The Kuroki family carries on the traditional craft while sharing meals together.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Core Kyoto Mini </p>
+<p>Kata-yuzen, the stencilled beauty of dyeing. Dive deep into the ancient capital, still innovative 1,200 years after its foundation.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Easy Japanese for Work </p>
+<p>This time: relaying messages. Dong Quoc Dung was transferred to the Japanese headquarters in 2018. He is expected to return one day and be a hub for HQ. He&#39;ll learn how to take messages accurately.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Zero Waste Life </p>
+<p>Nakajima Deco is obsessed with finding ways to live a waste-free life. Diners at her cafe are served vegetables - peels, leaves and all - conveying the value of life through her cooking.</p>
+</li>
+<li>
+<p class="programme">12:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Steve Jobs and Japan </p>
+<p>Apple founder Steve Jobs revolutionized the way we live with his creations. And he loved Japanese culture. Close friends, colleagues and design experts shed new light on how this came to be.</p>
+</li>
+<li>
+<p class="programme">1:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Masterpieces Performed by NSO </p>
+<p>The NHK Symphony Orchestra celebrates its 100th anniversary last year. Enjoy a rare 1995 recording of a concert with the late Seiji Ozawa conducting Bach&#39;s Air and Bartok&#39;s Concerto for Orchestra.</p>
+</li>
+<li>
+<p class="programme">2:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Cycle Around Japan Highlights </p>
+<p>We travel to Gunma, surrounded by mountains, meeting people who share what they love, such as a girls&#39; dance team arranging a folk song and a corn stall owner keeping the memory of her husband.</p>
+</li>
+<li>
+<p class="programme">2:40PM: The Wakey Show </p>
+<p>This episode features &#39;Wakey&#39;s Door&#39; on clouds, &#39;Become an Athlete for Three Minutes,&#39; with boxing exercises, and a music performance, &#39;A Musical Journey.&#39; It energises kids.</p>
+</li>
+<li>
+<p class="programme">3:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:10PM: J-Melo </p>
+<p>Japan&#39;s exciting music scene! Pop, rock, traditional and more! Live performances, artist interviews, plus all the latest news.</p>
+</li>
+<li>
+<p class="programme">3:40PM: Little Charo </p>
+<p>Little Charo is an animation series about a Japanese dog who got lost in NY. &#39;I want to see my owner again!&#39; Charo starts his adventure back home. Season 2-17.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Japanology Plus mini </p>
+<p>Japan&#39;s population is aging, but &#39;active seniors&#39; energetically participate in work and hobbies. We meet a salesperson and a clockmaker who are both centenarians and learn the secrets to good health.</p>
+</li>
+<li>
+<p class="programme">3:55PM: A Cat&#39;s-Eye View of Japan </p>
+<p>At a seaside cafe, Nyanchu loves to climb trees and run on the beach. When tired, she takes a catnap. Kuro strolls about an aquarium when visitors are gone. A fish and turtle take notice.</p>
+</li>
+<li>
+<p class="programme">4:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Somewhere Street </p>
+<p>Known as the City of Angels, Puebla was founded during the Spanish colonial era in the mountains of central Mexico. Its historic centre is a UNESCO World Heritage Site.</p>
+</li>
+<li>
+<p class="programme">5:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:10PM: Through the Kitchen Window </p>
+<p>For over 300 years, Onta pottery has been shaped by hand and nature. The Kuroki family carries on the traditional craft while sharing meals together.</p>
+</li>
+<li>
+<p class="programme">5:25PM: Core Kyoto Mini </p>
+<p>Kata-yuzen, the stencilled beauty of dyeing. Dive deep into the ancient capital, still innovative 1,200 years after its foundation.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Easy Japanese for Work </p>
+<p>This time: relaying messages. Dong Quoc Dung was transferred to the Japanese headquarters in 2018. He is expected to return one day and be a hub for HQ. He&#39;ll learn how to take messages accurately.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Zero Waste Life </p>
+<p>Nakajima Deco is obsessed with finding ways to live a waste-free life. Diners at her cafe are served vegetables - peels, leaves and all - conveying the value of life through her cooking.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Documentary 360 </p>
+<p>From monumental anti-war murals to a shrouded Guernica tapestry, we uncover the stories behind the treasures entrusted by countries around the world to the United Nations over 81 years.</p>
+</li>
+<li>
+<p class="programme">7:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">7:10PM: Masterpieces Performed by NSO </p>
+<p>The NHK Symphony Orchestra celebrates its 100th anniversary last year. Enjoy a rare 1995 recording of a concert with the late Seiji Ozawa conducting Bach&#39;s Air and Bartok&#39;s Concerto for Orchestra.</p>
+</li>
+<li>
+<p class="programme">8:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:10PM: Cycle Around Japan Highlights </p>
+<p>We travel to Gunma, surrounded by mountains, meeting people who share what they love, such as a girls&#39; dance team arranging a folk song and a corn stall owner keeping the memory of her husband.</p>
+</li>
+<li>
+<p class="programme">8:40PM: The Wakey Show </p>
+<p>This episode features &#39;Wakey&#39;s Door&#39; on clouds, &#39;Become an Athlete for Three Minutes,&#39; with boxing exercises, and a music performance, &#39;A Musical Journey.&#39; It energises kids.</p>
+</li>
+<li>
+<p class="programme">9:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:10PM: J-Melo </p>
+<p>Japan&#39;s exciting music scene! Pop, rock, traditional and more! Live performances, artist interviews, plus all the latest news.</p>
+</li>
+<li>
+<p class="programme">9:40PM: Little Charo </p>
+<p>Little Charo is an animation series about a Japanese dog who got lost in NY. &#39;I want to see my owner again!&#39; Charo starts his adventure back home. Season 2-17.</p>
+</li>
+<li>
+<p class="programme">9:50PM: Japanology Plus mini </p>
+<p>Japan&#39;s population is aging, but &#39;active seniors&#39; energetically participate in work and hobbies. We meet a salesperson and a clockmaker who are both centenarians and learn the secrets to good health.</p>
+</li>
+<li>
+<p class="programme">9:55PM: A Cat&#39;s-Eye View of Japan </p>
+<p>At a seaside cafe, Nyanchu loves to climb trees and run on the beach. When tired, she takes a catnap. Kuro strolls about an aquarium when visitors are gone. A fish and turtle take notice.</p>
+</li>
+<li>
+<p class="programme">10:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">10:10PM: Through the Kitchen Window </p>
+<p>For over 300 years, Onta pottery has been shaped by hand and nature. The Kuroki family carries on the traditional craft while sharing meals together.</p>
+</li>
+<li>
+<p class="programme">10:25PM: Core Kyoto Mini </p>
+<p>Kata-yuzen, the stencilled beauty of dyeing. Dive deep into the ancient capital, still innovative 1,200 years after its foundation.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Easy Japanese for Work </p>
+<p>This time: relaying messages. Dong Quoc Dung was transferred to the Japanese headquarters in 2018. He is expected to return one day and be a hub for HQ. He&#39;ll learn how to take messages accurately.</p>
+</li>
+<li>
+<p class="programme">10:45PM: Zero Waste Life </p>
+<p>Nakajima Deco is obsessed with finding ways to live a waste-free life. Diners at her cafe are served vegetables - peels, leaves and all - conveying the value of life through her cooking.</p>
+</li>
+<li>
+<p class="programme">11:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">11:10PM: Somewhere Street </p>
+<p>Known as the City of Angels, Puebla was founded during the Spanish colonial era in the mountains of central Mexico. Its historic centre is a UNESCO World Heritage Site.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">12:10AM: Chatroom Japan </p>
+<p>Chatroom Japan puts a spotlight on our diverse international community. We report on the issues, speak to those involved, and get a fresh look at what it&#39;s like to live in Japan.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Impacts: Climates Change the World </p>
+<p>With about 28 times the warming effect of CO2, methane lies in an ice-like form beneath the seabed. Rising sea temperatures dissociates it, releasing methane gas. How do we stop this time bomb?</p>
+</li>
+<li>
+<p class="programme">12:25AM: Design Museum Japan </p>
+<p>Yamagata / Minagawa Akira (designer). To make a &#39;dantsu&#39; carpet, everything from yarn-making to weaving is done by hand. Minagawa experiences the deep allure of handmade goods.</p>
+</li>
+<li>
+<p class="programme">12:30AM: The Factory Wonders </p>
+<p>The team visits Seki, Japan&#39;s &#39;blade capital&#39; where once they made traditional swords, and now they make household instruments like knives, scissors and, as you&#39;ll see, many kinds of nail clippers.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Time-Lapse Japan </p>
+<p>Sawara flourished through trade along the Tone River. Rice fields, leaf-shaped boats, and a bridge that sings with falling water recall a town once said to have rivalled Edo in cultural vitality.</p>
+</li>
+<li>
+<p class="programme">1:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:10AM: The Seasons of Yamato </p>
+<p>A series of poetic videos by Koichi Hozan, a videographer living in Nara, in collaboration with a pianist, Mine Kawakami, for which she plays exclusive pieces, makes you experience each seasons.</p>
+</li>
+<li>
+<p class="programme">1:15AM: Bosai: Science That Can Save Your Life </p>
+<p>Heavy snow falling in a short time can threaten lives when it piles up on roofs, paralyses roads, and brings social functions to a halt. We&#39;ll learn why heavy snows falls on Japan.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Magical Japanese </p>
+<p>The Japanese language is rich in words and expressions influenced by nature, history, and culture. This episode looks at words related to washi. Explore the unique culture behind them.</p>
+</li>
+<li>
+<p class="programme">1:40AM: Easy Japanese </p>
+<p>#6 Does this train go to Ikebukuro? / Find out how to ask if public transportation goes to your destination. Use the name of the place plus &#39;ni ikimasu ka&#39;.</p>
+</li>
+<li>
+<p class="programme">1:45AM: Culture Crossroads </p>
+<p>Introducing an artist who adorns Japanese kimonos with classic Hungarian embroidery. What kind of beautiful works are created by this unusual fusion of two cultural traditions?</p>
+</li>
+<li>
+<p class="programme">1:55AM: Hello! NHK World-Japan </p>
+<p>In 2019, Shuri Castle was destroyed in a fire. A special programme communicated the significance and sentiment surrounding the seven-year reconstruction of this Okinawa symbol.</p>
+</li>
+<li>
+<p class="programme">2:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Seasoning the Seasons </p>
+<p>This programme visits places across Japan to introduce the charms of their local daily life and festivals fostered by the nation&#39;s long history.</p>
+</li>
+<li>
+<p class="programme">3:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Darwin&#39;s Amazing Animals </p>
+<p>A mysterious claim has drawn the Darwin team to Tanzania. Legend has it that the largest creatures on land actually climb Kilimanjaro, Africa&#39;s highest mountain. The result: a worldwide exclusive!</p>
+</li>
+<li>
+<p class="programme">3:55AM: Time-Lapse Journey </p>
+<p>Oze National Park contains the largest mountain wetland in Japan. See the beauty of Oze as time-lapse photography makes the flowers and the morning dew come alive.</p>
+</li>
+<li>
+<p class="programme">4:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Hometown Stories </p>
+<p>Stories about people, stories about life. Intimate portraits of people from around Japan, each leading diverse lives while enriching lives of others.</p>
+</li>
+<li>
+<p class="programme">4:57AM: Easy Japanese </p>
+<p>#3 I&#39;m from Vietnam. / Learn how to say where you&#39;re from. The formula is the name of the place, followed by &#39;kara kimashita&#39;.</p>
+</li>
+<li>
+<p class="programme">5:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:30AM: The Factory Wonders </p>
+<p>The team visits Seki, Japan&#39;s &#39;blade capital&#39; where once they made traditional swords, and now they make household instruments like knives, scissors and, as you&#39;ll see, many kinds of nail clippers.</p>
+</li>
+<li>
+<p class="programme">5:55AM: Time-Lapse Japan </p>
+<p>Sawara flourished through trade along the Tone River. Rice fields, leaf-shaped boats, and a bridge that sings with falling water recall a town once said to have rivalled Edo in cultural vitality.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Newsline Asia 24 </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Magical Japanese </p>
+<p>The Japanese language is rich in words and expressions influenced by nature, history, and culture. This episode looks at words related to washi. Explore the unique culture behind them.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Easy Japanese </p>
+<p>#6 Does this train go to Ikebukuro? / Find out how to ask if public transportation goes to your destination. Use the name of the place plus &#39;ni ikimasu ka&#39;.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Culture Crossroads </p>
+<p>Introducing an artist who adorns Japanese kimonos with classic Hungarian embroidery. What kind of beautiful works are created by this unusual fusion of two cultural traditions?</p>
+</li>
+<li>
+<p class="programme">6:55AM: Hello! NHK World-Japan </p>
+<p>In 2019, Shuri Castle was destroyed in a fire. A special programme communicated the significance and sentiment surrounding the seven-year reconstruction of this Okinawa symbol.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Newsline Asia 24 </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Seasoning the Seasons </p>
+<p>This programme visits places across Japan to introduce the charms of their local daily life and festivals fostered by the nation&#39;s long history.</p>
+</li>
+<li>
+<p class="programme">8:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Hometown Stories </p>
+<p>Stories about people, stories about life. Intimate portraits of people from around Japan, each leading diverse lives while enriching lives of others.</p>
+</li>
+<li>
+<p class="programme">8:57AM: Easy Japanese </p>
+<p>#3 I&#39;m from Vietnam. / Learn how to say where you&#39;re from. The formula is the name of the place, followed by &#39;kara kimashita&#39;.</p>
+</li>
+<li>
+<p class="programme">9:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Journeys in Japan </p>
+<p>Explore a different side of Japan. Meet the locals and discover traditions and cultures not usually found in guidebooks!</p>
+</li>
+<li>
+<p class="programme">10:00AM: NHK News 7 </p>
+<p>News 7 is NHK&#39;s flagship domestic evening news programme, bringing you the latest from our Tokyo studio. It&#39;s presented with English audio on NHK World for our international viewers.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Factory Wonders </p>
+<p>The team visits Seki, Japan&#39;s &#39;blade capital&#39; where once they made traditional swords, and now they make household instruments like knives, scissors and, as you&#39;ll see, many kinds of nail clippers.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Time-Lapse Japan </p>
+<p>Sawara flourished through trade along the Tone River. Rice fields, leaf-shaped boats, and a bridge that sings with falling water recall a town once said to have rivalled Edo in cultural vitality.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">11:28AM: Direct Talk </p>
+<p>Nagira Kohei&#39;s received a high commendation in the People&#39;s Choice Award category at the prestigious Wildlife Photographer of the Year competition. What does he hope to convey through his work?</p>
+</li>
+<li>
+<p class="programme">11:43AM: Culture Crossroads </p>
+<p>Introducing an artist who adorns Japanese kimonos with classic Hungarian embroidery. What kind of beautiful works are created by this unusual fusion of two cultural traditions?</p>
+</li>
+<li>
+<p class="programme">11:55AM: Hello! NHK World-Japan </p>
+<p>In 2019, Shuri Castle was destroyed in a fire. A special programme communicated the significance and sentiment surrounding the seven-year reconstruction of this Okinawa symbol.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Dive in Tokyo </p>
+<p>Tokyo: where both tradition and the latest trends coexist. Join us on a journey to historic old towns and encounter many fun surprises along the way.</p>
+</li>
+<li>
+<p class="programme">1:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Seasoning the Seasons </p>
+<p>This programme visits places across Japan to introduce the charms of their local daily life and festivals fostered by the nation&#39;s long history.</p>
+</li>
+<li>
+<p class="programme">2:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Medical Frontiers </p>
+<p>Japanese researchers have developed a science-backed strength-training method that helps maintain fitness without strain. It&#39;s a simple form of eccentric training, just five counts over three seconds.</p>
+</li>
+<li>
+<p class="programme">3:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:30PM: The Factory Wonders </p>
+<p>The team visits Seki, Japan&#39;s &#39;blade capital&#39; where once they made traditional swords, and now they make household instruments like knives, scissors and, as you&#39;ll see, many kinds of nail clippers.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Time-Lapse Japan </p>
+<p>Sawara flourished through trade along the Tone River. Rice fields, leaf-shaped boats, and a bridge that sings with falling water recall a town once said to have rivalled Edo in cultural vitality.</p>
+</li>
+<li>
+<p class="programme">4:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Hometown Stories </p>
+<p>Stories about people, stories about life. Intimate portraits of people from around Japan, each leading diverse lives while enriching lives of others.</p>
+</li>
+<li>
+<p class="programme">4:57PM: Easy Japanese </p>
+<p>#3 I&#39;m from Vietnam. / Learn how to say where you&#39;re from. The formula is the name of the place, followed by &#39;kara kimashita&#39;.</p>
+</li>
+<li>
+<p class="programme">5:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Magical Japanese </p>
+<p>The Japanese language is rich in words and expressions influenced by nature, history, and culture. This episode looks at words related to washi. Explore the unique culture behind them.</p>
+</li>
+<li>
+<p class="programme">5:40PM: Easy Japanese </p>
+<p>#6 Does this train go to Ikebukuro? / Find out how to ask if public transportation goes to your destination. Use the name of the place plus &#39;ni ikimasu ka&#39;.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Culture Crossroads </p>
+<p>Introducing an artist who adorns Japanese kimonos with classic Hungarian embroidery. What kind of beautiful works are created by this unusual fusion of two cultural traditions?</p>
+</li>
+<li>
+<p class="programme">5:55PM: Hello! NHK World-Japan </p>
+<p>In 2019, Shuri Castle was destroyed in a fire. A special programme communicated the significance and sentiment surrounding the seven-year reconstruction of this Okinawa symbol.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">6:28PM: Direct Talk </p>
+<p>Nagira Kohei&#39;s received a high commendation in the People&#39;s Choice Award category at the prestigious Wildlife Photographer of the Year competition. What does he hope to convey through his work?</p>
+</li>
+<li>
+<p class="programme">6:43PM: DOSUKOI Sumo Salon </p>
+<p>Only 7% of rikishi make it to the top division. We learn what kind of special perks such top-division rikishi receive, and hear how even some famous Yokozuna had inauspicious beginnings.</p>
+</li>
+<li>
+<p class="programme">6:48PM: 1/45: Gambling Addiction </p>
+<p>1 in 45 Japanese are suspected of a gambling addiction. We follow a man who made a clean break from gambling, overcoming the crisis of a broken family, and is in the recovery process from addiction.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Ukiyo-e Edo-Life </p>
+<p>In the Edo period, childbirth was a community affair, with the mother-to-be attended by a midwife and the women in her life. It was also characterized by unique customs and superstitions.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Imperial Palace </p>
+<p>At the Imperial Palace, thoughtful preparation and meticulous attention to detail contribute to a warm welcome for distinguished guests. Join us as we go behind the scenes.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Seasoning the Seasons </p>
+<p>This programme visits places across Japan to introduce the charms of their local daily life and festivals fostered by the nation&#39;s long history.</p>
+</li>
+<li>
+<p class="programme">8:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Medical Frontiers </p>
+<p>Japanese researchers have developed a science-backed strength-training method that helps maintain fitness without strain. It&#39;s a simple form of eccentric training, just five counts over three seconds.</p>
+</li>
+<li>
+<p class="programme">9:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Bosai: Science That Can Save Your Life </p>
+<p>Heavy snow falling in a short time can threaten lives when it piles up on roofs, paralyses roads, and brings social functions to a halt. We&#39;ll learn why heavy snows falls on Japan.</p>
+</li>
+<li>
+<p class="programme">9:45PM: Impacts: Climates Change the World </p>
+<p>With about 28 times the warming effect of CO2, methane lies in an ice-like form beneath the seabed. Rising sea temperatures dissociates it, releasing methane gas. How do we stop this time bomb?</p>
+</li>
+<li>
+<p class="programme">9:55PM: Time-Lapse Japan </p>
+<p>For 300 years, Sawara&#39;s festival has filled the streets with carved floats featuring towering statues and melodic music inspired by kabuki. Watch the pride of the town come to life in time-lapse.</p>
+</li>
+<li>
+<p class="programme">10:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Magical Japanese </p>
+<p>The Japanese language is rich in words and expressions influenced by nature, history, and culture. This episode looks at words related to washi. Explore the unique culture behind them.</p>
+</li>
+<li>
+<p class="programme">10:40PM: Easy Japanese </p>
+<p>#6 Does this train go to Ikebukuro? / Find out how to ask if public transportation goes to your destination. Use the name of the place plus &#39;ni ikimasu ka&#39;.</p>
+</li>
+<li>
+<p class="programme">10:45PM: Culture Crossroads </p>
+<p>Introducing an artist who adorns Japanese kimonos with classic Hungarian embroidery. What kind of beautiful works are created by this unusual fusion of two cultural traditions?</p>
+</li>
+<li>
+<p class="programme">10:55PM: Hello! NHK World-Japan </p>
+<p>In 2019, Shuri Castle was destroyed in a fire. A special programme communicated the significance and sentiment surrounding the seven-year reconstruction of this Okinawa symbol.</p>
+</li>
+<li>
+<p class="programme">11:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Hometown Stories </p>
+<p>Stories about people, stories about life. Intimate portraits of people from around Japan, each leading diverse lives while enriching lives of others.</p>
+</li>
+<li>
+<p class="programme">11:57PM: Easy Japanese </p>
+<p>#3 I&#39;m from Vietnam. / Learn how to say where you&#39;re from. The formula is the name of the place, followed by &#39;kara kimashita&#39;.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Journeys in Japan </p>
+<p>Explore a different side of Japan. Meet the locals and discover traditions and cultures not usually found in guidebooks!</p>
+</li>
+<li>
+<p class="programme">1:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Dining with the Chef </p>
+<p>Chef Saito teaches you how to cook two classic Japanese squid dishes: simmered squid and stir-fried squid. By following his techniques, you can easily enjoy simple yet flavourful squid dishes at home.</p>
+</li>
+<li>
+<p class="programme">2:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Document 72 Hours </p>
+<p>The only supermarket in Nishiwaga, Iwate Prefecture is stocked with a dazzling array of products. We spend three days meeting customers as they trek through heavy snowfall to visit this food hub.</p>
+</li>
+<li>
+<p class="programme">3:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Medical Frontiers </p>
+<p>Japanese researchers have developed a science-backed strength-training method that helps maintain fitness without strain. It&#39;s a simple form of eccentric training, just five counts over three seconds.</p>
+</li>
+<li>
+<p class="programme">4:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Activate Your Japanese! </p>
+<p>Learn how to make the most of your Japanese skills. Watch our drama that features useful communication strategies, our snappy videos about onomatopoeia, and our documentaries on &#39;senpai&#39; in Japan.</p>
+</li>
+<li>
+<p class="programme">4:45AM: Dig More Japan! </p>
+<p>Japanese winters can be cold, but the food is fantastic. The chill gives some ingredients a richer flavour, and hot dishes warm you up. Dig a little deeper.</p>
+</li>
+<li>
+<p class="programme">4:55AM: Dining with the Chef mini </p>
+<p>Featured recipe: Tempura Udon. Learn about easy, delicious, and healthy cooking with Chef Rika in five minutes!</p>
+</li>
+<li>
+<p class="programme">5:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Journeys in Japan </p>
+<p>Explore a different side of Japan. Meet the locals and discover traditions and cultures not usually found in guidebooks!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Newsline Asia 24 </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Dining with the Chef </p>
+<p>Chef Saito teaches you how to cook two classic Japanese squid dishes: simmered squid and stir-fried squid. By following his techniques, you can easily enjoy simple yet flavourful squid dishes at home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Newsline Asia 24 </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Document 72 Hours </p>
+<p>The only supermarket in Nishiwaga, Iwate Prefecture is stocked with a dazzling array of products. We spend three days meeting customers as they trek through heavy snowfall to visit this food hub.</p>
+</li>
+<li>
+<p class="programme">8:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Activate Your Japanese! </p>
+<p>Learn how to make the most of your Japanese skills. Watch our drama that features useful communication strategies, our snappy videos about onomatopoeia, and our documentaries on &#39;senpai&#39; in Japan.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Bosai: Science That Can Save Your Life </p>
+<p>Heavy snow falling in a short time can threaten lives when it piles up on roofs, paralyses roads, and brings social functions to a halt. We&#39;ll learn why heavy snows falls on Japan.</p>
+</li>
+<li>
+<p class="programme">9:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Medical Frontiers </p>
+<p>Japanese researchers have developed a science-backed strength-training method that helps maintain fitness without strain. It&#39;s a simple form of eccentric training, just five counts over three seconds.</p>
+</li>
+<li>
+<p class="programme">10:00AM: NHK News 7 </p>
+<p>News 7 is NHK&#39;s flagship domestic evening news programme, bringing you the latest from our Tokyo studio. It&#39;s presented with English audio on NHK World for our international viewers.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Darwin&#39;s Amazing Animals </p>
+<p>A mysterious claim has drawn the Darwin team to Tanzania. Legend has it that the largest creatures on land actually climb Kilimanjaro, Africa&#39;s highest mountain. The result: a worldwide exclusive!</p>
+</li>
+<li>
+<p class="programme">10:55AM: Time-Lapse Journey </p>
+<p>Oze National Park contains the largest mountain wetland in Japan. See the beauty of Oze as time-lapse photography makes the flowers and the morning dew come alive.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">11:28AM: Direct Talk </p>
+<p>Yagisawa Satoshi&#39;s novel, &#39;Days at the Morisaki Bookshop,&#39; has been translated into 50 languages. He talks about the inspiration behind a heartwarming story that captivated readers around the globe.</p>
+</li>
+<li>
+<p class="programme">11:43AM: Magical Japanese </p>
+<p>The Japanese language is rich in words and expressions influenced by nature, history, and culture. This episode looks at words related to washi. Explore the unique culture behind them.</p>
+</li>
+<li>
+<p class="programme">11:55AM: Easy Japanese </p>
+<p>#6 Does this train go to Ikebukuro? / Find out how to ask if public transportation goes to your destination. Use the name of the place plus &#39;ni ikimasu ka&#39;.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Dining with the Chef </p>
+<p>Chef Saito teaches you how to cook two classic Japanese squid dishes: simmered squid and stir-fried squid. By following his techniques, you can easily enjoy simple yet flavourful squid dishes at home.</p>
+</li>
+<li>
+<p class="programme">1:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Document 72 Hours </p>
+<p>The only supermarket in Nishiwaga, Iwate Prefecture is stocked with a dazzling array of products. We spend three days meeting customers as they trek through heavy snowfall to visit this food hub.</p>
+</li>
+<li>
+<p class="programme">2:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Science View </p>
+<p>Science for our future. Cutting edge research, innovation and technology being created by Japanese scientists and engineers.</p>
+</li>
+<li>
+<p class="programme">3:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Journeys in Japan </p>
+<p>Explore a different side of Japan. Meet the locals and discover traditions and cultures not usually found in guidebooks!</p>
+</li>
+<li>
+<p class="programme">4:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Activate Your Japanese! </p>
+<p>Learn how to make the most of your Japanese skills. Watch our drama that features useful communication strategies, our snappy videos about onomatopoeia, and our documentaries on &#39;senpai&#39; in Japan.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Dig More Japan! </p>
+<p>Japanese winters can be cold, but the food is fantastic. The chill gives some ingredients a richer flavour, and hot dishes warm you up. Dig a little deeper.</p>
+</li>
+<li>
+<p class="programme">4:55PM: Dining with the Chef mini </p>
+<p>Featured recipe: Tempura Udon. Learn about easy, delicious, and healthy cooking with Chef Rika in five minutes!</p>
+</li>
+<li>
+<p class="programme">5:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Dining with the Chef </p>
+<p>Chef Saito teaches you how to cook two classic Japanese squid dishes: simmered squid and stir-fried squid. By following his techniques, you can easily enjoy simple yet flavourful squid dishes at home.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">6:28PM: Direct Talk </p>
+<p>Yagisawa Satoshi&#39;s novel, &#39;Days at the Morisaki Bookshop,&#39; has been translated into 50 languages. He talks about the inspiration behind a heartwarming story that captivated readers around the globe.</p>
+</li>
+<li>
+<p class="programme">6:43PM: DOSUKOI Sumo Salon </p>
+<p>This time, a technique involving clamping the opponent&#39;s shoulder then pulling them down. We take a close look and examine why the under shoulder swing down is becoming more popular!</p>
+</li>
+<li>
+<p class="programme">6:48PM: 1/27: People Without Smartphones </p>
+<p>1 in 27 people don&#39;t own a smartphone. We follow a man who chose not to own one, and his reason not to. What has he gained in life by giving up his smartphone, a modern-day necessity and obsession?</p>
+</li>
+<li>
+<p class="programme">6:55PM: Ukiyo-e Edo-Life </p>
+<p>A group of anglers stand in a fast-moving, undulating river at the foot of a rugged cliff. They use &#39;drifting mosquito hooks&#39; to fish for a summer delicacy that was a favourite of the Edo townspeople.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Rebuilding a Community </p>
+<p>A remote bathhouse on the Noto Peninsula warms a community devastated by the 2024 earthquake. Join a young team of eager newcomers helping to rebuild a town facing an unprecedented population decline.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Document 72 Hours </p>
+<p>The only supermarket in Nishiwaga, Iwate Prefecture is stocked with a dazzling array of products. We spend three days meeting customers as they trek through heavy snowfall to visit this food hub.</p>
+</li>
+<li>
+<p class="programme">8:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Science View </p>
+<p>Science for our future. Cutting edge research, innovation and technology being created by Japanese scientists and engineers.</p>
+</li>
+<li>
+<p class="programme">9:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Journeys in Japan </p>
+<p>Explore a different side of Japan. Meet the locals and discover traditions and cultures not usually found in guidebooks!</p>
+</li>
+<li>
+<p class="programme">10:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Dining with the Chef </p>
+<p>Chef Saito teaches you how to cook two classic Japanese squid dishes: simmered squid and stir-fried squid. By following his techniques, you can easily enjoy simple yet flavourful squid dishes at home.</p>
+</li>
+<li>
+<p class="programme">11:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Activate Your Japanese! </p>
+<p>Learn how to make the most of your Japanese skills. Watch our drama that features useful communication strategies, our snappy videos about onomatopoeia, and our documentaries on &#39;senpai&#39; in Japan.</p>
+</li>
+<li>
+<p class="programme">11:45PM: Dig More Japan! </p>
+<p>Japanese winters can be cold, but the food is fantastic. The chill gives some ingredients a richer flavour, and hot dishes warm you up. Dig a little deeper.</p>
+</li>
+<li>
+<p class="programme">11:55PM: Dining with the Chef mini </p>
+<p>Featured recipe: Tempura Udon. Learn about easy, delicious, and healthy cooking with Chef Rika in five minutes!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Dive in Tokyo </p>
+<p>Okachimachi is an area just north of Akihabara renowned for its jewellery district. Its story involves Buddhist craftspeople, American servicemen, and more recently, communities of foreign artisans.</p>
+</li>
+<li>
+<p class="programme">1:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Direct Talk </p>
+<p>Komada Sayo has been captivating audiences worldwide with her unique musical style rooted in classical shamisen traditions. She talks about pushing boundaries and exploring expressive possibilities.</p>
+</li>
+<li>
+<p class="programme">1:45AM: Japan&#39;s Top Inventions </p>
+<p>Discover the stories behind renowned Japanese products alongside our reporter. This time: single-use cameras.</p>
+</li>
+<li>
+<p class="programme">2:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Frontrunners </p>
+<p>Japanese pizza entrepreneur Masuko Yosuke is revolutionizing the restaurant industry in Vietnam and beyond, working to spread happiness through delicious food, great hospitality and green initiatives.</p>
+</li>
+<li>
+<p class="programme">3:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Science View </p>
+<p>Science for our future. Cutting edge research, innovation and technology being created by Japanese scientists and engineers.</p>
+</li>
+<li>
+<p class="programme">4:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:30AM: tiny desk concerts Japan </p>
+<p>QUBIT, carrying on the spirit of Yellow Magic Orchestra, joins tiny desk concerts JAPAN! They bring their signature electronic sound to NHK&#39;s Shibuya office.</p>
+</li>
+<li>
+<p class="programme">5:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Dive in Tokyo </p>
+<p>Okachimachi is an area just north of Akihabara renowned for its jewellery district. Its story involves Buddhist craftspeople, American servicemen, and more recently, communities of foreign artisans.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Newsline Asia 24 </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Direct Talk </p>
+<p>Komada Sayo has been captivating audiences worldwide with her unique musical style rooted in classical shamisen traditions. She talks about pushing boundaries and exploring expressive possibilities.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Japan&#39;s Top Inventions </p>
+<p>Discover the stories behind renowned Japanese products alongside our reporter. This time: single-use cameras.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Newsline Asia 24 </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Frontrunners </p>
+<p>Japanese pizza entrepreneur Masuko Yosuke is revolutionizing the restaurant industry in Vietnam and beyond, working to spread happiness through delicious food, great hospitality and green initiatives.</p>
+</li>
+<li>
+<p class="programme">8:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:30AM: tiny desk concerts Japan </p>
+<p>One of Tokyo&#39;s most talked-about emerging trios, CHO CO PA CO CHO CO QUIN QUIN, comes to tiny desk. The performance also features special guest artists: U-zhaan, Nii Tete Boye, and Hajime Chitose.</p>
+</li>
+<li>
+<p class="programme">9:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Science View </p>
+<p>Science for our future. Cutting edge research, innovation and technology being created by Japanese scientists and engineers.</p>
+</li>
+<li>
+<p class="programme">10:00AM: NHK News 7 </p>
+<p>News 7 is NHK&#39;s flagship domestic evening news programme, bringing you the latest from our Tokyo studio. It&#39;s presented with English audio on NHK World for our international viewers.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Bosai: Science That Can Save Your Life </p>
+<p>Heavy snow falling in a short time can threaten lives when it piles up on roofs, paralyses roads, and brings social functions to a halt. We&#39;ll learn why heavy snows falls on Japan.</p>
+</li>
+<li>
+<p class="programme">10:45AM: Impacts: Climates Change the World </p>
+<p>With about 28 times the warming effect of CO2, methane lies in an ice-like form beneath the seabed. Rising sea temperatures dissociates it, releasing methane gas. How do we stop this time bomb?</p>
+</li>
+<li>
+<p class="programme">10:55AM: Time-Lapse Japan </p>
+<p>For 300 years, Sawara&#39;s festival has filled the streets with carved floats featuring towering statues and melodic music inspired by kabuki. Watch the pride of the town come to life in time-lapse.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">11:28AM: Direct Talk </p>
+<p>Taniguchi Hirokazu won high praise for his work as choreographer and dance instructor on the 2025 film &#39;Kokuho,&#39; which depicts the life of a Kabuki actor. How does he create dances that captivate?</p>
+</li>
+<li>
+<p class="programme">11:43AM: DOSUKOI Sumo Salon </p>
+<p>Only 7% of rikishi make it to the top division. We learn what kind of special perks such top-division rikishi receive, and hear how even some famous Yokozuna had inauspicious beginnings.</p>
+</li>
+<li>
+<p class="programme">11:48AM: 1/45: Gambling Addiction </p>
+<p>1 in 45 Japanese are suspected of a gambling addiction. We follow a man who made a clean break from gambling, overcoming the crisis of a broken family, and is in the recovery process from addiction.</p>
+</li>
+<li>
+<p class="programme">11:55AM: Ukiyo-e Edo-Life </p>
+<p>A group of anglers stand in a fast-moving, undulating river at the foot of a rugged cliff. They use &#39;drifting mosquito hooks&#39; to fish for a summer delicacy that was a favourite of the Edo townspeople.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Direct Talk </p>
+<p>Komada Sayo has been captivating audiences worldwide with her unique musical style rooted in classical shamisen traditions. She talks about pushing boundaries and exploring expressive possibilities.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Japan&#39;s Top Inventions </p>
+<p>Discover the stories behind renowned Japanese products alongside our reporter. This time: single-use cameras.</p>
+</li>
+<li>
+<p class="programme">1:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Frontrunners </p>
+<p>Japanese pizza entrepreneur Masuko Yosuke is revolutionizing the restaurant industry in Vietnam and beyond, working to spread happiness through delicious food, great hospitality and green initiatives.</p>
+</li>
+<li>
+<p class="programme">2:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Trails to Oishii Tokyo </p>
+<p>In icy Aomori, we join a cod fishing boat and sample local dishes using even the skin and innards. From rock-hard dried cod to French cuisine, we savour cod&#39;s many charms.</p>
+</li>
+<li>
+<p class="programme">3:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Dive in Tokyo </p>
+<p>Okachimachi is an area just north of Akihabara renowned for its jewellery district. Its story involves Buddhist craftspeople, American servicemen, and more recently, communities of foreign artisans.</p>
+</li>
+<li>
+<p class="programme">4:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:30PM: tiny desk concerts Japan </p>
+<p>yano et agatsuma. New Traditional Japanese Music: Piano, Shamisen, and Electronic Sounds.</p>
+</li>
+<li>
+<p class="programme">5:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Direct Talk </p>
+<p>Komada Sayo has been captivating audiences worldwide with her unique musical style rooted in classical shamisen traditions. She talks about pushing boundaries and exploring expressive possibilities.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Japan&#39;s Top Inventions </p>
+<p>Discover the stories behind renowned Japanese products alongside our reporter. This time: single-use cameras.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">6:28PM: Direct Talk </p>
+<p>Taniguchi Hirokazu won high praise for his work as choreographer and dance instructor on the 2025 film &#39;Kokuho,&#39; which depicts the life of a Kabuki actor. How does he create dances that captivate?</p>
+</li>
+<li>
+<p class="programme">6:43PM: DOSUKOI Sumo Salon </p>
+<p>We look at the penultimate 14th day of sumo tournaments, and dive into historical moments that prove this day can be as or more exciting than the final one, like an emotional brotherly title win!</p>
+</li>
+<li>
+<p class="programme">6:48PM: 1/2500: New Farmers </p>
+<p>1 in 2500 people started farming in 2022. As we talk to new farmers who&#39;ve come from totally different industries, we examine the values they have found in this labour-intense yet rewarding field.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Ukiyo-e Edo-Life </p>
+<p>For a time during the Edo period, fireworks lit up the skies practically every night in the summer. It was a chance for women to dress up and let loose... and grab the attention of male suitors.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Science View </p>
+<p>Science for our future. Cutting edge research, innovation and technology being created by Japanese scientists and engineers.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Frontrunners </p>
+<p>Japanese pizza entrepreneur Masuko Yosuke is revolutionizing the restaurant industry in Vietnam and beyond, working to spread happiness through delicious food, great hospitality and green initiatives.</p>
+</li>
+<li>
+<p class="programme">8:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Trails to Oishii Tokyo </p>
+<p>In icy Aomori, we join a cod fishing boat and sample local dishes using even the skin and innards. From rock-hard dried cod to French cuisine, we savour cod&#39;s many charms.</p>
+</li>
+<li>
+<p class="programme">9:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Dive in Tokyo </p>
+<p>Okachimachi is an area just north of Akihabara renowned for its jewellery district. Its story involves Buddhist craftspeople, American servicemen, and more recently, communities of foreign artisans.</p>
+</li>
+<li>
+<p class="programme">10:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Direct Talk </p>
+<p>Komada Sayo has been captivating audiences worldwide with her unique musical style rooted in classical shamisen traditions. She talks about pushing boundaries and exploring expressive possibilities.</p>
+</li>
+<li>
+<p class="programme">10:45PM: Japan&#39;s Top Inventions </p>
+<p>Discover the stories behind renowned Japanese products alongside our reporter. This time: single-use cameras.</p>
+</li>
+<li>
+<p class="programme">11:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">11:30PM: tiny desk concerts Japan </p>
+<p>Kajiura Yuki&#39;s Anime Universe Comes to tiny desk. Kajiura Yuki, the composer whose music has captivated audiences around the world, arrives at tiny desk concerts JAPAN. The special guest is LiSA.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Spiritual Explorers </p>
+<p>NHK World-Japan presents a wide range of programmes from news, current affairs, documentaries, etc. focusing on Japan and Asia.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Ramen Japan 5min. </p>
+<p>Ramen packed with seafood goodness, loved in bitter cold northern Japan for over 100 years. Try a bowl for yourself!</p>
+</li>
+<li>
+<p class="programme">1:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Core Kyoto </p>
+<p>Kyoto artisans feel a sense of crisis about the future of their distinctive crafts. To keep traditional skills alive, they are adding chic accessories to their product lines to create new demand.</p>
+</li>
+<li>
+<p class="programme">2:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Japanology Plus </p>
+<p>Deep dives into cultural phenomena with Peter Barakan, a bilingual British broadcaster based in Japan since 1974. Each time, Peter himself discovers something new about Japan.</p>
+</li>
+<li>
+<p class="programme">3:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Trails to Oishii Tokyo </p>
+<p>In icy Aomori, we join a cod fishing boat and sample local dishes using even the skin and innards. From rock-hard dried cod to French cuisine, we savour cod&#39;s many charms.</p>
+</li>
+<li>
+<p class="programme">4:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Backstage Japan </p>
+<p>Go behind the scenes at Japan&#39;s most popular and intriguing places. Discover world-class expertise and advanced technology, driven by imagination, dedication, and attention to detail.</p>
+</li>
+<li>
+<p class="programme">5:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Spiritual Explorers </p>
+<p>NHK World-Japan presents a wide range of programmes from news, current affairs, documentaries, etc. focusing on Japan and Asia.</p>
+</li>
+<li>
+<p class="programme">5:55AM: Ramen Japan 5min. </p>
+<p>Ramen packed with seafood goodness, loved in bitter cold northern Japan for over 100 years. Try a bowl for yourself!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Newsline Asia 24 </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Core Kyoto </p>
+<p>Kyoto artisans feel a sense of crisis about the future of their distinctive crafts. To keep traditional skills alive, they are adding chic accessories to their product lines to create new demand.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Newsline Asia 24 </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Japanology Plus </p>
+<p>Deep dives into cultural phenomena with Peter Barakan, a bilingual British broadcaster based in Japan since 1974. Each time, Peter himself discovers something new about Japan.</p>
+</li>
+<li>
+<p class="programme">8:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Backstage Japan </p>
+<p>Go behind the scenes at Japan&#39;s most popular and intriguing places. Discover world-class expertise and advanced technology, driven by imagination, dedication, and attention to detail.</p>
+</li>
+<li>
+<p class="programme">9:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Trails to Oishii Tokyo </p>
+<p>In icy Aomori, we join a cod fishing boat and sample local dishes using even the skin and innards. From rock-hard dried cod to French cuisine, we savour cod&#39;s many charms.</p>
+</li>
+<li>
+<p class="programme">10:00AM: NHK News 7 </p>
+<p>News 7 is NHK&#39;s flagship domestic evening news programme, bringing you the latest from our Tokyo studio. It&#39;s presented with English audio on NHK World for our international viewers.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Spiritual Explorers </p>
+<p>NHK World-Japan presents a wide range of programmes from news, current affairs, documentaries, etc. focusing on Japan and Asia.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Ramen Japan 5min. </p>
+<p>Ramen packed with seafood goodness, loved in bitter cold northern Japan for over 100 years. Try a bowl for yourself!</p>
+</li>
+<li>
+<p class="programme">11:00AM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">11:28AM: Direct Talk </p>
+<p>Okuizumi Kazuya heads Yamagata Prefecture&#39;s Tsuruoka City Kamo Aquarium, which has the world&#39;s largest number of jellyfish species on display. He talks about his work and passion for jellyfish.</p>
+</li>
+<li>
+<p class="programme">11:43AM: DOSUKOI Sumo Salon </p>
+<p>This time, a technique involving clamping the opponent&#39;s shoulder then pulling them down. We take a close look and examine why the under shoulder swing down is becoming more popular!</p>
+</li>
+<li>
+<p class="programme">11:48AM: 1/27: People Without Smartphones </p>
+<p>1 in 27 people don&#39;t own a smartphone. We follow a man who chose not to own one, and his reason not to. What has he gained in life by giving up his smartphone, a modern-day necessity and obsession?</p>
+</li>
+<li>
+<p class="programme">11:55AM: Ukiyo-e Edo-Life </p>
+<p>For a time during the Edo period, fireworks lit up the skies practically every night in the summer. It was a chance for women to dress up and let loose... and grab the attention of male suitors.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Core Kyoto </p>
+<p>Kyoto artisans feel a sense of crisis about the future of their distinctive crafts. To keep traditional skills alive, they are adding chic accessories to their product lines to create new demand.</p>
+</li>
+<li>
+<p class="programme">1:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Japanology Plus </p>
+<p>Deep dives into cultural phenomena with Peter Barakan, a bilingual British broadcaster based in Japan since 1974. Each time, Peter himself discovers something new about Japan.</p>
+</li>
+<li>
+<p class="programme">2:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Japan Railway Journal </p>
+<p>Hojo Railway in Hyogo Prefecture managed to boost ridership with the introduction of volunteer stationmasters and an old, beloved diesel car. See how this regional railway is working to stay on top.</p>
+</li>
+<li>
+<p class="programme">3:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Spiritual Explorers </p>
+<p>NHK World-Japan presents a wide range of programmes from news, current affairs, documentaries, etc. focusing on Japan and Asia.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Ramen Japan 5min. </p>
+<p>Ramen packed with seafood goodness, loved in bitter cold northern Japan for over 100 years. Try a bowl for yourself!</p>
+</li>
+<li>
+<p class="programme">4:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Backstage Japan </p>
+<p>Go behind the scenes at Japan&#39;s most popular and intriguing places. Discover world-class expertise and advanced technology, driven by imagination, dedication, and attention to detail.</p>
+</li>
+<li>
+<p class="programme">5:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Core Kyoto </p>
+<p>Kyoto artisans feel a sense of crisis about the future of their distinctive crafts. To keep traditional skills alive, they are adding chic accessories to their product lines to create new demand.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">6:28PM: Direct Talk </p>
+<p>Okuizumi Kazuya heads Yamagata Prefecture&#39;s Tsuruoka City Kamo Aquarium, which has the world&#39;s largest number of jellyfish species on display. He talks about his work and passion for jellyfish.</p>
+</li>
+<li>
+<p class="programme">6:43PM: DOSUKOI Sumo Salon </p>
+<p>This is a move that can be used either for defence or offense. We take a deep dive into how it works and how it&#39;s been employed throughout sumo history to trip up even fearsome opponents!</p>
+</li>
+<li>
+<p class="programme">6:48PM: 1/36: Foreign Residents in Japan </p>
+<p>1 in 36 people in Japan are foreign residents. As its population declines, we look at Japanese society in a new era of foreign workers, through an IT startup where 90% of staff are foreigners.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Ukiyo-e Edo-Life </p>
+<p>Edo was a city of waterways. The Yoroi Ferry transported people across the Nihonbashi River, one of its main commercial arteries. For the captain, it was a high-pressure job requiring skill and guts.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Hometown Stories </p>
+<p>Stories about people, stories about life. Intimate portraits of people from around Japan, each leading diverse lives while enriching lives of others.</p>
+</li>
+<li>
+<p class="programme">7:27PM: Easy Japanese </p>
+<p>#3 I&#39;m from Vietnam. / Learn how to say where you&#39;re from. The formula is the name of the place, followed by &#39;kara kimashita&#39;.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Japanology Plus </p>
+<p>Deep dives into cultural phenomena with Peter Barakan, a bilingual British broadcaster based in Japan since 1974. Each time, Peter himself discovers something new about Japan.</p>
+</li>
+<li>
+<p class="programme">8:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Japan Railway Journal </p>
+<p>Hojo Railway in Hyogo Prefecture managed to boost ridership with the introduction of volunteer stationmasters and an old, beloved diesel car. See how this regional railway is working to stay on top.</p>
+</li>
+<li>
+<p class="programme">9:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Spiritual Explorers </p>
+<p>NHK World-Japan presents a wide range of programmes from news, current affairs, documentaries, etc. focusing on Japan and Asia.</p>
+</li>
+<li>
+<p class="programme">9:55PM: Ramen Japan 5min. </p>
+<p>Ramen packed with seafood goodness, loved in bitter cold northern Japan for over 100 years. Try a bowl for yourself!</p>
+</li>
+<li>
+<p class="programme">10:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Core Kyoto </p>
+<p>Kyoto artisans feel a sense of crisis about the future of their distinctive crafts. To keep traditional skills alive, they are adding chic accessories to their product lines to create new demand.</p>
+</li>
+<li>
+<p class="programme">11:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Backstage Japan </p>
+<p>Go behind the scenes at Japan&#39;s most popular and intriguing places. Discover world-class expertise and advanced technology, driven by imagination, dedication, and attention to detail.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">12:30AM: NHK World-Japan Special Programme </p>
+<p>NHK World-Japan presents a wide range of programmes from news, current affairs, documentaries, etc. focusing on Japan and Asia.</p>
+</li>
+<li>
+<p class="programme">1:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Asia Insight </p>
+<p>In Yiwu, China, the Muslim Hui people expand trade with Arab countries using their Arabic language skills. They are becoming an essential presence as China shifts away from US trade and diversifies.</p>
+</li>
+<li>
+<p class="programme">2:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Special Programme </p>
+<p>A wide range of topics featuring Japanese culture and society are introduced.</p>
+</li>
+<li>
+<p class="programme">3:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Japan Railway Journal </p>
+<p>Hojo Railway in Hyogo Prefecture managed to boost ridership with the introduction of volunteer stationmasters and an old, beloved diesel car. See how this regional railway is working to stay on top.</p>
+</li>
+<li>
+<p class="programme">4:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Grand Sumo Review </p>
+<p>NHK World-Japan presents Grand Sumo Review, looking back at an action-packed 2026 season. Who was the year&#39;s most outstanding wrestler? And who will be at the centre of the championship race in 2027?</p>
+</li>
+<li>
+<p class="programme">5:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:30AM: NHK World-Japan Special Programme </p>
+<p>NHK World-Japan presents a wide range of programmes from news, current affairs, documentaries, etc. focusing on Japan and Asia.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Newsline Asia 24 </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Asia Insight </p>
+<p>In Yiwu, China, the Muslim Hui people expand trade with Arab countries using their Arabic language skills. They are becoming an essential presence as China shifts away from US trade and diversifies.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Newsline Asia 24 </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Special Programme </p>
+<p>A wide range of topics featuring Japanese culture and society are introduced.</p>
+</li>
+<li>
+<p class="programme">8:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Grand Sumo Review </p>
+<p>NHK World-Japan presents Grand Sumo Review, looking back at an action-packed 2026 season. Who was the year&#39;s most outstanding wrestler? And who will be at the centre of the championship race in 2027?</p>
+</li>
+<li>
+<p class="programme">9:00AM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Japan Railway Journal </p>
+<p>Hojo Railway in Hyogo Prefecture managed to boost ridership with the introduction of volunteer stationmasters and an old, beloved diesel car. See how this regional railway is working to stay on top.</p>
+</li>
+<li>
+<p class="programme">10:00AM: NHK News 7 </p>
+<p>News 7 is NHK&#39;s flagship domestic evening news programme, bringing you the latest from our Tokyo studio. It&#39;s presented with English audio on NHK World for our international viewers.</p>
+</li>
+<li>
+<p class="programme">10:30AM: NHK World-Japan Special Programme </p>
+<p>NHK World-Japan presents a wide range of programmes from news, current affairs, documentaries, etc. focusing on Japan and Asia.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">11:28AM: Direct Talk </p>
+<p>Matsufuji Yasushi has been promoting the Fukuoka Method of waste disposal in developing countries dealing with population growth and urbanisation. He talks about the low-cost, eco-friendly approach.</p>
+</li>
+<li>
+<p class="programme">11:43AM: Impacts: Climates Change the World </p>
+<p>Why are Aomori&#39;s apples losing their iconic red? We explore how rising temperatures are disrupting agriculture, lowering the market value of produce and hurting local economies.</p>
+</li>
+<li>
+<p class="programme">11:55AM: Chatroom Japan </p>
+<p>Chatroom Japan puts a spotlight on our diverse international community. We report on the issues, speak to those involved, and get a fresh look at what it&#39;s like to live in Japan.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Asia Insight </p>
+<p>In Yiwu, China, the Muslim Hui people expand trade with Arab countries using their Arabic language skills. They are becoming an essential presence as China shifts away from US trade and diversifies.</p>
+</li>
+<li>
+<p class="programme">1:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Special Programme </p>
+<p>A wide range of topics featuring Japanese culture and society are introduced.</p>
+</li>
+<li>
+<p class="programme">2:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Design X Stories </p>
+<p>Crafts, fashion, products, buildings, and food: explore a diverse range of Japanese designs and the ideas and values of their creators. Our presenters visit designers at work to reveal new stories.</p>
+</li>
+<li>
+<p class="programme">3:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">3:30PM: NHK World-Japan Special Programme </p>
+<p>NHK World-Japan presents a wide range of programmes from news, current affairs, documentaries, etc. focusing on Japan and Asia.</p>
+</li>
+<li>
+<p class="programme">4:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Grand Sumo Review </p>
+<p>NHK World-Japan presents Grand Sumo Review, looking back at an action-packed 2026 season. Who was the year&#39;s most outstanding wrestler? And who will be at the centre of the championship race in 2027?</p>
+</li>
+<li>
+<p class="programme">5:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Asia Insight </p>
+<p>In Yiwu, China, the Muslim Hui people expand trade with Arab countries using their Arabic language skills. They are becoming an essential presence as China shifts away from US trade and diversifies.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Newsroom Tokyo </p>
+<p>Newsroom Tokyo dives deeper into the day&#39;s news with insight and analysis, from the perspective of Japan and the rest of Asia. We put a spotlight on what you need to know to understand the issues.</p>
+</li>
+<li>
+<p class="programme">6:28PM: Direct Talk </p>
+<p>Matsufuji Yasushi has been promoting the Fukuoka Method of waste disposal in developing countries dealing with population growth and urbanisation. He talks about the low-cost, eco-friendly approach.</p>
+</li>
+<li>
+<p class="programme">6:43PM: Impacts: Climates Change the World </p>
+<p>Why are Aomori&#39;s apples losing their iconic red? We explore how rising temperatures are disrupting agriculture, lowering the market value of produce and hurting local economies.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Ukiyo-e Edo-Life </p>
+<p>We visit an Edo-style open-air teahouse, where the townspeople enjoyed refreshments, conversation, and the company of exotic birds. For them, these outings were about more than a good time.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Medical Frontiers </p>
+<p>Japanese researchers have developed a science-backed strength-training method that helps maintain fitness without strain. It&#39;s a simple form of eccentric training, just five counts over three seconds.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Special Programme </p>
+<p>A wide range of topics featuring Japanese culture and society are introduced.</p>
+</li>
+<li>
+<p class="programme">8:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Design X Stories </p>
+<p>Crafts, fashion, products, buildings, and food: explore a diverse range of Japanese designs and the ideas and values of their creators. Our presenters visit designers at work to reveal new stories.</p>
+</li>
+<li>
+<p class="programme">9:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">9:30PM: NHK World-Japan Special Programme </p>
+<p>NHK World-Japan presents a wide range of programmes from news, current affairs, documentaries, etc. focusing on Japan and Asia.</p>
+</li>
+<li>
+<p class="programme">10:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Asia Insight </p>
+<p>In Yiwu, China, the Muslim Hui people expand trade with Arab countries using their Arabic language skills. They are becoming an essential presence as China shifts away from US trade and diversifies.</p>
+</li>
+<li>
+<p class="programme">11:00PM: NHK Newsline </p>
+<p>NHK Newsline brings you up to date with the latest from Japan, Asia and around the world. Our team covers breaking news and major developments, with trusted anchors to tie it all together.</p>
+</li>
+<li>
+<p class="programme">11:10PM: Chatroom Japan </p>
+<p>Chatroom Japan puts a spotlight on our diverse international community. We report on the issues, speak to those involved, and get a fresh look at what it&#39;s like to live in Japan.</p>
+</li>
+<li>
+<p class="programme">11:15PM: Japan&#39;s Top Inventions </p>
+<p>Discover the stories behind renowned Japanese products alongside our reporter. This time: single-use cameras.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Grand Sumo Review </p>
+<p>NHK World-Japan presents Grand Sumo Review, looking back at an action-packed 2026 season. Who was the year&#39;s most outstanding wrestler? And who will be at the centre of the championship race in 2027?</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

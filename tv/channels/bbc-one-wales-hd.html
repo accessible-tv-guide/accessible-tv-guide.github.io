@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBC One Wales HD listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>BBC One Wales HD listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="BBCOneWalesHD.uk" data-remove="Remove BBC One Wales HD from favourites">Add BBC One Wales HD to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="bbc-one-wales-hd.docx">Word version</a></li>
+<li><a href="bbc-one-wales-hd.txt">Plain text version</a></li>
+<li><a href="bbc-one-wales-hd-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:25PM the day before: U2: Live on the BBC at Tate Modern </p>
+<p>Global titans U2 perform at the Tate Modern in London for a truly unique live collaboration of music and art.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: You&#39;re Cordially Invited </p>
+<p>When a wedding venue is double-booked, a battle of wills erupts between two families. Contains very strong language. [2025]</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10AM: Weather for the Week Ahead </p>
+<p>Detailed weather forecast.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15AM: BBC News </p>
+<p>BBC One joins the BBC&#39;s rolling news channel for a night of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Breakfast </p>
+<p>The latest news, sport, business and weather from the BBC&#39;s Breakfast team.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Saturday Kitchen Live </p>
+<p>Matt Tebbutt is joined by chefs Paul Ainsworth and Sophie Wyburd, and by special guest Chris McCausland. Drinks expert Helen McGinn picks the wines to go with the studio dishes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: MasterChef Festive: The Critics&#39; Rematch </p>
+<p>Episode 2 of 2. The country&#39;s most formidable food critics swap their pens for pans.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Football Interview </p>
+<p>Premier League legend Cesc Fabregas chats to Kelly Somers about his career highlights and managerial ambitions with Serie A club Como.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: BBC News </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55PM: Bargain Hunt </p>
+<p>Eric Knowles presents today&#39;s show from Epsom in Surrey, with Thomas Forrester and Gary Pe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55PM: Bumblebee </p>
+<p>A young robot crash-lands on Earth in 1987 and forms an unlikely friendship with a teenage girl while evading malign forces and a secret government agency. Transformers spin-off. [2018]</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Final Score </p>
+<p>Jason Mohammad and guests bring a festive feast of Premier League and Scottish Premiership action, with all the goals, latest news, analysis, reaction and interviews.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10PM: BBC News </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: BBC Wales Today </p>
+<p>News and weather from BBC Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Hit List </p>
+<p>Episode 1 of 12. Dad and daughter Ella and Adam from Ipswich, friends Sam and Comfort from London, and friends Philip and Gearoid from Belfast compete in the high-tempo music quiz.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: Biggest Night of Musicals by the National Lottery </p>
+<p>Jason Manford revisits five years of musicals plus an unseen Les Miserables performance. Contains scenes of flashing images.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15PM: The Weakest Link: The Traitors </p>
+<p>Episode 2 of 11. In this Traitors special, eight former players face general knowledge questions.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Traitors </p>
+<p>Episode 2 of 12. The players arrive at breakfast, but has everyone survived the night? In the first dramatic banishment, will the Faithful catch a Traitor?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10PM: The Traitors: Uncloaked </p>
+<p>Episode 2 of 12. Ed Gamble discusses all the latest treachery from the second episode of series 5 with some former players and celebrity guests.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:40PM: Rambling </p>
+<p>Comedy featuring a pair of unlikely travelling companions, Gerry and Cat. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10PM: BBC News </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25PM: Match of the Day </p>
+<p>The first MOTD of 2027 features highlights from eight Premier League matches. Champions Arsenal begin the year at home to Ipswich, as do Liverpool, who face Coventry.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: Weather for the Week Ahead </p>
+<p>Detailed weather forecast.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: BBC News </p>
+<p>BBC One joins the BBC&#39;s rolling news channel for a night of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: BBC News </p>
+<p>The latest news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Match of the Day </p>
+<p>The first MOTD of 2027 features highlights from eight Premier League matches. Champions Arsenal begin the year at home to Ipswich, as do Liverpool, who face Coventry.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sunday with Laura Kuenssberg </p>
+<p>The big names behind the big stories. Laura Kuenssberg talks to those making the news, inside and outside politics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Pilgrimage: The Road Through the Alps </p>
+<p>Episode 1 of 3. Seven celebrities experience an emotional pilgrimage in the Austrian and Swiss Alps.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Escape to the Country </p>
+<p>Episode 6 of 50. Nicki Chapman helps Peggy leave London for a rural Gloucestershire home with views for her, two dogs and a horse. And there&#39;s a taste of country life from former street food chefs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Bargain Hunt </p>
+<p>Four teams shop at a jam-packed antiques fair in the south east of England.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: BBC News </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Weather for the Week Ahead </p>
+<p>Detailed weather forecast.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Songs of Praise: Faith and Fitness </p>
+<p>At the start of the new year, when many people make health resolutions, Laura Wright is in Gloucestershire to explore how physical fitness at any age can deepen Christian faith.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50PM: Homes Under the Hammer </p>
+<p>Episode 76 of 80. Two terraced houses in Stoke and Chatham get very different makeovers, and a two-bed basement flat in Pembroke Dock needs a serious damp problem to be sorted out.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Gladiators: Celebrity Special </p>
+<p>Bradley and Barney Walsh host this special edition of the iconic series, which sees celebrities Sara Pascoe, AJ Odudu, Chris Ramsey and George Clarke take on the mighty Gladiators.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: ET the Extra-Terrestrial </p>
+<p>Ten-year-old Elliott has a new friend, but he is from another planet - and nobody must know of his presence on Earth. Family sci-fi adventure. [1982]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: BBC News </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: BBC Wales Today </p>
+<p>News and weather from BBC Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Countryfile </p>
+<p>Hamza Yassin is in Galloway Forest Park searching for the elusive pine marten, helping install a den box and checking camera traps for signs of breeding.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Celebrity Escape to the Country </p>
+<p>Episode 4 of 6. Jules Hudson helps Vicky Pattison find a new home in Northumberland, where he hopes his mystery house, a Grade II listed converted church, will answer all her property prayers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Antiques Roadshow </p>
+<p>The roadshow visits Bangor Castle in Northern Ireland, where finds include a cot in the shape of a Belfast omnibus, a gold and diamond dress watch and a sculptural 1960s lamp.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Doctor Foster </p>
+<p>Episode 2 of 5. Gemma&#39;s nearest and dearest rush to her side, but are they all what they seem? Contains some strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC News and Weather </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25PM: BBC Wales Today </p>
+<p>News and weather from BBC Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Match of the Day </p>
+<p>Highlights from two games as the opening Premier League fixtures of 2027 continue. Chelsea face Newcastle at Stamford Bridge, and Tottenham go to Manchester City.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20PM: Robin Hood (2010) </p>
+<p>Period film action adventure. A dying knight&#39;s request takes crusader Robin Longstride from France to the village of Nottingham, via the royal court, and fresh conflicts. [2010]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:20PM the day before: Robin Hood (2010) </p>
+<p>Period film action adventure. A dying knight&#39;s request takes crusader Robin Longstride from France to the village of Nottingham, via the royal court, and fresh conflicts. [2010]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Graham Norton New Year&#39;s Eve Show </p>
+<p>Graham&#39;s guests are Andrew Scott, Claire Foy, Jamie Dornan and Michelle de Swarte. Contains some strong language.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Weather for the Week Ahead </p>
+<p>Detailed weather forecast.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35AM: BBC News </p>
+<p>BBC One joins the BBC&#39;s rolling news channel for a night of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Breakfast </p>
+<p>The latest news, sport, business and weather from the BBC&#39;s Breakfast team.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Morning Live </p>
+<p>Join Gethin Jones, Helen Skelton, Michelle Ackerley and the team for conversation, advice and tips to make your day that little bit easier.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: Rip Off Britain: Scams </p>
+<p>Episode 1 of 15. After dating sites matched a woman from Greater Manchester with four scammers, the team investigates if online platforms are doing enough to keep users safe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Homes Under the Hammer </p>
+<p>Have an animal-loving couple done enough research at a plot of land in Leicestershire? Quirky properties in North Yorkshire and Norfolk also go under the hammer, with intriguing results!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Bargain Hunt </p>
+<p>Christina Trevanion visits the West Country to explore the history of fizzy drinks, and Danny Sebastian and Ben Cooper lead their teams at the busy antiques fair in Shepton Mallet.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: BBC News at One including Wales Today </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Lost and Found in the Lakes </p>
+<p>Episode 1 of 20. The team searches for a newlywed&#39;s lost ring. Blacksmith Ollie transforms rescued metal into art, and our experts take on an international hunt to reunite a drone with its owner.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Marvellous Miniature Workshop </p>
+<p>Episode 1 of 8. Sara Cox and the team recreate a derelict library in Manchester, restoring it to its former glory in miniature and capturing the beautiful love story that began there.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: I Escaped to the Country </p>
+<p>Episode 1 of 5. Jules Hudson catches up with a cycling champion and his wife transforming their new Cumbrian home, and Sonali Shah visits Canadians who&#39;ve found their ancestral roots in Scotland.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: The Repair Shop on the Road </p>
+<p>Experts help save a dragon boat for a Liverpool breast cancer survivors&#39; team. Brenton restores a family calendar, and Will tries the ancient craft of barrel making.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Finish Line </p>
+<p>Episode 11 of 30. Roman Kemp, with sidekick Sarah Greene, hosts the quiz show where knowledge equals speed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: New: Pointless </p>
+<p>Episode 16 of 46. It&#39;s Britain&#39;s most lovable TV personalities on the board. Who is the most obscure?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: BBC News </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: BBC Wales Today </p>
+<p>News and weather from BBC Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The One Show </p>
+<p>Alex Jones and Roman Kemp bring you the stories that matter from across the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: EastEnders </p>
+<p>The flash-forward builds to a dramatic climax as tensions reach breaking point.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Exercise: Time to Get Off the Sofa? - Panorama </p>
+<p>Why do we find exercising so hard to stick to, and what can spur us on?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Dashcam Justice </p>
+<p>Episode 1 of 12. A pedestrian hurls himself at a car in pursuit of an insurance payout. A horse rider films a frightening close pass, and a van mounts the pavement, putting bystanders at risk.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Silent Witness </p>
+<p>Episode 1 of 10. A mutilated body in a rural field draws the team towards a doomsday group. Contains some strong language and some upsetting scenes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC News and Weather </p>
+<p>The latest national and international news, with reports from BBC correspondents worldwide.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: BBC Wales Today </p>
+<p>News and weather from BBC Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40PM: Scrum V Highlights </p>
+<p>Highlights of the weekend&#39;s action in the United Rugby Championship.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10PM: Have I Got an End-of-Year Quiz for You </p>
+<p>David Tennant is the host, with Ian Hislop, Paul Merton and guest panellists. Contains some strong language.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:10PM the day before: Have I Got an End-of-Year Quiz for You </p>
+<p>David Tennant is the host, with Ian Hislop, Paul Merton and guest panellists. Contains some strong language.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10AM: Biggest Night of Musicals by the National Lottery </p>
+<p>Jason Manford revisits five years of musicals plus an unseen Les Miserables performance. Contains scenes of flashing images.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: BBC News </p>
+<p>BBC One joins the BBC&#39;s rolling news channel for a night of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Breakfast </p>
+<p>The latest news, sport, business and weather from the BBC&#39;s Breakfast team.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Morning Live </p>
+<p>Join Gethin Jones, Helen Skelton, Michelle Ackerley and the team for conversation, advice and tips to make your day that little bit easier.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: Rip Off Britain </p>
+<p>Episode 2 of 15. The team investigates how a Tenerife wedding planner&#39;s business collapsed, owing hundreds of thousands of pounds to more than 40 couples.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Homes Under the Hammer </p>
+<p>Three intriguing auction lots - in Bognor Regis, Aberdeen and Lancashire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Bargain Hunt </p>
+<p>Oswestry in Shropshire is the setting for another antiques showdown between the red and blue teams, assisted by experts Roo Irvine and Colin Young.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: BBC News at One including Wales Today </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Lost and Found in the Lakes </p>
+<p>Episode 2 of 20. The team heads to a Victorian reservoir, searching for lost family jewellery, while Sam tries to reunite a World War I medal with the soldier&#39;s family.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Marvellous Miniature Workshop </p>
+<p>Episode 2 of 8. Sara Cox and the team recreate a 1980s east London school classroom in miniature, capturing memories of a beloved teacher and a first real sense of safety and belonging.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: I Escaped to the Country </p>
+<p>Episode 2 of 5. Nicki Chapman gets theatrical in Scotland, helping Cris and Stewart with Egyptian decorating, while Steve Brown discovers how Jane&#39;s new life in Devon is hitting the sweet spot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: The Repair Shop on the Road </p>
+<p>In Chatham, the team honour the fallen, restoring two First World War memorial plaques after a shocking act of vandalism.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Finish Line </p>
+<p>Episode 12 of 30. Roman Kemp, with sidekick Sarah Greene, hosts the quiz show where knowledge equals speed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: New: Pointless </p>
+<p>Episode 17 of 46. TV crime drama is the head scratcher, but Alexander and Michael Ball know &#39;whodunnit&#39;.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: BBC News </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: BBC Wales Today </p>
+<p>News and weather from BBC Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The One Show </p>
+<p>Alex Jones and Roman Kemp bring you the stories that matter from across the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: EastEnders </p>
+<p>A surprise turn of events changes the course of the day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Inside the Factory </p>
+<p>Paddy McGuinness and Cherry Healey visit a massive Ikea factory in Sweden to learn how incredible oversized machines produce three million flat-pack wardrobes each year.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Silent Witness </p>
+<p>Episode 2 of 10. Deep underground, a fanatic takes the Ark by force - and Nikki and Jack are walking straight into it. Contains some strong language, some violence and some upsetting scenes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC News and Weather </p>
+<p>The latest national and international news, with reports from BBC correspondents worldwide.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: BBC Wales Today </p>
+<p>News and weather from BBC Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40PM: Bridget Jones&#39;s Diary </p>
+<p>Romantic comedy. A neurotic thirty-something resolves to take control of her life at last. Contains strong language and some scenes of a sexual nature. [2001]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:40PM the day before: Bridget Jones&#39;s Diary </p>
+<p>Romantic comedy. A neurotic thirty-something resolves to take control of her life at last. Contains strong language and some scenes of a sexual nature. [2001]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10AM: Weather for the Week Ahead </p>
+<p>Detailed weather forecast.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: BBC News </p>
+<p>BBC One joins the BBC&#39;s rolling news channel for a night of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Breakfast </p>
+<p>The latest news, sport, business and weather from the BBC&#39;s Breakfast team.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Morning Live </p>
+<p>Join Gethin Jones, Helen Skelton, Michelle Ackerley and the team for conversation, advice and tips to make your day that little bit easier.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: Rip Off Britain </p>
+<p>Episode 3 of 15. How a woman from Salford felt betrayed by one of the biggest names in home security.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Homes Under the Hammer </p>
+<p>Dion has the same thoughts as the new owners at an end terrace in Cheshire. Martin struggles to get through the front door in Warwickshire, and Martel feels very much at home in Perthshire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Bargain Hunt </p>
+<p>The red and blue teams shop for bargains in Derbyshire with their experts Stephanie Connell and Gary Pe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: BBC News at One including Wales Today </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Lost and Found in the Lakes </p>
+<p>Episode 3 of 20. The detectorists hunt for a lost necklace, while divers search for a newlywed&#39;s wedding ring. The team also try to trace the owners of precious jewellery uncovered in the Lakes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Marvellous Miniature Workshop </p>
+<p>Episode 3 of 8. Sara Cox and the team recreate Silverwood Colliery in miniature as ex-miner Reg and Neil share moving memories of community, hardship and pride in their South Yorkshire pit.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Escape to the Country </p>
+<p>Episode 25 of 55. There&#39;s no place quite like Argyll and Bute, or so says Denise Nurse&#39;s buyer, who wants to return there from Kent.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: The Repair Shop on the Road </p>
+<p>Dom helps to get a memory museum&#39;s jukebox playing, Rebecca repairs a jacket worn on an epic hitchhiking journey, and Will discovers the art of hidden paintings within a book&#39;s pages.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Finish Line </p>
+<p>Episode 13 of 30. Roman Kemp, with sidekick Sarah Greene, hosts the quiz show where knowledge equals speed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: New: Pointless </p>
+<p>Episode 18 of 46. Ben Miller and Alexander Armstrong are reunited! But can players impress the new co-host?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: BBC News </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: BBC Wales Today </p>
+<p>News and weather from BBC Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The One Show </p>
+<p>Alex Jones and Lauren Laverne bring you the stories that matter from across the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: EastEnders </p>
+<p>Devastating consequences leave one resident reeling.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Traitors </p>
+<p>Episode 3 of 12. With suspicions and paranoia continuing to rise, a new day brings new questions for the players, and the desire for protection from murder causes a divide.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Traitors: Uncloaked </p>
+<p>Episode 3 of 12. Ed Gamble is joined by players and celebrity guests for all the reaction to episode 3.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Better Later </p>
+<p>Episode 1 of 6. Clive and Shelley Anne meet at a knee trauma clinic. He&#39;s in pain, and so is she. That&#39;s all they have in common. Can she survive a day in his company?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC News and Weather </p>
+<p>The latest national and international news, with reports from BBC correspondents worldwide.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: BBC Wales Today </p>
+<p>News and weather from BBC Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40PM: Match of the Day </p>
+<p>Highlights from nine midweek Premier League games, featuring three London derbies as Arsenal take on Brentford, Chelsea visit Crystal Palace, and Fulham face Spurs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:40PM the day before: Match of the Day </p>
+<p>Highlights from nine midweek Premier League games, featuring three London derbies as Arsenal take on Brentford, Chelsea visit Crystal Palace, and Fulham face Spurs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10AM: The Weakest Link: The Traitors </p>
+<p>Episode 2 of 11. In this Traitors special, eight former players face general knowledge questions.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Weather for the Week Ahead </p>
+<p>Detailed weather forecast.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: BBC News </p>
+<p>BBC One joins the BBC&#39;s rolling news channel for a night of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Breakfast </p>
+<p>The latest news, sport, business and weather from the BBC&#39;s Breakfast team.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Morning Live </p>
+<p>Join Gethin Jones, Helen Skelton, Michelle Ackerley and the team for conversation, advice and tips to make your day that little bit easier.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: Rip Off Britain </p>
+<p>Episode 4 of 15. A Derbyshire man is told he&#39;ll have to pay his local council £10,000 to keep on using the whole of his back garden after a dispute over who owns it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Homes Under the Hammer </p>
+<p>Dion meets a football fan in Liverpool who is keen to tailor his new property for visitors to Anfield. In South Shields, Martel is tiptoeing around the drips from a leaking roof.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Bargain Hunt </p>
+<p>In Leominster, Gary Pe gets a hero&#39;s welcome from the blue team, Llywelyn and Ollie. Meanwhile, Tim Weeks tries to bring order to a chaotic shop with friends Emily and Sophie.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: BBC News at One including Wales Today </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Lost and Found in the Lakes </p>
+<p>Episode 4 of 20. The freedivers hunt for a keepsake lost for 25 years at the bottom of Windermere, while expert Sam tries to trace the owner of a mysterious badge.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Marvellous Miniature Workshop </p>
+<p>Episode 4 of 8. Sara Cox and the team recreate Reading&#39;s iconic Central Club in miniature, celebrating Caribbean culture, music and community, and a daughter&#39;s tribute to her beloved father.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Escape to the Country </p>
+<p>Episode 27 of 55. After 15 years living and working in Dubai, two expats want to return home to the UK and need Sonali Shah&#39;s help to find them a new home in wonderful West Sussex.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: The Repair Shop on the Road </p>
+<p>Dom helps revive a fundraising RNLI automaton, Suzie repairs a pair of boxing gloves treasured by three generations, and Steve discovers the craftsmanship behind handmade pianos.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Finish Line </p>
+<p>Episode 14 of 30. Roman Kemp, with sidekick Sarah Greene, hosts the quiz show where knowledge equals speed. Simon, Charlotte, Jessica, Conor and Lizzy race in moving podiums to try to win £5,000.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: New: Pointless </p>
+<p>Episode 19 of 46. Why have Miller and Armstrong reunited? For animal music and UK road signs, of course!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: BBC News </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: BBC Wales Today </p>
+<p>News and weather from BBC Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The One Show </p>
+<p>Alex Jones and Roman Kemp bring you the stories that matter from across the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: EastEnders </p>
+<p>Secrets, suspicions and unanswered questions continue to mount.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Traitors </p>
+<p>Episode 4 of 12. Who will make it to breakfast? The battle for shields intensifies in a mission that pushes the players&#39; imaginations to the limit. Can the Faithful unite to banish a Traitor?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Traitors: Uncloaked </p>
+<p>Episode 4 of 12. Ed Gamble dives into all the latest analysis with celebrity guests and former players. They are joined by any murdered or banished players from episode 4.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Am I Being Unreasonable? </p>
+<p>Episode 1 of 6. Nic is forced to face her fears when she&#39;s recognised by someone from her past. A shock revelation devastates Dan, and Jen makes a gruesome discovery.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC News and Weather </p>
+<p>The latest national and international news, with reports from BBC correspondents worldwide.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: BBC Wales Today </p>
+<p>News and weather from BBC Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40PM: Bridget Jones: The Edge of Reason </p>
+<p>Bridget Jones finds happiness but then questions if she really does have everything she ever wanted. Contains strong language and adult humour. [2004]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:40PM the day before: Bridget Jones: The Edge of Reason </p>
+<p>Bridget Jones finds happiness but then questions if she really does have everything she ever wanted. Contains strong language and adult humour. [2004]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20AM: Weather for the Week Ahead </p>
+<p>Detailed weather forecast.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: BBC News </p>
+<p>BBC One joins the BBC&#39;s rolling news channel for a night of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Breakfast </p>
+<p>The latest news, sport, business and weather from the BBC&#39;s Breakfast team.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Morning Live </p>
+<p>Join Gethin Jones, Helen Skelton, Michelle Ackerley and the team for conversation, advice and tips to make your day that little bit easier.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: Rip Off Britain: Holidays </p>
+<p>Episode 5 of 15. Two pensioners and their daughter from Greater Manchester say the holiday peace and tranquillity in Ibiza that cost them £12,000 was shattered by a sonic assault.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Homes Under the Hammer </p>
+<p>A pink bathroom with brown carpeting in Coventry has Dion looking for a sledgehammer. He also visits Doncaster to look around a mid-terrace.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Bargain Hunt </p>
+<p>A DJ and her best friend take on another bargain-loving couple at Southwell antiques fair in Nottinghamshire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: BBC News at One including Wales Today </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Return to Paradise </p>
+<p>Episode 1 of 6. Brilliant expat DI Mackenzie Clarke has fled London amid controversy to her hometown of Dolphin Cove in Oz and finds herself in the middle of a murder investigation.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Escape to the Country </p>
+<p>Episode 34 of 55. A London couple want to escape from the city to either Somerset or Devon, where Briony May Williams has the keys to some wonderful countryside properties.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: The Repair Shop on the Road </p>
+<p>A neglected phone box becomes a beacon of hope as Will and Liam turn it into a life-saving defibrillator station, and Dom uncovers a pair of secateurs owned by a D-Day paratrooper.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Finish Line </p>
+<p>Episode 15 of 30. Roman Kemp, with sidekick Sarah Greene, hosts the quiz show where knowledge equals speed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: New: Pointless </p>
+<p>Episode 20 of 46. With politics and Laurel and Hardy, there are lots of pointless jokers on the board.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: BBC News </p>
+<p>The latest national and international news from the BBC.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: BBC Wales Today </p>
+<p>News and weather from BBC Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The One Show </p>
+<p>Alex Jones and JB Gill bring you the stories that matter from across the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Would I Lie to You? </p>
+<p>Episode 1 of 12. Joe Wilkinson, Harry Aikines-Aryeetey, Kelly Cates and Donna Preston are Rob&#39;s guests.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Traitors </p>
+<p>Episode 5 of 12. Accusations continue to fly, and game play is questioned during the mission. Following a dramatic Round Table, the fallout from the banishment gives rise to fresh suspicions.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05PM: The Traitors: Uncloaked </p>
+<p>Episode 5 of 12. Ed and celebrity guests chew over all the action from episode 5. They are joined in the chat by any murdered or banished players.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Mrs Brown&#39;s Boys </p>
+<p>Episode 6 of 6. Sitcom. Wedding mania descends as the Browns prepare for Rory and Dino&#39;s big day. Agnes looks forward to the wedding until she meets their wedding planner. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC News and Weather </p>
+<p>The latest national and international news, with reports from BBC correspondents worldwide.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: BBC Wales Today </p>
+<p>News and weather from BBC Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40PM: The Graham Norton Show </p>
+<p>Actor and comedian Hugh Laurie, actor and activist Michael Sheen, actress and writer Daisy Haggard and boxing champion Anthony Joshua join Graham on his sofa. With music from Lulu.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Bridget Jones&#39;s Baby </p>
+<p>Bridget is back - older, wiser and unexpectedly pregnant. But who is the dad? Contains very strong language and adult humour [2016]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

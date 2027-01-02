@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBC Radio 4 Extra listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to Radio listings by station</a></li>
+</ul>
+</nav>
+<main>
+<h1>BBC Radio 4 Extra listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="BBCR4EX.uk" data-remove="Remove BBC Radio 4 Extra from favourites">Add BBC Radio 4 Extra to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="bbc-radio-4-extra.docx">Word version</a></li>
+<li><a href="bbc-radio-4-extra.txt">Plain text version</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Soul Music - Auld Lang Syne </p>
+<p>Stories of love, loss and joy associated with Auld Lang Syne and the origins of the famous Robert Burns ballad. From 2016.</p>
+</li>
+<li>
+<p class="programme">12:30AM: The Parrot Sketch </p>
+<p>Tony Hawks hears from some talkative parrots and the people who choose to live with them (if they can get a word in). From 2003.</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 1 of 6. The Baker Street sleuth probes an outbreak of attacks on busts of Bonaparte. Stars Clive Merrison and Michael Williams.</p>
+</li>
+<li>
+<p class="programme">1:45AM: Marple: Three New Stories </p>
+<p>Episode 1 of 3. 4 Extra Debut. An author travels to the Amalfi coast with murder on his mind. Christie&#39;s iconic detective reimagined. Read by John Heffernan.</p>
+</li>
+<li>
+<p class="programme">2:00AM: England&#39;s Glory </p>
+<p>Episode 5 of 6. Meddling tycoon Morgan Jeffries wants local radio to be much more nostalgic wireless. Stars Keith Barron. From 1995.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Marriage Lines </p>
+<p>Episode 3 of 13. George and Kate step in when they overhear their neighbours rowing. Stars Richard Briers and Prunella Scales. From June 1965.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Ruby Wax: Frazzled </p>
+<p>Episode 1 of 2. Ruby&#39;s take on mental health - to make us laugh at her, ourselves, make our lives manageable and share coping tools. From 2018.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Charles Dickens: A Life </p>
+<p>Episode 5 of 5. As one of Britain&#39;s greatest novelists, Dickens has to contend with adulation and farewells. Read by Penelope Wilton.</p>
+</li>
+<li>
+<p class="programme">3:45AM: Under One Roof: Under Pressure </p>
+<p>Episode 5 of 5. Five days with no TV, has left Gillian bad-tempered and frustrated. What will she do? Stars Paola Dionisotti.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Booked </p>
+<p>Episode 5 of 6. Ian McMillan chairs the literary quiz with Mark Thomas, Dillie Keane, Mark Radcliffe and Miles Kington. From 1998.</p>
+</li>
+<li>
+<p class="programme">4:30AM: The Club of Queer Trades </p>
+<p>Episode 5 of 6. What is happening to Professor Chadd? Stars Martin Freeman, David Warner, Chris Douglas and Amelia Bullmore. From 2005.</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Funeral </p>
+<p>4 Extra Debut. At Uncle Arthur&#39;s funeral, his relatives come together to talk about him and drink to his memory. Stars Ronald Baddiley.</p>
+</li>
+<li>
+<p class="programme">5:45AM: The Mist in the Mirror </p>
+<p>Episode 5 of 5. Sir James Monmouth&#39;s eerie obsession reaches a terrifying conclusion. With Gareth Armstrong and John Moffatt.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Love in a Cold Climate </p>
+<p>A glamorous invitation sees Fanny emerge into the 1920s world of an aristocratic family. Stars Amanda Root and Barbara Jefford.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Babette&#39;s Feast (Omnibus) </p>
+<p>A few years after the French Revolution, maid Babette cooks her employers a special meal. Read by Sylvestra Le Touzel.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Marriott&#39;s Monologues - Les Dawson </p>
+<p>Les Dawson&#39;s unique recitation of Marriott Edgar&#39;s &#39;The Channel Swimmer&#39; and &#39;The Recumbent Posture&#39;.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Benny Hill Time - From 29/3/1964 </p>
+<p>The master of double entendre presents sketches including Fred Scuttle. With Peter Vernon and Jan Waters. From March 1964.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Mind Your Own Business! </p>
+<p>Episode 1 of 6. The return of Sid Slater, an old acquaintance and business partner, causes problems for Jimmy. Stars Bernard Cribbins. From 1991.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Kenny Everett on BBC Radio Bristol </p>
+<p>Episode 2 of 3. Kenny Everett presents another show on BBC Radio Bristol, a day after his 27th birthday. From Boxing Day 1971.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Love in a Cold Climate </p>
+<p>A glamorous invitation sees Fanny emerge into the 1920s world of an aristocratic family. Stars Amanda Root and Barbara Jefford.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Babette&#39;s Feast (Omnibus) </p>
+<p>A few years after the French Revolution, maid Babette cooks her employers a special meal. Read by Sylvestra Le Touzel.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Marriott&#39;s Monologues - Les Dawson </p>
+<p>Les Dawson&#39;s unique recitation of Marriott Edgar&#39;s &#39;The Channel Swimmer&#39; and &#39;The Recumbent Posture&#39;.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Benny Hill Time - From 29/3/1964 </p>
+<p>The master of double entendre presents sketches including Fred Scuttle. With Peter Vernon and Jan Waters. From March 1964.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Mind Your Own Business! </p>
+<p>Episode 1 of 6. The return of Sid Slater, an old acquaintance and business partner, causes problems for Jimmy. Stars Bernard Cribbins. From 1991.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Kenny Everett on BBC Radio Bristol </p>
+<p>Episode 2 of 3. Kenny Everett presents another show on BBC Radio Bristol, a day after his 27th birthday. From Boxing Day 1971.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Dark is Rising </p>
+<p>4 Extra Debut. On the eve of his birthday, young Will finds himself drawn into an ancient struggle between Light and Dark. Stars Noah Alexander.</p>
+</li>
+<li>
+<p class="programme">4:45PM: The Haunting of M.R. James </p>
+<p>Episode 4 of 5. The unearthing of an Anglo Saxon crown in the dunes unleashes supernatural forces for unfortunate Paxton. Starring Mark Gatiss.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Love in a Cold Climate </p>
+<p>A glamorous invitation sees Fanny emerge into the 1920s world of an aristocratic family. Stars Amanda Root and Barbara Jefford.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Babette&#39;s Feast (Omnibus) </p>
+<p>A few years after the French Revolution, maid Babette cooks her employers a special meal. Read by Sylvestra Le Touzel.</p>
+</li>
+<li>
+<p class="programme">7:45PM: Marriott&#39;s Monologues - Les Dawson </p>
+<p>Les Dawson&#39;s unique recitation of Marriott Edgar&#39;s &#39;The Channel Swimmer&#39; and &#39;The Recumbent Posture&#39;.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Benny Hill Time - From 29/3/1964 </p>
+<p>The master of double entendre presents sketches including Fred Scuttle. With Peter Vernon and Jan Waters. From March 1964.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Mind Your Own Business! </p>
+<p>Episode 1 of 6. The return of Sid Slater, an old acquaintance and business partner, causes problems for Jimmy. Stars Bernard Cribbins. From 1991.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Kenny Everett on BBC Radio Bristol </p>
+<p>Episode 2 of 3. Kenny Everett presents another show on BBC Radio Bristol, a day after his 27th birthday. From Boxing Day 1971.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Secret World </p>
+<p>Episode 4 of 4. From Michael Caine to Mark Zuckerberg - Jon Culshaw and friends imagine the private lives of the famous. From September 2012.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Sara Pascoe: The Modern Monkey </p>
+<p>Episode 4 of 4. Through theories of evolutionary psychology, Sara Pascoe asks what purpose feats of generosity serves? From 2018.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Old Harry&#39;s Game </p>
+<p>Episode 2 of 2. Satan decides he needs a holiday away from hell. Stars Andy Hamilton and Annette Crosbie. From 2010.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Radio Active </p>
+<p>Episode 8 of 8. The team dial up the biggest ever phone-in attempted on radio. Stars Helen Atkinson-Wood and Angus Deayton. From October 1987.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Dark is Rising </p>
+<p>4 Extra Debut. On the eve of his birthday, young Will finds himself drawn into an ancient struggle between Light and Dark. Stars Noah Alexander.</p>
+</li>
+<li>
+<p class="programme">12:45AM: The Haunting of M.R. James </p>
+<p>Episode 4 of 5. The unearthing of an Anglo Saxon crown in the dunes unleashes supernatural forces for unfortunate Paxton. Starring Mark Gatiss.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Love in a Cold Climate </p>
+<p>A glamorous invitation sees Fanny emerge into the 1920s world of an aristocratic family. Stars Amanda Root and Barbara Jefford.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Babette&#39;s Feast (Omnibus) </p>
+<p>A few years after the French Revolution, maid Babette cooks her employers a special meal. Read by Sylvestra Le Touzel.</p>
+</li>
+<li>
+<p class="programme">3:45AM: Marriott&#39;s Monologues - Les Dawson </p>
+<p>Les Dawson&#39;s unique recitation of Marriott Edgar&#39;s &#39;The Channel Swimmer&#39; and &#39;The Recumbent Posture&#39;.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Benny Hill Time - From 29/3/1964 </p>
+<p>The master of double entendre presents sketches including Fred Scuttle. With Peter Vernon and Jan Waters. From March 1964.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Mind Your Own Business! </p>
+<p>Episode 1 of 6. The return of Sid Slater, an old acquaintance and business partner, causes problems for Jimmy. Stars Bernard Cribbins. From 1991.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Kenny Everett on BBC Radio Bristol </p>
+<p>Episode 2 of 3. Kenny Everett presents another show on BBC Radio Bristol, a day after his 27th birthday. From Boxing Day 1971.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Desert Island Discs Revisited - Rick Stein </p>
+<p>From Mozart to Van Morrison. Chef and broadcaster Rick Stein shares his castaway music choices with Sue Lawley. From 1999.</p>
+</li>
+<li>
+<p class="programme">6:45AM: David Attenborough&#39;s Life Stories - Charnia </p>
+<p>David Attenborough talks about Charnia, fossils of early life on Earth, and a connection with his childhood. From 2011.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Gillian Clarke: 1/3 A White... </p>
+<p>...Page and The Essay - Islands: Raasay. Daljit Nagra selects Gillian Clarke&#39;s A Poet&#39;s Year: A White Page and The Essay - Islands: Raasay. From 2011 and 2016.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Charles Dickens: A Life by Claire Tomalin (Omnibus) </p>
+<p>The troubled childhood of one of Britain&#39;s great novelists - an acclaimed biography of a complex man. Read by Penelope Wilton.</p>
+</li>
+<li>
+<p class="programme">8:40AM: Inheritance Tracks - Rick Stein </p>
+<p>Chef Rick Stein chooses Wouldn&#39;t It Be Lovely from My Fair Lady, and Afternoons And Coffee Spoons by the Crash Test Dummies.</p>
+</li>
+<li>
+<p class="programme">8:50AM: Under One Roof: Under Pressure (Omnibus) </p>
+<p>Gillian tries to restore the art of conversation by disconnecting the blaring family TV set. Stars Paola Dionisotti and Edna Doré.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Take It From Here </p>
+<p>Budget cuts are afoot at the BBC, while The Glums get all nostalgic. Stars Jimmy Edwards and June Whitfield. From 1957.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Much Binding in the Marsh </p>
+<p>Ambitious plans for a brand new popular newspaper are put into place. Stars Richard Murdoch and Kenneth Horne. From 1953.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Desert Island Discs Revisited - Rick Stein </p>
+<p>From Mozart to Van Morrison. Chef and broadcaster Rick Stein shares his castaway music choices with Sue Lawley. From 1999.</p>
+</li>
+<li>
+<p class="programme">11:45AM: David Attenborough&#39;s Life Stories - Charnia </p>
+<p>David Attenborough talks about Charnia, fossils of early life on Earth, and a connection with his childhood. From 2011.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Gillian Clarke: 1/3 A White... </p>
+<p>...Page and The Essay - Islands: Raasay. Daljit Nagra selects Gillian Clarke&#39;s A Poet&#39;s Year: A White Page and The Essay - Islands: Raasay. From 2011 and 2016.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Charles Dickens: A Life by Claire Tomalin (Omnibus) </p>
+<p>The troubled childhood of one of Britain&#39;s great novelists - an acclaimed biography of a complex man. Read by Penelope Wilton.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Inheritance Tracks - Rick Stein </p>
+<p>Chef Rick Stein chooses Wouldn&#39;t It Be Lovely from My Fair Lady, and Afternoons And Coffee Spoons by the Crash Test Dummies.</p>
+</li>
+<li>
+<p class="programme">1:50PM: Under One Roof: Under Pressure (Omnibus) </p>
+<p>Gillian tries to restore the art of conversation by disconnecting the blaring family TV set. Stars Paola Dionisotti and Edna Doré.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Take It From Here </p>
+<p>Budget cuts are afoot at the BBC, while The Glums get all nostalgic. Stars Jimmy Edwards and June Whitfield. From 1957.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Much Binding in the Marsh </p>
+<p>Ambitious plans for a brand new popular newspaper are put into place. Stars Richard Murdoch and Kenneth Horne. From 1953.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Dead Code </p>
+<p>Haunted by music in the ruins of a futuristic housing estate, Joe and Dixie struggle over losing Charlie. Stars Emma Atkins.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Absent Friends 2026 - The 7th Dimension </p>
+<p>Episode 2 of 2. Toby Hadoke profiles some of the beloved performers, creators and behind the scenes talent of UK science fiction, fantasy and horror who passed away in 2026.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Desert Island Discs Revisited - Rick Stein </p>
+<p>From Mozart to Van Morrison. Chef and broadcaster Rick Stein shares his castaway music choices with Sue Lawley. From 1999.</p>
+</li>
+<li>
+<p class="programme">5:45PM: David Attenborough&#39;s Life Stories - Charnia </p>
+<p>David Attenborough talks about Charnia, fossils of early life on Earth, and a connection with his childhood. From 2011.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Gillian Clarke - 1/3 A White... </p>
+<p>...Page and The Essay - Islands: Raasay. Daljit Nagra selects Gillian Clarke&#39;s A Poet&#39;s Year: A White Page and The Essay - Islands: Raasay. From 2011 and 2016.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Charles Dickens: A Life by Claire Tomalin (Omnibus) </p>
+<p>The troubled childhood of one of Britain&#39;s great novelists - an acclaimed biography of a complex man. Read by Penelope Wilton.</p>
+</li>
+<li>
+<p class="programme">7:40PM: Inheritance Tracks - Rick Stein </p>
+<p>Chef Rick Stein chooses Wouldn&#39;t It Be Lovely from My Fair Lady, and Afternoons And Coffee Spoons by the Crash Test Dummies.</p>
+</li>
+<li>
+<p class="programme">7:50PM: Under One Roof: Under Pressure (Omnibus) </p>
+<p>Gillian tries to restore the art of conversation by disconnecting the blaring family TV set. Stars Paola Dionisotti and Edna Doré.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Take It From Here </p>
+<p>Budget cuts are afoot at the BBC, while The Glums get all nostalgic. Stars Jimmy Edwards and June Whitfield. From 1957.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Much Binding in the Marsh </p>
+<p>Ambitious plans for a brand new popular newspaper are put into place. Stars Richard Murdoch and Kenneth Horne. From 1953.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Tom Wrigglesworth&#39;s Hang Ups </p>
+<p>Episode 2 of 4. Tom talks his Dad out of amateur brewing while the local bin collection system comes under attack. With Paul Copley. From 2019.</p>
+</li>
+<li>
+<p class="programme">10:30PM: World of Pub </p>
+<p>Episode 1 of 4. Regulars at Barry and Garry&#39;s East End pub are late-night DJs and monks. Can dodgy Phil help? Stars John Thomson. From 1998.</p>
+</li>
+<li>
+<p class="programme">10:45PM: Date With Fate </p>
+<p>Episode 1 of 4. The fate of surveyor&#39;s clerk Simon battling to cover up his huge white lie. Stars Charles Gray and Alex Lowe. From 1996.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Party </p>
+<p>Episode 2 of 4. The prospective politicians visit Phoebe and &#39;The Grundy&#39; in hospital. Stars Tom Basden and Tim Key. From 2012.</p>
+</li>
+<li>
+<p class="programme">11:30PM: The Curried Goat Show </p>
+<p>Episode 6 of 8. It&#39;s Bird Night and &#39;That&#39;s Life&#39;. Dan Gaster, Will Ing and Ben Silburn&#39;s sketch-bonanza. With Rodney Bewes. From February 1998.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Dead Code </p>
+<p>Haunted by music in the ruins of a futuristic housing estate, Joe and Dixie struggle over losing Charlie. Stars Emma Atkins.</p>
+</li>
+<li>
+<p class="programme">12:45AM: Absent Friends 2026 - The 7th Dimension </p>
+<p>Episode 2 of 2. Toby Hadoke profiles some of the beloved performers, creators and behind the scenes talent of UK science fiction, fantasy and horror who passed away in 2026.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Desert Island Discs Revisited - Rick Stein </p>
+<p>From Mozart to Van Morrison. Chef and broadcaster Rick Stein shares his castaway music choices with Sue Lawley. From 1999.</p>
+</li>
+<li>
+<p class="programme">1:45AM: David Attenborough&#39;s Life Stories - Charnia </p>
+<p>David Attenborough talks about Charnia, fossils of early life on Earth, and a connection with his childhood. From 2011.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Gillian Clarke: 1/3 A White... </p>
+<p>...Page and The Essay - Islands: Raasay. Daljit Nagra selects Gillian Clarke&#39;s A Poet&#39;s Year: A White Page and The Essay - Islands: Raasay. From 2011 and 2016.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Charles Dickens: A Life by Claire Tomalin (Omnibus) </p>
+<p>The troubled childhood of one of Britain&#39;s great novelists - an acclaimed biography of a complex man. Read by Penelope Wilton.</p>
+</li>
+<li>
+<p class="programme">3:40AM: Inheritance Tracks - Rick Stein </p>
+<p>Chef Rick Stein chooses Wouldn&#39;t It Be Lovely from My Fair Lady, and Afternoons And Coffee Spoons by the Crash Test Dummies.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Under One Roof: Under Pressure (Omnibus) </p>
+<p>Gillian tries to restore the art of conversation by disconnecting the blaring family TV set. Stars Paola Dionisotti and Edna Doré.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Take It From Here </p>
+<p>Budget cuts are afoot at the BBC, while The Glums get all nostalgic. Stars Jimmy Edwards and June Whitfield. From 1957.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Much Binding in the Marsh </p>
+<p>Ambitious plans for a brand new popular newspaper are put into place. Stars Richard Murdoch and Kenneth Horne. From 1953.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 2 of 6. The Baker Street sleuth investigates the theft of some prestige exam papers. Stars Clive Merrison and Michael Williams.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Marple: Three New Stories </p>
+<p>Episode 2 of 3. Author Felix Jeffries would be working on his overdue novel, if only his fellow guests at the Villa Rosa weren&#39;t so distracting... Read by John Heffernan.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Chambers </p>
+<p>Episode 5 of 5. John Fuller-Carp wants victory in a &#39;no win, no fee&#39; case of a broken thumb - and can of figs. Stars John Bird. From 1998.</p>
+</li>
+<li>
+<p class="programme">7:30AM: It Sticks Out Half A Mile </p>
+<p>Pike and Hodges campaign to save the pier, while Uncle Arthur upsets Mavis. Stars John Le Mesurier and Ian Lavender. From 1984.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Relativity </p>
+<p>Episode 2 of 4. There&#39;s bonding over Scotch, Margaret braves the shops and Holly won&#39;t leave her bedroom. Stars Alison Steadman. From 2019.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 1 of 5. 4 Extra Debut. How to cope with the stresses of a 24-hour news cycle, in a world that feels more precarious than ever. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Dusty Answer </p>
+<p>Episode 1 of 5. Judith Earle&#39;s childhood memories of growing up in the Thames Valley and the Fyfe family cousins next door. Narrated by Julia Hills.</p>
+</li>
+<li>
+<p class="programme">9:00AM: I&#39;m Sorry I Haven&#39;t A Clue </p>
+<p>Episode 6 of 6. A return visit to the Harrogate Conference Centre, featuring panellists Tony Hawks, Henning Wehn, Pippa Evans and Stephen Mangan, with Jack Dee in the chair.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Blind Man at Large </p>
+<p>Episode 1 of 5. 4 Extra Debut. Peter White meets boxing legend Sir Henry Cooper to find out more about the world of boxing. From 2001.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Daily Service </p>
+<p>Physicist Steph Bevan explores the Christian celebration of Epiphany through the awe and wonder of the stars.</p>
+</li>
+<li>
+<p class="programme">10:00AM: That Reminds Me </p>
+<p>Episode 4 of 5. Comic actor Jack Douglas - famed for playing &#39;Alf Ippititimus&#39; - recalls his TV, stage and &#39;Carry On&#39; film career. From 2001.</p>
+</li>
+<li>
+<p class="programme">10:30AM: In The Lounge With Rich Morton </p>
+<p>Comedian and musician Rich Morton explores the glossy, velvet-carpeted world of &#39;lounge music&#39;. From 2012.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 2 of 6. The Baker Street sleuth investigates the theft of some prestige exam papers. Stars Clive Merrison and Michael Williams.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Marple: Three New Stories </p>
+<p>Episode 2 of 3. Author Felix Jeffries would be working on his overdue novel, if only his fellow guests at the Villa Rosa weren&#39;t so distracting... Read by John Heffernan.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Chambers </p>
+<p>Episode 5 of 5. John Fuller-Carp wants victory in a &#39;no win, no fee&#39; case of a broken thumb - and can of figs. Stars John Bird. From 1998.</p>
+</li>
+<li>
+<p class="programme">12:30PM: It Sticks Out Half A Mile </p>
+<p>Pike and Hodges campaign to save the pier, while Uncle Arthur upsets Mavis. Stars John Le Mesurier and Ian Lavender. From 1984.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Relativity </p>
+<p>Episode 2 of 4. There&#39;s bonding over Scotch, Margaret braves the shops and Holly won&#39;t leave her bedroom. Stars Alison Steadman. From 2019.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 1 of 5. 4 Extra Debut. How to cope with the stresses of a 24-hour news cycle, in a world that feels more precarious than ever. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Dusty Answer </p>
+<p>Episode 1 of 5. Judith Earle&#39;s childhood memories of growing up in the Thames Valley and the Fyfe family cousins next door. Narrated by Julia Hills.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Heresy </p>
+<p>Episode 1 of 6. Victoria Coren Mitchell dares Desiree Burch, David Baddiel and Grayson Perry to commit heresy. From 2022.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Street and Lane </p>
+<p>Episode 1 of 4. Fixing Bells in a belfry, the builders get in a flap over an old feud. Stars Shaun Dooley and Fine Time Fontayne. From 2007.</p>
+</li>
+<li>
+<p class="programme">3:00PM: An African In Greenland </p>
+<p>A teenager in 1950s Togo is captivated by a library book and embarks on a journey to a land of snow and ice. Stars Danny Sapani.</p>
+</li>
+<li>
+<p class="programme">4:00PM: That Reminds Me </p>
+<p>Episode 4 of 5. Comic actor Jack Douglas - famed for playing &#39;Alf Ippititimus&#39; - recalls his TV, stage and &#39;Carry On&#39; film career. From 2001.</p>
+</li>
+<li>
+<p class="programme">4:30PM: In The Lounge With Rich Morton </p>
+<p>Comedian and musician Rich Morton explores the glossy, velvet-carpeted world of &#39;lounge music&#39;. From 2012.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Return of Sherlock Holmes </p>
+<p>Episode 2 of 6. The Baker Street sleuth investigates the theft of some prestige exam papers. Stars Clive Merrison and Michael Williams.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Marple: Three New Stories </p>
+<p>Episode 2 of 3. Author Felix Jeffries would be working on his overdue novel, if only his fellow guests at the Villa Rosa weren&#39;t so distracting... Read by John Heffernan.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Chambers </p>
+<p>Episode 5 of 5. John Fuller-Carp wants victory in a &#39;no win, no fee&#39; case of a broken thumb - and can of figs. Stars John Bird. From 1998.</p>
+</li>
+<li>
+<p class="programme">6:30PM: It Sticks Out Half A Mile </p>
+<p>Pike and Hodges campaign to save the pier, while Uncle Arthur upsets Mavis. Stars John Le Mesurier and Ian Lavender. From 1984.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Relativity </p>
+<p>Episode 2 of 4. There&#39;s bonding over Scotch, Margaret braves the shops and Holly won&#39;t leave her bedroom. Stars Alison Steadman. From 2019.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 1 of 5. 4 Extra Debut. How to cope with the stresses of a 24-hour news cycle, in a world that feels more precarious than ever. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">7:45PM: Dusty Answer </p>
+<p>Episode 1 of 5. Judith Earle&#39;s childhood memories of growing up in the Thames Valley and the Fyfe family cousins next door. Narrated by Julia Hills.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Heresy </p>
+<p>Episode 1 of 6. Victoria Coren Mitchell dares Desiree Burch, David Baddiel and Grayson Perry to commit heresy. From 2022.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Street and Lane </p>
+<p>Episode 1 of 4. Fixing Bells in a belfry, the builders get in a flap over an old feud. Stars Shaun Dooley and Fine Time Fontayne. From 2007.</p>
+</li>
+<li>
+<p class="programme">9:00PM: An African In Greenland </p>
+<p>A teenager in 1950s Togo is captivated by a library book and embarks on a journey to a land of snow and ice. Stars Danny Sapani.</p>
+</li>
+<li>
+<p class="programme">10:00PM: I&#39;m Sorry I Haven&#39;t A Clue </p>
+<p>Episode 6 of 6. A return visit to the Harrogate Conference Centre, featuring panellists Tony Hawks, Henning Wehn, Pippa Evans and Stephen Mangan, with Jack Dee in the chair.</p>
+</li>
+<li>
+<p class="programme">10:30PM: The Nether Regions </p>
+<p>Episode 2 of 4. Comedy sketches dredged from the Nether Regions of Rob Grant and Andrew Marshall&#39;s fermented brains. From 2022.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Best of The News Quiz </p>
+<p>Andy looks back on some of the most memorable moments of 2026, with panellists including Mark Steel, Lucy Porter, Daliso Chaponda, Mhairi Black and Kiri Pritchard-McLean.</p>
+</li>
+<li>
+<p class="programme">11:30PM: The News at Bedtime </p>
+<p>Episode 4 of 7. Will the cow be launched over the moon? Jack Dee and Peter Capaldi are John Tweedledum and Jim Tweedledee. From 2009.</p>
+</li>
+<li>
+<p class="programme">11:45PM: 2000 Years of Radio </p>
+<p>Episode 4 of 6. It&#39;s a right royal knockabout as Henry VIII wants a son. Recreation of the wireless archives with Al Holloway. From October 2002.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: That Reminds Me </p>
+<p>Episode 4 of 5. Comic actor Jack Douglas - famed for playing &#39;Alf Ippititimus&#39; - recalls his TV, stage and &#39;Carry On&#39; film career. From 2001.</p>
+</li>
+<li>
+<p class="programme">12:30AM: In The Lounge With Rich Morton </p>
+<p>Comedian and musician Rich Morton explores the glossy, velvet-carpeted world of &#39;lounge music&#39;. From 2012.</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 2 of 6. The Baker Street sleuth investigates the theft of some prestige exam papers. Stars Clive Merrison and Michael Williams.</p>
+</li>
+<li>
+<p class="programme">1:45AM: Marple: Three New Stories </p>
+<p>Episode 2 of 3. Author Felix Jeffries would be working on his overdue novel, if only his fellow guests at the Villa Rosa weren&#39;t so distracting... Read by John Heffernan.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Chambers </p>
+<p>Episode 5 of 5. John Fuller-Carp wants victory in a &#39;no win, no fee&#39; case of a broken thumb - and can of figs. Stars John Bird. From 1998.</p>
+</li>
+<li>
+<p class="programme">2:30AM: It Sticks Out Half A Mile </p>
+<p>Pike and Hodges campaign to save the pier, while Uncle Arthur upsets Mavis. Stars John Le Mesurier and Ian Lavender. From 1984.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Relativity </p>
+<p>Episode 2 of 4. There&#39;s bonding over Scotch, Margaret braves the shops and Holly won&#39;t leave her bedroom. Stars Alison Steadman. From 2019.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 1 of 5. 4 Extra Debut. How to cope with the stresses of a 24-hour news cycle, in a world that feels more precarious than ever. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">3:45AM: Dusty Answer </p>
+<p>Episode 1 of 5. Judith Earle&#39;s childhood memories of growing up in the Thames Valley and the Fyfe family cousins next door. Narrated by Julia Hills.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Heresy </p>
+<p>Episode 1 of 6. Victoria Coren Mitchell dares Desiree Burch, David Baddiel and Grayson Perry to commit heresy. From 2022.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Street and Lane </p>
+<p>Episode 1 of 4. Fixing Bells in a belfry, the builders get in a flap over an old feud. Stars Shaun Dooley and Fine Time Fontayne. From 2007.</p>
+</li>
+<li>
+<p class="programme">5:00AM: An African In Greenland </p>
+<p>A teenager in 1950s Togo is captivated by a library book and embarks on a journey to a land of snow and ice. Stars Danny Sapani.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 3 of 6. Too many cigarettes help Holmes to expose an act of devastating cruelty and betrayal. Stars Clive Merrison and Michael Williams.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Marple: Three New Stories </p>
+<p>Episode 3 of 3. As Felix struggles with writer&#39;s block, he starts to suspect that something strange is going on at the villa. Concluded by John Heffernan.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Rent </p>
+<p>Episode 6 of 6. Paul and Ruby are thinking of moving out, and Maria needs more space. Stars Barbara Flynn and Patrick Barlow. From 1995.</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Goon Show </p>
+<p>Episode 14 of 24. Neddie Seagoon wants fame and riches, but will he risk life and limb for Maid Marion? Stars Spike Milligan. From 1954.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Disordered </p>
+<p>Episode 4 of 4. Hector makes big steps as he faces his demons - and Susan and Amanda&#39;s unexpected revelations. Stars Jamie Sives. From 2023.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 2 of 5. How to overcome perfectionism, and why putting pressure on ourselves is leading to overwhelm. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Dusty Answer </p>
+<p>Episode 2 of 5. Judith realises the Fyfe cousins have returned. An unexpected telegram arrives from her mother in Paris. Stars Julia Hills.</p>
+</li>
+<li>
+<p class="programme">9:00AM: One Person Found This Helpful </p>
+<p>Episode 6 of 6. Frank Skinner hosts the show based on what we all sit down and do at once a day - shop online and leave a review. An all-star panel celebrate the good, the bad and the baffling.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Blind Man at Large </p>
+<p>Episode 2 of 5. Peter White assists zookeeper Bill Hall with his daily tasks to find out more about the job and feeds the lemurs. From 2001.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Daily Service </p>
+<p>Stargazing: The Orion Constellation, with physicist Steph Bevan.</p>
+</li>
+<li>
+<p class="programme">10:00AM: A Good Read - Jessica Fostekew and Molly Naylor </p>
+<p>Jessica Fostekew, Molly Naylor and Harriett Gilbert choose books by Will Storr, Kate Murphy and Maggie O&#39;Farrell. From 2022.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Nirvana by Numbers </p>
+<p>Alex Bellos explores links between spiritual thought and maths in ancient India. Did the number zero originate there? From 2013.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 3 of 6. Too many cigarettes help Holmes to expose an act of devastating cruelty and betrayal. Stars Clive Merrison and Michael Williams.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Marple: Three New Stories </p>
+<p>Episode 3 of 3. As Felix struggles with writer&#39;s block, he starts to suspect that something strange is going on at the villa. Concluded by John Heffernan.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Rent </p>
+<p>Episode 6 of 6. Paul and Ruby are thinking of moving out, and Maria needs more space. Stars Barbara Flynn and Patrick Barlow. From 1995.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Goon Show </p>
+<p>Episode 14 of 24. Neddie Seagoon wants fame and riches, but will he risk life and limb for Maid Marion? Stars Spike Milligan. From 1954.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Disordered </p>
+<p>Episode 4 of 4. Hector makes big steps as he faces his demons - and Susan and Amanda&#39;s unexpected revelations. Stars Jamie Sives. From 2023.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 2 of 5. How to overcome perfectionism, and why putting pressure on ourselves is leading to overwhelm. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Dusty Answer </p>
+<p>Episode 2 of 5. Judith realises the Fyfe cousins have returned. An unexpected telegram arrives from her mother in Paris. Stars Julia Hills.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Wordaholics </p>
+<p>Episode 5 of 6. Lloyd Langford, Holly Walsh, Paul Sinha and Natalie Haynes in Gyles Brandreth&#39;s word-obsessed comedy panel game. From 2014.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Hazelbeach </p>
+<p>Episode 2 of 6. An unsuitable film is made and Nick has a whirlwind romance. Stars Jamie Foreman and Paul Bazely. From 2009.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Birdsong by James Saunders </p>
+<p>The arrival of Trixie upsets Tinker and Joey&#39;s harmonious existence in their birdcage. Stars Nigel Hawthorne and Dinsdale Landen.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Inheritance Tracks - Alan Partridge </p>
+<p>Steve Coogan helps Alan Partridge choose &#39;Who Put The Bomp&#39; by Barry Mann and the theme from &#39;Grandstand&#39; by Keith Mansfield.</p>
+</li>
+<li>
+<p class="programme">4:00PM: A Good Read - Jessica Fostekew and Molly Naylor </p>
+<p>Jessica Fostekew, Molly Naylor and Harriett Gilbert choose books by Will Storr, Kate Murphy and Maggie O&#39;Farrell. From 2022.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Nirvana by Numbers </p>
+<p>Alex Bellos explores links between spiritual thought and maths in ancient India. Did the number zero originate there? From 2013.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Return of Sherlock Holmes </p>
+<p>Episode 3 of 6. Too many cigarettes help Holmes to expose an act of devastating cruelty and betrayal. Stars Clive Merrison and Michael Williams.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Marple: Three New Stories </p>
+<p>Episode 3 of 3. As Felix struggles with writer&#39;s block, he starts to suspect that something strange is going on at the villa. Concluded by John Heffernan.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Rent </p>
+<p>Episode 6 of 6. Paul and Ruby are thinking of moving out, and Maria needs more space. Stars Barbara Flynn and Patrick Barlow. From 1995.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Goon Show </p>
+<p>Episode 14 of 24. Neddie Seagoon wants fame and riches, but will he risk life and limb for Maid Marion? Stars Spike Milligan. From 1954.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Disordered </p>
+<p>Episode 4 of 4. Hector makes big steps as he faces his demons - and Susan and Amanda&#39;s unexpected revelations. Stars Jamie Sives. From 2023.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 2 of 5. How to overcome perfectionism, and why putting pressure on ourselves is leading to overwhelm. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">7:45PM: Dusty Answer </p>
+<p>Episode 2 of 5. Judith realises the Fyfe cousins have returned. An unexpected telegram arrives from her mother in Paris. Stars Julia Hills.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Wordaholics </p>
+<p>Episode 5 of 6. Lloyd Langford, Holly Walsh, Paul Sinha and Natalie Haynes in Gyles Brandreth&#39;s word-obsessed comedy panel game. From 2014.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Hazelbeach </p>
+<p>Episode 2 of 6. An unsuitable film is made and Nick has a whirlwind romance. Stars Jamie Foreman and Paul Bazely. From 2009.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Birdsong by James Saunders </p>
+<p>The arrival of Trixie upsets Tinker and Joey&#39;s harmonious existence in their birdcage. Stars Nigel Hawthorne and Dinsdale Landen.</p>
+</li>
+<li>
+<p class="programme">9:50PM: Inheritance Tracks - Alan Partridge </p>
+<p>Steve Coogan helps Alan Partridge choose &#39;Who Put The Bomp&#39; by Barry Mann and the theme from &#39;Grandstand&#39; by Keith Mansfield.</p>
+</li>
+<li>
+<p class="programme">10:00PM: One Person Found This Helpful </p>
+<p>Episode 6 of 6. Frank Skinner hosts the show based on what we all sit down and do at once a day - shop online and leave a review. An all-star panel celebrate the good, the bad and the baffling.</p>
+</li>
+<li>
+<p class="programme">10:30PM: The Big Booth </p>
+<p>Episode 5 of 6. Boothby Graffoe sorts it out - with monologues and sketches. With Simon Evans and singer Richard Thompson. From 2000.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Where To, Mate? </p>
+<p>Episode 4 of 4. Bernie picks up an old friend. Semi-improvised comedy around the North West. Stars Peter Slater and Abdullah Afzal. From 2023.</p>
+</li>
+<li>
+<p class="programme">11:15PM: Yours Truly, Pierre Stone </p>
+<p>Episode 4 of 4. A Strictly ticket and an old prawn sandwich should ensure Pierre&#39;s favourite celeb notices him. Stars Alex Macqueen. From 2017.</p>
+</li>
+<li>
+<p class="programme">11:30PM: The Skivers </p>
+<p>Episode 2 of 5. Action from Ancient Greece to 221B Baker Street. Comedy with Nick Golson, Tim de Jongh and guest Ken Campbell. From March 1994.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: A Good Read - Jessica Fostekew and Molly Naylor </p>
+<p>Jessica Fostekew, Molly Naylor and Harriett Gilbert choose books by Will Storr, Kate Murphy and Maggie O&#39;Farrell. From 2022.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Nirvana by Numbers </p>
+<p>Alex Bellos explores links between spiritual thought and maths in ancient India. Did the number zero originate there? From 2013.</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 3 of 6. Too many cigarettes help Holmes to expose an act of devastating cruelty and betrayal. Stars Clive Merrison and Michael Williams.</p>
+</li>
+<li>
+<p class="programme">1:45AM: Marple: Three New Stories </p>
+<p>Episode 3 of 3. As Felix struggles with writer&#39;s block, he starts to suspect that something strange is going on at the villa. Concluded by John Heffernan.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Rent </p>
+<p>Episode 6 of 6. Paul and Ruby are thinking of moving out, and Maria needs more space. Stars Barbara Flynn and Patrick Barlow. From 1995.</p>
+</li>
+<li>
+<p class="programme">2:30AM: The Goon Show </p>
+<p>Episode 14 of 24. Neddie Seagoon wants fame and riches, but will he risk life and limb for Maid Marion? Stars Spike Milligan. From 1954.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Disordered </p>
+<p>Episode 4 of 4. Hector makes big steps as he faces his demons - and Susan and Amanda&#39;s unexpected revelations. Stars Jamie Sives. From 2023.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 2 of 5. How to overcome perfectionism, and why putting pressure on ourselves is leading to overwhelm. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">3:45AM: Dusty Answer </p>
+<p>Episode 2 of 5. Judith realises the Fyfe cousins have returned. An unexpected telegram arrives from her mother in Paris. Stars Julia Hills.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Wordaholics </p>
+<p>Episode 5 of 6. Lloyd Langford, Holly Walsh, Paul Sinha and Natalie Haynes in Gyles Brandreth&#39;s word-obsessed comedy panel game. From 2014.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Hazelbeach </p>
+<p>Episode 2 of 6. An unsuitable film is made and Nick has a whirlwind romance. Stars Jamie Foreman and Paul Bazely. From 2009.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Birdsong by James Saunders </p>
+<p>The arrival of Trixie upsets Tinker and Joey&#39;s harmonious existence in their birdcage. Stars Nigel Hawthorne and Dinsdale Landen.</p>
+</li>
+<li>
+<p class="programme">5:50AM: Inheritance Tracks - Alan Partridge </p>
+<p>Steve Coogan helps Alan Partridge choose &#39;Who Put The Bomp&#39; by Barry Mann and the theme from &#39;Grandstand&#39; by Keith Mansfield.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 4 of 6. A vital player vanishes before an Oxford v Cambridge rugby match. The Baker Street sleuth gets on the case. Stars Clive Merrison.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Marple: Three New Stories </p>
+<p>Episode 1 of 3. 4 Extra Debut. When an itinerant farm hand is found dead, it&#39;s chalked up as a brawl gone tragically wrong. Read by Monica Dolan.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Wordsmiths At Gorsemere </p>
+<p>Episode 1 of 4. William and Dorothy settle in their sublime cottage. Sue Limb&#39;s Lakeland poets parody with Denise Coffey. From 1985.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Hancock&#39;s Half Hour </p>
+<p>Episode 19 of 20. The Lad takes up conjuring and is booked for Dartmoor Prison, unaware of Sid&#39;s plan. Stars Tony Hancock. From 1956.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Showstopper </p>
+<p>Episode 1 of 6. A hilarious musical improvised on the spot about organised crime. With Pippa Evans, Ruth Bratt and Dylan Emery. From 2011.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 3 of 5. Why feelings of regret over the past can lead to overwhelm and hold us back from making decisions. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Dusty Answer </p>
+<p>Episode 3 of 5. Arriving in Cambridge, Judith wonders how she will settle down until she meets fellow student Jennifer. Narrated by Julia Hills.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Paul Sinha&#39;s Perfect 2026 Pub Quiz </p>
+<p>Paul Sinha tests his audience, and guests Celeste Dring, Kerry Godliman and Harry Hill, on questions about new things we learned in 2026.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Blind Man at Large </p>
+<p>Episode 3 of 5. Peter White meets celebrity cook Clarissa Dickson Wright to find out more about what it takes to be a chef. From 2001.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Daily Service </p>
+<p>Stargazing: Polaris - the North Star, with physicist Steph Bevan.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Ziggy Stardust at 50 </p>
+<p>4 Extra Debut. Tris Penna explores the creation and legacy of David Bowie&#39;s The Rise and Fall of Ziggy Stardust. With Toyah Willcox. From 2022.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 4 of 6. A vital player vanishes before an Oxford v Cambridge rugby match. The Baker Street sleuth gets on the case. Stars Clive Merrison.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Marple: Three New Stories </p>
+<p>Episode 1 of 3. 4 Extra Debut. When an itinerant farm hand is found dead, it&#39;s chalked up as a brawl gone tragically wrong. Read by Monica Dolan.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Wordsmiths At Gorsemere </p>
+<p>Episode 1 of 4. William and Dorothy settle in their sublime cottage. Sue Limb&#39;s Lakeland poets parody with Denise Coffey. From 1985.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Hancock&#39;s Half Hour </p>
+<p>Episode 19 of 20. The Lad takes up conjuring and is booked for Dartmoor Prison, unaware of Sid&#39;s plan. Stars Tony Hancock. From 1956.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Showstopper </p>
+<p>Episode 1 of 6. A hilarious musical improvised on the spot about organised crime. With Pippa Evans, Ruth Bratt and Dylan Emery. From 2011.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 3 of 5. Why feelings of regret over the past can lead to overwhelm and hold us back from making decisions. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Dusty Answer </p>
+<p>Episode 3 of 5. Arriving in Cambridge, Judith wonders how she will settle down until she meets fellow student Jennifer. Narrated by Julia Hills.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Write Stuff </p>
+<p>Episode 6 of 7. James Walton&#39;s literary quiz with Sebastian Faulks, John Walsh, Harry Ritchie and Miles Kington. From June 2004.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Room 101 with Paul Merton </p>
+<p>Episode 2 of 6. Hannah Fry tells Paul Merton her pet hates and worst nightmares - including exams and complicated toilet flushes. From 2024.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Working Titles: The Odd Women </p>
+<p>4 Extra Debut. Victorian England. Mary and Rhoda set up a school for women turning out stenographers and secretaries. Stars Emma Cunniffe.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Ziggy Stardust at 50 </p>
+<p>4 Extra Debut. Tris Penna explores the creation and legacy of David Bowie&#39;s The Rise and Fall of Ziggy Stardust. With Toyah Willcox. From 2022.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Return of Sherlock Holmes </p>
+<p>Episode 4 of 6. A vital player vanishes before an Oxford v Cambridge rugby match. The Baker Street sleuth gets on the case. Stars Clive Merrison.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Marple: Three New Stories </p>
+<p>Episode 1 of 3. 4 Extra Debut. When an itinerant farm hand is found dead, it&#39;s chalked up as a brawl gone tragically wrong. Read by Monica Dolan.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Wordsmiths At Gorsemere </p>
+<p>Episode 1 of 4. William and Dorothy settle in their sublime cottage. Sue Limb&#39;s Lakeland poets parody with Denise Coffey. From 1985.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Hancock&#39;s Half Hour </p>
+<p>Episode 19 of 20. The Lad takes up conjuring and is booked for Dartmoor Prison, unaware of Sid&#39;s plan. Stars Tony Hancock. From 1956.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Showstopper </p>
+<p>Episode 1 of 6. A hilarious musical improvised on the spot about organised crime. With Pippa Evans, Ruth Bratt and Dylan Emery. From 2011.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 3 of 5. Why feelings of regret over the past can lead to overwhelm and hold us back from making decisions. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">7:45PM: Dusty Answer </p>
+<p>Episode 3 of 5. Arriving in Cambridge, Judith wonders how she will settle down until she meets fellow student Jennifer. Narrated by Julia Hills.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Write Stuff </p>
+<p>Episode 6 of 7. James Walton&#39;s literary quiz with Sebastian Faulks, John Walsh, Harry Ritchie and Miles Kington. From June 2004.</p>
+</li>
+<li>
+<p class="programme">8:30PM: ROOM 101 with Paul Merton </p>
+<p>Episode 2 of 6. Hannah Fry tells Paul Merton her pet hates and worst nightmares - including exams and complicated toilet flushes. From 2024.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Working Titles: The Odd Women </p>
+<p>4 Extra Debut. Victorian England. Mary and Rhoda set up a school for women turning out stenographers and secretaries. Stars Emma Cunniffe.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Paul Sinha&#39;s Perfect 2026 Pub Quiz </p>
+<p>Paul Sinha tests his audience, and guests Celeste Dring, Kerry Godliman and Harry Hill, on questions about new things we learned in 2026.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Twenty Players </p>
+<p>Episode 2 of 6. Forgotten sporting heroes. Dougie Donnelly tells the story of probably the best one-legged bowls player ever. From 1997.</p>
+</li>
+<li>
+<p class="programme">10:45PM: Welcome to the Neighbourhood with Jayde Adams </p>
+<p>Seeking comedy gold, Jayde Adams and guest Sarah Keyworth dive into the feisty world of community messageboards. From 2022.</p>
+</li>
+<li>
+<p class="programme">10:55PM: The Comedy Club Interview </p>
+<p>From 10pm until midnight, seven days a week, the Comedy Club has two hours of comedy. Plus Iain Lee talks about building an online audience with the comedy sketch group, The Squid.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Mel and Sue Thing </p>
+<p>Episode 2 of 6. Bergerac and Lovejoy on Leather Island, and Ukraine&#39;s Eurovision entry. Sketches starring Sue Perkins and Mel Giedroyc. From 2002.</p>
+</li>
+<li>
+<p class="programme">11:30PM: The Skewer: 100 Years of the BBC </p>
+<p>Jon Holmes&#39;s multi award winning The Skewer twists itself into the past, as it sets about dismantling 100 Years of the BBC. Contains strong language.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Ziggy Stardust at 50 </p>
+<p>4 Extra Debut. Tris Penna explores the creation and legacy of David Bowie&#39;s The Rise and Fall of Ziggy Stardust. With Toyah Willcox. From 2022.</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 4 of 6. A vital player vanishes before an Oxford v Cambridge rugby match. The Baker Street sleuth gets on the case. Stars Clive Merrison.</p>
+</li>
+<li>
+<p class="programme">1:45AM: Marple: Three New Stories </p>
+<p>Episode 1 of 3. 4 Extra Debut. When an itinerant farm hand is found dead, it&#39;s chalked up as a brawl gone tragically wrong. Read by Monica Dolan.</p>
+</li>
+<li>
+<p class="programme">2:00AM: The Wordsmiths At Gorsemere </p>
+<p>Episode 1 of 4. William and Dorothy settle in their sublime cottage. Sue Limb&#39;s Lakeland poets parody with Denise Coffey. From 1985.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Hancock&#39;s Half Hour </p>
+<p>Episode 19 of 20. The Lad takes up conjuring and is booked for Dartmoor Prison, unaware of Sid&#39;s plan. Stars Tony Hancock. From 1956.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Showstopper </p>
+<p>Episode 1 of 6. A hilarious musical improvised on the spot about organised crime. With Pippa Evans, Ruth Bratt and Dylan Emery. From 2011.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 3 of 5. Why feelings of regret over the past can lead to overwhelm and hold us back from making decisions. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">3:45AM: Dusty Answer </p>
+<p>Episode 3 of 5. Arriving in Cambridge, Judith wonders how she will settle down until she meets fellow student Jennifer. Narrated by Julia Hills.</p>
+</li>
+<li>
+<p class="programme">4:00AM: The Write Stuff </p>
+<p>Episode 6 of 7. James Walton&#39;s literary quiz with Sebastian Faulks, John Walsh, Harry Ritchie and Miles Kington. From June 2004.</p>
+</li>
+<li>
+<p class="programme">4:30AM: ROOM 101 with Paul Merton </p>
+<p>Episode 2 of 6. Hannah Fry tells Paul Merton her pet hates and worst nightmares - including exams and complicated toilet flushes. From 2024.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Working Titles: The Odd Women </p>
+<p>4 Extra Debut. Victorian England. Mary and Rhoda set up a school for women turning out stenographers and secretaries. Stars Emma Cunniffe.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 5 of 6. Inspector Hopkins is convinced over who killed Sir Eustace Brackenstall, but the sleuth is not so sure. Stars Clive Merrison.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Marple: Three New Stories </p>
+<p>Episode 2 of 3. The village rumour mill works overtime as Sergeant Dover investigates farmhand Martin&#39;s murder. Read by Monica Dolan.</p>
+</li>
+<li>
+<p class="programme">7:00AM: After Henry </p>
+<p>Episode 1 of 8. Sarah is missing Clare, and her mother Eleanor is still very irritating. Stars Prunella Scales and Joan Sanderson. From 1989.</p>
+</li>
+<li>
+<p class="programme">7:30AM: I&#39;m Sorry I&#39;ll Read That Again </p>
+<p>Episode 9 of 13. The Addictive Knitter, and a rare madrigal by Risotto. Sketches and songs with John Cleese and Jo Kendall. From May 1966.</p>
+</li>
+<li>
+<p class="programme">8:00AM: A Month of June </p>
+<p>Episode 2 of 4. Retired politician Kate forges a friendship with researcher Sam for a reality TV show. Stars June Whitfield. From 2012.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 4 of 5. Why humility and recognising our failings rather than overconfidence might be the key to success. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Dusty Answer </p>
+<p>Episode 4 of 5. Julian and Martin invite Judith to a picnic, and Roddy offers a canoe trip. Romance is near, but with whom? Stars Rosina Carbone.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Stand-Up Specials Showcase </p>
+<p>Edinburgh Comedy Awards winner Chris Cantrill hosts this two-part showcase of stand-up comedy from acts around the UK who&#39;ve made appearances across BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Blind Man at Large </p>
+<p>Episode 4 of 5. Peter White meets two women who have built their own houses and teach him the basics of house building. From 2001.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Daily Service </p>
+<p>Stargazing: Neutron Stars Colliding, with physicist Steph Bevan.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Great Lives - Mark Steel on Charlie Chaplin </p>
+<p>Comedian Mark Steel chooses actor, filmmaker and political rebel, Charlie Chaplin. With Matthew Parris. From 2018.</p>
+</li>
+<li>
+<p class="programme">10:30AM: David Bowie in New York </p>
+<p>New York 2002: David Bowie talks candidly about songwriting, creativity, fatherhood, spirituality and death with John Wilson.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 5 of 6. Inspector Hopkins is convinced over who killed Sir Eustace Brackenstall, but the sleuth is not so sure. Stars Clive Merrison.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Marple: Three New Stories </p>
+<p>Episode 2 of 3. The village rumour mill works overtime as Sergeant Dover investigates farmhand Martin&#39;s murder. Read by Monica Dolan.</p>
+</li>
+<li>
+<p class="programme">12:00PM: After Henry </p>
+<p>Episode 1 of 8. Sarah is missing Clare, and her mother Eleanor is still very irritating. Stars Prunella Scales and Joan Sanderson. From 1989.</p>
+</li>
+<li>
+<p class="programme">12:30PM: I&#39;m Sorry I&#39;ll Read That Again </p>
+<p>Episode 9 of 13. The Addictive Knitter, and a rare madrigal by Risotto. Sketches and songs with John Cleese and Jo Kendall. From May 1966.</p>
+</li>
+<li>
+<p class="programme">1:00PM: A Month of June </p>
+<p>Episode 2 of 4. Retired politician Kate forges a friendship with researcher Sam for a reality TV show. Stars June Whitfield. From 2012.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 4 of 5. Why humility and recognising our failings rather than overconfidence might be the key to success. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Dusty Answer </p>
+<p>Episode 4 of 5. Julian and Martin invite Judith to a picnic, and Roddy offers a canoe trip. Romance is near, but with whom? Stars Rosina Carbone.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Act Your Age </p>
+<p>Episode 5 of 6. Simon Mayo discovers which generation is the funniest. With Jon Richardson, Lucy Porter and Roy Walker. From December 2008.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Two Doors Down </p>
+<p>Episode 1 of 4. Marlborough Road resident Clare needs a babysitter while she lectures in Sligo. Stars Frances Tomelty. From September 2003.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Working Titles: The Odd Women </p>
+<p>Victorian England. Rhoda is courted by Mary&#39;s cousin Everard and Monica is pursued by Bevis. Stars Emma Cunniffe.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Great Lives - Mark Steel on Charlie Chaplin </p>
+<p>Comedian Mark Steel chooses actor, filmmaker and political rebel, Charlie Chaplin. With Matthew Parris. From 2018.</p>
+</li>
+<li>
+<p class="programme">4:30PM: David Bowie in New York </p>
+<p>New York 2002: David Bowie talks candidly about songwriting, creativity, fatherhood, spirituality and death with John Wilson.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Return of Sherlock Holmes </p>
+<p>Episode 5 of 6. Inspector Hopkins is convinced over who killed Sir Eustace Brackenstall, but the sleuth is not so sure. Stars Clive Merrison.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Marple: Three New Stories </p>
+<p>Episode 2 of 3. The village rumour mill works overtime as Sergeant Dover investigates farmhand Martin&#39;s murder. Read by Monica Dolan.</p>
+</li>
+<li>
+<p class="programme">6:00PM: After Henry </p>
+<p>Episode 1 of 8. Sarah is missing Clare, and her mother Eleanor is still very irritating. Stars Prunella Scales and Joan Sanderson. From 1989.</p>
+</li>
+<li>
+<p class="programme">6:30PM: I&#39;m Sorry I&#39;ll Read That Again </p>
+<p>Episode 9 of 13. The Addictive Knitter, and a rare madrigal by Risotto. Sketches and songs with John Cleese and Jo Kendall. From May 1966.</p>
+</li>
+<li>
+<p class="programme">7:00PM: A Month of June </p>
+<p>Episode 2 of 4. Retired politician Kate forges a friendship with researcher Sam for a reality TV show. Stars June Whitfield. From 2012.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 4 of 5. Why humility and recognising our failings rather than overconfidence might be the key to success. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">7:45PM: Dusty Answer </p>
+<p>Episode 4 of 5. Julian and Martin invite Judith to a picnic, and Roddy offers a canoe trip. Romance is near, but with whom? Stars Rosina Carbone.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Act Your Age </p>
+<p>Episode 5 of 6. Simon Mayo discovers which generation is the funniest. With Jon Richardson, Lucy Porter and Roy Walker. From December 2008.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Two Doors Down </p>
+<p>Episode 1 of 4. Marlborough Road resident Clare needs a babysitter while she lectures in Sligo. Stars Frances Tomelty. From September 2003.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Working Titles: The Odd Women </p>
+<p>Victorian England. Rhoda is courted by Mary&#39;s cousin Everard and Monica is pursued by Bevis. Stars Emma Cunniffe.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Stand-Up Specials Showcase </p>
+<p>Edinburgh Comedy Awards winner Chris Cantrill hosts this two-part showcase of stand-up comedy from acts around the UK who&#39;ve made appearances across BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">10:30PM: The Problem With Adam Bloom </p>
+<p>Episode 1 of 6. The comedian investigates his fear of reading aloud. Just what is the point of books? With Hattie Hayridge. From October 2005.</p>
+</li>
+<li>
+<p class="programme">10:55PM: The Comedy Club Interview </p>
+<p>From 10pm until midnight, seven days a week, the Comedy Club has two hours of comedy. Plus Iain Lee talks again to the comedy sketch group, The Squid.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Radio 9 </p>
+<p>Episode 4 of 4. Dull Dave gets down with the kids and a suffragettes style diet. Stars Johnny Daukes and Hils Barker. From November 2003.</p>
+</li>
+<li>
+<p class="programme">11:30PM: 4 At the Store </p>
+<p>Episode 3 of 4. Stand-up at London&#39;s Comedy Store with host Simon Bligh, Ian Stone, Ronnie Golden and Jo Caulfield. From January 2002.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Great Lives - Mark Steel on Charlie Chaplin </p>
+<p>Comedian Mark Steel chooses actor, filmmaker and political rebel, Charlie Chaplin. With Matthew Parris. From 2018.</p>
+</li>
+<li>
+<p class="programme">12:30AM: David Bowie in New York </p>
+<p>New York 2002: David Bowie talks candidly about songwriting, creativity, fatherhood, spirituality and death with John Wilson.</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 5 of 6. Inspector Hopkins is convinced over who killed Sir Eustace Brackenstall, but the sleuth is not so sure. Stars Clive Merrison.</p>
+</li>
+<li>
+<p class="programme">1:45AM: Marple: Three New Stories </p>
+<p>Episode 2 of 3. The village rumour mill works overtime as Sergeant Dover investigates farmhand Martin&#39;s murder. Read by Monica Dolan.</p>
+</li>
+<li>
+<p class="programme">2:00AM: After Henry </p>
+<p>Episode 1 of 8. Sarah is missing Clare, and her mother Eleanor is still very irritating. Stars Prunella Scales and Joan Sanderson. From 1989.</p>
+</li>
+<li>
+<p class="programme">2:30AM: I&#39;m Sorry I&#39;ll Read That Again </p>
+<p>Episode 9 of 13. The Addictive Knitter, and a rare madrigal by Risotto. Sketches and songs with John Cleese and Jo Kendall. From May 1966.</p>
+</li>
+<li>
+<p class="programme">3:00AM: A Month of June </p>
+<p>Episode 2 of 4. Retired politician Kate forges a friendship with researcher Sam for a reality TV show. Stars June Whitfield. From 2012.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 4 of 5. Why humility and recognising our failings rather than overconfidence might be the key to success. Presented by Claudia Hammond.</p>
+</li>
+<li>
+<p class="programme">3:45AM: Dusty Answer </p>
+<p>Episode 4 of 5. Julian and Martin invite Judith to a picnic, and Roddy offers a canoe trip. Romance is near, but with whom? Stars Rosina Carbone.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Act Your Age </p>
+<p>Episode 5 of 6. Simon Mayo discovers which generation is the funniest. With Jon Richardson, Lucy Porter and Roy Walker. From December 2008.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Two Doors Down </p>
+<p>Episode 1 of 4. Marlborough Road resident Clare needs a babysitter while she lectures in Sligo. Stars Frances Tomelty. From September 2003.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Working Titles: The Odd Women </p>
+<p>Victorian England. Rhoda is courted by Mary&#39;s cousin Everard and Monica is pursued by Bevis. Stars Emma Cunniffe.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 6 of 6. The Prime Minister asks the sleuth to recover a letter vital to national security. Stars Clive Merrison and Michael Williams.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Marple: Three New Stories </p>
+<p>Episode 3 of 3. With Mr Weaver freed, Miss Marple wonders if she&#39;s been looking at Martin&#39;s murder from the wrong angle. Read by Monica Dolan.</p>
+</li>
+<li>
+<p class="programme">7:00AM: England&#39;s Glory </p>
+<p>Episode 6 of 6. Meddling tycoon Morgan Jeffries attempts to spice up Dunkwell&#39;s heritage image. Stars Keith Barron. From 1995.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Marriage Lines </p>
+<p>Episode 4 of 13. The newlyweds need more money, but will George like Kate&#39;s new job? Stars Richard Briers and Prunella Scales. From 1965.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Ruby Wax: Frazzled </p>
+<p>Episode 2 of 2. Ruby&#39;s take on mental health - making us laugh at her, ourselves, and how to feel a little better and less isolated. From 2019.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 5 of 5. Good stress, and the rewards of embracing our insignificance. Claudia Hammond concludes her look into the phenomenon of overwhelm.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Dusty Answer </p>
+<p>Episode 5 of 5. Judith and Julian enjoy the French heat together, until his sudden departure. Narrated by Julia Hills, with Rosina Carbone.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Whatever Happened to Baby Jane Austen? </p>
+<p>Episode 2 of 4. Dawn French and Jennifer Saunders star as respected novelist Florence and movie star Selina, in a comedy series about two sisters at war, by Veep writer David Quantick.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Blind Man at Large </p>
+<p>Episode 5 of 5. Peter White meets landlady Phyllis to find out what it takes to run a successful pub and gets some bar experience. From 2001.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Daily Service </p>
+<p>Stargazing: Black Holes, with physicist Steph Bevan.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Soul Music - Who Knows Where the Time Goes? </p>
+<p>The lasting impact of Sandy Denny&#39;s song Who Knows Where the Time Goes? With Rufus Wainwright and Judy Collins. From 2017.</p>
+</li>
+<li>
+<p class="programme">10:30AM: In Search of Nic Jones </p>
+<p>Laura Barton tracks down a lost figure of British folk music, riding high in 1980 until a crash changed everything. From 2013.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Return of Sherlock Holmes </p>
+<p>Episode 6 of 6. The Prime Minister asks the sleuth to recover a letter vital to national security. Stars Clive Merrison and Michael Williams.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Marple: Three New Stories </p>
+<p>Episode 3 of 3. With Mr Weaver freed, Miss Marple wonders if she&#39;s been looking at Martin&#39;s murder from the wrong angle. Read by Monica Dolan.</p>
+</li>
+<li>
+<p class="programme">12:00PM: England&#39;s Glory </p>
+<p>Episode 6 of 6. Meddling tycoon Morgan Jeffries attempts to spice up Dunkwell&#39;s heritage image. Stars Keith Barron. From 1995.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Marriage Lines </p>
+<p>Episode 4 of 13. The newlyweds need more money, but will George like Kate&#39;s new job? Stars Richard Briers and Prunella Scales. From 1965.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Ruby Wax: Frazzled </p>
+<p>Episode 2 of 2. Ruby&#39;s take on mental health - making us laugh at her, ourselves, and how to feel a little better and less isolated. From 2019.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 5 of 5. Good stress, and the rewards of embracing our insignificance. Claudia Hammond concludes her look into the phenomenon of overwhelm.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Dusty Answer </p>
+<p>Episode 5 of 5. Judith and Julian enjoy the French heat together, until his sudden departure. Narrated by Julia Hills, with Rosina Carbone.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Booked </p>
+<p>Episode 6 of 6. Ian McMillan chairs the irreverent literary quiz with Dillie Keane, Mark Thomas, Miles Kington and Roger McGough. From August 1998.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Club of Queer Trades </p>
+<p>Episode 6 of 6. Could it be that Basil has an odd vocation of his own? Stars David Warner, Martin Freeman and Justin Edwards. From 2005.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Stardust - a love story </p>
+<p>As Stella hurtles towards the possibility of love, it&#39;s a story millions of years in the making. Stars Eirlys Bellin.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Gode&#39;s Story </p>
+<p>The tragic tale of the sailor who dances and the miller&#39;s daughter who waits. Read by Sheila Mitchell.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Soul Music - Who Knows Where the Time Goes? </p>
+<p>The lasting impact of Sandy Denny&#39;s song Who Knows Where the Time Goes? With Rufus Wainwright and Judy Collins. From 2017.</p>
+</li>
+<li>
+<p class="programme">4:30PM: In Search of Nic Jones </p>
+<p>Laura Barton tracks down a lost figure of British folk music, riding high in 1980 until a crash changed everything. From 2013.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Return of Sherlock Holmes </p>
+<p>Episode 6 of 6. The Prime Minister asks the sleuth to recover a letter vital to national security. Stars Clive Merrison and Michael Williams.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Marple: Three New Stories </p>
+<p>Episode 3 of 3. With Mr Weaver freed, Miss Marple wonders if she&#39;s been looking at Martin&#39;s murder from the wrong angle. Read by Monica Dolan.</p>
+</li>
+<li>
+<p class="programme">6:00PM: England&#39;s Glory </p>
+<p>Episode 6 of 6. Meddling tycoon Morgan Jeffries attempts to spice up Dunkwell&#39;s heritage image. Stars Keith Barron. From 1995.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Marriage Lines </p>
+<p>Episode 4 of 13. The newlyweds need more money, but will George like Kate&#39;s new job? Stars Richard Briers and Prunella Scales. From 1965.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Ruby Wax: Frazzled </p>
+<p>Episode 2 of 2. Ruby&#39;s take on mental health - making us laugh at her, ourselves, and how to feel a little better and less isolated. From 2019.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Overwhelmed by Claudia Hammond </p>
+<p>Episode 5 of 5. Good stress, and the rewards of embracing our insignificance. Claudia Hammond concludes her look into the phenomenon of overwhelm.</p>
+</li>
+<li>
+<p class="programme">7:45PM: Dusty Answer </p>
+<p>Episode 5 of 5. Judith and Julian enjoy the French heat together, until his sudden departure. Narrated by Julia Hills, with Rosina Carbone.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Booked </p>
+<p>Episode 6 of 6. Ian McMillan chairs the irreverent literary quiz with Dillie Keane, Mark Thomas, Miles Kington and Roger McGough. From August 1998.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Club of Queer Trades </p>
+<p>Episode 6 of 6. Could it be that Basil has an odd vocation of his own? Stars David Warner, Martin Freeman and Justin Edwards. From 2005.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Stardust - a love story </p>
+<p>As Stella hurtles towards the possibility of love, it&#39;s a story millions of years in the making. Stars Eirlys Bellin.</p>
+</li>
+<li>
+<p class="programme">9:45PM: Gode&#39;s Story </p>
+<p>The tragic tale of the sailor who dances and the miller&#39;s daughter who waits. Read by Sheila Mitchell.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Greatest Living Writer </p>
+<p>John discovers an unauthorised biography is being written about him. He&#39;s not happy. Starring Bill Nighy. Written and directed by Richard Curtis.</p>
+</li>
+<li>
+<p class="programme">10:15PM: Doctors On Hold </p>
+<p>Episode 2 of 5. A letter from the Health Secretary asking for ideas on how to fix the NHS sends doctors Mike and Peter into a tailspin. Phil Hammond and Tony Gardner write and star.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Ross Noble Goes Global </p>
+<p>Episode 2 of 5. Teeming with spittoons and parks packed with people, comedian Ross Noble visits the bustling city of Shanghai. From 2002. Contains strong language.</p>
+</li>
+<li>
+<p class="programme">10:55PM: The Comedy Club Interview </p>
+<p>From 10pm until midnight, seven days a week, the Comedy Club has two hours of comedy. Plus Iain Lee talks again to the comedy sketch group, The Squid.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Big Town All Stars </p>
+<p>Episode 1 of 4. Teacher Kenny joins a struggling a cappella group to quit geography. Stars Stephen Tompkinson. From 2000.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Cliche - From 16/3/1981 </p>
+<p>From mirthful menus to Batman minus Robin. Sketches galore with Carole Hayman, Nick Maloney and Simon Molloy. From March 1981.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

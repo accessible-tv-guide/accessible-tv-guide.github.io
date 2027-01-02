@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GREAT! action+1 listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>GREAT! action+1 listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="GreatActionPlus1.uk" data-remove="Remove GREAT! action+1 from favourites">Add GREAT! action+1 to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="great-action-plus-1.docx">Word version</a></li>
+<li><a href="great-action-plus-1.txt">Plain text version</a></li>
+<li><a href="great-action-plus-1-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:01PM the day before: Robocop </p>
+<p>Dystopian 80s blockbuster with Peter Weller and Nancy Allen. He&#39;s part man, part machine, and on the crime-ridden streets of Detroit, he&#39;s the ruthlessly efficient new face of law enforcement. (1987)</p>
+</li>
+<li>
+<p class="programme">12:10AM: Rambo: Last Blood </p>
+<p>All-action finale with Sylvester Stallone. Strap in as the one-man fighting machine faces one last war - can he confront his past and use his skills to defend the only family he&#39;s ever known? (2019)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:08AM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">1:13AM: Rambo: Last Blood </p>
+<p>All-action finale with Sylvester Stallone. Strap in as the one-man fighting machine faces one last war - can he confront his past and use his skills to defend the only family he&#39;s ever known? (2019)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: Murder Maps </p>
+<p>During the 1940s, London police investigated con man John George Haigh, responsible for killing six people and destroying their bodies using acid to conceal his horrific crimes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05AM: Good News on GREAT! Extra </p>
+<p>Heartwarming good news stories from the UK and beyond.</p>
+</li>
+<li>
+<p class="programme">3:15AM: Murder Maps </p>
+<p>The murder of two teenagers along the River Thames triggered one of Britain&#39;s biggest manhunts, ultimately leading to the capture of the killer, Alfred Whiteway.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05AM: The Baron </p>
+<p>Mannering makes a deal with a crooked insurance agent to get a deal on a priceless Aztec mask.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Good News on GREAT! Extra </p>
+<p>Heartwarming good news stories from the UK and beyond.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Good News on GREAT! Extra </p>
+<p>Heartwarming good news stories from the UK and beyond.</p>
+</li>
+<li>
+<p class="programme">5:55AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Good News on GREAT! Extra </p>
+<p>Heartwarming good news stories from the UK and beyond.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Good News on GREAT! Extra </p>
+<p>Heartwarming good news stories from the UK and beyond.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Murder Maps </p>
+<p>Jack the Ripper, the infamous serial killer, murdered five women on the streets of Whitechapel and evaded capture. (Part 1 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Good News on GREAT! Extra </p>
+<p>Heartwarming good news stories from the UK and beyond.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Murder Maps </p>
+<p>1888&#39;s sensationalist press shaped the Ripper myth. Decades of rumour and misinformation are stripped back to reveal the true lives of the five women slain. (Part 2 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20PM: Murder Maps </p>
+<p>In December 1910, three City of London Police officers were shot dead foiling a Houndsditch jeweller&#39;s burglary, a tragedy that led directly to the infamous Siege of Sidney Street.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: The Nevadan </p>
+<p>Western starring Randolph Scott. With a fortune in gold missing after a stagecoach robbery, can an undercover Marshal retrieve the loot by teaming up with the outlaw who stole it? (1950)</p>
+</li>
+<li>
+<p class="programme">2:18PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">2:23PM: The Nevadan </p>
+<p>Western starring Randolph Scott. With a fortune in gold missing after a stagecoach robbery, can an undercover Marshal retrieve the loot by teaming up with the outlaw who stole it? (1950)</p>
+</li>
+<li>
+<p class="programme">3:05PM: Johnson County War - Part 1 </p>
+<p>Contemporary western with Tom Berenger, Luke Perry and Burt Reynolds. Three brothers are pulled into a fiery conflict between old cowboys and new homesteaders. (1/2) (2002)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Johnson County War - Part 1 </p>
+<p>Contemporary western with Tom Berenger, Luke Perry and Burt Reynolds. Three brothers are pulled into a fiery conflict between old cowboys and new homesteaders. (1/2) (2002)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Johnson County War - Part 2 </p>
+<p>Contemporary western with Tom Berenger, Luke Perry and Burt Reynolds. Three brothers are pulled into a fiery conflict between old cowboys and new homesteaders. (2/2) (2002)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:56PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">6:01PM: Johnson County War - Part 2 </p>
+<p>Contemporary western with Tom Berenger, Luke Perry and Burt Reynolds. Three brothers are pulled into a fiery conflict between old cowboys and new homesteaders. (2/2) (2002)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Blackbeard </p>
+<p>Swashbuckling adventure with Jessica Chastain. In 1717, Lt. Maynard hunts pirates for safe seas, meeting his match in Edward, soon Blackbeard, in a clash over Captain Kidd&#39;s lost treasure.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:56PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">8:01PM: Blackbeard </p>
+<p>Swashbuckling adventure with Jessica Chastain. In 1717, Lt. Maynard hunts pirates for safe seas, meeting his match in Edward, soon Blackbeard, in a clash over Captain Kidd&#39;s lost treasure.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:50PM: Blackbeard </p>
+<p>Swashbuckling adventure with Jessica Chastain. An epic battle for the seas, the honour of Maynard&#39;s Charlotte and the riches of Vulture Island, where Blackbeard&#39;s fate marks an era&#39;s end.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:46PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">9:51PM: Blackbeard </p>
+<p>Swashbuckling adventure with Jessica Chastain. An epic battle for the seas, the honour of Maynard&#39;s Charlotte and the riches of Vulture Island, where Blackbeard&#39;s fate marks an era&#39;s end.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40PM: The Patriot </p>
+<p>Revolutionary epic with Mel Gibson, Heath Ledger and Joely Richardson. It&#39;s muskets out and tricorns on as war hero Benjamin Martin defends his home, family and nation from the invading Brits. (2000)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:36PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">11:41PM: The Patriot </p>
+<p>Revolutionary epic with Mel Gibson, Heath Ledger and Joely Richardson. It&#39;s muskets out and tricorns on as war hero Benjamin Martin defends his home, family and nation from the invading Brits. (2000)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:41PM the day before: The Patriot </p>
+<p>Revolutionary epic with Mel Gibson, Heath Ledger and Joely Richardson. It&#39;s muskets out and tricorns on as war hero Benjamin Martin defends his home, family and nation from the invading Brits. (2000)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Last Knights </p>
+<p>Action adventure with Clive Owen and Morgan Freeman. A medieval warrior emerges from exile to seek vengeance for his noble master, igniting a battle that will decide the fate of the kingdom (2015).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:56AM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">3:01AM: Last Knights </p>
+<p>Action adventure with Clive Owen and Morgan Freeman. A medieval warrior emerges from exile to seek vengeance for his noble master, igniting a battle that will decide the fate of the kingdom (2015).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25AM: The Baron </p>
+<p>Mannering comes up against a rival antiques dealer when a long-lost antique sword resurfaces. In the race to obtain the treasure only one of them plays by the rules and it&#39;s not Arkin.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Good News on GREAT! Extra </p>
+<p>Heartwarming good news stories from the UK and beyond.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Good News on GREAT! Extra </p>
+<p>Heartwarming good news stories from the UK and beyond.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Murder Maps </p>
+<p>During WWI, Henri Landru preyed on lonely Parisian women left behind by war, luring them to his home with promises of marriage until two determined women exposed him to justice.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Murder Maps </p>
+<p>Herbert Rowse Armstrong, the Hay Poisoner, was hanged in 1922 for poisoning his wife, but disputed evidence still raises doubts over his guilt as Britain&#39;s only solicitor executed.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Murder Maps </p>
+<p>Amelia Dyer, a Victorian baby farmer, is believed to have killed between 200 and 400 children in her care, making her one of history&#39;s most prolific serial killers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Operation Cross Eagles </p>
+<p>Thrilling war drama with Richard Conte and Rory Calhoun. Set in WWII, a small team of US commandos have to save an American Captain from the clutches of the German army (1968).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:06PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">2:11PM: Operation Cross Eagles </p>
+<p>Thrilling war drama with Richard Conte and Rory Calhoun. Set in WWII, a small team of US commandos have to save an American Captain from the clutches of the German army (1968).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Midway </p>
+<p>Thunderous war action with Charlton Heston, Henry Fonda and James Coburn. Six months after Pearl Harbor, can the US fleet change the course of World War II in the crucial Battle of Midway? (1976)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:56PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">4:01PM: Midway </p>
+<p>Thunderous war action with Charlton Heston, Henry Fonda and James Coburn. Six months after Pearl Harbor, can the US fleet change the course of World War II in the crucial Battle of Midway? (1976)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Journey&#39;s End </p>
+<p>Moving World War One drama with Paul Bettany, Asa Butterfield and Stephen Graham. Can a troop of British soldiers find strength in each other as they await their fate on the French frontline? (2017)</p>
+</li>
+<li>
+<p class="programme">6:46PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">6:51PM: Journey&#39;s End </p>
+<p>Moving World War One drama with Paul Bettany, Asa Butterfield and Stephen Graham. Can a troop of British soldiers find strength in each other as they await their fate on the French frontline? (2017)</p>
+</li>
+<li>
+<p class="programme">8:10PM: Thirteen Days </p>
+<p>Political thriller with Kevin Costner. Amid the diplomatic and military chaos of the Cuban Missile Crisis, can JFK and his trusted aides bring the world back from the brink of nuclear war? (2000)</p>
+</li>
+<li>
+<p class="programme">9:08PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">9:13PM: Thirteen Days </p>
+<p>Political thriller with Kevin Costner. Amid the diplomatic and military chaos of the Cuban Missile Crisis, can JFK and his trusted aides bring the world back from the brink of nuclear war? (2000)</p>
+</li>
+<li>
+<p class="programme">11:10PM: Wanted: Dead or Alive </p>
+<p>Explosive 80s action with Rutger Hauer and Gene Simmons. Business is booming for legendary bounty hunter Nick Randall - but there will be hell to pay when the CIA turn this hunter into prey... (1966)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:10PM the day before: Wanted: Dead or Alive </p>
+<p>Explosive 80s action with Rutger Hauer and Gene Simmons. Business is booming for legendary bounty hunter Nick Randall - but there will be hell to pay when the CIA turn this hunter into prey... (1966)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:06AM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">12:11AM: Wanted: Dead or Alive </p>
+<p>Explosive 80s action with Rutger Hauer and Gene Simmons. Business is booming for legendary bounty hunter Nick Randall - but there will be hell to pay when the CIA turn this hunter into prey... (1966)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Mercenary: Absolution </p>
+<p>All-action thriller with Steven Seagal and Vinnie Jones. Mobsters, morals and martial arts collide when a mercenary uncovers a human trafficking ring - and a chance to atone for his sins... (2015)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:26AM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">2:31AM: Mercenary: Absolution </p>
+<p>All-action thriller with Steven Seagal and Vinnie Jones. Mobsters, morals and martial arts collide when a mercenary uncovers a human trafficking ring - and a chance to atone for his sins... (2015)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: The Baron </p>
+<p>Mannering is sent to uncover an operation stealing priceless treasures from the Vatican. An old flame of Mannering&#39;s is involved, and he must rescue her as well as solve the mystery.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25AM: The Baron </p>
+<p>Mannering agrees to help British intelligence take down a ring of art thieves hiding behind diplomatic immunity.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+</li>
+<li>
+<p class="programme">5:55AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Good News on GREAT! Extra </p>
+<p>Heartwarming good news stories from the UK and beyond.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Murder Maps </p>
+<p>In 1849, a man vanished from Bermondsey, and the shocking discovery of his brutal murder gripped the press and public, fascinating even Charles Dickens with the case of Marie Manning.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Murder Maps </p>
+<p>During the era of Jack the Ripper, London was home to some of history&#39;s most notorious criminals, including the elusive Borough Poisoner, George Chapman, one of the worst among them.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Burn Notice </p>
+<p>Michael goes after a drug smuggler at the bidding of the organization he&#39;s trying to infiltrate. Elsewhere, Fiona, Jesse and Strong visit a mental hospital for more information about James.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Knight Rider </p>
+<p>Michael must protect his former fiancee, who thinks he is dead, from a money launderer&#39;s hitmen without revealing his true identity.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Battle For The Skies </p>
+<p>World War Two drama starring Nicholas Van Der Bijl. An RAF crew are forced to bail out over enemy territory. With a relentless SS Officer hunting them down, can they make it to freedom? (2013)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:56PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">3:01PM: Battle For The Skies </p>
+<p>World War Two drama starring Nicholas Van Der Bijl. An RAF crew are forced to bail out over enemy territory. With a relentless SS Officer hunting them down, can they make it to freedom? (2013)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Hell in Normandy </p>
+<p>War drama with Guy Madison. As D-Day looms, Allied paratroopers go behind enemy lines to destroy Nazi flamethrower bunkers - a deadly mission that could turn Omaha Beach into a blazing inferno. (1968)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:06PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">5:11PM: Hell in Normandy </p>
+<p>War drama with Guy Madison. As D-Day looms, Allied paratroopers go behind enemy lines to destroy Nazi flamethrower bunkers - a deadly mission that could turn Omaha Beach into a blazing inferno. (1968)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Tombstone Territory </p>
+<p>After Clay gives lawyer and saloon owner, J. Homer Radcliffe, a bill for his taxes, he challenges Clay to collect back taxes from a group of outlaws.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Unit </p>
+<p>While the Unit is investigating a man, they believe to be smuggling nuclear weapons, they discover that he is also smuggling women.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Persuaders! </p>
+<p>British playboy Lord Brett and his American counterpart Danny are summoned by retired Judge Fulton. The judge &#39;persuades&#39; them to work in catching criminal beyond the law.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Knight Rider </p>
+<p>Michael must protect his former fiancee, who thinks he is dead, from a money launderer&#39;s hitmen without revealing his true identity.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Duel </p>
+<p>Tension-fuelled thriller directed by Steven Spielberg. A travelling salesman faces terror in his rearview mirror when he&#39;s mysteriously singled out for destruction by a relentless 40-ton truck. (1971)</p>
+</li>
+<li>
+<p class="programme">10:55PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Duel </p>
+<p>Tension-fuelled thriller directed by Steven Spielberg. A travelling salesman faces terror in his rearview mirror when he&#39;s mysteriously singled out for destruction by a relentless 40-ton truck. (1971)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Murder Maps </p>
+<p>In 1849, a man vanished from Bermondsey, and the shocking discovery of his brutal murder gripped the press and public, fascinating even Charles Dickens with the case of Marie Manning.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Murder Maps </p>
+<p>During the era of Jack the Ripper, London was home to some of history&#39;s most notorious criminals, including the elusive Borough Poisoner, George Chapman, one of the worst among them.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: The Unit </p>
+<p>While the Unit is investigating a man, they believe to be smuggling nuclear weapons, they discover that he is also smuggling women.</p>
+</li>
+<li>
+<p class="programme">3:00AM: The Persuaders! </p>
+<p>British playboy Lord Brett and his American counterpart Danny are summoned by retired Judge Fulton. The judge &#39;persuades&#39; them to work in catching criminal beyond the law.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: The Baron </p>
+<p>Mannering finds himself impeded by the tyrannical government of a war-ravaged country&#39;s secret police.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: Air Rescue </p>
+<p>The Westpac rescue crew responds to a shark attack victim, a daring rock fisherman risks everything for the perfect catch and an elderly man is treated for severe chest pains.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Murder Maps </p>
+<p>Dr Crippen murdered his wife, buried her body in the basement, and believed he escaped justice aboard a ship to Canada, but police tracked him down and brought him to justice for his crime.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Murder Maps </p>
+<p>George Smith adopted many aliases, using each to marry and, later, murder a string of wives in order to claim their inheritance, making him an enormous challenge for police to catch.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Burn Notice </p>
+<p>James needs help protecting a diplomat at a conference in Miami. The hit squad didn&#39;t make their move at the event as they&#39;ve already poisoned him. Michael and team try to find an antidote.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Knight Rider </p>
+<p>Investigating stolen electronics near Albuquerque, Michael joins forces with an independent truckers&#39; alliance and its spirited spokeswoman.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Culpepper Cattle Co. </p>
+<p>Coming-of-age western with Gary Grimes. An idealistic teen longs to be a cowboy, but after landing a job on a cattle drive, he&#39;ll need to grow up fast to survive the reality of the Wild West... (1972)</p>
+</li>
+<li>
+<p class="programme">2:56PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">3:01PM: The Culpepper Cattle Co. </p>
+<p>Coming-of-age western with Gary Grimes. An idealistic teen longs to be a cowboy, but after landing a job on a cattle drive, he&#39;ll need to grow up fast to survive the reality of the Wild West... (1972)</p>
+</li>
+<li>
+<p class="programme">4:00PM: 40 Guns to Apache Pass </p>
+<p>Western with Audie Murphy. Apaches are on the warpath and only a shipment of guns can protect the threatened settlers. Can US army captain Coburn stop the rifles falling into the wrong hands? (1967)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Tombstone Territory </p>
+<p>With the mayor demanding action against outlaw Frank Masters, Clay Hollister searches the county for him.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Tombstone Territory </p>
+<p>After Sam Brewster&#39;s son gets shot in self defence by Deputy Charlie, only Curly Bill Brocius decides to stand with the sheriff when they meet Brewster&#39;s men at the outskirts of town.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Unit </p>
+<p>Bob and Mac find themselves in trouble when they each take assignments undercover. Bob as a chemist disguising cocaine as paint and Mac as a fighter trying to bust an illegal betting ring.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Persuaders! </p>
+<p>An assassination attempt on an art student at the Cote d&#39;Azur airport leads Brett and Danny to a criminal syndicate smuggling gold in the form of counterfeit coins.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Knight Rider </p>
+<p>Investigating stolen electronics near Albuquerque, Michael joins forces with an independent truckers&#39; alliance and its spirited spokeswoman.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Olympus Has Fallen </p>
+<p>Explosive action with Gerard Butler and Morgan Freeman. As their only man on the inside when the White House comes under attack, is disgraced agent Mike Banning back on Presidential detail? (2013)</p>
+</li>
+<li>
+<p class="programme">10:56PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">11:01PM: Olympus Has Fallen </p>
+<p>Explosive action with Gerard Butler and Morgan Freeman. As their only man on the inside when the White House comes under attack, is disgraced agent Mike Banning back on Presidential detail? (2013)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:01PM the day before: Olympus Has Fallen </p>
+<p>Explosive action with Gerard Butler and Morgan Freeman. As their only man on the inside when the White House comes under attack, is disgraced agent Mike Banning back on Presidential detail? (2013)</p>
+</li>
+<li>
+<p class="programme">12:25AM: Murder Maps </p>
+<p>Dr Crippen murdered his wife, buried her body in the basement, and believed he escaped justice aboard a ship to Canada, but police tracked him down and brought him to justice for his crime.</p>
+</li>
+<li>
+<p class="programme">1:25AM: Murder Maps </p>
+<p>George Smith adopted many aliases, using each to marry and, later, murder a string of wives in order to claim their inheritance, making him an enormous challenge for police to catch.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: The Unit </p>
+<p>Bob and Mac find themselves in trouble when they each take assignments undercover. Bob as a chemist disguising cocaine as paint and Mac as a fighter trying to bust an illegal betting ring.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: The Persuaders! </p>
+<p>An assassination attempt on an art student at the Cote d&#39;Azur airport leads Brett and Danny to a criminal syndicate smuggling gold in the form of counterfeit coins.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: The Baron </p>
+<p>A secret drop-off goes wrong for Mannering and Cordelia when Mannering&#39;s contact is caught by the police.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Murder Maps </p>
+<p>Edith Thompson and Frederick Bywaters, a young couple in love, were convicted of murdering Edith&#39;s husband, a case that shocked society and highlighted the horrors of the death penalty.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Murder Maps </p>
+<p>During WWII, as the Blitz rocked a blacked-out London, another danger lurked in the shadows of the city: a serial killer moved unseen among the chaos, stalking victims of his own.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Burn Notice </p>
+<p>When Michael discovers an old friend digging up secrets that could expose his cover, he must decide just how far he will go to protect the mission.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Knight Rider </p>
+<p>Hired to catch a software thief, Michael teams up with a meddling private eye to clear a programmer accused of murdering a con woman.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Nevadan </p>
+<p>Western starring Randolph Scott. With a fortune in gold missing after a stagecoach robbery, can an undercover Marshal retrieve the loot by teaming up with the outlaw who stole it? (1950)</p>
+</li>
+<li>
+<p class="programme">2:56PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">3:01PM: The Nevadan </p>
+<p>Western starring Randolph Scott. With a fortune in gold missing after a stagecoach robbery, can an undercover Marshal retrieve the loot by teaming up with the outlaw who stole it? (1950)</p>
+</li>
+<li>
+<p class="programme">3:50PM: The Quick And The Dead </p>
+<p>Vengeful western with Sam Elliott and Tom Conti. When a young family accidentally incur the wrath of a gang of ruthless outlaws, can a solitary stranger ride to their rescue? (1987)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:46PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">4:51PM: The Quick And The Dead </p>
+<p>Vengeful western with Sam Elliott and Tom Conti. When a young family accidentally incur the wrath of a gang of ruthless outlaws, can a solitary stranger ride to their rescue? (1987)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Tombstone Territory </p>
+<p>After Clay kills a cattle baron who forced a gunfight, the people from the rancher&#39;s hometown plan to execute him for murder.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Tombstone Territory </p>
+<p>Harris Claibourne is challenged to a duel after discovering gambler Raoul de Moreney is a well known hustler who has killed many men.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Unit </p>
+<p>A nuclear scientist insists on making a deal with the team before he&#39;ll reveal the details of an imminent terror attack on a major U.S. city. Kim, Molly and Tiffy work under cover with Jonas.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Persuaders! </p>
+<p>Judge Fulton sends Brett and Danny to the aid of Jenny Lindley, whose supposedly long dead brother has suddenly reappeared to wrest possession of the family estate from her.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Knight Rider </p>
+<p>Hired to catch a software thief, Michael teams up with a meddling private eye to clear a programmer accused of murdering a con woman.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Robocop </p>
+<p>Dystopian 80s blockbuster with Peter Weller and Nancy Allen. He&#39;s part man, part machine, and on the crime-ridden streets of Detroit, he&#39;s the ruthlessly efficient new face of law enforcement. (1987)</p>
+</li>
+<li>
+<p class="programme">10:56PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">11:01PM: Robocop </p>
+<p>Dystopian 80s blockbuster with Peter Weller and Nancy Allen. He&#39;s part man, part machine, and on the crime-ridden streets of Detroit, he&#39;s the ruthlessly efficient new face of law enforcement. (1987)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:01PM the day before: Robocop </p>
+<p>Dystopian 80s blockbuster with Peter Weller and Nancy Allen. He&#39;s part man, part machine, and on the crime-ridden streets of Detroit, he&#39;s the ruthlessly efficient new face of law enforcement. (1987)</p>
+</li>
+<li>
+<p class="programme">12:10AM: Murder Maps </p>
+<p>Edith Thompson and Frederick Bywaters, a young couple in love, were convicted of murdering Edith&#39;s husband, a case that shocked society and highlighted the horrors of the death penalty.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: Murder Maps </p>
+<p>During WWII, as the Blitz rocked a blacked-out London, another danger lurked in the shadows of the city: a serial killer moved unseen among the chaos, stalking victims of his own.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10AM: The Unit </p>
+<p>A nuclear scientist insists on making a deal with the team before he&#39;ll reveal the details of an imminent terror attack on a major U.S. city. Kim, Molly and Tiffy work under cover with Jonas.</p>
+</li>
+<li>
+<p class="programme">3:10AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: The Persuaders! </p>
+<p>Judge Fulton sends Brett and Danny to the aid of Jenny Lindley, whose supposedly long dead brother has suddenly reappeared to wrest possession of the family estate from her.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: The Baron </p>
+<p>A gang led by Morgan Travis is planning to steal the Crown Jewels and replace Mannering with his exact double.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Murder Maps </p>
+<p>As Europe recovered from the devastation of WWII, soldiers returned home from the front line, but one man brought back with him all the savagery and brutality he had known in battle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Murder Maps </p>
+<p>Herbert Rowse Armstrong, the Hay Poisoner, was hanged in 1922 for poisoning his wife, but disputed evidence still raises doubts over his guilt as Britain&#39;s only solicitor executed.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Burn Notice </p>
+<p>Michael and Sonya travel to Mexico to help James with an important mission. Meanwhile Strong sends a team of freelancers to capture James and Sonya.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Knight Rider </p>
+<p>After defending a hitchhiker from bikers, Michael is charged with murder. She holds the evidence to clear him, but the gang has her daughter.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Operation Cross Eagles </p>
+<p>Thrilling war drama with Richard Conte and Rory Calhoun. Set in WWII, a small team of US commandos have to save an American Captain from the clutches of the German army (1968).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:54PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">2:59PM: Operation Cross Eagles </p>
+<p>Thrilling war drama with Richard Conte and Rory Calhoun. Set in WWII, a small team of US commandos have to save an American Captain from the clutches of the German army (1968).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Tomorrow We Live </p>
+<p>Wartime thriller with John Clements. In occupied France, Jean Baptiste has vital intelligence for the Allied war effort. With the enemy all around, can the locals help him escape to Britain? (1943)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:51PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">4:56PM: Tomorrow We Live </p>
+<p>Wartime thriller with John Clements. In occupied France, Jean Baptiste has vital intelligence for the Allied war effort. With the enemy all around, can the locals help him escape to Britain? (1943)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Tombstone Territory </p>
+<p>While arresting two gunmen at the saloon, Jake Hoyt saves Hollister from being shot in the back by a third gunman but he has an ulterior motive for saving Hollister&#39;s life.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Tombstone Territory </p>
+<p>After a miner is killed during an Indian attack, it&#39;s up to Hollister to calm down an angry mob and reason with greedy miners.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Unit </p>
+<p>Hoping to con a terrorist into exposing his accomplices before they escape, the team produces phony evidence of an attack.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Persuaders! </p>
+<p>Brett discovers a mysterious group with questionable motives has reopened his family&#39;s closed-up country house for unknown reasons.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Knight Rider </p>
+<p>After defending a hitchhiker from bikers, Michael is charged with murder. She holds the evidence to clear him, but the gang has her daughter.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Journey&#39;s End </p>
+<p>Moving World War One drama with Paul Bettany, Asa Butterfield and Stephen Graham. Can a troop of British soldiers find strength in each other as they await their fate on the French frontline? (2017)</p>
+</li>
+<li>
+<p class="programme">10:55PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Journey&#39;s End </p>
+<p>Moving World War One drama with Paul Bettany, Asa Butterfield and Stephen Graham. Can a troop of British soldiers find strength in each other as they await their fate on the French frontline? (2017)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Journey&#39;s End </p>
+<p>Moving World War One drama with Paul Bettany, Asa Butterfield and Stephen Graham. Can a troop of British soldiers find strength in each other as they await their fate on the French frontline? (2017)</p>
+</li>
+<li>
+<p class="programme">12:20AM: Murder Maps </p>
+<p>As Europe recovered from the devastation of WWII, soldiers returned home from the front line, but one man brought back with him all the savagery and brutality he had known in battle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20AM: Murder Maps </p>
+<p>Herbert Rowse Armstrong, the Hay Poisoner, was hanged in 1922 for poisoning his wife, but disputed evidence still raises doubts over his guilt as Britain&#39;s only solicitor executed.</p>
+</li>
+<li>
+<p class="programme">2:20AM: The Unit </p>
+<p>Hoping to con a terrorist into exposing his accomplices before they escape, the team produces phony evidence of an attack.</p>
+</li>
+<li>
+<p class="programme">3:20AM: The Persuaders! </p>
+<p>Brett discovers a mysterious group with questionable motives has reopened his family&#39;s closed-up country house for unknown reasons.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: The Baron </p>
+<p>A gang robbing the Crown Jewels force Mannering to assist them.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55AM: Coast Guard Alaska </p>
+<p>Witness the U.S. Coastguard at work as they battle the elements to perform daring sea rescues and save the lives of those in danger.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Good News on GREAT! Extra </p>
+<p>An uplifting round-up of good news stories from the UK and around the world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Murder Maps </p>
+<p>Christie brought death to those around him, allowing his terrible crimes to be pinned on an innocent man before returning to his home at 10 Rillington Place to continue killing. (Part 1 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Murder Maps </p>
+<p>After an innocent man was sent to the gallows, Christie was free to continue his murderous spree until the bodies of his victims hidden at 10 Rillington Place began to rot. (Part 2 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Burn Notice </p>
+<p>Fiona, Sam, and Jesse fears for Michael after he is forced to expose his true identity to James and Sonya.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Knight Rider </p>
+<p>Michael learns Wilton Knight had a son, Garthe, his evil double, who plans to steal missiles using Goliath, a huge truck with KITT&#39;s armour.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Monte Walsh </p>
+<p>Western with Tom Selleck and Isabella Rossellini. Times are a-changing in the Wild West as the 20th century rushes in - but is it the end of the rope for quintessential cowboy Monte Walsh? (2003)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:56PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">3:01PM: Monte Walsh </p>
+<p>Western with Tom Selleck and Isabella Rossellini. Times are a-changing in the Wild West as the 20th century rushes in - but is it the end of the rope for quintessential cowboy Monte Walsh? (2003)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Wrangler </p>
+<p>Western with Jeff Fahey. In Australia&#39;s untamed outback, a woman will stop at nothing to save her family&#39;s ranch, while two rival suitors will risk everything to win her heart (1989).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:26PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Wrangler </p>
+<p>Western with Jeff Fahey. In Australia&#39;s untamed outback, a woman will stop at nothing to save her family&#39;s ranch, while two rival suitors will risk everything to win her heart (1989).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Tombstone Territory </p>
+<p>Hollister is overcome by an outlaw his two partners and is forced to lead them across the desert.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Unit </p>
+<p>The team travels to Iraq to save Jonas&#39; daughter, who has been kidnapped. Back on the home front, Colonel Ryan must face the consequences of his affair with Mack&#39;s wife.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Persuaders! </p>
+<p>When Julie is murdered her friend Pekoe helps the Persuaders in their investigation that will expose a plot of familial murder and asset theft.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Knight Rider </p>
+<p>Michael learns Wilton Knight had a son, Garthe, his evil double, who plans to steal missiles using Goliath, a huge truck with KITT&#39;s armour.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Riddick </p>
+<p>Sci-fi action with Vin Diesel. Intergalactic antihero Riddick has been betrayed and left for dead on a sun-scorched planet. But even in this desolate world, he soon has a target on his back... (2013)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:56PM: This Week Back Then </p>
+<p>How news bulletins used to look. The GREAT! network takes you back in time, remembering stories from this week back then.</p>
+</li>
+<li>
+<p class="programme">11:01PM: Riddick </p>
+<p>Sci-fi action with Vin Diesel. Intergalactic antihero Riddick has been betrayed and left for dead on a sun-scorched planet. But even in this desolate world, he soon has a target on his back... (2013)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

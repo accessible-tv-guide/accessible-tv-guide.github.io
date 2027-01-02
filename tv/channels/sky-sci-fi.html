@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Sci-Fi listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Sci-Fi listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkySciFi.uk" data-remove="Remove Sky Sci-Fi from favourites">Add Sky Sci-Fi to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-sci-fi.docx">Word version</a></li>
+<li><a href="sky-sci-fi.txt">Plain text version</a></li>
+<li><a href="sky-sci-fi-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: FILM: Stargate: Continuum </p>
+<p>In a feature-length SG-1 special, Ba&#39;al travels back in time and erases the Stargate programme from history. Can the team put the timeline back on track?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: End Of Days (1999) </p>
+<p>Arnold Schwarzenegger stars as disillusioned former detective Jericho Cane, out to protect a young woman predestined to conceive the Antichrist. (1999)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10AM: Star Trek: The Next Generation </p>
+<p>The Offspring: Attempting to further his creator&#39;s work, Data innocently creates a daughter. But when word of this reaches Starfleet research, they insist she be handed over for study.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Star Trek: The Next Generation </p>
+<p>Sins Of The Father: Worf discovers his dead father has been branded a traitor after a Klingon exchange officer named Kurn reveals himself to be the officer&#39;s brother.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Star Trek: The Next Generation </p>
+<p>Allegiance: Picard is kidnapped from the Enterprise and replaced by a duplicate.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Most Haunted </p>
+<p>Tatton Mansion: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Most Haunted </p>
+<p>Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">11:00AM: Stargate SG-1 </p>
+<p>Children Of The Gods (Part 1 of 2): In the first episode, Colonel O&#39;Neill is called out of retirement to lead a military unit on the first of many missions through the Stargate. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50AM: Stargate SG-1 </p>
+<p>Children Of The Gods (Part 2 of 2): The new SG-1 team continue their search for Jackson&#39;s wife Sha&#39;re. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40PM: Stargate SG-1 </p>
+<p>The Enemy Within: Doctors discover that a Goa&#39;uld larva has attached itself to Kawalsky&#39;s brain and the soldier must undergo a risky operation. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Stargate SG-1 </p>
+<p>Emancipation: Captain Samantha Carter fights for equality and true love on a planet where the women are treated as property. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Stargate SG-1 </p>
+<p>Broca Divide: After returning from a new planet of primitives, O&#39;Neill and the SG-1 team undergo a startling transformation. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Stargate SG-1 </p>
+<p>The First Commandment: O&#39;Neill and the SG-1 team investigate the disappearance of SG-9, only to discover that Captain Jonas Hanson is ruling the planet like a vengeful god. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Stargate SG-1 </p>
+<p>Cold Lazarus: O&#39;Neill is knocked out and replaced by an alien double while on a mission. (Series 1, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Stargate SG-1 </p>
+<p>The Nox: The SG-1 team learn a lesson in harmony from an alien race. Guest starring Armin Shimerman as Anteaus. (Series 1, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Stargate SG-1 </p>
+<p>Brief Candle: O&#39;Neill begins to age at an alarming rate and the SG-1 team are unable to help him. Guest starring Bobbie Phillips as Kynthia. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Stargate SG-1 </p>
+<p>Thor&#39;s Hammer: O&#39;Neill and Teal&#39;c are trapped in an underground labyrinth and must fight for their lives against Unas, the original Goa&#39;uld host. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Stargate SG-1 </p>
+<p>The Torment Of Tantalus: The team find themselves without a way home as they try to rescue the one person who successfully travelled through the Stargate over 50 years earlier. (Series 1, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Beowulf (1999) </p>
+<p>When warrior Beowulf learns that the inhabitants of the Outpost are being killed by a monstrous creature, he offers to help fight off the beast. Adventure epic. (1999)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: FILM: Stargate: The Ark Of Truth </p>
+<p>This feature length follow-up to the action packed series sees the SG-1 team embark on their deadliest mission yet. With the fate of Earth hanging in the balance, will they succeed? (2008)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: FILM: Stargate: The Ark Of Truth </p>
+<p>This feature length follow-up to the action packed series sees the SG-1 team embark on their deadliest mission yet. With the fate of Earth hanging in the balance, will they succeed? (2008)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: War Of The Worlds: Extinction </p>
+<p>When a rogue faction from an alien planet attacks Earth, a team of archaeologists must track down an ancient artefact that can prevent extinction. Sci-fi sequel. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Planetquake </p>
+<p>After a tectonic plate shift below the Mariana trench sends shockwaves across the planet, a team of leading seismologists set out to save the world. Sci-fi action. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Most Haunted </p>
+<p>Mains Hall: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Most Haunted </p>
+<p>Ordsall Hall: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Most Haunted </p>
+<p>Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Most Haunted </p>
+<p>Romania, Part 1: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">11:00AM: Stargate SG-1 </p>
+<p>Bloodlines: Teal&#39;c returns to Chulak in an attempt to stop his son Rya&#39;c from becoming a slave to the Goa&#39;ulds. (Series 1, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50AM: Stargate SG-1 </p>
+<p>Fire And Water: Daniel Jackson is presumed dead after an alien abducts him and sends the rest of the SG-1 team home. (Series 1, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40PM: Stargate SG-1 </p>
+<p>Hathor: A Gou&#39;ald, who has taken on the persona of the Egyptian sex goddess Hathor, casts her deadly spell over all the men on the Stargate base. (Series 1, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Stargate SG-1 </p>
+<p>Singularity: The SG-1 team rescues a little girl, the sole survivor of a disease that wiped out a planet, only to find she is a human time bomb. (Series 1, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Stargate SG-1 </p>
+<p>Cor-Ai: Teal&#39;c is put on trial by the son of a man he killed when he served the evil Goa&#39;uld Apophis. (Series 1, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Stargate SG-1 </p>
+<p>Enigma: The SG-1 team rescues a group of highly advanced aliens from a collapsing world, but risk the aliens&#39; technology from falling into the wrong hands. (Series 1, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Stargate SG-1 </p>
+<p>Solitudes: A Stargate malfunction leaves O&#39;Neill and Carter stranded in an icy crevasse on an unknown planet. (Series 1, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Stargate SG-1 </p>
+<p>Tin Man: A strange man implants the consciousness of the SG-1 team into robots. (Series 1, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Stargate SG-1 </p>
+<p>There But For The Grace of God: Daniel Jackson is pulled into an alternative reality where he sees Earth being invaded by the Goa&#39;uld. (Series 1, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Stargate SG-1 </p>
+<p>Politics: A powerful US Senator vows to shut down the Stargate project despite Daniel Jackson&#39;s warnings of an imminent Goa&#39;uld invasion. (Series 1, episode 21)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Stargate SG-1 </p>
+<p>Within The Serpent&#39;s Grasp: O&#39;Neill and the SG-1 team take an unauthorised trip through the gate in an attempt to stop the Goa&#39;uld invasion. (Series 1, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: End Of Days (1999) </p>
+<p>Arnold Schwarzenegger stars as disillusioned former detective Jericho Cane, out to protect a young woman predestined to conceive the Antichrist. (1999)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10PM: Stargate Origins: Catherine </p>
+<p>Catherine Langford enlists the help of two soldiers to venture into the Stargate and save the world from an unimaginable darkness. (2018)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:10PM the day before: Stargate Origins: Catherine </p>
+<p>Catherine Langford enlists the help of two soldiers to venture into the Stargate and save the world from an unimaginable darkness. (2018)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: FILM: Stargate: Continuum </p>
+<p>In a feature-length SG-1 special, Ba&#39;al travels back in time and erases the Stargate programme from history. Can the team put the timeline back on track?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Most Haunted </p>
+<p>Michelham Priory: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Most Haunted </p>
+<p>Warwick Castle: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Most Haunted </p>
+<p>Gladstone Pottery Museum: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Most Haunted </p>
+<p>Olde Church House Inn: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Most Haunted </p>
+<p>Mains Hall: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">11:00AM: Star Trek: Deep Space Nine </p>
+<p>Family Business: Quark&#39;s mother has broken the Ferengi law prohibiting females from earning a profit and, as the family&#39;s eldest male, Quark is held responsible.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Star Trek: The Next Generation </p>
+<p>Captain&#39;s Holiday: Persuaded to take a much needed holiday, Picard chooses the tropical planet, Risa, where he finds himself falling for the beautiful Vash.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Star Trek: Voyager </p>
+<p>Resistance: Tuvok and B&#39;Elanna are captured when an away mission goes wrong. An unconscious Janeway is rescued by a man claiming to be her father as well. (Series 2, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Warehouse 13 </p>
+<p>What Matters Most: Pete and Myka investigate artefact-related deaths in a gated community. Meanwhile, a homeless boy is experiencing moments of mathematical brilliance. (Series 4, episode 17)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Warehouse 13 </p>
+<p>Lost &amp; Found: When news comes in regarding crates of stolen artefacts, Artie takes Pete and Myka to Buffalo, where they run into the duplicitous Charlotte Dupres. (Series 4, episode 18)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Stargate Atlantis </p>
+<p>Rising (Part 1 of 2): The first episode in this spin-off series from Stargate SG-1. Dr Elizabeth Weir steps through the gate to the Pegasus Galaxy and discovers Atlantis. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Star Trek: The Next Generation </p>
+<p>Captain&#39;s Holiday: Persuaded to take a much needed holiday, Picard chooses the tropical planet, Risa, where he finds himself falling for the beautiful Vash.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Star Trek: Voyager </p>
+<p>Resistance: Tuvok and B&#39;Elanna are captured when an away mission goes wrong. An unconscious Janeway is rescued by a man claiming to be her father as well. (Series 2, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Star Trek: Deep Space Nine </p>
+<p>Family Business: Quark&#39;s mother has broken the Ferengi law prohibiting females from earning a profit and, as the family&#39;s eldest male, Quark is held responsible.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Stargate Atlantis </p>
+<p>Rising (Part 1 of 2): The first episode in this spin-off series from Stargate SG-1. Dr Elizabeth Weir steps through the gate to the Pegasus Galaxy and discovers Atlantis. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Last Of Us </p>
+<p>When You&#39;re Lost in the Darkness: After a worldwide fungal outbreak, two survivors are tasked with a daring mission. (Series 1, episode 1 of 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Grimm </p>
+<p>Pilot: Portland detective Nick Burkhardt&#39;s life changes when he discovers the stunning and mythological legacy of his family. Drama inspired by the classic Grimm&#39;s Fairy Tales. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Wynonna Earp </p>
+<p>Holy War - Part 1: The Homestead comes under attack, sending Wynonna and Doc after Peacemaker. Nicole faces mystical consequences. (Series 4, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:30PM the day before: Wynonna Earp </p>
+<p>Holy War - Part 1: The Homestead comes under attack, sending Wynonna and Doc after Peacemaker. Nicole faces mystical consequences. (Series 4, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: FILM: Stargate: The Ark Of Truth </p>
+<p>This feature length follow-up to the action packed series sees the SG-1 team embark on their deadliest mission yet. With the fate of Earth hanging in the balance, will they succeed? (2008)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: The Last Of Us </p>
+<p>When You&#39;re Lost in the Darkness: After a worldwide fungal outbreak, two survivors are tasked with a daring mission. (Series 1, episode 1 of 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Wynonna Earp </p>
+<p>Holy War - Part 1: The Homestead comes under attack, sending Wynonna and Doc after Peacemaker. Nicole faces mystical consequences. (Series 4, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Most Haunted </p>
+<p>Annesley Hall Notts: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Most Haunted </p>
+<p>Michelham Priory: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Most Haunted </p>
+<p>Warwick Castle: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">11:00AM: Star Trek: Deep Space Nine </p>
+<p>Shakaar: When the First Minister of the Bajoran Provisional Government dies, Kai Winn is temporarily appointed in his place. Later, Winn approaches Kira with a special request.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Star Trek: The Next Generation </p>
+<p>Tin Man: The crew is thrust into an explosive face-off with the Romulans over a newly discovered life-form.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Star Trek: Voyager </p>
+<p>Prototype: After repairing a robot she found drifting in space, B&#39;Elanna is abducted and forced to design a new prototype or else Voyager will be destroyed. (Series 2, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Warehouse 13 </p>
+<p>All the Time in the World: Can the team track down an evil alchemist who has not only bronzed Claudia, but fled with the sole artefact capable of reversing the process? (Series 4, episode 19)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Warehouse 13 </p>
+<p>The Truth Hurts: Pete and Myka are in San Francisco on the trail of Paracelsus, while Steve learns that Artie has been hiding a big secret from the other team members. (Series 4, episode 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Stargate Atlantis </p>
+<p>Rising (Part 2 of 2): Unable to return to Earth, the crew looks for a new fuel source. They happen upon a settlement, but the villagers live in fear. The enemy is coming. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Star Trek: The Next Generation </p>
+<p>Tin Man: The crew is thrust into an explosive face-off with the Romulans over a newly discovered life-form.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Star Trek: Voyager </p>
+<p>Prototype: After repairing a robot she found drifting in space, B&#39;Elanna is abducted and forced to design a new prototype or else Voyager will be destroyed. (Series 2, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Star Trek: Deep Space Nine </p>
+<p>Shakaar: When the First Minister of the Bajoran Provisional Government dies, Kai Winn is temporarily appointed in his place. Later, Winn approaches Kira with a special request.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Stargate Atlantis </p>
+<p>Rising (Part 2 of 2): Unable to return to Earth, the crew looks for a new fuel source. They happen upon a settlement, but the villagers live in fear. The enemy is coming. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Last Of Us </p>
+<p>Infected: After escaping the QZ, Joel and Tess clash over Ellie&#39;s fate while navigating the ruins of Boston. (Series 1, episode 2 of 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Grimm </p>
+<p>Bears Will Be Bears: Nick and Hank&#39;s investigation into a home invasion introduces them to a family with a disturbing background. Nick asks a favour from Monroe. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Wynonna Earp </p>
+<p>Holy War - Part 2: Nicole is in jeopardy after her exorcism is interrupted. Wynonna and Rosita must put their differences aside in a hurry. (Series 4, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: FILM: Stargate: Continuum </p>
+<p>In a feature-length SG-1 special, Ba&#39;al travels back in time and erases the Stargate programme from history. Can the team put the timeline back on track?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: The Last Of Us </p>
+<p>Infected: After escaping the QZ, Joel and Tess clash over Ellie&#39;s fate while navigating the ruins of Boston. (Series 1, episode 2 of 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Wynonna Earp </p>
+<p>Holy War - Part 2: Nicole is in jeopardy after her exorcism is interrupted. Wynonna and Rosita must put their differences aside in a hurry. (Series 4, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Most Haunted </p>
+<p>Ghost House: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Most Haunted </p>
+<p>Dalston Hall: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Most Haunted </p>
+<p>Gladstone Pottery Museum: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Most Haunted </p>
+<p>Margem Castle: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">11:00AM: Star Trek: Deep Space Nine </p>
+<p>Facets: Jadzia Dax prepares for her zhian&#39;tara, the Trill Rite of Closure.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Star Trek: The Next Generation </p>
+<p>Hollow Pursuits: The crew struggles to help a painfully shy lieutenant whose obsession with the Holodeck could endanger the Enterprise.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Star Trek: Voyager </p>
+<p>Alliances: In order to stop attacks from the Kazon, Captain Janeway is forced to forge an alliance with the more powerful Kazon sects, but the negotiations don&#39;t go well. (Series 2, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Warehouse 13 </p>
+<p>Endless Terror: Paracelsus changes history and turns the Warehouse into a house of horrors. It&#39;s up to the team to defeat him - and restore the timeline. (Series 5, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Warehouse 13 </p>
+<p>Secret Services: Myka and Pete encounter two agents that force them to question their own relationship, while Artie attempts to show Claudia the truth about her sister. (Series 5, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Stargate Atlantis </p>
+<p>Hide And Seek: A game causes one of the Athosian children to open a unit and unleash a dark entity. They soon realise that the harmless-looking cloud is anything but... (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Star Trek: The Next Generation </p>
+<p>Hollow Pursuits: The crew struggles to help a painfully shy lieutenant whose obsession with the Holodeck could endanger the Enterprise.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Star Trek: Voyager </p>
+<p>Alliances: In order to stop attacks from the Kazon, Captain Janeway is forced to forge an alliance with the more powerful Kazon sects, but the negotiations don&#39;t go well. (Series 2, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Star Trek: Deep Space Nine </p>
+<p>Facets: Jadzia Dax prepares for her zhian&#39;tara, the Trill Rite of Closure.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Stargate Atlantis </p>
+<p>Hide And Seek: A game causes one of the Athosian children to open a unit and unleash a dark entity. They soon realise that the harmless-looking cloud is anything but... (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Last Of Us </p>
+<p>Long, Long Time: When a stranger approaches his compound, survivalist Bill forges an unlikely connection. (Series 1, episode 3 of 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Grimm </p>
+<p>Beeware: Nick and Hank investigate the truth behind a flash mob that suddenly turned into a homicide, and seek to protect someone from Nick&#39;s past. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Wynonna Earp </p>
+<p>Love&#39;s All Over: Waverly and Nicole celebrate their engagement, but magically enhanced romance could be a problem. (Series 4, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:30PM the day before: Wynonna Earp </p>
+<p>Love&#39;s All Over: Waverly and Nicole celebrate their engagement, but magically enhanced romance could be a problem. (Series 4, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Warehouse 13 </p>
+<p>Endless Terror: Paracelsus changes history and turns the Warehouse into a house of horrors. It&#39;s up to the team to defeat him - and restore the timeline. (Series 5, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Warehouse 13 </p>
+<p>Secret Services: Myka and Pete encounter two agents that force them to question their own relationship, while Artie attempts to show Claudia the truth about her sister. (Series 5, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: The Last Of Us </p>
+<p>Long, Long Time: When a stranger approaches his compound, survivalist Bill forges an unlikely connection. (Series 1, episode 3 of 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Wynonna Earp </p>
+<p>Love&#39;s All Over: Waverly and Nicole celebrate their engagement, but magically enhanced romance could be a problem. (Series 4, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Most Haunted </p>
+<p>Golden Fleece: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Most Haunted </p>
+<p>Ancient High House: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Most Haunted </p>
+<p>Royal Exchange: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">11:00AM: Star Trek: Deep Space Nine </p>
+<p>The Adversary: Captain Sisko is informed that there has been a coup on the Tzenkethi homeworld that could threaten Federation colonists.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Star Trek: The Next Generation </p>
+<p>The Most Toys: Kivas Fajo tries to add Data to his prized collection of one-of-a-kind artifacts by staging his death and imprisoning him aboard his ship.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Star Trek: Voyager </p>
+<p>Threshold: After achieving warp 10 in an experimental shuttle, Paris starts to evolve into a higher organism. Can the team stop his body mutating before it&#39;s too late? (Series 2, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Warehouse 13 </p>
+<p>A Faire to Remember: A dangerous artefact leads the team to a Renaissance Faire, while Claudia makes a desperate attempt to revive her sister. (Series 5, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Warehouse 13 </p>
+<p>Savage Seduction: Pete, Myka and Artie help Pete&#39;s ex-girlfriend track an object which sucks them all into a Telenovela. (Series 5, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Stargate Atlantis </p>
+<p>Thirty Eight Minutes: Fleeing an encounter with the Wraith, the ship becomes lodged in the Stargate. And Sheppard is paralyzed by an alien symbiote feeding off his life force. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Star Trek: The Next Generation </p>
+<p>The Most Toys: Kivas Fajo tries to add Data to his prized collection of one-of-a-kind artifacts by staging his death and imprisoning him aboard his ship.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Star Trek: Voyager </p>
+<p>Threshold: After achieving warp 10 in an experimental shuttle, Paris starts to evolve into a higher organism. Can the team stop his body mutating before it&#39;s too late? (Series 2, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Star Trek: Deep Space Nine </p>
+<p>The Adversary: Captain Sisko is informed that there has been a coup on the Tzenkethi homeworld that could threaten Federation colonists.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Stargate Atlantis </p>
+<p>Thirty Eight Minutes: Fleeing an encounter with the Wraith, the ship becomes lodged in the Stargate. And Sheppard is paralyzed by an alien symbiote feeding off his life force. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Last Of Us </p>
+<p>Please Hold to my Hand: After abandoning their truck, Joel and Ellie try to escape without drawing a rebel leader&#39;s attention. (Series 1, episode 4 of 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Grimm </p>
+<p>Lonelyhearts: Nick sends Monroe undercover after several women fall prey to a murderous creature using hypnotic seduction pheromones. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Wynonna Earp </p>
+<p>Hell Raisin&#39; Good Time: Wynonna and Waverly have a Hallowe&#39;en to remember as Rotten Jack gives Purgatory a scare. (Series 4, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Warehouse 13 </p>
+<p>A Faire to Remember: A dangerous artefact leads the team to a Renaissance Faire, while Claudia makes a desperate attempt to revive her sister. (Series 5, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Warehouse 13 </p>
+<p>Savage Seduction: Pete, Myka and Artie help Pete&#39;s ex-girlfriend track an object which sucks them all into a Telenovela. (Series 5, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: The Last Of Us </p>
+<p>Please Hold to my Hand: After abandoning their truck, Joel and Ellie try to escape without drawing a rebel leader&#39;s attention. (Series 1, episode 4 of 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Wynonna Earp </p>
+<p>Hell Raisin&#39; Good Time: Wynonna and Waverly have a Hallowe&#39;en to remember as Rotten Jack gives Purgatory a scare. (Series 4, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Most Haunted </p>
+<p>Petty France: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Most Haunted </p>
+<p>Arreton Manor: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Most Haunted </p>
+<p>Preston Manor: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Most Haunted </p>
+<p>North East Aircraft Museum: Entertainment series following Yvette Fielding and a team of paranormal experts as they spend 24 hours in Britain and Ireland&#39;s most haunted locations.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Star Trek: The Next Generation </p>
+<p>Sarek: The USS Enterprise is plagued by an outbreak of violent mood swings when it is visited by Sarek, the renowned Vulcan ambassador.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Star Trek: The Next Generation </p>
+<p>Menage A Trois: The arrival of Troi&#39;s mother brings danger for the crew when she is kidnapped with Troi and Riker, by a Ferengi with amorous intentions.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Star Trek: Voyager </p>
+<p>Meld: When Ensign Lon Suder kills a crewmate, Tuvok performs a mind meld to help repress his violent tendencies. The plot thickens when Tuvok experiences the same urges. (Series 2, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Warehouse 13 </p>
+<p>Cangku Shisi: An old enemy returns and attempts to move the Warehouse - and plans to use Claudia&#39;s sister to do it. (Series 5, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Warehouse 13 </p>
+<p>Endless: The team get news that will affect their future - and that of the Warehouse - forever. (Series 5, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Stargate Atlantis </p>
+<p>Suspicion: Relationships are torn apart and tensions run high when Dr Weir suspects the crew&#39;s new friends the Athosians are harbouring a spy. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Star Trek: The Next Generation </p>
+<p>Sarek: The USS Enterprise is plagued by an outbreak of violent mood swings when it is visited by Sarek, the renowned Vulcan ambassador.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Star Trek: The Next Generation </p>
+<p>Menage A Trois: The arrival of Troi&#39;s mother brings danger for the crew when she is kidnapped with Troi and Riker, by a Ferengi with amorous intentions.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Star Trek: Voyager </p>
+<p>Meld: When Ensign Lon Suder kills a crewmate, Tuvok performs a mind meld to help repress his violent tendencies. The plot thickens when Tuvok experiences the same urges. (Series 2, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Stargate Atlantis </p>
+<p>Suspicion: Relationships are torn apart and tensions run high when Dr Weir suspects the crew&#39;s new friends the Athosians are harbouring a spy. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Last Of Us </p>
+<p>Endure and Survive: Joel and Ellie encounter the most wanted man in Kansas City. Kathleen continues her hunt. (Series 1, episode 5 of 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10PM: Beowulf (1999) </p>
+<p>When warrior Beowulf learns that the inhabitants of the Outpost are being killed by a monstrous creature, he offers to help fight off the beast. Adventure epic. (1999)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

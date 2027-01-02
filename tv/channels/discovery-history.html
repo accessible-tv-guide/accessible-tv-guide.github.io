@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discovery History listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Discovery History listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="DiscoveryHistory.uk" data-remove="Remove Discovery History from favourites">Add Discovery History to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="discovery-history.docx">Word version</a></li>
+<li><a href="discovery-history.txt">Plain text version</a></li>
+<li><a href="discovery-history-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Artemis II: To The Moon And Back </p>
+<p>NASA sends the Artemis II crew on their historic 10-day voyage! This insider&#39;s guide follows them from mission prep to splashdown back on Earth.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Mysteries At The Museum </p>
+<p>Millennium Heist And More. Don Wildman examines a plot to steal a diamond, a shark that inspired a horror movie and an encounter between a president and the King of Rock and Roll. Series 10, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Mysteries At The Museum </p>
+<p>Flight Of The Bell And More. Don Wildman examines a replica of a famous bell, inspects a photo of a suspicious chef and investigates an illustrated book depicting a devilish fiend. Series 10, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Expedition Unknown </p>
+<p>Digging Into D-Day. Josh Gates touches down in Normandy to investigate battles on land, air and sea. The expedition reveals a huge German bunker complex buried for 75 years. Series 6, episode 12</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Shed And Buried </p>
+<p>Suffolk. Henry and Sam are in Suffolk where they find a barn filled with Porsche tractors, Ducati pushbikes and many more rare and surprising vehicles. Series 1, episode 19</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Shed And Buried </p>
+<p>Witney. Henry and Sam head to Witney where they meet Lez, a model-builder extraordinaire, and come away with an unusual challenge. Can they make a tidy profit for Lez&#39;s trike? Series 1, episode 20</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Shed And Buried </p>
+<p>Stormy Weather, Hidden Treasure. At a wind-swept farm on a hill top in Cornwall, Henry and Sam find a collection of cars and tractors and a very rare German scooter. Series 2, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Shed And Buried </p>
+<p>Hot Rods, Trucks And Miniature Bikes. In East Sussex, Henry and Sam visit a dedicated collector of American vehicles. His collection includes hot rods, trucks and other quirky items. Series 2, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Combat Dealers </p>
+<p>After four years of careful restoration, Bruce races to get his Panther tank ready to ship to Australia. And, he discovers an interesting tank manual. Series 5, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Combat Dealers </p>
+<p>A video game company send Bruce on a mission to find items relating to the Blitz. He tries to buy a 50-kilogram Luftwaffe bomb and an air raid siren. Series 5, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Combat Dealers </p>
+<p>Bruce is asked to find World War Two spy items that help tell the story of Ian Fleming and James Bond. First, he visits a debonair dealer in London. Series 5, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Salvage Hunters: Classic Cars </p>
+<p>Golf And Lotus. Drew and Paul spot a classic Golf GTI at a film props company. And, at a barn in Suffolk Drew unearths an early 1970s Lotus Elan which needs radical restoration. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Salvage Hunters: Classic Cars </p>
+<p>Mini And Porsche. Drew spots a 1960s Mini that may be for sale - can he buy it at a good price? And, a Cotswold dealer has a Porsche 928, but the budget is hit by some major repairs. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Salvage Hunters: Classic Cars </p>
+<p>Jag And Merc. Drew and Paul unearth a 1968 Mark 11 Jaguar to modify give a race-inspired look. In Yorkshire, they find a rare gold 1970s Mercedes 350 SLC that needs a lot of work. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Salvage Hunters: The Restorers </p>
+<p>Metalworker Ted transforms a battered kitchen sink unit. Sculptor Nick works on a broken garden vase, and woodworker Robin reimagines a set of vintage drawers. Series 5, episode 17</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Salvage Hunters: The Restorers </p>
+<p>Automata experts Michael and Maria Start resurrect a Frankenstein&#39;s monster for Drew Pritchard. Upholsterer Craig Hughes revamps a 1930s library chair. Series 5, episode 18</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Salvage Hunters: The Restorers </p>
+<p>Joiner Robin Johnson fixes a broken Boston rocker. Paper conservator Ashleigh Brown restores a vintage theatre prop, and blacksmith Nev Morris works on an iron gate. Series 5, episode 19</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: How the Universe Works </p>
+<p>Black Holes. A star collapses, creating a black hole with gravity so massive that not even light can escape. But could they provide the key to moving around the universe? Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: How the Universe Works </p>
+<p>The Big Bang. How did the universe come into existence out of nothing? Witness how it grew from a miniscule point, smaller than an atomic particle, to the vast cosmos we see today. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: How the Universe Works </p>
+<p>Galaxies. Witness the evolution of galaxies; from clouds of cold gas floating in the voids of space 13 billion years ago, to the magnificent spirals that fill our night. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: HMS Ark Royal </p>
+<p>HMS Ark Royal is taking part in large-scale war games with the US Navy. Her mission is to project air power and oversee the landing of Royal Marines into the designated warzone. Series 1, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: HMS Ark Royal </p>
+<p>After nearly five months since she departed on the Auriga deployment, HMS Ark Royal is welcomed back home into Portsmouth, but not before a full-scale battle damage exercise. Series 1, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: World&#39;s Toughest Expeditions with James Cracknell </p>
+<p>The Lost City of Z. The Lost City of Z. James goes to the Amazon to investigate the disappearance of a jungle explorer, in a quest that becomes more ever dangerous. Series 1, episode 1</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Blowing Up History: Seven Wonders </p>
+<p>Seven Wonders Of Rome. Experts investigate the mysteries behind ancient aqueducts and a lost villa discovered near the Colosseum. How did the Romans build these iconic structures? Series 5, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Combat Dealers </p>
+<p>After four years of careful restoration, Bruce races to get his Panther tank ready to ship to Australia. And, he discovers an interesting tank manual. Series 5, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Combat Dealers </p>
+<p>A video game company send Bruce on a mission to find items relating to the Blitz. He tries to buy a 50-kilogram Luftwaffe bomb and an air raid siren. Series 5, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Combat Dealers </p>
+<p>Bruce is asked to find World War Two spy items that help tell the story of Ian Fleming and James Bond. First, he visits a debonair dealer in London. Series 5, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Shed And Buried </p>
+<p>Everything But The Kitchen Sink. In Cornwall, Henry and Sam visit a trials car enthusiast with an eclectic set of sheds. Will they come away with a jeep, a bike or something else? Series 2, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Shed And Buried </p>
+<p>A Right Royal Profit? Henry and Sam are in Cornwall visiting the Queen&#39;s armourer, Terry English, and his amazing collection of vintage cars, bikes and engines. What will they find? Series 2, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Shed And Buried </p>
+<p>Classic, Rare And Beautiful. In the West Country, Henry and Sam find some sheds full of classic bikes and vintage cars. They even find a limousine once owned by Eva Peron. Series 2, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Shed And Buried </p>
+<p>Yorkshires&#39; Finest. Henry and Sam visit a fanatical biker in Yorkshire, who has the biggest collection of motorcycles they&#39;ve seen so far. What bike will they come away with? Series 2, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: HMS Ark Royal </p>
+<p>HMS Ark Royal is taking part in large-scale war games with the US Navy. Her mission is to project air power and oversee the landing of Royal Marines into the designated warzone. Series 1, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: HMS Ark Royal </p>
+<p>After nearly five months since she departed on the Auriga deployment, HMS Ark Royal is welcomed back home into Portsmouth, but not before a full-scale battle damage exercise. Series 1, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: World&#39;s Toughest Expeditions with James Cracknell </p>
+<p>The Lost City of Z. The Lost City of Z. James goes to the Amazon to investigate the disappearance of a jungle explorer, in a quest that becomes more ever dangerous. Series 1, episode 1</p>
+</li>
+<li>
+<p class="programme">12:00PM: Combat Dealers </p>
+<p>Secrets And Spies. Bruce dives into the murky secrets of World War II spies. In Italy, he unearths an iconic code-breaking machine. In the UK the lads revive two rocket launchers. Series 3, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Combat Dealers </p>
+<p>Channel Islands: Nazi Occupied Britain. Bruce heads to a Martello Tower on the Channel Islands. Plus, the twins must get a WWII Napalm filled flamethrower ready for a buyer. Series 3, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Combat Dealers </p>
+<p>The Italian Job. Bruce and Hus are on an Italian road-trip. From Venice to Lake Garda they meet up with dealers whose objects tell the incredible story of Italy in WWII. Series 3, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: World&#39;s Greatest Motorcycle Rides </p>
+<p>Route 66 Revisited - Part 1. Henry Cole starts his journey in Chicago on his American Chopper. The iconic route takes him through Illinois, Kansas and Missouri. Series 5, episode 1</p>
+</li>
+<li>
+<p class="programme">4:00PM: World&#39;s Greatest Motorcycle Rides </p>
+<p>Route 66 Revisited - Part 2. Motorcycle enthusiast Henry Cole continues his incredible journey along Route 66 exploring Oklahoma, Texas and New Mexico. Series 5, episode 2</p>
+</li>
+<li>
+<p class="programme">5:00PM: World&#39;s Greatest Motorcycle Rides </p>
+<p>Route 66 Revisited - Part 3. Motorcycle enthusiast Henry Cole passes through New Mexico, Arizona and California on the last leg of his 2500-mile ride along Route 66. Series 5, episode 3</p>
+</li>
+<li>
+<p class="programme">6:00PM: Blowing Up History </p>
+<p>Egypt&#39;s Island Of Secrets. Experts use innovative technology to investigate why pharaohs and emperors built a colossal temple monument on a mysterious Egyptian island. Series 5, episode 15</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Blowing Up History </p>
+<p>Egypt&#39;s Cult Kings. The ancient city of Abydos contains Egyptian tombs and a buried temple linked to a mysterious death cult. Archaeologists use drone imaging to investigate. Series 5, episode 16</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Blowing Up History </p>
+<p>King Arthur&#39;s Lost Castle. The clifftop ruins of Tintagel Castle are believed to be King Arthur&#39;s birthplace. Experts use cutting-edge tech to unlock its secrets. Series 5, episode 17</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Salvage Hunters: The Restorers </p>
+<p>Metalworker Ted transforms a battered kitchen sink unit. Sculptor Nick works on a broken garden vase, and woodworker Robin reimagines a set of vintage drawers. Series 5, episode 17</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Salvage Hunters: The Restorers </p>
+<p>Automata experts Michael and Maria Start resurrect a Frankenstein&#39;s monster for Drew Pritchard. Upholsterer Craig Hughes revamps a 1930s library chair. Series 5, episode 18</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Salvage Hunters: The Restorers </p>
+<p>Joiner Robin Johnson fixes a broken Boston rocker. Paper conservator Ashleigh Brown restores a vintage theatre prop, and blacksmith Nev Morris works on an iron gate. Series 5, episode 19</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Shed And Buried </p>
+<p>Everything But The Kitchen Sink. In Cornwall, Henry and Sam visit a trials car enthusiast with an eclectic set of sheds. Will they come away with a jeep, a bike or something else? Series 2, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Shed And Buried </p>
+<p>A Right Royal Profit? Henry and Sam are in Cornwall visiting the Queen&#39;s armourer, Terry English, and his amazing collection of vintage cars, bikes and engines. What will they find? Series 2, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Shed And Buried </p>
+<p>Classic, Rare And Beautiful. In the West Country, Henry and Sam find some sheds full of classic bikes and vintage cars. They even find a limousine once owned by Eva Peron. Series 2, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Shed And Buried </p>
+<p>Yorkshires&#39; Finest. Henry and Sam visit a fanatical biker in Yorkshire, who has the biggest collection of motorcycles they&#39;ve seen so far. What bike will they come away with? Series 2, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Combat Dealers </p>
+<p>Secrets And Spies. Bruce dives into the murky secrets of World War II spies. In Italy, he unearths an iconic code-breaking machine. In the UK the lads revive two rocket launchers. Series 3, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Combat Dealers </p>
+<p>Channel Islands: Nazi Occupied Britain. Bruce heads to a Martello Tower on the Channel Islands. Plus, the twins must get a WWII Napalm filled flamethrower ready for a buyer. Series 3, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Combat Dealers </p>
+<p>The Italian Job. Bruce and Hus are on an Italian road-trip. From Venice to Lake Garda they meet up with dealers whose objects tell the incredible story of Italy in WWII. Series 3, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Expedition Unknown: Egypt Special </p>
+<p>Explorer Josh Gates presents from the chambers of an excavation site. He searches for ancient artefacts, mummies and opens a sarcophagus for the first time.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Combat Dealers </p>
+<p>Battle Of The Bulge. A client wants a German half-track armoured personnel carrier converted into a Pioneer variant, used by the German army during the Battle of the Bulge. Series 4, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Lost Mines: Restored </p>
+<p>Paydirt Or Bust. Alex and Kevin renovate a mine&#39;s machine shop so the mine can begin generating income. The guys negotiate a deal that could be their biggest payoff yet. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Lost Mines: Restored </p>
+<p>Poor Man&#39;s Mine. A third-generation miner has big dreams of re-opening his father&#39;s silver mine, but unsafe conditions call for backup. Alex and Kevin negotiate a deal to restore it. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Salvage Hunters </p>
+<p>Clearances. Drew visits a dealer specialising in house clearances. In Sheffield, he spots industrial furniture at a 19th century factory plus he finds old punk collectables. Series 11, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Salvage Hunters </p>
+<p>Treasure Hunt. At an antiques centre in Gloucestershire, Drew finds a valuable item overlooked by the rest of the trade. Later, he digs out lost treasures on a Kent country estate. Series 11, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: How the Universe Works </p>
+<p>How Black Holes Made Us. Black holes aren&#39;t simply violent monsters. New discoveries reveal their importance in creating stars, giving light, and building the universe itself. Series 7, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Mysteries of the Missing </p>
+<p>Lost Colony Of Roanoke. The Roanoke colony vanished without a trace, and centuries later, it remains one of history&#39;s greatest unsolved mysteries. Can new evidence reveal its fate? Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Expedition Unknown </p>
+<p>The Secret Solved. One of the puzzles of The Secret, a case Josh Gates has been chasing for years, might have been solved. Will the solution be in his hometown? Series 6, episode 13</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Expedition X </p>
+<p>Witches Of Mexico. Phil and Jess travel to Monterrey, Mexico, where locals have encountered witches and black magic. They discover dark spells, blood rituals and animal sacrifice. Series 4, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Mysteries At The Museum </p>
+<p>Swimming The Channel And More. Don Wildman explores a quest for athletic glory, a bizarre use of the US Postal Service and investigates one man&#39;s will to survive against all odds. Series 10, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Mysteries At The Museum </p>
+<p>Hank Williams And More. Don Wildman investigates the death of a music legend, examines surgical tools linked to a medical mystery and the oldest cold case in human history. Series 10, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: How the Universe Works </p>
+<p>Mission To A Comet. The Rosetta mission was a ground-breaking expedition to land on a comet for the very first time. What did this cutting-edge journey uncover about life on Earth? Series 9, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Expedition Unknown: Egypt Special </p>
+<p>Explorer Josh Gates presents from the chambers of an excavation site. He searches for ancient artefacts, mummies and opens a sarcophagus for the first time.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Secrets Underground </p>
+<p>Tesla&#39;s Final Secrets. Nikola Tesla died before he finished a mysterious, earth-shattering invention. But the ground beneath his only remaining lab may hold clues. Series 2, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: How Do They Do It? </p>
+<p>How do they persuade an oyster to grow a perfect pearl? How do they put the twist in classic Pennsylvania pretzels? And how do they build Venice&#39;s traditional gondolas? Series 8, episode 6</p>
+</li>
+<li>
+<p class="programme">10:30PM: How Do They Do It? </p>
+<p>Japanese scientists stimulate oysters to form perfect pearls. Handcrafted pretzels are made with a twist. Workers maintain the craft of the gondolier. Series 8, episode 7</p>
+</li>
+<li>
+<p class="programme">11:00PM: Combat Dealers </p>
+<p>Battle Of The Bulge. A client wants a German half-track armoured personnel carrier converted into a Pioneer variant, used by the German army during the Battle of the Bulge. Series 4, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: How the Universe Works </p>
+<p>How Black Holes Made Us. Black holes aren&#39;t simply violent monsters. New discoveries reveal their importance in creating stars, giving light, and building the universe itself. Series 7, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Mysteries At The Museum </p>
+<p>Swimming The Channel And More. Don Wildman explores a quest for athletic glory, a bizarre use of the US Postal Service and investigates one man&#39;s will to survive against all odds. Series 10, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Mysteries At The Museum </p>
+<p>Hank Williams And More. Don Wildman investigates the death of a music legend, examines surgical tools linked to a medical mystery and the oldest cold case in human history. Series 10, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Expedition X </p>
+<p>Witches Of Mexico. Phil and Jess travel to Monterrey, Mexico, where locals have encountered witches and black magic. They discover dark spells, blood rituals and animal sacrifice. Series 4, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Expedition Unknown </p>
+<p>The Secret Solved. One of the puzzles of The Secret, a case Josh Gates has been chasing for years, might have been solved. Will the solution be in his hometown? Series 6, episode 13</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Blowing Up History </p>
+<p>Rise Of Egypt&#39;s Sun Kings. The ancient necropolis of Abusir contains strange megastructures unlike any in Egypt. Experts gain access to investigate lost tombs and forgotten rituals. Series 6, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Combat Dealers </p>
+<p>War Factories. A French museum asks Bruce for help in acquiring an incredibly rare German Panzer 1 tank. He also explores the remains of secret underground Nazi war factories. Series 4, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Lost Mines: Restored </p>
+<p>Desert Digging. Alex and Kevin battle the arid Arizona climate to help mine owner James make his $200 claim profitable. Everything changes when they make a surprising discovery. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Lost Mines: Restored </p>
+<p>Three miners have invested over $100,000 into their claim. Alex and Kevin head to Arizona to help this faltering team improve their milling operation. Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Salvage Hunters </p>
+<p>Eccentric People. In the Lake District, Drew meets an alpaca keeper and antiques collector fond of the unusual. And, at a Staffordshire castle, he meets an Elizabeth I lookalike. Series 11, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Salvage Hunters </p>
+<p>Cotswolds. Drew finally opens his own antiques shop in his home town of Conwy. So, he goes to the Cotswolds and one of the UK&#39;s largest indoor antiques, looking for treasure. Series 12, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: How the Universe Works </p>
+<p>Secret World Of Nebulas. Nebulas are the strange structures of cosmic gas and dust where stars are born and die. New discoveries reveal the secrets of these mysterious places. Series 7, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Mysteries of the Missing </p>
+<p>The Men Who Beat Alcatraz. In 1962, three convicts try to escape from Alcatraz prison. Officials believe the men drowned, but a scientific experiment suggests they made it to shore. Series 1, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Expedition Unknown </p>
+<p>City Of Gold. Josh treks the Inca Trail through the Andes and into the Peruvian Amazon in search of a mythical city of gold. His journey takes a detour to the ruins of Machu Picchu. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Expedition X </p>
+<p>Beast Of The Bayou. A murderous monster is said to lurk in the swamplands near New Orleans. Phil and Jess investigate the bloodthirsty beast that terrorises the Bayou. Series 4, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Mysteries At The Museum </p>
+<p>The Spy That Saved Washington. Don Wildman uncovers a plot to assassinate George Washington and investigates the bizarre trial of a rooster that hatched an egg. Series 11, episode 1</p>
+</li>
+<li>
+<p class="programme">6:00PM: Mysteries At The Museum </p>
+<p>Miracle On The Hudson And More. Don Wildman investigates the events that led to the Miracle on the Hudson River, the origins of a legendary statue and a machine that changed music. Series 11, episode 2</p>
+</li>
+<li>
+<p class="programme">7:00PM: How the Universe Works </p>
+<p>Birth Of The Monster Black Holes. Experts explain the importance of supermassive black holes. They have some answers, but can they solve the mysteries surrounding these phenomena? Series 9, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Blowing Up History </p>
+<p>Rise Of Egypt&#39;s Sun Kings. The ancient necropolis of Abusir contains strange megastructures unlike any in Egypt. Experts gain access to investigate lost tombs and forgotten rituals. Series 6, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Secrets Underground </p>
+<p>Doomsday Volcano Mystery. Beneath the densely populated city of Naples lies a looming threat. A super volcano may be on the verge of erupting and cause an apocalyptic catastrophe. Series 2, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: How Do They Do It? </p>
+<p>Roulette wheels are made to be perfectly unpredictable. The secrets behind the purest olive oil are revealed. An old wreck is made into the Batmobile. Series 8, episode 8</p>
+</li>
+<li>
+<p class="programme">10:30PM: How Do They Do It? </p>
+<p>The largest football stadium in the United States is turned into an ice hockey rink. Plus, robots are programmed to mass-produce cars. Series 8, episode 9</p>
+</li>
+<li>
+<p class="programme">11:00PM: Combat Dealers </p>
+<p>War Factories. A French museum asks Bruce for help in acquiring an incredibly rare German Panzer 1 tank. He also explores the remains of secret underground Nazi war factories. Series 4, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: How the Universe Works </p>
+<p>Secret World Of Nebulas. Nebulas are the strange structures of cosmic gas and dust where stars are born and die. New discoveries reveal the secrets of these mysterious places. Series 7, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Mysteries At The Museum </p>
+<p>The Spy That Saved Washington. Don Wildman uncovers a plot to assassinate George Washington and investigates the bizarre trial of a rooster that hatched an egg. Series 11, episode 1</p>
+</li>
+<li>
+<p class="programme">2:00AM: Mysteries At The Museum </p>
+<p>Miracle On The Hudson And More. Don Wildman investigates the events that led to the Miracle on the Hudson River, the origins of a legendary statue and a machine that changed music. Series 11, episode 2</p>
+</li>
+<li>
+<p class="programme">3:00AM: Expedition X </p>
+<p>Beast Of The Bayou. A murderous monster is said to lurk in the swamplands near New Orleans. Phil and Jess investigate the bloodthirsty beast that terrorises the Bayou. Series 4, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Expedition Unknown </p>
+<p>City Of Gold. Josh treks the Inca Trail through the Andes and into the Peruvian Amazon in search of a mythical city of gold. His journey takes a detour to the ruins of Machu Picchu. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Expedition Unknown </p>
+<p>Egypt&#39;s Lost Tombs. Josh joins an active dig of 4000-year-old tombs in Egypt. He uncovers mummies and treasure that may solve the mysterious collapse of ancient Egypt&#39;s Old Kingdom. Series 7, episode 16</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Combat Dealers </p>
+<p>After D-Day. Bruce helps a Texan millionaire who wants to collect memorabilia from the Battle of Normandy. He visits farmhouses and museums to find rare items like a 1942 Luger. Series 4, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Lost Mines: Restored </p>
+<p>Seeking Ore. Modern-day prospectors Alex and Kevin help homesteader Judd and his family re-open a mine and build three much-needed weatherproof structures before winter hits. Series 1, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Lost Mines: Restored </p>
+<p>Mountain Mine Swap. Alex and Kevin travel to the old gold mining town of Nevadaville, Colorado. They visit a young man who has inherited around 30 claims and needs help. Series 1, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Salvage Hunters </p>
+<p>Back To Basics. With his new shop opening to the public, Drew needs more stock than ever. He spots a &#39;60s Danish sofa in Malvern and a pair of tapestries in Welshpool. Series 12, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Salvage Hunters </p>
+<p>The X Factor. Drew seeks standout items to lure more customers to his shop. In Derbyshire, he finds a Regency picture frame, and buys a pair of Danish rattan chairs in Harrogate. Series 12, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: How the Universe Works </p>
+<p>The Interstellar Mysteries. Interstellar space is the space between the universe&#39;s stars. New discoveries reveal that it&#39;s not empty and unremarkable as previously thought. Series 7, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Mysteries of the Missing </p>
+<p>Flight Of Terror. In 2009, an Air France flight disappears, but could this tragedy happen again? After a huge area of Siberian forest is destroyed, it&#39;s a race to find the culprit. Series 1, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Expedition Unknown </p>
+<p>The Warrior Queen&#39;s Treasure. Josh Gates searches across England to unearth a cache of ancient treasures belonging to the legendary Celtic queen, Boudica. Series 6, episode 16</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Expedition X </p>
+<p>Ghost Town. Phil and Jess explore an abandoned gold mining town. Travelling deep inside the town&#39;s deserted mines, they uncover the town&#39;s blood-soaked secrets. Series 4, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Mysteries At The Museum </p>
+<p>Boston Marathon Cheat And More. Don Wildman uncovers the truth behind one of the most audacious hoaxes in sports history, and inspects a watch linked to a presidential scandal. Series 11, episode 3</p>
+</li>
+<li>
+<p class="programme">6:00PM: Mysteries At The Museum </p>
+<p>White House Water And More. Don examines a string of mysterious deaths in the White House, a woman who took a pioneering plunge and an ancient chalice that could be the Holy Grail. Series 11, episode 6</p>
+</li>
+<li>
+<p class="programme">7:00PM: How the Universe Works </p>
+<p>Secrets Of The Sun. Some of the brightest minds and theorists on the planet explore the limits of human knowledge and explain the science behind our star. Series 9, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Expedition Unknown </p>
+<p>Egypt&#39;s Lost Tombs. Josh joins an active dig of 4000-year-old tombs in Egypt. He uncovers mummies and treasure that may solve the mysterious collapse of ancient Egypt&#39;s Old Kingdom. Series 7, episode 16</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Secrets Underground </p>
+<p>Atlantis In America. New theories claim the sunken city of Atlantis may have been in the Americas. From the Bahamas to an ancient site in Louisiana, Rob and Stefan seek the evidence. Series 2, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: How Do They Do It? </p>
+<p>Over a century of Italian craftsmanship is squeezed into an accordion. Workers create callers that make duck hunters sound just like their prey. Series 8, episode 10</p>
+</li>
+<li>
+<p class="programme">10:30PM: How Do They Do It? </p>
+<p>Workers manufacture toilets that massage and blow-dry. The Navy tests a pilotless helicopter. A jackhammer that doesn&#39;t cause the shakes is built. Series 8, episode 11</p>
+</li>
+<li>
+<p class="programme">11:00PM: Combat Dealers </p>
+<p>After D-Day. Bruce helps a Texan millionaire who wants to collect memorabilia from the Battle of Normandy. He visits farmhouses and museums to find rare items like a 1942 Luger. Series 4, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: How the Universe Works </p>
+<p>The Interstellar Mysteries. Interstellar space is the space between the universe&#39;s stars. New discoveries reveal that it&#39;s not empty and unremarkable as previously thought. Series 7, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Mysteries At The Museum </p>
+<p>Boston Marathon Cheat And More. Don Wildman uncovers the truth behind one of the most audacious hoaxes in sports history, and inspects a watch linked to a presidential scandal. Series 11, episode 3</p>
+</li>
+<li>
+<p class="programme">2:00AM: Mysteries At The Museum </p>
+<p>White House Water And More. Don examines a string of mysterious deaths in the White House, a woman who took a pioneering plunge and an ancient chalice that could be the Holy Grail. Series 11, episode 6</p>
+</li>
+<li>
+<p class="programme">3:00AM: Expedition X </p>
+<p>Ghost Town. Phil and Jess explore an abandoned gold mining town. Travelling deep inside the town&#39;s deserted mines, they uncover the town&#39;s blood-soaked secrets. Series 4, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Expedition Unknown </p>
+<p>The Warrior Queen&#39;s Treasure. Josh Gates searches across England to unearth a cache of ancient treasures belonging to the legendary Celtic queen, Boudica. Series 6, episode 16</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Expedition Unknown </p>
+<p>Great Women Of Ancient Egypt. Josh traverses the land of the Nile to reveal the secrets of Ancient Egypt&#39;s most powerful and elusive women: Hatshepsut, Nefertiti and Cleopatra. Series 4, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Combat Dealers </p>
+<p>SAS. A Hollywood blockbuster needs an authentic WWII SAS jeep within two weeks. It&#39;s a tight deadline but Bruce is determined to meet it, as the wartime SAS is a passion of his. Series 4, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Blowing Up History </p>
+<p>Mystery Of The Volcano Temple. The Pantheon is a 2,000-year-old temple with a secret. Advanced archaeological methods and new evidence reveal why it was built and how it survived. Series 5, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Blowing Up History </p>
+<p>Rome&#39;s Gate To Hell. The ancient Roman city of Hierapolis is said to hide a secret portal to the underworld beneath its streets. Experts use pioneering technology to investigate. Series 5, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Salvage Hunters </p>
+<p>When Opportunity Knocks. Drew is always hunting undiscovered treasures. He has a rare chance to scour the wild items at Chester Zoo. And in Leicestershire, he unearths a royal relic. Series 12, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Salvage Hunters </p>
+<p>Taking Risks. Drew&#39;s business has expanded so he needs twice as many items! He visits a quirky house in Suffolk, to discover a barn full of salvage from around the globe. Series 12, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: How the Universe Works </p>
+<p>Did The Big Bang Really Happen? New discoveries lead scientists to question if the Big Bang really happened. They investigate if it was the start of many multiverses. Series 7, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: NASA&#39;s Unexplained Files </p>
+<p>Pluto&#39;s Evil Twin. After NASA&#39;s New Horizons spacecraft flies by Pluto, it encounters a mysterious object that shuts down the probe&#39;s computers. Experts investigate what it could be. Series 4, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Expedition Unknown </p>
+<p>The Fortune Of The Buzzard. Josh Gates is on the trail of the legendary lost treasure of the notorious pirate, The Buzzard - a fortune rumoured to be over a billion dollars. Series 6, episode 17</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Expedition X </p>
+<p>Skinwalker Valley. Phil and Jess examine Utah&#39;s Uinta Basin, a region full of paranormal activity - including cattle mutilations and reports of shape-shifting creatures. Series 4, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Mysteries At The Museum </p>
+<p>When Twain Met Sawyer And More. Don investigates the unknown story behind a literary legend, the inspiring tale behind a group of rookie heroes and an army of Roman ghosts. Series 11, episode 7</p>
+</li>
+<li>
+<p class="programme">6:00PM: Mysteries At The Museum </p>
+<p>Limbo For Love And More. Don investigates a risky ride fuelled by love, explores a town plagued by the undead and uncovers one of the biggest rescue operations of WWII. Series 11, episode 8</p>
+</li>
+<li>
+<p class="programme">7:00PM: How the Universe Works </p>
+<p>Mystery Of Alien Worlds. New discoveries have revealed alien worlds that seem to defy the laws of physics. Experts use cutting-edge astronomy to explore this mystery. Series 9, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Expedition Unknown </p>
+<p>Great Women Of Ancient Egypt. Josh traverses the land of the Nile to reveal the secrets of Ancient Egypt&#39;s most powerful and elusive women: Hatshepsut, Nefertiti and Cleopatra. Series 4, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Secrets Underground </p>
+<p>Mystery Of The Ice Cave. A strange cave freezes in summer and melts in winter, and a huge sand dune swallows a small child in an instant. Rob and Stefan explore these mysteries. Series 2, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: How Do They Do It? </p>
+<p>The secrets behind keeping the cars of Daytona on the track for 24 hours of racing are revealed. The sweetest sugarcane is turned into Caribbean rum. Series 8, episode 12</p>
+</li>
+<li>
+<p class="programme">10:30PM: How Do They Do It? </p>
+<p>Giant sturgeons are farmed for the delicacy of Russian caviar. Workers create soccer cleats worn by the sport&#39;s greatest players. Series 8, episode 13</p>
+</li>
+<li>
+<p class="programme">11:00PM: Combat Dealers </p>
+<p>SAS. A Hollywood blockbuster needs an authentic WWII SAS jeep within two weeks. It&#39;s a tight deadline but Bruce is determined to meet it, as the wartime SAS is a passion of his. Series 4, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: How the Universe Works </p>
+<p>Did The Big Bang Really Happen? New discoveries lead scientists to question if the Big Bang really happened. They investigate if it was the start of many multiverses. Series 7, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Mysteries At The Museum </p>
+<p>When Twain Met Sawyer And More. Don investigates the unknown story behind a literary legend, the inspiring tale behind a group of rookie heroes and an army of Roman ghosts. Series 11, episode 7</p>
+</li>
+<li>
+<p class="programme">2:00AM: Mysteries At The Museum </p>
+<p>Limbo For Love And More. Don investigates a risky ride fuelled by love, explores a town plagued by the undead and uncovers one of the biggest rescue operations of WWII. Series 11, episode 8</p>
+</li>
+<li>
+<p class="programme">3:00AM: Expedition X </p>
+<p>Skinwalker Valley. Phil and Jess examine Utah&#39;s Uinta Basin, a region full of paranormal activity - including cattle mutilations and reports of shape-shifting creatures. Series 4, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Expedition Unknown </p>
+<p>The Fortune Of The Buzzard. Josh Gates is on the trail of the legendary lost treasure of the notorious pirate, The Buzzard - a fortune rumoured to be over a billion dollars. Series 6, episode 17</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Expedition Unknown </p>
+<p>Egypt&#39;s Lost Queens. Josh continues his journey through Egypt to uncover the secrets of ancient history&#39;s most powerful women rulers: Nefertiti and Cleopatra. Series 4, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Combat Dealers </p>
+<p>Cold War. Bruce heads to a cold war underground bunker that has been converted to a museum. The curator is looking for some Soviet era equipment to tell the other side of the story. Series 4, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Blowing Up History </p>
+<p>Legend Of King Midas. King Midas and his golden touch is a famous tale in Greek mythology. Experts use advanced archaeological methods to delve into strange ancient mounds. Series 5, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Blowing Up History </p>
+<p>Ghosts Of Venice. Venice was once a fearsome superpower. Scientists use pioneering acoustic imaging technology to discover its ancient foundations and reveal how it&#39;s still standing. Series 5, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Salvage Hunters </p>
+<p>Moving With The Times. When other businesses move with the times, Drew sees a chance to buy their unwanted stuff. In Essex, he finds a rare 1930s desk from a closing department store. Series 12, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Salvage Hunters </p>
+<p>Belgium. Drew is in Belgium on a continental buying adventure. He visits the flea market in Tongeren and meets a renowned dealer who lives in a huge chateau. Series 12, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: How the Universe Works </p>
+<p>Battle Of The Dark Universe. Dark matter and energy battle for the cosmos and the winner will determine the universe&#39;s fate. New discoveries may reveal which force will win. Series 7, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: NASA&#39;s Unexplained Files </p>
+<p>The Black Hole Next Door. When astronomers discover a rogue black hole speeding through the Milky Way, they investigate how much danger this cosmic monster poses to Earth. Series 4, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Expedition Unknown </p>
+<p>Siberia&#39;s Coldest Case. Josh Gates faces harsh conditions whilst investigating the Dyatlov Pass Incident, where nine hikers died in unexplained circumstances. Series 6, episode 18</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Expedition X </p>
+<p>Valley Of UFOs. Phil and Jess continue exploring Utah&#39;s Uinta Basin, where reports of UFO encounters have terrified locals. The team uncovers stunning new evidence. Series 4, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Mysteries At The Museum </p>
+<p>Annabelle Doll And More. Don Wildman investigates the sinister secrets behind an innocent-looking rag doll. Plus, he studies an engineering disaster and examines a haunting journal. Series 2, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Mysteries At The Museum </p>
+<p>The Real Batman And More. Don Wildman investigates a near disaster in outer space, a man who soared through the sky and a daring doctor who changed the world. Series 11, episode 13</p>
+</li>
+<li>
+<p class="programme">7:00PM: How the Universe Works </p>
+<p>Curse Of The White Dwarf. New research suggests dead stars, known as white dwarfs, could be the key to understanding the universe. Experts investigate this mysterious phenomena. Series 9, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Expedition Unknown </p>
+<p>Egypt&#39;s Lost Queens. Josh continues his journey through Egypt to uncover the secrets of ancient history&#39;s most powerful women rulers: Nefertiti and Cleopatra. Series 4, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Secrets Underground </p>
+<p>Lost Pirate City Of Treasure. When an infamous pirate city sunk into the sea, a huge treasure may have gone with it. Could cutting edge technology reveal its resting place? Series 2, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: How Do They Do It? </p>
+<p>Danish bomb squads find and dispose of thousands of World War II landmines. Weed eaters chop down growth with just a sliver of nylon. Series 8, episode 14</p>
+</li>
+<li>
+<p class="programme">10:30PM: How Do They Do It? </p>
+<p>A big-top circus tent is erected as high as a building in less than 36 hours. Plus, Japanese workers create handcrafted guitars. Series 8, episode 15</p>
+</li>
+<li>
+<p class="programme">11:00PM: Combat Dealers </p>
+<p>Cold War. Bruce heads to a cold war underground bunker that has been converted to a museum. The curator is looking for some Soviet era equipment to tell the other side of the story. Series 4, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

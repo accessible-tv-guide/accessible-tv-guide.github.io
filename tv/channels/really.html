@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Really listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Really listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="Really.uk" data-remove="Remove Really from favourites">Add Really to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="really.docx">Word version</a></li>
+<li><a href="really.txt">Plain text version</a></li>
+<li><a href="really-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Help! My House Is Haunted </p>
+<p>Never Dead And Buried. The team investigate unsettling activity at the Trinity Arts Centre. Box Office Manager Lisa has worked there for 20 years and fears going into certain rooms. Series 3, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Help! My House Is Haunted </p>
+<p>Bargain To Burden. The team investigate a home in the former mining village of Ynyshir. Can they identify a menacing spirit and finally bring peace to this property? Series 3, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Fantasy Homes By The Sea </p>
+<p>A young surf-loving family are on the hunt for a rural property by the coast in Devon and north Cornwall. They have up to £600,000 to spend on a three-bedroom home. Series 2, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Fantasy Homes By The Sea </p>
+<p>A couple of adventurous best friends are looking for a holiday home in the north east of Corfu. They seek a spacious three-bedroom property on their budget of up to £180,000. Series 2, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Fantasy Homes By The Sea </p>
+<p>A couple want to buy a holiday home on the Northumberland coast. They have a £400,000 budget to spend on a stunning property with rental potential. Series 7, episode 20</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Salvage Hunters </p>
+<p>Holland. Drew heads to Holland where, thanks to its thriving antiques markets, he can find the kind of unique pieces he&#39;s renowned for - including his dream car, a vintage Bugatti. Series 12, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Salvage Hunters </p>
+<p>Drew unearths a steel corpus of Christ on the cross, and spots a divine early 19th century gothic pew. Later, he finds a set of 1950s industrial pendant lamps. Series 12, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Yorkshire Auction House </p>
+<p>In Scotland, Angus and the team clear out an attic filled with Ferrari memorabilia. How much will this incredible collection make at auction? Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Yorkshire Auction House </p>
+<p>In the seaside town of Filey, Angus and the team help a couple clear out their home. Angus sees potential in some vintage toys and boxes of old soap. Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Repair Shop </p>
+<p>Model expert David brings a cherished model boat back to life. Meanwhile, electronics expert Mark fixes up an old multi-metre. Series 7, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Repair Shop </p>
+<p>Cobbler Dean restores a battered pair of football boots. Silversmith Brenton revives a trophy. Ceramics expert Kirsten works on a special globe. Series 7, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Repair Shop </p>
+<p>Fine art conservator Lucia brings a beloved painting back to life. Plus, Silversmith Brenton restores a pair of silver Shabbat candlesticks. Series 7, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Repair Shop </p>
+<p>Horologist Steve brings a handmade grandfather clock back to life. Meanwhile, mechanical expert David works on an extraordinary moving toy. Series 7, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Repair Shop </p>
+<p>String instrument expert Becky restores a precious but battered violin. Plus, mechanical expert Steve fixes up an old toy cooker. Series 7, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Repair Shop </p>
+<p>Leather expert Susie works on a worn but cherished bag from the 1960s. Plus, Will and Dom work together on a handmade Noah&#39;s Ark. Series 7, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Repair Shop </p>
+<p>Ceramics expert Kirsten revives a handmade mosaic table. Plus, bookbinding specialist Chris is tasked with restoring a family recipe book. Series 7, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Repair Shop </p>
+<p>Silversmith Brenton repairs a broken garden statue. Plus, Steve is tasked with fixing a cherished but damaged 100-year-old clock. Series 7, episode 14</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Repair Shop </p>
+<p>Susan hopes restoration expert Steve can bring her once beautiful trinket back to life. Plus, Dominic revives a beloved wedding present, a Georgian peat bucket. Series 5, episode 46</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Britain&#39;s Deadliest Kids </p>
+<p>The Murder Of Samantha Madgin. An 18-year-old new mum was brutally stabbed to death on a night out with friends. She was attacked by a 15-year-old high on drink and drugs. Series 2, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Britain&#39;s Deadliest Kids </p>
+<p>William Cornick. A clever child from a loving home, William Cornick shocked Britain when he stabbed to death his teacher in 2014. What caused his pathological hatred? Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Help! My House Is Haunted </p>
+<p>Unfinished Business. The Old Vicarage has terrifying reports of paranormal activity. With 800 years of history attached to the hotel, will the team be able to identify the spirits? Series 4, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Help! My House Is Haunted </p>
+<p>Shook To The Core. An earthquake causes paranormal activity that leaves Gillian too afraid to sleep in her own bedroom. The team work to unearth the entities behind the hauntings. Series 4, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Help! My House Is Haunted </p>
+<p>Nightmare In Neath. Renovation work has stirred up terrifying paranormal activity in Sarah&#39;s Victorian terrace in Neath, Wales. What will the team uncover during their investigation? Series 4, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Salvage Hunters </p>
+<p>Holland. Drew heads to Holland where, thanks to its thriving antiques markets, he can find the kind of unique pieces he&#39;s renowned for - including his dream car, a vintage Bugatti. Series 12, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Salvage Hunters </p>
+<p>Drew unearths a steel corpus of Christ on the cross, and spots a divine early 19th century gothic pew. Later, he finds a set of 1950s industrial pendant lamps. Series 12, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Celebrity Fantasy Homes </p>
+<p>Gaby Roslin helps ex-England footballer Lee Sharpe find his dream property on the Costa del Sol. He has £400,000 to spend on his home. Series 1, episode 1</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Repair Shop </p>
+<p>Lucia works on a 180-year-old portrait that has a serious tear. Plus, a walking stick with a monkey head is missing an ear, can they restore this masterpiece? Series 3, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Repair Shop </p>
+<p>Clockwork master Steve and saddler maker Suzie get to work on a World War One era military riding crop. Plus, ceramics expert Kirsten takes on a complex vase repair. Series 3, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Repair Shop </p>
+<p>Furniture expert Will uncovers some hidden secrets while working on a wooden sea captain&#39;s chest. Plus, Matthew transforms a precious painted window. Series 3, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Repair Shop </p>
+<p>Soft toy experts Amanda and Julie carefully restore a 50-year-old teddy bear. And, Sonnaz helps Will fix up a family&#39;s century-old piano stool. Series 3, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Repair Shop </p>
+<p>Clock expert Steve tries to get an 18th-century wall clock ticking for the first time in five years. And, Brenton works on a beloved powder compact. Series 3, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Angus Ashworth: Yorkshire Heritage Hero </p>
+<p>Thirsk Hall. Auctioneer Angus spends a weekend with the aristocratic owner of Thirsk Hall near York, who won her stately home in a family card game. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Angus Ashworth: Yorkshire Heritage Hero </p>
+<p>Birdsall House. Angus spends a weekend at a stately home that boasts a nightclub in the basement - part of a plan by its owners to make their mansion pay its way. Series 1, episode 5</p>
+</li>
+<li>
+<p class="programme">3:00PM: Angus Ashworth: Yorkshire Heritage Hero </p>
+<p>Constable Burton Hall. Deep in the Yorkshire Dales, Angus scours a stately home for items that can be sold to help fund an ambitious renovation programme in the grounds. Series 1, episode 6</p>
+</li>
+<li>
+<p class="programme">4:00PM: Angus Ashworth: Yorkshire Heritage Hero </p>
+<p>Whitwell Hall. In a country house near York, auctioneer Angus Ashworth discovers a treasure trove of wartime relics owned by family of a Battle of Britain hero. Series 1, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Angus Ashworth: Yorkshire Heritage Hero </p>
+<p>Langton Hall. Auctioneer Angus Ashworth answers a plea for help from a single dad who bought an unfurnished country house as a home for him and his daughter. Series 1, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Fantasy Homes By The Sea </p>
+<p>A retired couple want to swap their life in York for the Cornwall coast and opt for the idyllic fishing port of Looe. They have £500,000 to spend on a magnificent oceanfront home. Series 6, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Fantasy Homes By The Sea </p>
+<p>A high-flying couple want to trade their hectic city lives for the picturesque Jurassic Coast. They have £600,000 to spend on a spacious home they&#39;re family can grow in to. Series 6, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Fantasy Homes By The Sea </p>
+<p>A couple hoping to the Spanish coast decide that the ever-tranquil island of Mallorca is the place for them. They have up to £350,000 to spend on a home with the perfect view. Series 6, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Long Lost Family </p>
+<p>Davina McCall and Nicky Campbell help people reunite with family members with whom they have lost contact or never met. Series 13, episode 7</p>
+</li>
+<li>
+<p class="programme">10:00PM: Long Lost Family UK </p>
+<p>Davina McCall and Nicky Campbell help a man who was abandoned as a baby and a daughter searching for a father she&#39;s never met. Series 11, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Help! My House Is Haunted </p>
+<p>Devil In Disguise. In Peterborough, a sinister entity drags Kevin out of bed and leaves him with painful scratches. The team conduct an intense investigation to uncover the demon. Series 4, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Help! My House Is Haunted </p>
+<p>The Curse Of The Jinn. When a dark figure tortures Asha, her daughter believes a curse has been inflicted. The team take on their toughest case yet as they try to banish the entity. Series 4, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Help! My House Is Haunted </p>
+<p>Village Hall Secrets. A sinister energy haunts Charlton Community Centre. The team unpeel the layers of history in the old mining town of Guisborough to uncover what&#39;s lurking there. Series 4, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Fantasy Homes By The Sea </p>
+<p>A young family are looking for their dream beachfront home around Dorset&#39;s exclusive Sandbanks peninsula. They a healthy budget of up to £5 million to buy a luxurious property. Series 2, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Fantasy Homes By The Sea </p>
+<p>A city bachelor is on the hunt for a home in a quiet coastal community in Northumberland. He seeks a three-bedroom property on a budget of up to £250,000. Series 2, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Celebrity Fantasy Homes </p>
+<p>Fred and Richard Fairbrass want to move out of London with their mum. They have a two-and-a-half million-pound budget to spend on their countryside house. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fantasy Homes By The Sea </p>
+<p>An ambitious army veteran decides to settle down and start a B&amp;B on the North Yorkshire heritage coast in Whitby. He has £350,000 to spend on a 5-bedroom property with sea views. Series 6, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Salvage Hunters </p>
+<p>Drew is thrilled to look through an oddball collection of military antiques in Nantes, France. Plus, he takes an interest in a de Sede sofa bed in the Netherlands. Series 14, episode 21</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Salvage Hunters </p>
+<p>In Leeds, Drew and Tee visit two dealers who have been collecting since 1971. Drew uncovers an old industrial stool and some ceramic hand moulds. Series 14, episode 22</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Salvage Hunters </p>
+<p>Drew and Tee are excited by the items on offer at the largest antiques market in Italy. And, they visit a picturesque town in Spain to look at a fascinating collection. Series 14, episode 23</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Antiques Road Trip </p>
+<p>Irita and Mark set out on their first trip together, hunting for antiques to sell at auction. But when the hammer goes down, who will come out on top? Series 26, episode 11</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Antiques Road Trip </p>
+<p>Experts Irita and Mark continue their search for money making treasures. Some anatomy moulds and a 200-year-old ornament go under the gavel. Series 26, episode 12</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Repair Shop </p>
+<p>Jay Blades enlists the help of photography antique expert Brendan. They attempt to restore a turn-of-the-century camera from a variety of parts. Series 2, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Salvage Hunters </p>
+<p>Quality Always Shines Through. Drew&#39;s on a mission for quality, heading to a decorative antiques dealer in Tunbridge. In Dumfries, he seeks hidden treasure in a furniture collection. Series 11, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Salvage Hunters </p>
+<p>France. Drew and Tee are off on their first road trip to France, visiting a 16th century chateau in the Loire region. Plus, they stop at the antique markets of Montsoreau and Viarme. Series 11, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Hotel Inspector </p>
+<p>The Falcon Hotel. Alex visits The Falcon Hotel, run by Colin and his daughter Jean. The duo took on the lease of this sixteenth-century coaching inn 11 years ago. Series 17, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Antiques Road Trip </p>
+<p>Izzie Balmer and James Braxton start their road trip in Woodbridge. And, Izzie visits an art historian to learn about the history of tattoos in the West. Series 19, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Celebrity Yorkshire Auction House </p>
+<p>Angus helps comic Tommy sell his collection of showbiz memorabilia. Then Vanessa needs him to free up some space in her incredible north London home. Series 4, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Antiques Road Trip </p>
+<p>Natasha Raskin Sharp and James Braxton compete to find the most profitable antiques in Devon. They show an interest in cowbells and ass&#39;s milk. Series 24, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Johnny Vegas&#39; Little Shop of Antiques </p>
+<p>Johnny and Bev are joined by Johnny&#39;s girlfriend, Vikki, and the trio are aiming to turn Vintage Vegas into a permanent business. Series 2, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Yorkshire Auction House </p>
+<p>Action Stations! A battalion of Action Man toys, an old RAF jacket, and a Second World War sweetheart brooch end up in a bidding war as they go under Angus&#39;s gavel. Series 5, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Help! My House Is Haunted </p>
+<p>The Hanging Oak. Charlie is being tormented by an oppressive black hooded figure, and the team discover she&#39;s got a sinister attachment. But who is he and what does he want? Series 4, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Help! My House Is Haunted </p>
+<p>Spirits Of The Shipwreck. Poltergeist phenomena terrorises Julie and Bill&#39;s home. Could it be Julie&#39;s clown collection, or has the nearby shipwreck washed up more than just timber? Series 4, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Help! My House Is Haunted </p>
+<p>Law And Disorder. In Bristol, Emma noticed the handprints of a former policeman appearing all over her home. However, he&#39;s been dead almost 20 years, so why is he still there? Series 4, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Salvage Hunters </p>
+<p>Quality Always Shines Through. Drew&#39;s on a mission for quality, heading to a decorative antiques dealer in Tunbridge. In Dumfries, he seeks hidden treasure in a furniture collection. Series 11, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Salvage Hunters </p>
+<p>France. Drew and Tee are off on their first road trip to France, visiting a 16th century chateau in the Loire region. Plus, they stop at the antique markets of Montsoreau and Viarme. Series 11, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Celebrity Fantasy Homes </p>
+<p>Gaby Roslin helps dancer Brendan Cole to settle down in London with his new girlfriend. He has a budget of £700,000 to spend on his new home. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fantasy Homes By The Sea </p>
+<p>A retired couple want to swap their life in York for the Cornwall coast and opt for the idyllic fishing port of Looe. They have £500,000 to spend on a magnificent oceanfront home. Series 6, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Salvage Hunters </p>
+<p>Holland. Drew heads to Holland where, thanks to its thriving antiques markets, he can find the kind of unique pieces he&#39;s renowned for - including his dream car, a vintage Bugatti. Series 12, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Salvage Hunters </p>
+<p>Drew unearths a steel corpus of Christ on the cross, and spots a divine early 19th century gothic pew. Later, he finds a set of 1950s industrial pendant lamps. Series 12, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Salvage Hunters </p>
+<p>In Gloucestershire, Drew finds a huge horse&#39;s head with a dealer specialising in sculptures. And, in Somerset he spots a valuable Persian rug lining a chicken shed. Series 12, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Antiques Road Trip </p>
+<p>Irita and Mark visit East Anglia on a search for treasures from a bygone era including a rare blue duck and sought-after Hungarian porcelain. Series 26, episode 13</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Antiques Road Trip </p>
+<p>Irita and Mark go treasure hunting in The Fens. They find an antique that hides a secret and another that could be the series&#39; most gruesome ever buy. Series 26, episode 14</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Repair Shop </p>
+<p>Clockmaker Steve restores a grandiose clock to its former glory. However, there is drama when a key part is damaged upon arrival. Series 2, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Salvage Hunters </p>
+<p>Unusual Objects. Drew is on the hunt for rare objects in a Devizes dealership inside a pub. And, in Leigh-On-Sea, he finds an array of unusual objects salvaged from building sites. Series 11, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Salvage Hunters </p>
+<p>Right Price. In Margate, Drew snaps up a good deal at a &#39;junk emporium&#39; run by some of his best contacts. And, at a Georgian mansion in Fife he finds a surprising bargain. Series 11, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Hotel Inspector </p>
+<p>Michelangelo&#39;s Revisit. Alex Polizzi returns to Michelangelo&#39;s near Newcastle, a 10-bedroom hotel, bar and Italian restaurant set in four acres. Series 17, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Antiques Road Trip </p>
+<p>James Braxton and Izzie Balmer continue their hunt for hidden gems in Brackley. Izzie eyes a Danish spoon, while James buys a late Victorian games table. Series 19, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Celebrity Yorkshire Auction House </p>
+<p>Angus explores Boyzone star Shane Lynch&#39;s super-cars and a camper-van-turned-mini-bar. Then he checks out presenter Julia Bradbury&#39;s Victorian chair. Series 4, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Antiques Road Trip </p>
+<p>Natasha and James both buy elephants after scouring the antique shops of Devon and Somerset. And James ends up on a racetrack in an old banger. Series 24, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Long Lost Family UK </p>
+<p>Davina McCall and Nicky Campbell help a woman find out more about her birth father. Plus, a daughter confronts her biggest fears. Series 11, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Long Lost Family UK </p>
+<p>Davina McCall and Nicky Campbell help a woman desperate to discover her origins. Plus, a woman searches for her long-lost sister. Series 11, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Help! My House Is Haunted </p>
+<p>Pendeford Portal. A retired couple have lived in a house of horrors for years. During the investigation, the team learn the property is full of angry spirits with no way of escape. Series 4, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Help! My House Is Haunted </p>
+<p>Dead In The Water. Becky and David bought The Old Watermill a few years ago, but it soon became apparent they weren&#39;t alone. The team contact several spirits; but why are they there? Series 4, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Help! My House Is Haunted </p>
+<p>Highway Men And Whores. Bassa Villa has had a haunted reputation for years. During investigation, the team discover a brutal murder has taken place at this 16th century pub and inn. Series 4, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Salvage Hunters </p>
+<p>Unusual Objects. Drew is on the hunt for rare objects in a Devizes dealership inside a pub. And, in Leigh-On-Sea, he finds an array of unusual objects salvaged from building sites. Series 11, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Salvage Hunters </p>
+<p>Right Price. In Margate, Drew snaps up a good deal at a &#39;junk emporium&#39; run by some of his best contacts. And, at a Georgian mansion in Fife he finds a surprising bargain. Series 11, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Celebrity Fantasy Homes </p>
+<p>Gaby Roslin helps music producer David Gest to find a quintessentially English home in Cambridge. He has a budget of up £1.6 million for a beautiful home. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fantasy Homes By The Sea </p>
+<p>A high-flying couple want to trade their hectic city lives for the picturesque Jurassic Coast. They have £600,000 to spend on a spacious home they&#39;re family can grow in to. Series 6, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Salvage Hunters </p>
+<p>In Devon, Drew rummages through a heap of railway items collected over 30 years by a local enthusiast. And, he digs out treasure at a recently-closed glove factory. Series 12, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Salvage Hunters </p>
+<p>Drew visits an amazing collection of wicker in the Somerset levels and is smitten by an Orkney chair. In Glasgow, he finds an easel that&#39;s a work of art. Series 12, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Salvage Hunters </p>
+<p>At a Hampshire auction room Drew has the pick of over 500 items from affluent private homes. In Lancaster he&#39;s reminded of his passion for Elvis memorabilia. Series 12, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Antiques Road Trip </p>
+<p>It&#39;s Mark and Irita&#39;s last chance to buy profit-making collectables. Will a shoe shaped pin cushion or a 1970s motorbike sell for the most at auction? Series 26, episode 15</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Antiques Road Trip </p>
+<p>Izzie Balmer sets off with a new rival in the classic car, Ishy Khan. These jewellery experts compete to find profitable antiques in the Lakes. Series 26, episode 16</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Repair Shop </p>
+<p>Jay Blades enlists the help of a gramophone expert to breathe new life into a broken record player. A 19th-century pitcher is pieced back together. Series 2, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Salvage Hunters </p>
+<p>New Business. Drew meets the next generation of antiques dealers. In Macclesfield, he meets a mother and son team, and in Leeds he meets a young dealer with an eye for modern pieces. Series 11, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Salvage Hunters </p>
+<p>Best Sellers. Drew heads to Edinburgh, where he discovers an antique shop with a deluxe 1940s American bike. Later, he finds a mid-century designer desk in Wookey Hole. Series 11, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Hotel Inspector </p>
+<p>Rosehill House Revisit. Alex returns to Rosehill House in Burnley. When Alex first arrived two and a half years ago, she met a dad with a deadline and a daughter in despair. Series 17, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Antiques Road Trip </p>
+<p>James Braxton and Izzie Balmer continue their search for profitable items in Weston. Plus, Izzie learns about the fascinating history of bandy. Series 19, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Celebrity Yorkshire Auction House </p>
+<p>Dominic Littlewood &amp; Lisa George. In Dom Littlewood&#39;s stylish seaside pad, Angus finds a rare guitar. Then, he checks out 1950s treasures at soap star Lisa George&#39;s home. Series 4, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Antiques Road Trip </p>
+<p>Natasha goes wild for chairs and James buys some less than pristine items as they explore the antiques emporia of Somerset and Wiltshire. Series 24, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Long Lost Family UK </p>
+<p>Searching for a family member when they live on the other side of the world is a challenge for the team as they seek Pearse&#39;s birth father in New York. Series 8, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Long Lost Family: What Happened Next </p>
+<p>Davina McCall and Nicky Campbell catch up with two searchers who both found family in a different country. Series 8, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Help! My House Is Haunted </p>
+<p>The Spooky House. Rob has recently acquired a 19th century former B&amp;B. Before his restoration, he needs to know if the property deserves its spooky reputation. Series 4, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Help! My House Is Haunted </p>
+<p>Farm Of Horrors. Anita and her family have an idyllic smallholding, but paranormal phenomena have left them terrified. The team investigate who&#39;s there and what they want. Series 4, episode 14</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Help! My House Is Haunted </p>
+<p>The Chapel Of Unrest. Helen moved into a converted Methodist chapel, but it was soon clear she wasn&#39;t the only resident. During investigation, Barri gets hypnotised to find answers. Series 4, episode 15</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Salvage Hunters </p>
+<p>New Business. Drew meets the next generation of antiques dealers. In Macclesfield, he meets a mother and son team, and in Leeds he meets a young dealer with an eye for modern pieces. Series 11, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Salvage Hunters </p>
+<p>Best Sellers. Drew heads to Edinburgh, where he discovers an antique shop with a deluxe 1940s American bike. Later, he finds a mid-century designer desk in Wookey Hole. Series 11, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Celebrity Fantasy Homes </p>
+<p>Gaby Roslin helps Loose Women&#39;s Sherrie Hewson to find a holiday home in Spain. She has a budget of up to £500,000 for a stunning property. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fantasy Homes By The Sea </p>
+<p>A couple hoping to the Spanish coast decide that the ever-tranquil island of Mallorca is the place for them. They have up to £350,000 to spend on a home with the perfect view. Series 6, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Salvage Hunters </p>
+<p>Drew visits a salvage yard in Cheshire containing vintage gym equipment with real muscle. At an antique shop on the south coast, he spots some decorative religious moulds. Series 12, episode 14</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Salvage Hunters </p>
+<p>Drew visits a country estate mentioned in the Domesday Book and unearths a cupboard that&#39;s been unopened for decades. Plus, he finds a weathervane dating to 1800. Series 12, episode 15</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Salvage Hunters: The Restorers </p>
+<p>Mixed Signals. Metal worker Ted is challenged to repurpose a rusty railway signal light. Alex restores a headless carousel animal, while Craig fixes up a lounge chair. Series 4, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Antiques Road Trip </p>
+<p>Auctioneer Izzie and jewellery expert Ishy head for the Pennines. There&#39;s an alligator, and a tale of an eccentric gardener before a Barnsley auction. Series 26, episode 17</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Antiques Road Trip </p>
+<p>Auctioneer Izzie and jewellery expert Ishy explore all things Yorkshire in their vintage motor. Will an old and rare padlock be key to an auction win? Series 26, episode 18</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Repair Shop </p>
+<p>The team restores a village sign, which was first unveiled in the 1980s. Plus, a model fire engine and a ceramic plate are repaired. Series 2, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Salvage Hunters </p>
+<p>Family. Drew bargains hard in Frome, Somerset. And in Dumfriesshire, he&#39;s at an estate that&#39;s been in the same family for several generations and is full of fascinating antiques. Series 11, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Salvage Hunters </p>
+<p>History And Provenance. At a 13th century manor house in Yorkshire, Drew uncovers a wartime flag with a medical history. Plus, he visits a neo-gothic cathedral in Edinburgh. Series 11, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Hotel Inspector </p>
+<p>Alex visits an understaffed and unfinished B&amp;B in Somerset. The owner has sacrificed his personal life for the business and is in serious debt. Series 13, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Antiques Road Trip </p>
+<p>Izzie Balmer and James Braxton are on the hunt for interesting items in Foulsham. James buys a Victorian plant stand, while Izzie eyes a bamboo mirror. Series 19, episode 14</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Celebrity Yorkshire Auction House </p>
+<p>Colin Jackson &amp; Phil Daniels. Angus helps Phil Daniels with 1960s and 70s goodies in his Yorkshire home. Then, he finds the 2012 Olympic torch in Colin Jackson&#39;s family home. Series 4, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Antiques Road Trip </p>
+<p>Natasha discovers a Dutch masterpiece, while James pins his hopes on a naughty dog. Profits are much needed - will Wiltshire deliver? Series 24, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Dan&#39;s 80lb Testicle </p>
+<p>Dan Maurer and his wife Mindy&#39;s lives were turned upside down seven years ago when Dan&#39;s scrotum started growing uncontrollably, reaching a staggering 80lbs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Dr. Pimple Popper </p>
+<p>Leave It To Nevus. With pandemic safety protocols in place, Dr. Lee reopens her office. Patients include Monica, who has a large birthmark growing on the side of her face. Series 3, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Help! My House Is Haunted </p>
+<p>Forgotten Phantoms. Stefan needs help proving his Elizabethan farmhouse is filled with spirits of the past. Investigators uncover a heartbreaking story of illegitimacy. Series 5, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Help! My House Is Haunted </p>
+<p>The Demon Of Donegal. A brutal double murder haunts an infamous home in County Donegal, Ireland. But the owners are convinced there&#39;s something else lurking in the dark. Series 5, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Help! My House Is Haunted </p>
+<p>The Secret Cellar. When landlords Harry and Jason open the door to a secret cellar in The Swan Hotel, they unleash a negative entity that delights in taunting the couple. Series 5, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Salvage Hunters </p>
+<p>Family. Drew bargains hard in Frome, Somerset. And in Dumfriesshire, he&#39;s at an estate that&#39;s been in the same family for several generations and is full of fascinating antiques. Series 11, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Salvage Hunters </p>
+<p>History And Provenance. At a 13th century manor house in Yorkshire, Drew uncovers a wartime flag with a medical history. Plus, he visits a neo-gothic cathedral in Edinburgh. Series 11, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Celebrity Fantasy Homes </p>
+<p>Gaby Roslin helps IT girl and socialite Victoria Hervey find her dream countryside retreat near Windsor. She has a budget of £800,000 for her peaceful home. Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fantasy Homes By The Sea </p>
+<p>An ex-music executive and aspiring writer is on the lookout for a holiday home in the Italian island of Sicily. She has £400,000 to spend on a novelist&#39;s perfect bolt hole. Series 6, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Salvage Hunters: The Restorers </p>
+<p>From Paris With Love. Metal worker Ted revamps a 19th century Parisian streetlight. Plus, taxidermist Chris restores a tope shark and puts it in a beautiful display case. Series 4, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Salvage Hunters: The Restorers </p>
+<p>Operation Birdsong. Paint restorer Gill uses an old vinyl to rescue a 120-year-old Chinese writing table. And, sparks fly as sculpture Nick works on an iconic garden chair. Series 4, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Salvage Hunters: The Restorers </p>
+<p>The Terrible Twins. Upholsterer Craig is apprehensive about repairing an extremely rare leather sofa. And, pinball expert Mark gets a surprise while fixing a classic machine. Series 4, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Antiques Road Trip </p>
+<p>Experts Izzie and Ishy do Derbyshire. A 1930s necklace and a miniature croquet set head to auction, but only after a night-time rowboat escapade. Series 26, episode 19</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Antiques Road Trip </p>
+<p>Ishy and Izzie head to a final Leicestershire auction with broken pineapples, legless glass ladies, mystery board games and an antique pub table. Series 26, episode 20</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Repair Shop </p>
+<p>Jay Blades enlists the help of clockmaker Steve as he renovates an 85-year-old steam roller. Another expert demonstrates the art of cutting glass. Series 2, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Salvage Hunters </p>
+<p>Clearances. Drew visits a dealer specialising in house clearances. In Sheffield, he spots industrial furniture at a 19th century factory plus he finds old punk collectables. Series 11, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Salvage Hunters </p>
+<p>Treasure Hunt. At an antiques centre in Gloucestershire, Drew finds a valuable item overlooked by the rest of the trade. Later, he digs out lost treasures on a Kent country estate. Series 11, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Hotel Inspector </p>
+<p>Alex is in Sussex to visit a hotel that doesn&#39;t stand out in a crowded market. The inexperienced owner has run out of money and desperately needs help. Series 13, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Antiques Road Trip </p>
+<p>James Braxton and Izzie Balmer are neck and neck as they embark on the last leg of their road trip. Who will triumph at the final auction in Lincoln? Series 19, episode 15</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Celebrity Yorkshire Auction House </p>
+<p>Janet Street-Porter &amp; Louis Smith. Auctioneer Angus helps Louis Smith sell Olympic gear and movie memorabilia, and clears Janet Street-Porter&#39;s old windmill of unwanted clutter. Series 5, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Antiques Road Trip </p>
+<p>James explores sheds stacked high with antiques and Natasha has an eye for some art as their tour reaches journey&#39;s end in Oxfordshire. Series 24, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: About Face </p>
+<p>Tumorous Maximous. When faced with treating a man whose cheek is about to pop due to a 4-lb tumour, Dr. Panossian worries it could become a deadly situation. Series 1, episode 1</p>
+</li>
+<li>
+<p class="programme">10:00PM: Dan&#39;s 80lb Testicle </p>
+<p>Dan Maurer and his wife Mindy&#39;s lives were turned upside down seven years ago when Dan&#39;s scrotum started growing uncontrollably, reaching a staggering 80lbs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Celebrity Help! My House Is Haunted </p>
+<p>Alex Best. Alex Best has been tormented by poltergeist activity moving things around in her house. During the investigation, the team contact a seemingly protective male spirit. Series 1, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

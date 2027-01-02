@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>National Geographic audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>National Geographic audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="NationalGeographic.uk" data-remove="Remove National Geographic from favourites">Add National Geographic to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="national-geographic-audio-described.docx">Word version</a></li>
+<li><a href="national-geographic-audio-described.txt">Plain text version</a></li>
+<li><a href="national-geographic.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">8:00AM: Air Crash Investigation </p>
+<p>Stansted Crash: A look at the fate of Korean Air Cargo flight 8509. 4 died in the explosion near Stansted Airport, making it the airline&#39;s fifth accident in two-and-a-half years. 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Air Crash Investigation </p>
+<p>On Course to Disaster: In 1978, 146 passengers died when a PSA flight crashed into a Cessna. Who was responsible for the deadly crash that also killed seven people on the ground? 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Ice Road Rescue </p>
+<p>Days of Destruction: When a landslip takes out an excavator on a remote forest track, Thord and Bjoern join forces, but the unstable ground threatens the rescue. (S10, 7 of 8) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Ice Road Rescue </p>
+<p>The Big Lift: Bjoern plans a high-risk rescue when an overturned tanker blocks the road. He needs Thord&#39;s help, but he&#39;s got to raise a boat that&#39;s sunk into the fjord. (S10, 8 of 8) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Megastorm </p>
+<p>Us Southern Twisters: America&#39;s most powerful tornado in a decade tears through Mississippi, forcing storm chasers to put down their cameras and race to save lives. (8 of 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Lost Treasures Of Egypt </p>
+<p>Cleopatra&#39;s Perfume: Archaeologists search for treasure from the time of Egypt&#39;s famous queen, Cleopatra and discover how she used perfume to enhance and embellish her power. (1 of 8) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Lost Treasures Of Egypt </p>
+<p>Ramses&#39; Lost Temple: Archaeologists discover a temple built by Ramses II, exploring hidden chambers and shedding light on the pharaoh&#39;s reign and Egyptian civilization. (2 of 8) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Air Crash Investigation </p>
+<p>Stalled in The Sky: Investigation into the crash of Continental Connections Flight 3407 in 2009. 51 people died when it plummeted into a house 10km from the runway. (Series 9, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Lion </p>
+<p>Chapter One: A Prince Is Born: Born into a powerful pride, young lion Kio must learn to survive. But one dangerous encounter tests his courage like never before. (1 of 4) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Lion </p>
+<p>Chapter Two: A Band of Brothers: After surviving a buffalo attack, young Kio must earn his place in the pride. But a harsh dry season threatens his future. (2 of 4) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45PM: Lion </p>
+<p>Chapter Three: The Greatest: Reunited with his family, Kio faces a harsh new reality. One fateful mistake changes everything, forcing the young lion to fend for himself. (3 of 4) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35PM: Lion </p>
+<p>Chapter Four: To Be A King: Kio discovers a new kingdom, but powerful rivals stand in his way. To claim a pride and a future, he must fight for his crown. (4 of 4) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Plane Crash Recreated </p>
+<p>Continental 31 / London: Moments after takeoff from Gatwick, a flight loses engine power. Flying dangerously low over the treetops, the crew battles to avert disaster. (Series 2, episode 10) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:30PM the day before: Plane Crash Recreated </p>
+<p>Continental 31 / London: Moments after takeoff from Gatwick, a flight loses engine power. Flying dangerously low over the treetops, the crew battles to avert disaster. (Series 2, episode 10) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Air Crash Investigation </p>
+<p>Crash Landing: During a regional commuter hop in New Zealand, the pilots of Eagle Airways Flight 2300 struggle to lower their landing gear. (4 of 10) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Air Crash Investigation </p>
+<p>A Perfect Storm: An out-of-control turboprop breaks apart while trying to land at Düsseldorf airport, instantly killing everyone on board. (Series 25, episode 3) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Planes That Changed History </p>
+<p>Vulcan: When it first flew in 1952, the Avro Vulcan pushed the boundaries of aviation by flying higher and farther than any previous long-range bomber. (2 of 5) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Planes That Changed History </p>
+<p>DC-3: See how the DC3 reshaped flight in the 1930s and returned as the C47 in World War Two, delivering allied victories from Europe to the front lines. (5 of 5) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Air Crash Investigation </p>
+<p>Deadly Glide: A passenger jet unexpectedly runs out of fuel. The pilot heads for a decommissioned air force base, not knowing it is hosting a weekend family event. 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Cars That Changed History </p>
+<p>Luxury Cars: Discover how innovation, fierce rivalries and global events shaped the evolution of luxury cars, from the Rolls-Royce Silver Ghost to the Mercedes 600. (Series 1, episode 4) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Car S.O.S </p>
+<p>Alfa Romeo Spider: Root for a comeback as Tim and Fuzz race to save a rusted Alfa Romeo and restore a dream stolen by heartbreak and time. (Series 14, episode 7) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:00AM: Construction Fails </p>
+<p>Charm City Catastrophe: A ship breaks a Baltimore bridge, a Dutch stadium loses its top, a Manhattan crane catches fire, a crooked English pub and a &#34;poonami&#34; in China. (Series 2, episode 1) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Construction Fails </p>
+<p>Fault Line Fiasco: From bridges to highways, skyscrapers to supermarkets, these are just some of the structures showcased in Construction Fails. (Series 2, episode 2) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Inside Melbourne Airport </p>
+<p>Trouble Shooters: A flight faces delays after a service truck crashes into its undercarriage. Australian Border Force find illegal weapons in a passenger&#39;s luggage. (Series 1, episode 3) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Inside Melbourne Airport </p>
+<p>Customer Service: Duty Manager Dan must deal with a check-in outage at the start of the busy school holidays. Airside Safety responds to a life-or-death medical emergency. (Series 1, episode 4) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Toronto Airport Uncovered </p>
+<p>Frozen Frontline: At Toronto Pearson International Airport, the sub-zero temperatures push the de-icing station to its limits, as snow and freezing ice delays take offs. (1 of 10) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Air Crash Investigation </p>
+<p>Dangerous Winds: Three planes fall prey to deadly winds and it&#39;s up to investigators to find out why. (Series 5, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Air Crash Investigation </p>
+<p>Sabotage: From delusional hijackers to suicidal pilots, three flights fall victim to astonishing acts of sabotage. (Series 5, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Sinking of the Bismarck </p>
+<p>The Bismarck: A look at the war strategy and catalogue of errors that led to the British sinking of the Bismarck, a wreck that killed more than 2,000 German soldiers in 1941. 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Car S.O.S </p>
+<p>Austin-Healey Frogeye Sprite: Tim and Fuzz face a mission: to rescue a Frogeye Sprite. Rusted and falling apart. Can they restore it with the help of Dame Joanna Lumley? (Series 14, episode 1) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Cars That Changed History </p>
+<p>Luxury Cars: Discover how innovation, fierce rivalries and global events shaped the evolution of luxury cars, from the Rolls-Royce Silver Ghost to the Mercedes 600. (Series 1, episode 4) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Drain The Oceans </p>
+<p>The Great Barrier Reef: Investigate the mysterious sinking of Australia&#39;s &#39;Titanic&#39;, and join a ROV expedition on a search for clues at the bottom of the reef. (Series 4, episode 4) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Air Crash Investigation </p>
+<p>Mystery Over the Mediterranean: Evidence from the disappearance of EgyptAir Flight 804 leads investigators to theorise different causes for the plane&#39;s demise. (Series 22, episode 10) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Canada&#39;s Wilderness Railroad From Above </p>
+<p>Canada&#39;s Wilderness Railroad: The Winnipeg to Churchill train traverses the province of Manitoba, powered by a potent mix of force, fire and determination. 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">8:00AM: Toronto Airport Uncovered </p>
+<p>Seconds From Disaster: Fire crews race to a plane with faulty brakes, cargo vanishes and passengers refuse to check bags. (2 of 10) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Car S.O.S </p>
+<p>Mercedes SLK: Tim and Fuzz take on a Mercedes SLK with huge sentimental value for owner Lili, but this stylish roadster hides major mysteries. (2 of 10) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Secret Nazi Science </p>
+<p>Wings of Doom: WWII was a war in the skies. Despite the Treaty of Versailles, Germany fostered air clubs to gain aerial supremacy. (Series 1, episode 2) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Drain The Oceans </p>
+<p>Sea of Secrets: The Black Sea is a place of legend, and ships have sailed on its waters for millennia. Three wrecks unlock secrets of this mysterious sea. (Series 4, episode 5) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">2:55AM: Made In A Day </p>
+<p>Electric Cars: Tesla in Fremont, California, share electrifying insights into one of the most iconic electric cars - the Model 3. (Series 1, episode 1) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Toronto Airport Uncovered </p>
+<p>The Crash: A flight carrying 80 passengers and crew crashes on landing. As the airport goes into an immediate stop, the teams on the ground are pushed to their limit. (3 of 10) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Car S.O.S </p>
+<p>Triumph Bonneville: Tim and Fuzz leave four wheels behind to tackle the ambitious restoration of a 1973 Triumph Bonneville motorbike, belonging to ex-postmaster Ian. (Series 14, episode 3) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Secret Nazi Science </p>
+<p>Evil Chemistry: Hitler was famously against using chemical and biological weapons but chemistry and biological science still played a role in the Nazi&#39;s quest for power. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Drain Secrets of Pompeii </p>
+<p>The Secrets of Pompeii&#39;s Dead: New discoveries at Pompeii and Herculaneum reveal the identities and final moments of those trapped during Mount Vesuvius&#39; eruption 2000 years ago. 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Air Crash Investigation </p>
+<p>Snowbound: Looks at why Flight 1363 from Dryden crashed after take off. What happened? And how did the US&#39;s failure to heed Canada&#39;s mistakes end in more tragedy? (Series 8, episode 6) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bloody Tales Of The Tower </p>
+<p>Executions: A look at infamous executions in the Tower of London, including the botched beheading of Charles II&#39;s son, whom it took five strikes of the axe to kill. (1 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">2:30AM: Made In A Day </p>
+<p>Electric Guitars: Gibson Guitars in Nashville, Tennessee, spill the beans on how they make their iconic instruments. (Series 1, episode 2) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: Made In A Day </p>
+<p>Helicopters: In this episode, see how Airbus make the H-125 - the most popular single engine chopper on the planet. (Series 1, episode 4) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Toronto Airport Uncovered </p>
+<p>Battling the Storm: A huge winter storm slams into Toronto International Airport. The Airfield Inspector unit urgently tracks down a blown-over sign before it becomes a hazard. (4 of 10) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Car S.O.S </p>
+<p>VW Golf GTI Mk1: The boys tackle a Golf GTI Mk1 owned by one of Birmingham&#39;s biggest VW fans. Unlike previous builds, this isn&#39;t a typical restoration. (Series 14, episode 4) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Secret Nazi Science </p>
+<p>Raining Death: Exploring a history of firsts, from the Fritz X to the world&#39;s first precision-guided weapon deployed during combat. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Drain The Amber Room </p>
+<p>The Amber Room: The discovery of a wreck in the Baltic Sea leads to a treasure hunt, but what they find is even more precious: the story of Germany&#39;s &#39;Dunkirk&#39;. 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Rocky Mountain Wreckers </p>
+<p>Dangerous Spot To Be: A semi bursts into flames, forcing Jesse and his crew into an urgent recovery, while Mountain Recovery battles a fierce storm to free a jackknifed truck. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Rocky Mountain Wreckers </p>
+<p>Dead Man&#39;s Curve: A tractor rolls over in a freak snowstorm, while fierce winds close I-80 and push Mountain Recovery&#39;s Jim and Brendan to their limits. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">2:30AM: Made In A Day </p>
+<p>Whiskey: America&#39;s most famous liquor started with humble beginnings, 150 years ago, in Lynchburg, Tennessee. This is the story of how Jack Daniels is made. (Series 1, episode 6) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: Made In A Day </p>
+<p>Space Rockets: Discover the story of how space rockets are built - from metal sheets to a 1.3-million pound-heavy service to the stars - with US rocket builder ULA. (Series 1, episode 7) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Toronto Airport Uncovered </p>
+<p>Unauthorised Entry: Gate crew attempts to locate a passenger travelling with a deadly weapon and there&#39;s a medical emergency on a plane just minutes from taking off. (5 of 10) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Car S.O.S </p>
+<p>Austin MINI: Tim and Fuzz take on a MINI Mayfair bought by Donna with her late father&#39;s inheritance. Dreaming of a Cooper, she ended up with a rust-ridden wreck. (Series 14, episode 5) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Secret Nazi Science </p>
+<p>Future Aryan Soldier: From mundane questions of survival to creating a stronger and better soldier and how the Nazis used science to study human constitution and its limits. (Series 1, episode 5) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Drain Pearl Harbour </p>
+<p>Pearl Harbour: Draining Hawaii reveals Japan&#39;s secret weapons, from mini subs to fighter planes, with the wreck of USS Arizona serving as a reminder of the forces unleashed. 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Cars That Changed History </p>
+<p>Luxury Cars: Discover how innovation, fierce rivalries and global events shaped the evolution of luxury cars, from the Rolls-Royce Silver Ghost to the Mercedes 600. (Series 1, episode 4) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Air Crash Investigation </p>
+<p>Cleared For Disaster: Seconds after touching down in LA, a US Air Flight erupted in flames. Then, rescue workers made a horrific discovery. What went wrong? (Series 8, episode 4) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Air Crash Investigation </p>
+<p>Hudson Splash Down: A look into US Airways Flight #1549&#39;s ditch in the Hudson river. Just after take-off, its engines were crippled when it flew into a flock of birds. (Series 9, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: WWII: Secrets From Above </p>
+<p>Finland&#39;s Winter War: In Finland&#39;s frozen forests, Finnish soldiers take on the might of the Soviet Red Army in an extraordinary David-and-Goliath struggle. (1 of 6) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: WWII: Secrets From Above </p>
+<p>Hunt for Hitler&#39;s Tirpitz: In January 1942, Hitler sends his most powerful battleship to Norway, threatening to attack the Arctic convoys and alter the course of the war. (2 of 6) 7+</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

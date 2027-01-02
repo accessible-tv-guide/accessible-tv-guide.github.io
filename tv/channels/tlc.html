@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLC listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>TLC listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="TLC.uk" data-remove="Remove TLC from favourites">Add TLC to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="tlc.docx">Word version</a></li>
+<li><a href="tlc.txt">Plain text version</a></li>
+<li><a href="tlc-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00PM the day before: Rocketman </p>
+<p>A young Elton John grows from being a child prodigy at age five to a flamboyant and popular rock star.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: The Middle </p>
+<p>War Of The Hecks. The ultimate prank battle is on when Sue discovers that Axl stole the high school&#39;s mascot head, forcing Sue to wear an embarrassing chicken head. Series 5, episode 11</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Middle </p>
+<p>The Carpool. With the bus drivers on strike, Principal Barker asks the parents to form carpools to get the kids to and from school. Series 5, episode 12</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Middle </p>
+<p>Hungry Games. The Hecks almost lose out on an all-you-can-eat buffet when they find themselves being counselled by a reverend after a public family squabble. Series 5, episode 13</p>
+</li>
+<li>
+<p class="programme">2:00AM: Dr Pimple Popper: Breaking Out </p>
+<p>Lump In My Throat. Jack fainted during a previous attempt to remove his throat bump. Can Dr. Lee help this time? Plus, Dr. Tomassian reconstructs Victoria&#39;s earlobes. Series 1, episode 20</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: My 600-lb Life </p>
+<p>Isaac&#39;s Journey. Isaac helped raise his siblings after his mother suffered a stroke. While learning to cook for his family, he picked up life-changing eating habits. Series 9, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Say Yes to the Dress Lancashire </p>
+<p>Bling It On. Harriet wants a glamorous dress for her wedding in a French chateau. And, Chantelle must work to a tight budget to find a dream outfit on time. Series 2, episode 20</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Harry Potter: Wizards Of Baking </p>
+<p>Memorable Firsts And Magic. James and Oliver Phelps challenge the teams to create showpiece cakes inspired by &#39;Harry Potter and the Sorcerer&#39;s Stone&#39; and their favourite spells. Series 3, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Harry Potter: Wizards Of Baking </p>
+<p>Chamber Of Secrets Challenge. In celebration of the Chamber of Secrets, the teams bring the Basilisk, Moaning Myrtle, a Howler, and Hermione as a cat to life in their showpieces. Series 3, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Harry Potter: Wizards Of Baking </p>
+<p>Hagrid&#39;s Challenge. The bakers recreate edible magical creatures with Forbidden Forest ingredients, delivering them to Hagrid&#39;s Hut for judging. One team is eliminated. Series 3, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Big Bang Theory </p>
+<p>The Irish Pub Formulation. When Raj&#39;s sister has a one-day layover, he forbids the others from hooking up with her, unaware she and Leonard already did long ago. Series 4, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Big Bang Theory </p>
+<p>The Apology Insufficiency. The rest of the gang is interviewed by the FBI for Wolowitz&#39;s security clearance, with Sheldon accidentally letting slip some damaging information. Series 4, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Big Bang Theory </p>
+<p>The 21-Second Excitation. The guys camp out to see a print of Raiders of the Lost Ark with 21 extra seconds and are outraged to see Wil Wheaton and his friends skip the line. Series 4, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Big Bang Theory </p>
+<p>The Boyfriend Complexity. Penny asks Leonard to lie to her visiting father, while Howard, Raj and Bernadette spend all night looking through a telescope. Series 4, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Alien Parasite Hypothesis. Amy crushes on one of Penny&#39;s dim ex-boyfriends, Zack. Raj and Wolowitz argue over who&#39;d be the better superhero. Series 4, episode 10</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Big Bang Theory </p>
+<p>Justice League Recombination. The guys get Zack and Penny to join their Justice League costume for a New Year&#39;s Eve bash at the comic book store. Series 4, episode 11</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Big Bang Theory </p>
+<p>The Bus Pants Utilization. Their friendship becomes strained when Sheldon tries to take over Leonard&#39;s creation of a smartphone application that solves differential equations. Series 4, episode 12</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Big Bang Theory </p>
+<p>The Love Car Displacement. Howard is jealous when Bernadette runs into her old boyfriend at a science event they&#39;re attending. Series 4, episode 13</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Big Bang Theory </p>
+<p>The Thespian Catalyst. Sheldon wants acting lessons from Penny, hoping they will make him a better teacher. Series 4, episode 14</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: The Big Bang Theory </p>
+<p>The Benefactor Factor. After meeting at a fundraising gala, an aged but wealthy Caltech donor makes Leonard ponder if he&#39;s willing to have sex with her to secure a donation. Series 4, episode 15</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Big Bang Theory </p>
+<p>The Cohabitation Formulation. Howard contemplates a serious decision in his relationship with Bernadette, and Leonard and Raj&#39;s sister start seeing each other again. Series 4, episode 16</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Big Bang Theory </p>
+<p>The Toast Derivation. Sheldon is in a crisis when he realises he&#39;s not the epicentre of the group, so he decides to find new friends. Series 4, episode 17</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Big Bang Theory </p>
+<p>The Prestidigitation Approximation. Leonard has a tough choice to make when Priya asks him to stop spending time with Penny, and Howard keeps pestering Sheldon with a magic trick. Series 4, episode 18</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Big Bang Theory </p>
+<p>The Zarnecki Incursion. The guys become sleuths to find out who hacked Sheldon&#39;s online-game account. Series 4, episode 19</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Big Bang Theory </p>
+<p>The Herb Garden Germination. Sheldon and Amy decide to start rumours about themselves as a social test. Howard takes his relationship with Bernadette to an even higher level. Series 4, episode 20</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Big Bang Theory </p>
+<p>The Agreement Dissection. Priya uses her legal expertise to rip apart Sheldon&#39;s roommate agreement, and the women take the flustered Sheldon out dancing. Series 4, episode 21</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Big Bang Theory </p>
+<p>The Wildebeest Implementation. Raj makes an attempt to cure his phobia of talking to women, and Penny spies on Leonard and Priya with the help of Bernadette. Series 4, episode 22</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Big Bang Theory </p>
+<p>The Engagement Reaction. Mrs. Wolowitz ends up in the hospital after Howard tells her he&#39;s marrying Bernadette. While there, Leonard stresses over Penny and Priya. Series 4, episode 23</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Roommate Transmogrification. Mrs. Wolowitz ends up in the hospital after Howard tells her he&#39;s marrying Bernadette. While there, Leonard stresses over Penny and Priya. Series 4, episode 24</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Big Bang Theory </p>
+<p>The Skank Reflex Analysis. Penny worries that she&#39;s screwed things up permanently with her friends after her night with Raj, while Sheldon takes command of the paintball team. Series 5, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Dr. Pimple Popper </p>
+<p>Eggs Lipoma. David is back to see Dr. Lee after she spotted a suspicious growth under his eye. And, Alan has a growth on his bicep but is terrified of doctors. Series 2, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Dr. Pimple Popper </p>
+<p>Adventures In Pimplepopping. Inoke has a huge and potentially life-threatening bulge on his shoulder. Delano returns to see Dr. Lee and Reed has hundreds of bumps all over his chest. Series 2, episode 14</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Dr. Pimple Popper </p>
+<p>Dr. Pimple Popper. Angelina&#39;s huge chest lump affects her love life and Delano has a football-sized mass on his back. Plus, Carla hopes to get painful cysts removed from her scalp. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Dr. Pimple Popper </p>
+<p>Scared Cyst-less. Dr. Sandra Lee treats Taylore, a young woman with unsightly elf-like bumps on her ears. Jose never goes out because of the baseball-sized lump on his head. Series 2, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Dr. Pimple Popper </p>
+<p>Mic Drop Pop! Josh has a large knot on his head sustained from a car crash 18 years ago. Brittney is covered in mysterious bumps. TJ has a curious lump protruding from his side. Series 2, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Say Yes to the Dress </p>
+<p>For The Love Of Mom. Candice is shopping with her mum for her wedding that is just 21 days away. Meanwhile, bride Jacy has come to the salon with an entourage. Series 7, episode 18</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: My 600-lb Life </p>
+<p>Michael&#39;s Journey. A lifetime of abuse has left Michael anxious to leave the house. With Dr. Now&#39;s assistance, he dramatically alters his lifestyle to try and save his life. Series 9, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Say Yes to the Dress </p>
+<p>You&#39;re Sexy and You Know It. Sahar, a belly dancing paralegal, has her gown fitting, whilst Bride Aimee says she wants a dress that&#39;s tight and blingy, but will she find it? Series 8, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Say Yes to the Dress Lancashire </p>
+<p>Fourth Time Lucky. Reality star Kerry Katona is embarrassed about her fourth wedding and is bracing herself for criticism, but Gok convinces her she deserves to feel like a bride. Series 3, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Harry Potter: Wizards Of Baking </p>
+<p>The Dark Arts Challenge. The remaining teams create showpieces inspired by Defence Against the Dark Arts. Guest judge Iron Chef Masaharu Morimoto grades the bakers&#39; work. Series 3, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Harry Potter: Wizards Of Baking </p>
+<p>Order Of The Phoenix Challenge. James and Oliver Phelps challenge the bakers to create cakes that feature elements with ten layers to echo the ten floors of The Ministry of Magic. Series 3, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Harry Potter: Wizards Of Baking </p>
+<p>The Weasley Challenge. The bakers make cakes with a multi-sensory tasting element inspired by Weasleys&#39; Wizard Wheezes. The top two showpieces earn a place in the finale. Series 3, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Harry Potter: Wizards Of Baking </p>
+<p>Good Vs. Evil. The final two teams create ambitious double-sided cakes inspired by good vs. evil, and one team is awarded the Wizards of Baking Cup! Series 3, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Big Bang Theory </p>
+<p>The Pulled Groin Extrapolation. Leonard and Amy get to know each other better at a co-worker&#39;s wedding. Howard and Bernadette spend the weekend with Mrs. Wolowitz! Series 5, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Big Bang Theory </p>
+<p>The Wiggly Finger Catalyst. Raj is upset he&#39;s the only one of the four guys who&#39;s not in a relationship, so Penny sets out to find the perfect date. Series 5, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Big Bang Theory </p>
+<p>Russian Rocket Reaction, The. Sheldon and Leonard get invited to a housewarming party at Wil Wheaton&#39;s house. Howard gets an out-of-this-world opportunity! Series 5, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Big Bang Theory </p>
+<p>The Rhinitis Revelation. Craving a little motherly love, Sheldon competes with the gang for his mother&#39;s attention when she comes to visit. Series 5, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Good Guy Fluctuation. A cute comic book artist tests Leonard&#39;s relationship with Priya, while Sheldon, getting into the Halloween spirit, tries to scare the guys. Series 5, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Big Bang Theory </p>
+<p>The Isolation Permutation. Amy is heartbroken when Bernadette and Penny go shopping for wedding dresses without her. Series 5, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Big Bang Theory </p>
+<p>The Ornithophobia Diffusion. Can friends with benefits still be friends without? Leonard and Penny try hanging out alone, while Sheldon must overcome his fear of birds. Series 5, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Big Bang Theory </p>
+<p>Flaming Spittoon Acquisition. Sheldon becomes jealous and considers taking his relationship with Amy to the next level when Stuart from the comic book store asks her out on a date. Series 5, episode 10</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Big Bang Theory </p>
+<p>The Speckerman Recurrence. Leonard must face his fears after being contacted by his high school tormentor, while Penny realises that she might have been a bully herself. Series 5, episode 11</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: The Big Bang Theory </p>
+<p>The Shiny Trinket Maneuver. Sheldon gets in trouble with Amy, and it&#39;s up to Penny to teach him how to be a better boyfriend. Howard deals with Bernadette&#39;s dislike of children. Series 5, episode 12</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Big Bang Theory </p>
+<p>The Recombination Hypothesis. Everything might change when Leonard offers Penny a spur of the moment invitation to a romantic dinner for two on the 100th episode of the series. Series 5, episode 13</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Big Bang Theory </p>
+<p>The Beta Test Initiation. Leonard and Penny experiment with dating again by &#39;beta testing&#39; their relationship. Raj develops a weird bond with his phone&#39;s virtual assistant. Series 5, episode 14</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Big Bang Theory </p>
+<p>The Friendship Contraction. Sheldon&#39;s selfish demands force Leonard to reconsider their friendship. Meanwhile, Howard tries to pick his astronaut nickname. Series 5, episode 15</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Big Bang Theory </p>
+<p>The Vacation Solution. When Sheldon is forced to take a vacation by the university, he goes to work with Amy in her neurobiology lab. Series 5, episode 16</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Big Bang Theory </p>
+<p>The Rothman Disintegration. When a corner office at the university opens, Sheldon must compete for it with his office nemesis, Barry Kripke. Penny gets an unusual gift from Amy. Series 5, episode 17</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Big Bang Theory </p>
+<p>The Werewolf Transformation. A change in Sheldon&#39;s routine forces him to re-evaluate his entire life, when his barber is sick. Howard rethinks his decision to go into space. Series 5, episode 18</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Big Bang Theory </p>
+<p>The Weekend Vortex. Sheldon chooses to participate in a guys-only weekend Star Wars gaming marathon rather than go with Amy to her aunt&#39;s birthday party. Series 5, episode 19</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Big Bang Theory </p>
+<p>The Transporter Malfunction. It&#39;s a dream come true for Sheldon when he has a close encounter with his hero, Mr. Spock -legendary sci-fi icon Leonard Nimoy. Series 5, episode 20</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Hawking Excitation. When Wolowitz gets to work with world-renowned scientist, Stephen Hawking, Sheldon is willing to do anything to meet his hero. Series 5, episode 21</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Big Bang Theory </p>
+<p>The Stag Convergence. Howard&#39;s wedding plans are in jeopardy after the guys throw him a bachelor party, and details of his sexual history are leaked online. Series 5, episode 22</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Top Trumps The Comedy Pack </p>
+<p>Katherine Ryan is joined by Joel Dommett and Jon Richardson to play Top Trumps games including Taylor Swift&#39;s Private Jet Vs Air Force One. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Ed Gamble&#39;s Unacceptable! </p>
+<p>Comedy panel series. Ed Gamble hosts captains and Richard Ayoade and Joanne McNally defend wild views. Phil Wang wants Britain run by Chinese people. Series 2, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Top Trumps The Comedy Pack </p>
+<p>Katherine Ryan is joined by Joel Dommett and Jon Richardson to play Top Trumps games including Taylor Swift&#39;s Private Jet Vs Air Force One. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Young Sheldon </p>
+<p>A Musty Crypt. While Mary and George take a trip, Georgie freaks out when his girlfriend thinks she&#39;s pregnant. Dale and Meemaw work out their relationship issues. Series 4, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Dr. Pimple Popper </p>
+<p>A Lipoma Is Born. Barbara&#39;s back lump became more noticeable after she lost 131 pounds. Hilda&#39;s depression is a result of the multitude of bumps on her eyelids. Series 2, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Dr. Pimple Popper </p>
+<p>Runaway Bump, Never Coming Back? Leonard has a bump hanging off his arm that looks like it&#39;s breaking through skin. Jess has a visible lump on her butt after falling downstairs. Series 2, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: My 600-lb Life </p>
+<p>Shannon&#39;s Journey. Shannon is 700-lbs and bedridden and without Dr. Now&#39;s help, her life is at risk. But, when the global pandemic strikes, Shannon&#39;s weight-loss journey is paused. Series 9, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Say Yes to the Dress </p>
+<p>Extreme Entourage. Melissa shops for her wedding dress. Stella is having a Greek wedding and has brought along a big entourage, plus Carli comes in for her final fitting. Series 8, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Say Yes to the Dress Lancashire </p>
+<p>Crystal Clear Choice. Kate brings a bag of crystals to her appointment to help her say yes to the right dress. Tracey is going all out for an alternative wedding to her biker beau. Series 3, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Middle </p>
+<p>War Of The Hecks. The ultimate prank battle is on when Sue discovers that Axl stole the high school&#39;s mascot head, forcing Sue to wear an embarrassing chicken head. Series 5, episode 11</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Middle </p>
+<p>The Carpool. With the bus drivers on strike, Principal Barker asks the parents to form carpools to get the kids to and from school. Series 5, episode 12</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Middle </p>
+<p>Hungry Games. The Hecks almost lose out on an all-you-can-eat buffet when they find themselves being counselled by a reverend after a public family squabble. Series 5, episode 13</p>
+</li>
+<li>
+<p class="programme">8:30AM: Young Sheldon </p>
+<p>Training Wheels. Sheldon is determined to ride his bike without training wheels and has Missy teach him. Mary and George argue over parenting styles. Series 4, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Young Sheldon </p>
+<p>Bible Camp And A Chariot Of Love. Sheldon ends up in a fierce competition with Paige after their mums force them to attend Vacation Bible School. Georgie makes a questionable purchase. Series 4, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Young Sheldon </p>
+<p>A Musty Crypt. While Mary and George take a trip, Georgie freaks out when his girlfriend thinks she&#39;s pregnant. Dale and Meemaw work out their relationship issues. Series 4, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Big Bang Theory </p>
+<p>The Friendship Contraction. Sheldon&#39;s selfish demands force Leonard to reconsider their friendship. Meanwhile, Howard tries to pick his astronaut nickname. Series 5, episode 15</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Big Bang Theory </p>
+<p>The Vacation Solution. When Sheldon is forced to take a vacation by the university, he goes to work with Amy in her neurobiology lab. Series 5, episode 16</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Big Bang Theory </p>
+<p>The Rothman Disintegration. When a corner office at the university opens, Sheldon must compete for it with his office nemesis, Barry Kripke. Penny gets an unusual gift from Amy. Series 5, episode 17</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Big Bang Theory </p>
+<p>The Werewolf Transformation. A change in Sheldon&#39;s routine forces him to re-evaluate his entire life, when his barber is sick. Howard rethinks his decision to go into space. Series 5, episode 18</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Big Bang Theory </p>
+<p>The Weekend Vortex. Sheldon chooses to participate in a guys-only weekend Star Wars gaming marathon rather than go with Amy to her aunt&#39;s birthday party. Series 5, episode 19</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Big Bang Theory </p>
+<p>The Transporter Malfunction. It&#39;s a dream come true for Sheldon when he has a close encounter with his hero, Mr. Spock -legendary sci-fi icon Leonard Nimoy. Series 5, episode 20</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Hawking Excitation. When Wolowitz gets to work with world-renowned scientist, Stephen Hawking, Sheldon is willing to do anything to meet his hero. Series 5, episode 21</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Big Bang Theory </p>
+<p>The Stag Convergence. Howard&#39;s wedding plans are in jeopardy after the guys throw him a bachelor party, and details of his sexual history are leaked online. Series 5, episode 22</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Middle </p>
+<p>The Award. Frankie discovers via a local blog that the quarry is presenting Mike with an award during a dinner for his 20 years of dedicated service. Series 5, episode 14</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Middle </p>
+<p>Vacation Days. After being forced by his work to take a paid vacation, Mike tries to relax but finds his &#39;alone time&#39; being invaded by Brick. Series 5, episode 15</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Middle </p>
+<p>Stormy Moon. Frankie is arrested for Brick&#39;s late library book. Axl and Cassidy reunite during Spring Break but find themselves mostly kissing and not talking. Series 5, episode 16</p>
+</li>
+<li>
+<p class="programme">3:30PM: Young Sheldon </p>
+<p>Freshman Orientation. While college orientation does not go as Sheldon planned, Mary is mistaken for a university student and invited to a party. Series 4, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Young Sheldon </p>
+<p>A Philosophy Class. Sheldon&#39;s first day of college is derailed by his new philosophy teacher. Mary and Brenda live vicariously through Missy&#39;s first day of middle school. Series 4, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Young Sheldon </p>
+<p>An Existential Crisis. Meemaw takes matters into her own hands when Sheldon&#39;s philosophy teacher, Professor Ericson, sends him into a tailspin. Series 4, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Big Bang Theory </p>
+<p>The Launch Acceleration. When NASA reschedules Howard&#39;s mission and puts his wedding plans in jeopardy, he&#39;s forced to face his fears - and Bernadette&#39;s dad. Series 5, episode 23</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Big Bang Theory </p>
+<p>The Countdown Reflection. When Howard and Bernadette decide they want to be married before his NASA space launch, the gang rushes to put on a wedding. Series 5, episode 24</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Big Bang Theory </p>
+<p>The Date Night Variable. Howard discovers that he can&#39;t escape his mother - even in space! Back on earth, meanwhile, Raj turns his existence as a third wheel into an art form. Series 6, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Big Bang Theory </p>
+<p>The Decoupling Fluctuation. After learning Penny is thinking about breaking up with Leonard, Sheldon tries to intervene. Howard is being picked on in space by the astronauts. Series 6, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Big Bang Theory </p>
+<p>The Higgs Boson Observation. While the pressure of being in space starts to take its toll on Howard, Amy feels threatened when Sheldon hires a young female assistant, Alex. Series 6, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Big Bang Theory </p>
+<p>The Re-Entry Minimization. When Howard returns from space, he doesn&#39;t get the hero&#39;s welcome he expected. Meanwhile, Game Night turns into a battle of the sexes. Series 6, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Holographic Excitation. The gang celebrates Halloween at Stuart&#39;s comic book store. Leonard and Penny discover a new spark in their relationship with a scientific seduction. Series 6, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Big Bang Theory </p>
+<p>The Extract Obliteration. Sheldon&#39;s friendship with renowned scientist Stephen Hawking is threatened by a game of &#39;Words with Friends.&#39; Series 6, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Top Trumps The Comedy Pack </p>
+<p>Katherine Ryan is joined by Joel Dommett and Jon Richardson to play Top Trumps games including Taylor Swift&#39;s Private Jet Vs Air Force One. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Minority Report </p>
+<p>A police officer goes on the run from the very same division he leads, whose technology enables them to arrest murderers before they commit the crime.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00PM the day before: Minority Report </p>
+<p>A police officer goes on the run from the very same division he leads, whose technology enables them to arrest murderers before they commit the crime.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Middle </p>
+<p>Stormy Moon. Frankie is arrested for Brick&#39;s late library book. Axl and Cassidy reunite during Spring Break but find themselves mostly kissing and not talking. Series 5, episode 16</p>
+</li>
+<li>
+<p class="programme">2:00AM: Dr. Pimple Popper </p>
+<p>Romancing The Lump. Dr. Sandra Lee treats Heather, who has a huge growth on her leg and fears removing it could leave a keloid scar. And, Paul has a giant hump on his back. Series 2, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: My 600-lb Life </p>
+<p>Irene&#39;s Journey. Irene had to move back in with her son because her weight made it unbearable to live on her own. Dr. Now is unable to get through to her. Series 9, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Say Yes to the Dress Lancashire </p>
+<p>Mum&#39;s The Word. Gok is usually good with mums, but Emily&#39;s appointment has him almost speechless. Super-glam Nabesha has fought breast cancer and won&#39;t compromise on a dress. Series 3, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Middle </p>
+<p>The Award. Frankie discovers via a local blog that the quarry is presenting Mike with an award during a dinner for his 20 years of dedicated service. Series 5, episode 14</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Middle </p>
+<p>Vacation Days. After being forced by his work to take a paid vacation, Mike tries to relax but finds his &#39;alone time&#39; being invaded by Brick. Series 5, episode 15</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Middle </p>
+<p>Stormy Moon. Frankie is arrested for Brick&#39;s late library book. Axl and Cassidy reunite during Spring Break but find themselves mostly kissing and not talking. Series 5, episode 16</p>
+</li>
+<li>
+<p class="programme">8:30AM: Young Sheldon </p>
+<p>Freshman Orientation. While college orientation does not go as Sheldon planned, Mary is mistaken for a university student and invited to a party. Series 4, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Young Sheldon </p>
+<p>A Philosophy Class. Sheldon&#39;s first day of college is derailed by his new philosophy teacher. Mary and Brenda live vicariously through Missy&#39;s first day of middle school. Series 4, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Young Sheldon </p>
+<p>An Existential Crisis. Meemaw takes matters into her own hands when Sheldon&#39;s philosophy teacher, Professor Ericson, sends him into a tailspin. Series 4, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Big Bang Theory </p>
+<p>The Launch Acceleration. When NASA reschedules Howard&#39;s mission and puts his wedding plans in jeopardy, he&#39;s forced to face his fears - and Bernadette&#39;s dad. Series 5, episode 23</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Big Bang Theory </p>
+<p>The Countdown Reflection. When Howard and Bernadette decide they want to be married before his NASA space launch, the gang rushes to put on a wedding. Series 5, episode 24</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Big Bang Theory </p>
+<p>The Date Night Variable. Howard discovers that he can&#39;t escape his mother - even in space! Back on earth, meanwhile, Raj turns his existence as a third wheel into an art form. Series 6, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Big Bang Theory </p>
+<p>The Decoupling Fluctuation. After learning Penny is thinking about breaking up with Leonard, Sheldon tries to intervene. Howard is being picked on in space by the astronauts. Series 6, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Big Bang Theory </p>
+<p>The Higgs Boson Observation. While the pressure of being in space starts to take its toll on Howard, Amy feels threatened when Sheldon hires a young female assistant, Alex. Series 6, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Big Bang Theory </p>
+<p>The Re-Entry Minimization. When Howard returns from space, he doesn&#39;t get the hero&#39;s welcome he expected. Meanwhile, Game Night turns into a battle of the sexes. Series 6, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Holographic Excitation. The gang celebrates Halloween at Stuart&#39;s comic book store. Leonard and Penny discover a new spark in their relationship with a scientific seduction. Series 6, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Big Bang Theory </p>
+<p>The Extract Obliteration. Sheldon&#39;s friendship with renowned scientist Stephen Hawking is threatened by a game of &#39;Words with Friends.&#39; Series 6, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Middle </p>
+<p>The Walk. Sue gets multiple dates to the prom because she is too nice to turn down any of the boys who asked her. Brick asks Axl for help with a book report. Series 5, episode 17</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Middle </p>
+<p>The Smell. Mike reluctantly becomes coach of Sue&#39;s soccer team. After a hideous smell appears in the house, Frankie attempts to improve Brick&#39;s hygiene. Series 5, episode 18</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Middle </p>
+<p>The Wind Chimes. Frankie pleads with an unyielding Rita Glossner to take down her irritating wind chimes.Sue informs the family that she and Darrin are dating again. Series 5, episode 19</p>
+</li>
+<li>
+<p class="programme">3:30PM: Young Sheldon </p>
+<p>Crappy Frozen Ice Cream. Sheldon and his dad dine with President Hagemeyer and a university benefactor. Also, Dale and his ex-wife invite Meemaw to their son&#39;s wedding. Series 4, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Young Sheldon </p>
+<p>Cowboy Aerobics. Sheldon campaigns to become Dr. Linkletter&#39;s lab assistant. Georgie enlists the drama teacher, to help with a surprising business venture. Series 4, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Young Sheldon </p>
+<p>A Pager, A Club. Dr. Linkletter pushes Sheldon to make friends with his fellow students, and Georgie gets a pager. Series 4, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Big Bang Theory </p>
+<p>The Habitation Configuration. Bernadette pressures Howard to move out of his mother&#39;s house. Sheldon finds himself caught in the middle of a fight between Amy and Wil Wheaton. Series 6, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Big Bang Theory </p>
+<p>The 43 Peculiarity. Howard and Raj try to understand why Sheldon disappears every afternoon at 2:45. Leonard and Penny wrestle with jealousy in their relationship. Series 6, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Big Bang Theory </p>
+<p>The Parking Spot Escalation. When the University reassigns Sheldon&#39;s unused parking spot to Howard, the ensuing turf battle affects the whole gang. Series 6, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Big Bang Theory </p>
+<p>The Fish Guts Displacement. Sheldon plays nursemaid to a sick Amy, while Howard attempts to bond with his father-in-law on an upcoming fishing trip. Series 6, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Big Bang Theory </p>
+<p>The Egg Salad Equivalency. Sheldon is accused of sexual harassment at the University and winds up dragging Leonard, Raj and Howard into the fray. Series 6, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Big Bang Theory </p>
+<p>The Bakersfield Expedition. Leonard&#39;s car is stolen when the guys take a road trip to a comic book convention in Bakersfield, dressed as Star Trek characters. Series 6, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Cooper/Kripke Inversion. Outraged that he&#39;s being forced to work with his university nemesis, Barry Kripke, Sheldon faces a crisis of conscience. Series 6, episode 14</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Big Bang Theory </p>
+<p>The Spoiler Alert Segmentation. When Sheldon and Leonard fight, it affects Penny and Amy&#39;s living arrangements. Meanwhile, Raj takes care of Mrs. Wolowitz while Howard is away. Series 6, episode 15</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: The Bad Skin Clinic </p>
+<p>What Is Wrong With Your Face? Lauren&#39;s painful, red face has kept her from her cabin crew job. After 18 years without answers, can Dr Emma find a treatment to get her flying again? Series 9, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Bad Skin Clinic </p>
+<p>Don&#39;t Do This At Home! The skin on Yvonne&#39;s hands and feet is so thick, her husband uses dangerous measures to remove it. Plus, Neville has a mystery growth on his shin. Series 5, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Top Trumps The Comedy Pack </p>
+<p>Katherine Ryan is joined by Joel Dommett and Jon Richardson to play Top Trumps games including Taylor Swift&#39;s Private Jet Vs Air Force One. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Middle </p>
+<p>The Walk. Sue gets multiple dates to the prom because she is too nice to turn down any of the boys who asked her. Brick asks Axl for help with a book report. Series 5, episode 17</p>
+</li>
+<li>
+<p class="programme">12:30AM: The Middle </p>
+<p>The Smell. Mike reluctantly becomes coach of Sue&#39;s soccer team. After a hideous smell appears in the house, Frankie attempts to improve Brick&#39;s hygiene. Series 5, episode 18</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Middle </p>
+<p>The Wind Chimes. Frankie pleads with an unyielding Rita Glossner to take down her irritating wind chimes.Sue informs the family that she and Darrin are dating again. Series 5, episode 19</p>
+</li>
+<li>
+<p class="programme">1:30AM: Dr. Pimple Popper </p>
+<p>Sleepless In Steatocystoma. Jen has growths on her ears that cause her depression, pain and vertigo. Plus, Juliet is in distress because of the bumps all over her neck and chest. Series 2, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: My 600-lb Life </p>
+<p>Tammy&#39;s Journey. Tammy&#39;s two daughter have put their lives on hold to care for their mother. Can Dr. Now help Tammy confront her grief and overcome her eating disorder? Series 9, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Say Yes to the Dress </p>
+<p>Sister, Sister. Katie&#39;s sister convinces Katie to ditch her tomboy look. Courtney searches for a ball gown. And Jennifer orders a dress too small for her, in order to lose weight. Series 8, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Say Yes to the Dress Lancashire </p>
+<p>Dragged Down The Aisle. Drag queen Orla Nothin&#39; needs Gok to help make her wedding a celebration not a performance. Millie has forgotten how to feel good about herself. Series 3, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Middle </p>
+<p>The Walk. Sue gets multiple dates to the prom because she is too nice to turn down any of the boys who asked her. Brick asks Axl for help with a book report. Series 5, episode 17</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Middle </p>
+<p>The Smell. Mike reluctantly becomes coach of Sue&#39;s soccer team. After a hideous smell appears in the house, Frankie attempts to improve Brick&#39;s hygiene. Series 5, episode 18</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Middle </p>
+<p>The Wind Chimes. Frankie pleads with an unyielding Rita Glossner to take down her irritating wind chimes.Sue informs the family that she and Darrin are dating again. Series 5, episode 19</p>
+</li>
+<li>
+<p class="programme">8:30AM: Young Sheldon </p>
+<p>Crappy Frozen Ice Cream. Sheldon and his dad dine with President Hagemeyer and a university benefactor. Also, Dale and his ex-wife invite Meemaw to their son&#39;s wedding. Series 4, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Young Sheldon </p>
+<p>Cowboy Aerobics. Sheldon campaigns to become Dr. Linkletter&#39;s lab assistant. Georgie enlists the drama teacher, to help with a surprising business venture. Series 4, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Young Sheldon </p>
+<p>A Pager, A Club. Dr. Linkletter pushes Sheldon to make friends with his fellow students, and Georgie gets a pager. Series 4, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Big Bang Theory </p>
+<p>The Habitation Configuration. Bernadette pressures Howard to move out of his mother&#39;s house. Sheldon finds himself caught in the middle of a fight between Amy and Wil Wheaton. Series 6, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Big Bang Theory </p>
+<p>The 43 Peculiarity. Howard and Raj try to understand why Sheldon disappears every afternoon at 2:45. Leonard and Penny wrestle with jealousy in their relationship. Series 6, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Big Bang Theory </p>
+<p>The Parking Spot Escalation. When the University reassigns Sheldon&#39;s unused parking spot to Howard, the ensuing turf battle affects the whole gang. Series 6, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Big Bang Theory </p>
+<p>The Fish Guts Displacement. Sheldon plays nursemaid to a sick Amy, while Howard attempts to bond with his father-in-law on an upcoming fishing trip. Series 6, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Big Bang Theory </p>
+<p>The Egg Salad Equivalency. Sheldon is accused of sexual harassment at the University and winds up dragging Leonard, Raj and Howard into the fray. Series 6, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Big Bang Theory </p>
+<p>The Bakersfield Expedition. Leonard&#39;s car is stolen when the guys take a road trip to a comic book convention in Bakersfield, dressed as Star Trek characters. Series 6, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Cooper/Kripke Inversion. Outraged that he&#39;s being forced to work with his university nemesis, Barry Kripke, Sheldon faces a crisis of conscience. Series 6, episode 14</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Big Bang Theory </p>
+<p>The Spoiler Alert Segmentation. When Sheldon and Leonard fight, it affects Penny and Amy&#39;s living arrangements. Meanwhile, Raj takes care of Mrs. Wolowitz while Howard is away. Series 6, episode 15</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Middle </p>
+<p>The Optimist. A stressed Sue frantically tries to earn a scholarship for college. Frankie covertly tries to make up for a forgotten task at work. Series 5, episode 20</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Middle </p>
+<p>Office Hours. Needing a break, Frankie sets up office hours to deal with her kids demands. Brick invites his surprising new friends over for a book club meeting. Series 5, episode 21</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Middle </p>
+<p>Hecks On A Hard Body. Sue tries to win a car while Mike and Rusty go on a road trip with Brick. Frankie must help Axl locate a missing desk or risk losing her $200 deposit. Series 5, episode 22</p>
+</li>
+<li>
+<p class="programme">3:30PM: Young Sheldon </p>
+<p>A Box Of Treasure. Sheldon, Dr. Linkletter and Meemaw team up on a science experiment. Mary is jealous that Pastor Jeff and Brenda are spending so much time together. Series 4, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Young Sheldon </p>
+<p>The Geezer Bus And A New Model. Sheldon refuses to ride in a car after getting into an accident with Meemaw. Meemaw is forced to take the church shuttle. Series 4, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Young Sheldon </p>
+<p>Mitch&#39;s Son. When the IRS accuses Sheldon of making a mistake, he stops at nothing to prove them wrong. Meanwhile, Dale is forced to get a colonoscopy. Series 4, episode 14</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Big Bang Theory </p>
+<p>The Tangible Affection Proof. While the guys try to give their significant others the perfect Valentine&#39;s Day, Raj and Stuart throw a lonely people party at the comic book store. Series 6, episode 16</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Big Bang Theory </p>
+<p>The Monster Isolation. After a terrible date, Raj vows to never leave his apartment again. Meanwhile, Penny actually impresses Sheldon with her acting skills. Series 6, episode 17</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Big Bang Theory </p>
+<p>Contractual Obligation Implementation. Leonard, Sheldon and Howard try to advance the cause of women in science by speaking with junior high girls about their future careers. Series 6, episode 18</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Big Bang Theory </p>
+<p>The Closet Reconfiguration. When Howard finds a letter from his father, he&#39;s forced to confront his past. And Leonard and Penny throw a grown-up cocktail party at the apartment. Series 6, episode 19</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Big Bang Theory </p>
+<p>The Tenure Turbulence. Let the battle begin! Leonard, Sheldon and Raj fight for tenure at the University - and the competition heats up when the girls get involved! Series 6, episode 20</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Big Bang Theory </p>
+<p>The Closure Alternative. After one of his favourite TV shows gets cancelled too soon, Sheldon feels lost, so Amy tries to help him get over his compulsive need for closure. Series 6, episode 21</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Proton Resurgence. Leonard and Sheldon hire Professor Proton, the host of their favourite childhood TV show, to perform. Raj leaves his dog with Howard and Bernadette. Series 6, episode 22</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Big Bang Theory </p>
+<p>The Love Spell Potential. When the girls&#39; trip to Vegas falls through, the guys invite them to a Dungeons &amp; Dragons date. Meanwhile, Raj and Lucy go on an awkward date. Series 6, episode 23</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Sister Wives </p>
+<p>What Did I Get Myself Into? Meri steps out of her comfort zone and tries tantra yoga dating. Christine and Janelle go on an action-filled camping trip. Series 14, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Sister Wives </p>
+<p>What Do You Wear On A Date? Janelle prepares to head to Vegas. Meri hits the road with her friends to Oregon. David admits that Christine&#39;s past is too present in their lives. Series 14, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Bad Skin Clinic </p>
+<p>What Is Wrong With Your Face? Lauren&#39;s painful, red face has kept her from her cabin crew job. After 18 years without answers, can Dr Emma find a treatment to get her flying again? Series 9, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Middle </p>
+<p>The Optimist. A stressed Sue frantically tries to earn a scholarship for college. Frankie covertly tries to make up for a forgotten task at work. Series 5, episode 20</p>
+</li>
+<li>
+<p class="programme">12:30AM: The Middle </p>
+<p>Office Hours. Needing a break, Frankie sets up office hours to deal with her kids demands. Brick invites his surprising new friends over for a book club meeting. Series 5, episode 21</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Middle </p>
+<p>Hecks On A Hard Body. Sue tries to win a car while Mike and Rusty go on a road trip with Brick. Frankie must help Axl locate a missing desk or risk losing her $200 deposit. Series 5, episode 22</p>
+</li>
+<li>
+<p class="programme">1:30AM: Dr. Pimple Popper </p>
+<p>The Incredible Shrinking Lipoma. Gerald returns to see Dr. Lee and a hand specialist about a huge, intrusive bump on his finger. Vinnie has an embarrassing birthmark on his neck. Series 2, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: My 600-lb Life </p>
+<p>Chrystal&#39;s Journey. Chrystal is unable to shower without assistance from her teenage daughter. Can Dr. Now help her confront childhood trauma and turn her around her life? Series 9, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Say Yes to the Dress </p>
+<p>Race Against Time. Amy bought a gown elsewhere but changed her mind and now she&#39;s hunting for her dream dress and Michelle is viewing her dress after losing 50 pounds. Series 8, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Say Yes to the Dress Lancashire </p>
+<p>I&#39;m A Survivor. After suffering life-changing injuries, Emily wants to feel confident enough to walk down the aisle. 62-year-old Wendy aims to prove that age is just a number. Series 3, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Middle </p>
+<p>The Optimist. A stressed Sue frantically tries to earn a scholarship for college. Frankie covertly tries to make up for a forgotten task at work. Series 5, episode 20</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Middle </p>
+<p>Office Hours. Needing a break, Frankie sets up office hours to deal with her kids demands. Brick invites his surprising new friends over for a book club meeting. Series 5, episode 21</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Middle </p>
+<p>Hecks On A Hard Body. Sue tries to win a car while Mike and Rusty go on a road trip with Brick. Frankie must help Axl locate a missing desk or risk losing her $200 deposit. Series 5, episode 22</p>
+</li>
+<li>
+<p class="programme">8:30AM: Young Sheldon </p>
+<p>A Box Of Treasure. Sheldon, Dr. Linkletter and Meemaw team up on a science experiment. Mary is jealous that Pastor Jeff and Brenda are spending so much time together. Series 4, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Young Sheldon </p>
+<p>The Geezer Bus And A New Model. Sheldon refuses to ride in a car after getting into an accident with Meemaw. Meemaw is forced to take the church shuttle. Series 4, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Young Sheldon </p>
+<p>Mitch&#39;s Son. When the IRS accuses Sheldon of making a mistake, he stops at nothing to prove them wrong. Meanwhile, Dale is forced to get a colonoscopy. Series 4, episode 14</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Big Bang Theory </p>
+<p>The Tangible Affection Proof. While the guys try to give their significant others the perfect Valentine&#39;s Day, Raj and Stuart throw a lonely people party at the comic book store. Series 6, episode 16</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Big Bang Theory </p>
+<p>The Monster Isolation. After a terrible date, Raj vows to never leave his apartment again. Meanwhile, Penny actually impresses Sheldon with her acting skills. Series 6, episode 17</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Big Bang Theory </p>
+<p>Contractual Obligation Implementation. Leonard, Sheldon and Howard try to advance the cause of women in science by speaking with junior high girls about their future careers. Series 6, episode 18</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Big Bang Theory </p>
+<p>The Closet Reconfiguration. When Howard finds a letter from his father, he&#39;s forced to confront his past. And Leonard and Penny throw a grown-up cocktail party at the apartment. Series 6, episode 19</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Big Bang Theory </p>
+<p>The Tenure Turbulence. Let the battle begin! Leonard, Sheldon and Raj fight for tenure at the University - and the competition heats up when the girls get involved! Series 6, episode 20</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Big Bang Theory </p>
+<p>The Closure Alternative. After one of his favourite TV shows gets cancelled too soon, Sheldon feels lost, so Amy tries to help him get over his compulsive need for closure. Series 6, episode 21</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Proton Resurgence. Leonard and Sheldon hire Professor Proton, the host of their favourite childhood TV show, to perform. Raj leaves his dog with Howard and Bernadette. Series 6, episode 22</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Big Bang Theory </p>
+<p>The Love Spell Potential. When the girls&#39; trip to Vegas falls through, the guys invite them to a Dungeons &amp; Dragons date. Meanwhile, Raj and Lucy go on an awkward date. Series 6, episode 23</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Middle </p>
+<p>Orlando. The Hecks embark on a road trip to Disney World. Brick begs his parents to take a detour to North Carolina so he can meet his online girlfriend. Series 5, episode 23</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Middle </p>
+<p>The Wonderful World Of Hecks. The Hecks arrive at Walt Disney World and try to stay positive when a series of misfortunes threaten to put a damper on their trip. Series 5, episode 24</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Middle </p>
+<p>Unbraceable You. Sue is ecstatic when she gets her braces removed. Axl beats Mike at basketball for the first time and Brick tries to find the perfect book bag. Series 6, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Young Sheldon </p>
+<p>A Virus, Heartbreak. Sheldon faces consequences after installing a pirated computer game. Mary and Meemaw take Brenda out for Girls Night, and George watches Billy. Series 4, episode 15</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Young Sheldon </p>
+<p>A Second Prodigy. Sheldon is at odds with Paige once again when she considers enrolling at East Texas Tech. Mary seeks the advice of June when looking for a change. Series 4, episode 16</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Young Sheldon </p>
+<p>A Black Hole. The Coopers discuss the possibilities of black holes and alternate universes when Dr. Sturgis comes over for dinner. Series 4, episode 17</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Big Bang Theory </p>
+<p>The Bon Voyage Reaction. When Leonard is offered an exciting new job opportunity overseas, Sheldon grows jealous. Raj pushes Lucy a little too far in their relationship. Series 6, episode 24</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Big Bang Theory </p>
+<p>The Hofstadter Insufficiency. Leonard is away at sea, so Sheldon and Penny spend time together and spill some revealing secrets. Howard comes to Raj&#39;s aid after a breakup. Series 7, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Big Bang Theory </p>
+<p>The Deception Verification. Leonard returns from his expedition and finds things chilly between him and Sheldon, and Howard faces questions about his masculinity. Series 7, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Big Bang Theory </p>
+<p>The Scavenger Vortex. Raj puts together a scientific scavenger hunt that turns into serious, cutthroat competition that brings out the best - and the worst - in the gang. Series 7, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Big Bang Theory </p>
+<p>The Raiders Minimization. Amy ruins one of Sheldon&#39;s favourite films. Leonard discovers how to get Penny to do his bidding. Raj and Stuart get creative with dating profiles. Series 7, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Big Bang Theory </p>
+<p>The Workplace Proximity. Amy takes a job at Sheldon&#39;s university, putting their relationship to the test. Howard ends up sleeping on Raj&#39;s couch after a fight with Bernadette. Series 7, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Romance Resonance. Sheldon fears his major scientific breakthrough may haunt him for the rest of his career. Howard makes a grand romantic gesture to Bernadette. Series 7, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Big Bang Theory </p>
+<p>The Proton Displacement. When Sheldon&#39;s childhood hero, Professor Proton, seeks Leonard&#39;s help with an experiment, Sheldon decides to befriend another TV science guy. Series 7, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Minority Report </p>
+<p>A police officer goes on the run from the very same division he leads, whose technology enables them to arrest murderers before they commit the crime.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">9:00PM the day before: Minority Report </p>
+<p>A police officer goes on the run from the very same division he leads, whose technology enables them to arrest murderers before they commit the crime.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: The Middle </p>
+<p>Orlando. The Hecks embark on a road trip to Disney World. Brick begs his parents to take a detour to North Carolina so he can meet his online girlfriend. Series 5, episode 23</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Middle </p>
+<p>The Wonderful World Of Hecks. The Hecks arrive at Walt Disney World and try to stay positive when a series of misfortunes threaten to put a damper on their trip. Series 5, episode 24</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Middle </p>
+<p>Unbraceable You. Sue is ecstatic when she gets her braces removed. Axl beats Mike at basketball for the first time and Brick tries to find the perfect book bag. Series 6, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Dr. Pimple Popper </p>
+<p>Dr. Lee Nose Best! Tony has large growths on his nose that impair his breathing. Can Dr. Lee help? And, Marie has an unsightly lump on her forehead that makes her a hermit. Series 2, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: My 600-lb Life </p>
+<p>Ryan&#39;s Journey. Ryan has lost his job and spends most of his time on a large recliner. He is determined not to suffer the same fate as his father, who died weighing 800 pounds. Series 9, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Say Yes to the Dress Lancashire </p>
+<p>How Low Can I Go? Temi&#39;s religious mum refuses to come to church if she chooses a revealing dress. Plus, Jess has a growing baby bump at her wedding dress fitting. Series 3, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Middle </p>
+<p>Orlando. The Hecks embark on a road trip to Disney World. Brick begs his parents to take a detour to North Carolina so he can meet his online girlfriend. Series 5, episode 23</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Middle </p>
+<p>The Wonderful World Of Hecks. The Hecks arrive at Walt Disney World and try to stay positive when a series of misfortunes threaten to put a damper on their trip. Series 5, episode 24</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Middle </p>
+<p>Unbraceable You. Sue is ecstatic when she gets her braces removed. Axl beats Mike at basketball for the first time and Brick tries to find the perfect book bag. Series 6, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Young Sheldon </p>
+<p>A Virus, Heartbreak. Sheldon faces consequences after installing a pirated computer game. Mary and Meemaw take Brenda out for Girls Night, and George watches Billy. Series 4, episode 15</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Young Sheldon </p>
+<p>A Second Prodigy. Sheldon is at odds with Paige once again when she considers enrolling at East Texas Tech. Mary seeks the advice of June when looking for a change. Series 4, episode 16</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Young Sheldon </p>
+<p>A Black Hole. The Coopers discuss the possibilities of black holes and alternate universes when Dr. Sturgis comes over for dinner. Series 4, episode 17</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Big Bang Theory </p>
+<p>The Bon Voyage Reaction. When Leonard is offered an exciting new job opportunity overseas, Sheldon grows jealous. Raj pushes Lucy a little too far in their relationship. Series 6, episode 24</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Big Bang Theory </p>
+<p>The Hofstadter Insufficiency. Leonard is away at sea, so Sheldon and Penny spend time together and spill some revealing secrets. Howard comes to Raj&#39;s aid after a breakup. Series 7, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Big Bang Theory </p>
+<p>The Deception Verification. Leonard returns from his expedition and finds things chilly between him and Sheldon, and Howard faces questions about his masculinity. Series 7, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Big Bang Theory </p>
+<p>The Scavenger Vortex. Raj puts together a scientific scavenger hunt that turns into serious, cutthroat competition that brings out the best - and the worst - in the gang. Series 7, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Big Bang Theory </p>
+<p>The Raiders Minimization. Amy ruins one of Sheldon&#39;s favourite films. Leonard discovers how to get Penny to do his bidding. Raj and Stuart get creative with dating profiles. Series 7, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Big Bang Theory </p>
+<p>The Workplace Proximity. Amy takes a job at Sheldon&#39;s university, putting their relationship to the test. Howard ends up sleeping on Raj&#39;s couch after a fight with Bernadette. Series 7, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Romance Resonance. Sheldon fears his major scientific breakthrough may haunt him for the rest of his career. Howard makes a grand romantic gesture to Bernadette. Series 7, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Big Bang Theory </p>
+<p>The Proton Displacement. When Sheldon&#39;s childhood hero, Professor Proton, seeks Leonard&#39;s help with an experiment, Sheldon decides to befriend another TV science guy. Series 7, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Middle </p>
+<p>The Loneliest Locker. Frankie and Mike scramble to afford sending Sue to a good college next year. Sue and Brad strive to do something different with the school play. Series 6, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Middle </p>
+<p>Major Anxiety. Sue finds herself becoming a bit twitchy and nervous when she begins to drink a lot of coffee. Axl panics when he needs to declare a college major. Series 6, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Middle </p>
+<p>The Table. Frankie finds a full dining set on sale and gives Axl the old dining table. Sue is angry with Darrin after he gives her a not-so-special necklace. Series 6, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Young Sheldon </p>
+<p>The Wild And Woolly World. Missy&#39;s first heartbreak triggers a series of events that lead the Cooper family to the brink. Series 4, episode 18</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Young Sheldon </p>
+<p>One Bad Night. Sheldon and Missy both run away from home, while Mary gets some upsetting news about her husband, George. Series 5, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Young Sheldon </p>
+<p>Snoopin&#39; Around. Sheldon encourages Missy to question the Bible. Meemaw determines to catch George Sr. in a lie, and Mary helps Pastor Jeff search for a youth pastor. Series 5, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Big Bang Theory </p>
+<p>The Itchy Brain Simulation. Leonard fails to stop Sheldon from overreacting after a past slight comes to light, and Penny has a run-in with Raj&#39;s former girlfriend Lucy. Series 7, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Big Bang Theory </p>
+<p>The Thanksgiving Decoupling. Howard&#39;s mother has a say when he and Bernadette host Thanksgiving dinner for the gang. Penny and Leonard must deal with a mistake from her past. Series 7, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Big Bang Theory </p>
+<p>The Discovery Dissipation. Amy and Leonard try to help Sheldon when his accidental scientific discovery is disproved. Howard and Bernadette open their home to Raj for a week. Series 7, episode 10</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Big Bang Theory </p>
+<p>The Hesitation Ramification. Penny turns to Leonard after her guest appearance doesn&#39;t turn out well. Sheldon works on his sense of humour, and Raj practices talking to girls. Series 7, episode 12</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Big Bang Theory </p>
+<p>The Occupation Recalibration. Penny makes a big step toward pursuing a full-time acting career, and Sheldon is forced to take a vacation. Series 7, episode 13</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Big Bang Theory </p>
+<p>The Convention Conundrum. Unable to score tickets for Comic-Con, Sheldon decides to stage his own comic-book convention, while the ladies attempt to act like grown-ups. Series 7, episode 14</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Locomotive Manipulation. Amy talks Sheldon into a romantic Valentine&#39;s Day getaway to Napa Valley. Leonard and Penny make an emergency visit to the vet with Raj&#39;s dog. Series 7, episode 15</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Big Bang Theory </p>
+<p>The Table Polarization. Leonard&#39;s purchase of a new dining room table doesn&#39;t sit well with Sheldon, and Bernadette isn&#39;t happy about Howard taking another trip to space. Series 7, episode 16</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: 90 Day Fiancé: The Other Way </p>
+<p>The Parent Trapped. Jon and Ally brace for her family&#39;s reaction to big news. Kenny rushes to Hannah after a medical emergency, while Armando is stuck in Mexico. Series 8, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Dr. Pimple Popper </p>
+<p>Warning: Cystem Shutdown! Gerard has nearly a hundred lumps varying in size all over his body. Eric has a large bump on his head that he calls his &#39;on/off button.&#39; Series 2, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

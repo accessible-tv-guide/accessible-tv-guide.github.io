@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S4C listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>S4C listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="S4C.uk" data-remove="Remove S4C from favourites">Add S4C to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="s4c.docx">Word version</a></li>
+<li><a href="s4c.txt">Plain text version</a></li>
+<li><a href="s4c-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Bronwen Lewis: O&#39;r Stafell Fyw </p>
+<p>Cyfle i weld Bronwen yn llwyfannu ei thaith &#39;Yr Ystafell Fyw&#39; ar lwyfan Canolfan y Celfyddydau Pontardawe. We see Bronwen staging her &#39;Living Room&#39; tour onstage of Pontardawe Arts Centre.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: Teleshopping </p>
+<p>Home Shopping.</p>
+</li>
+<li>
+<p class="programme">1:05AM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+<li>
+<p class="programme">6:00AM: Blwi </p>
+<p>Mae Blwi a Bingo yn chwarae gêm o redeg gwesty ac mae Dad yn cael ei berswadio i fod yn westai. Blwi and Bingo decide to play a game and run a crazy hotel, Dad get&#39;s involved as a guest.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Blero&#39;n Mynd i Ocido </p>
+<p>Dyw Blero ddim yn cofio ble gadawodd ei hoff hosan,mae&#39;n mynd i Ocido i ddysgu sut i procio&#39;r cof. Blero can&#39;t remember where he left his favourite sock,he goes to Ocido to jog his memory.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Bendibwmbwls </p>
+<p>Mae Ben Dant ar antur i droi sbwriel yn sbeshal yn Ysgol Gymunedol Penisarwaun. Ben Dant is on an adventure to turn rubbish into something special in Ysgol Gymunedol Penisarwaun.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Pentre Papur Pop </p>
+<p>Ar antur popwych heddiw ma hi&#39;n ben-blwydd ar Twm! Ond pan ma Twm yn gofyn gormod, fydd y ffrindiau&#39;n gallu rhoi diwrnod i&#39;w gofio iddo? On today&#39;s poptastic adventure, it&#39;s Twm&#39;s birthday!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Kim a Cai a Cranc </p>
+<p>Mae Kim a Cai a Cranc yn cwrdd â Morlo dioglyd iawn. Kim, Cai and Cranc meet the very lazy Morlo.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Pum Munud o Lonydd </p>
+<p>Cyfle i&#39;r gwylwyr iau ymlacio a thawelu ynghanol byd natur. Y thema hamddenol y tro hwn yw dwr. A peaceful and mindful experience for the young audience to enjoy, surrounded by nature.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: PiriPengwins </p>
+<p>Wrth chwarae hoci-iâ tu mewn i&#39;r ogof, mae Bwrlwm yn torri un o dlysau gwobr Pigonwy! While practising ice-hockey indoors, Bwrlwm breaks Pigonwy&#39;s prize trophy.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Help Llaw </p>
+<p>Mae Harri ofn mynd at y deintydd, ond pan mae&#39;n cael galwad gan Anneira yn gofyn am ei help i drwsio cadair, i ffwrdd ag o. Harri is off to help Anneira at the dentist.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Crawc a&#39;i Ffrindiau </p>
+<p>&#39;Dyw Pigog ddim yn gwbod pa ffordd i droi wrth iddi hi geisio helpu ei ffrindiau i gyd ar yr un pryd. Pigog finds herself torn in several directions while helping friends.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40AM: Deian a Loli </p>
+<p>Mae llygoden yn dwyn gan yr efeilliaid. Rhaid mentro o dan loriau&#39;r ty i weld lle mae popeth yn mynd! The twins follow a cheeky mouse beneath the floorboards to try &amp; find their belongings!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Byd Rwtsh Dai Potsh </p>
+<p>Dydi&#39;r Potshiwrs ddim yn poeni am wastraffu egni, tan i rywbeth ddigwydd... The Spuds don&#39;t care about their carbon footprint - until a power surge rips through the local power station!</p>
+</li>
+<li>
+<p class="programme">8:10AM: Dyffryn Mwmin </p>
+<p>Mae Snorcferch yn cael ei swyno gan y newydd-ddyfodiad Mr Brys, pencampwr chwaraeon gaeaf carismataidd a di-flewyn-ar-dafod. Moomintrol struggles to win back Snorcferch from another.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Y Tri Mysgedwr </p>
+<p>Mae Miledi&#39;n bwriadu gwneud i Richelieu i gwympo i gysgu er mwyn iddi allu dwyn map amddiffynfeydd Ffrainc. Milady plans to lull Richelieu to sleep so she can steal a map.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Dreigiau: Marchogion Berc </p>
+<p>Mae Stoic, Gobyn a chriw&#39;r Academi yn mynd ar gyrch i achub Igion o Ynys Alltud. Stoic, Gobyn and others from the Academy go on a mission to save Igion from the grasps of Alwyn.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Lôn Dirgelion </p>
+<p>Tra ar ymweliad diplomyddol â Phalas Buckingham mae&#39;r gath Frenhinol o ddinas Cairo yn dioddef lladrad anesboniadwy. The Royal cat from Cairo suffers an inexplicable theft.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Y Ras Arian </p>
+<p>Mae 2 dîm yn cael 2 ddiwrnod i rasio 100 milltir ar draws Cymru gyda £100. Mae&#39;r timau heddiw o ysgolion Bro Myrddin a Chaer Elen. 2 teams get 2 days to race 100 miles across Wales.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Dreigiau Cadi </p>
+<p>Pan aiff Cadi ar goll, mae angen i&#39;r dreigiau ei hachub. When Cadi goes missing, it&#39;s up to the dragons to come to her rescue.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Taclo&#39;r Tywydd </p>
+<p>Gêm stiwdio ar gyfer plant 7 i 10 oed. Ysgol Ifor Hael sy&#39;n Taclo&#39;r Tywydd y tro hwn. A studio game show for children aged 7 to 10. Ysgol Ifor Hael face the elements in this programme.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: Dan Do </p>
+<p>Y tro hwn: ymweliad â thy hynafol yng Nghonwy sy&#39;n llawn nodweddion annisgwyl. We visit a grand Edwardian home in the capital and an old miners cottage in the heart of Cwmtawe.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Cais Quinnell </p>
+<p>Scott Quinnell sy&#39;n teithio Cymru yn troi ei law at bob math o weithgareddau a phrofiadau amrywiol. New series with Scott Quinnell. In this episode, he fishes, skates and beatboxes!</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Teulu Shadog: Tymhorau&#39;r Flwyddyn </p>
+<p>Edrychwn ymlaen at un o gyfnodau prysuraf Shadog sef y lloia a&#39;r wyna, ac mae par o ddwylo newydd ar y fferm i helpu wyna. It&#39;s one of the busiest times of the year: the calving and lambing.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Teulu Shadog: Tymhorau&#39;r Flwyddyn </p>
+<p>Caiff Meinir gyfle i ddianc o&#39;r fferm gyda Sioned a Dafydd wrth iddynt gystadlu yn yr eisteddfod leol. A special heifer and calf make record price at Welshpool mart&#39;s annual heifer sale.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Ysbyty </p>
+<p>Awn i Adran Argyfwng Maelor Wrecsam; cawn olwg onest ar be sy&#39;n achosi eu problemau a sut ma&#39;r ysbyty am ddatrys pethau. We take an unflinching look at Wrexham Maelor&#39;s Emergency department.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Richard Holt: Yr Academi Felys </p>
+<p>Amser i ddathlu a dysgu sgiliau choux, gan gynnwys sut i greu patisserie eiconig: y Paris Brest! In their latest kitchen test, the bakers get a handle on choux pastry and also celebrate!</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Cynefin </p>
+<p>Trip i&#39;r Barri - un o&#39;n cyrchfannau glan môr mwyaf poblogaidd, gyda straeon a chyfrinachau annisgwyl yn cuddio yma. This time, Heledd, Iestyn &amp; Llinos visit Barry town and surrounding area.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Clwb Rygbi SRC: RGC v Glynebwy </p>
+<p>Mae RGC yn wynebu Glynebwy mewn gornest Super Rygbi Cymru yn Stadiwm Eirias, Bae Colwyn. C/G 15:10. RGC face Ebbw Vale in a Super Rygbi Cymru clash at Eirias Stadium, Colwyn Bay. K/O 15:10.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Clwb Rygbi URC: Caerdydd v Gweilch </p>
+<p>Gêm rygbi fyw o&#39;r Bencampwriaeth Rygbi Unedig rhwng Caerdydd a&#39;r Gweilch. Parc yr Arfau. C/G 17:30. Live United Rugby Championship game: Cardiff v the Ospreys. Cardiff Arms Park. K/O 17:30.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News and Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50PM: New: Noson Lawen </p>
+<p>Lleisiau cyfarwydd yr orsaf yn dathlu pen-blwydd Radio Cymru yn 50 oed!Featuring Caryl Parry Jones, Ifan Jones Evans, Trystan and Emma, Rhys Meirion, Al Hughes and many more familiar voices.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:50PM: Priodas Pum Mil Dolig </p>
+<p>Mae Llinos a Chris o Lanelli yn cael priodas aeafol a dirgelwch i&#39;w ddatrys! Llinos and Chris from Llanelli get a winter wedding, as well as a mystery to solve!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50PM: Sgwrs Dan y Lloer </p>
+<p>Wrth i&#39;r fflamau gydio a&#39;r nos gau amdanom ni, fe fydd Elin Fflur a&#39;r delynores fyd-enwog Catrin Finch yn setlo am Sgwrs Dan y Lloer. This time, Elin Fflur chats with Catrin Finch.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45PM: Glyn Wise: Ar ol Big Brother </p>
+<p>20 mlynedd ar ôl Big Brother, mae Glyn Wise yn cyfnewid bywyd seleb am fywyd yn y goler wen. 20 years after Big Brother, Glyn Wise swaps celebrity life for the pulpit.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50PM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Teleshopping </p>
+<p>Home Shopping.</p>
+</li>
+<li>
+<p class="programme">1:00AM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+<li>
+<p class="programme">6:00AM: A i Y Awyr Iach </p>
+<p>Y yw llythyren heddiw - &#39;y&#39; am &#39;ynys&#39; ac &#39;ysgol&#39;. Today&#39;s letter is Y - &#39;y&#39; for &#39;ynys&#39; (island) and &#39;ysgol&#39; (school).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Sion y Chef </p>
+<p>Mae&#39;r pentrefwyr yn ceisio ail greu sidan gwallt Carlos y steilydd i Mama Polenta! Mama Polenta&#39;s friends try their very best to replicate Carlos the hairdresser&#39;s secret hair conditioner!</p>
+</li>
+<li>
+<p class="programme">6:20AM: Fferm Fach </p>
+<p>Dyw Mari ddim yn fodlon i Mam rhoi dail bach yn y bwyd wrth iddi goginio felly mae Hywel y ffermwr hudol yn esbonio popeth am berlysiau iddi. Hywel the magical farmer explains about herbs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35AM: Guto Gwningen </p>
+<p>Mae cystadleuaeth bowlio Guto Gwningen a Watcyn yn mynd allan o reolaeth ac yn arwain at helynt. Guto Gwningen and Watcyn&#39;s bowling rivalry get&#39;s out of hand, it leads to big trouble.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Ne-wff-ion </p>
+<p>Y cyfryngau cymdeithasol yw pwnc y rhaglen heddiw. Gyda chymaint o blant yn eu defnyddio, a ydyw&#39;n ddiogel? With so many children using socials these days, we ask the question: is it safe?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Joni Jet </p>
+<p>Mae Joni&#39;n credu bod Capsiwl Dyffryn Dryswch yn llawn trysor. Ond mae&#39;r dihirod yn hefyd, ac yn benderfynol o&#39;i ddwyn! Joni&#39;s convinced that the Dyffryn Dryswch Capsule is full of treasure!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Sw Ni </p>
+<p>Mae Lili&#39;r lemwr yn teimlo&#39;n wahanol, ond mae Lefi a&#39;r Sgwad yn dangos bod gwahaniaethau&#39;n dda. Lili the lemur feels different, but Levi and the Squad show her that being different is good.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Mojo Swoptops </p>
+<p>Mae angen llusgo cerflun hwyaden enfawr i gopa Mynydd Swopdre. A fydd Mojo a Bo yn llwyddo? A big duck statue needs pulling up the hill, will Mojo and Bo make it?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40AM: Parc Glan Gwil </p>
+<p>Mae hi&#39;n ddiwedd y tymor ac mae&#39;r criw i gyd yn edrych ymlaen at gael mynd ar eu gwyliau. It is the end of term and the crew are looking forward to being able to go on holiday.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Twm Twrch </p>
+<p>Mae wy mawr yn dilyn Twm Twrch drwy dwnel a phan mae&#39;n glanio yn y dref mae cyw mawr melyn yn cael ei ddeor! A large egg follows Twm Twrch through a tunnel - then it hatches!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Dal Dy Ddannedd </p>
+<p>Timau o Ysgol Awel Taf sy&#39;n ymuno â Pwdryn a Melys i chwarae llond trol o gemau lliwgar! Teams from Ysgol Awel Taf join Pwdryn and Melys to play a series of candyland themed games.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: New: Ger a Gu </p>
+<p>Mae Ger yn synhwyro dirgelwch pan mae bathodyn lwcus Tad-cu yn mynd ar goll ar y traeth. Ger spies a mystery when Tad-cu&#39;s lucky badge goes missing while they&#39;re out walking on the beach.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Waw! - Arnofio a Suddo </p>
+<p>Beth sy&#39;n arnofio a beth sy&#39;n suddo a pham? Dewch i ddarganfod mwy gyda Awi a&#39;r criw. What floats and what sinks and why? Come and discover more in the company of Awi and crew.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: New: Penblwyddi Cyw </p>
+<p>Cyfle i edrych &#39;nôl dros rai o gyfarchion pen-blwydd yr wythnos. A look back at some of this week&#39;s birthday greetings.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Arctig Gwyllt Iolo Williams </p>
+<p>Iolo Williams sy&#39;n datgelu mwy am fywyd gwyllt rhai o ardaloedd mwyaf gogleddol y byd. Iolo Williams shows us some of the world&#39;s northernmost reaches and the spectacular wildlife there.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Teulu&#39;r Castell </p>
+<p>Y tro hwn, mae Marian yn ceisio perswadio cwpwl i gynnal y briodas swyddogol gyntaf erioed yn y castell. Marian persuades a couple to hold the first ever official wedding up in the castle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Y Deis Selebs </p>
+<p>Rhifyn arbennig o Y Deis. Tro hwn: Angharad Mair a Tanwen Cray; Gwyn Vaughan ac Iwan Fôn; Catrin Feelings a Mel Owen. Special edition of the test of strategy and luck!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Dechrau Canu Dechrau Canmol </p>
+<p>Lisa Gwilym sy&#39;n rhannu gwledd o ganu mawl a straeon ysbrydoledig. An opportunity for us to pause and reflect as we look back and enjoy some of the series&#39; highlights so far.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Y Fets </p>
+<p>Y tro yma ar Y Fets, beth fydd tynged y spaniel Nala sydd wedi ei tharo gan gar? There&#39;s drama during Gildas&#39; operation and Donald Trump, the hamster, is back in the practice.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Lle Bach Mawr </p>
+<p>Ymunwch â&#39;r cynllunwyr Carwyn Lloyd Jones, Mandy Watkins a Gwyn Eiddior, sy&#39;n derbyn her o adnewyddu lle bach yn ddihangfa fawr. A challenge to renovate a small space into an amazing area.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Athrawon </p>
+<p>Yn y bennod gyntaf, rydyn ni&#39;n gweld yr athrawon newydd yn cyrraedd ar eu bore cyntaf yn yr ysgolion. We see the new teachers arrive on their first morning at the schools.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Cefn Gwlad </p>
+<p>Dathlu&#39;r Nadolig gydag un o gymeriadau mawr Llanafan - y ffermwr defaid Milwyn Davies. Celebrating Christmas with a real cracker - Llanafan sheep farmer Milwyn Davies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Clwb Rygbi URC: Scarlets v Dreigiau </p>
+<p>Cyfle i weld y gêm rygbi o&#39;r Bencampwriaeth Rygbi Unedig rhwng y Scarlets a&#39;r Dreigiau, a chwaraewyd ar Barc y Scarlets ddoe. The URC Scarlets v Dragons game, played yesterday.</p>
+</li>
+<li>
+<p class="programme">5:55PM: New: Pobol y Cwm Omnibws </p>
+<p>Cipolwg yn ôl dros ddigwyddiadau&#39;r wythnos yng Nghwmderi. Omnibus edition looking back at the events in Cwmderi over the past week. With on-screen English subtitles.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News and Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15PM: New: Dechrau Canu Dechrau Canmol </p>
+<p>Mewn pennod arbennig, Nia Roberts sydd yn Llydaw yn profi cyswllt cryf rhwng diwylliant a ffydd. Nia Roberts is in Brittany experiencing the strong connection between culture and faith.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Priodas Pum Mil </p>
+<p>Y tro hwn, mae tîm Priodas Pum Mil yn trefnu priodas i Gwyneth a Steve o Lan Ffestiniog. This week, the Priodas Pum Mil team organise the wedding of Gwyneth and Steve from Llan Ffestiniog.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Effi o Blaenau </p>
+<p>Blaenau Ffestiniog: lle caled, pobol gry. Gorfodir Effi i wneud dewisiadau a phenderfyniadau fydd yn newid ei bywyd a&#39;i byd. Drama film following Effi as she navigates life-changing choices.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40PM: New: Y Gens </p>
+<p>Rhybudd: cynnwys aeddfed. Comedi. Mae pedair ffrind sengl yn cyfarfod yn wythnosol i drafod eu helyntion carwriaeth. Warning: adult content. Four single friends navigate the world of dating.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Newyddion y Flwyddyn 2026 </p>
+<p>Rhaglen arbennig yn edrych yn ôl ar y newyddion fwyaf i&#39;n taro dros y flwyddyn 2026. A special news programme looking back at the headlines for 2026.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45PM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Teleshopping </p>
+<p>Home Shopping.</p>
+</li>
+<li>
+<p class="programme">1:00AM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+<li>
+<p class="programme">6:00AM: New: Blociau Cwestiynu </p>
+<p>Mae&#39;r Tîm Symud yn helpu Celf a&#39;r Neidwyr Bach i ddarganfod y ffordd gywir o neidio ar draws y cerrig. The Moving Crew help Arty and the Little Hoppers to hop across the stepping stones.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:05AM: Pentre Papur Pop </p>
+<p>Heddiw mae Help Llaw wedi creu gêm anhygoel newydd! Ond gyda Twm a Mai-Mai yn gyfartal, pwy sy&#39;n mynd i ennill? Help Llaw has created a spectacular new game! But who will be the winner?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Cymylaubychain </p>
+<p>Baba Glas yw arwr pawb heddiw. Mae&#39;n werth y byd i gyd. Tybed pam? Baba Glas is in everyone&#39;s good books, but why?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Twm Twrch </p>
+<p>Hoff fwyd Twm Twrch yw mwydod, ond heddiw mae Dorti yn ei herio i fod fel hi a pheidio â bwyta mwydod. Today, Dorti challenges Twm Twrch to be like her and to not eat worms at all.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Fferm Fach </p>
+<p>Mae Nel a Guto eisiau gwybod o ble mae mêl yn dod. Felly, mae Hywel, y ffermwr hud, yn mynd â nhw i Fferm Fach am dro ac am wers. Nel and Guto want to know where Honey comes from.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: New: A i Y Awyr Iach </p>
+<p>T yw llythyren heddiw: &#39;Trychfilod&#39; sydd dan y chwyddwydr heddiw. Today&#39;s letter is T - &#39;t&#39; for &#39;trychfilod&#39; (insects).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Joni Jet </p>
+<p>Mae Joni a Jini yn mynd ar nerfau ei gilydd. Ond wedi noson yng nghwmni eu cefnder annifyr, buan mae pethau&#39;n newid. Joni and Jini get on each other&#39;s nerves but soon enough things change.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Sw Ni </p>
+<p>Mae Lefi a&#39;r Sgwad yn helpu Beti a Ceirios. Mae ffrind dychmygol Beti yn gadael Ceirios yn drist. Levi &amp; the Squad help Beti and Ceirios. Beti&#39;s imaginary friend leaves Ceirios feeling sad.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: New: Mojo Swoptops </p>
+<p>Pam wnaeth Mojo a Bo helpu Lwsi&#39;r iâr groesi&#39;r ffordd? Why did Mojo and Bo help Ludwig the &#34;chicken&#34; cross the road?</p>
+</li>
+<li>
+<p class="programme">7:45AM: Annibendod </p>
+<p>Mae Anni a Cai&#39;n penderfynu chwarae cuddio. Ond mae Cai a Bochau&#39;n methu dod o hyd i Anni, ydy hi&#39;n creu annibendod yn rhywle? Anni and Cai decide to play hide and seek, but there&#39;s chaos!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Egin Bach </p>
+<p>Mae Mili a Pico&#39;n cael hwyl yn rowlio pethau lawr bryn yn yr ardd, ac mae Nano ac Ato am ddod ag afal i&#39;r picnic. Septo.Milli and Pico have fun rolling things down a hill in the garden.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Octonots </p>
+<p>Mae nith a nai Capten Cwrwgl yn helpu eu hewythr i geisio achub tri walrws bach sydd mewn perygl ar ffloch iâ. Capten Cwrwgl&#39;s niece and nephew help save walrus pups on a drifting ice floe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Jen a Jim Pob Dim </p>
+<p>Dim ond un darn o arian sydd gan Panda - mae&#39;n rhaid ei fod wedi colli&#39;r gweddill. Tybed all ei ffrindiau ei helpu i ddod o hyd iddo? Panda has lost some money -can his friends find it?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Chwedlau Tinga Tinga </p>
+<p>Straeon lliwgar o Affrica am anifeiliaid y byd. Heddiw cawn glywed pam mae Cricsyn yn trydar. Colourful stories about the animals of the world. Today we hear why Cricket chirrups.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: HELP LLAW </p>
+<p>Mae peiriant golchi llestri wedi torri a&#39;r tê&#39;n hwyr i&#39;r henoed. The dishwasher has broken and the tea is late for the residents of the care home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Howie </p>
+<p>Mae Howie a Morys yn rhoi tro ar swyn a swîts, ond mae Morys yn rhy ofn i gydio mewn afal taffi. Howie and Morris are doing trick or treat, but Morris is too scared to get a toffee apple!</p>
+</li>
+<li>
+<p class="programme">9:05AM: Guto Gwningen </p>
+<p>Mae Guto yn mynd â Mrs Tigi Dwt adref i aeafgysgu ond dyw&#39;r siwrne ddim yn rhwydd. Guto takes Mrs Tigi Dwt home in time for her winter hibernation but it&#39;s not an easy journey.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Caru Canu a Stori </p>
+<p>O diar, mae Huwcyn Hwyaden wedi colli ei lais. Tybed i ble&#39;r aeth e? Oh dear, Huwcyn Hwyaden has lost his voice. I wonder where it went?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Pablo </p>
+<p>Nid yw Pablo&#39;n hoffi camera newydd nain. Mae&#39;n rhaid i Draff esbonio i&#39;r camera sut i beidio dallu pawb cyn fod Pablo yn hapus i gael tynnu ei lun. Today, a new camera is being annoying!</p>
+</li>
+<li>
+<p class="programme">9:35AM: Waw! - Swigod </p>
+<p>Ymunwch â Awi a chriw Waw, y tro hwn swigod sy&#39;n cael sylw ac mae&#39;r arbrofion yn byrlymu! Join Awi and the Waw Crew, this time, Bubbles get the attention and the experiments are bubbling!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cymylaubychain </p>
+<p>Mae Baba Glas yn brysur tu hwnt heddiw ond yn lwcus iawn, mae ganddo rywun i&#39;w helpu. Pwy tybed? Baba Glas is very busy but someone is on hand to help.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Pablo </p>
+<p>Mae Pablo wrth ei fodd yn gwrando ar gerddoriaeth. Pan mae&#39;n clywed ei hoff gân ar y radio, mae o eisiau ei chlywed eto, ond all o ddim ffeindio&#39;r gân yn unlle. Pablo searches for a song!</p>
+</li>
+<li>
+<p class="programme">10:25AM: Blociau Lliw </p>
+<p>Mae Coch yn drist am ei fod yn ddiwrnod llwyd, ond daw hi i weld bod hwyl i&#39;w gael tu mewn hefyd. Red is sad because it&#39;s a grey day, but learns that being indoors can be fun too.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Crawc a&#39;i Ffrindiau </p>
+<p>&#39;Dyw Pigog ddim yn gwbod pa ffordd i droi wrth iddi hi geisio helpu ei ffrindiau i gyd ar yr un pryd. Pigog finds herself torn in several directions while helping friends.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: Sigldigwt </p>
+<p>Mae Gwesty Sigldigwt ar agor! Heddiw cawn gwrdd â sawl ci bach ac Enfys a&#39;i moch cwta.Today we meet some cute puppies and Enfys and her guinea pigs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Blwi </p>
+<p>Tra bo Mam ac Anti Trixi i ffwrdd, mae Blwi,Bingo a Myffin yn gwneud i Dad ac Wncwl Streip chware gêm. Blwi, Bingo and Myffin make Dad and Wncwl Streip imagine they are horses.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Sw Ni </p>
+<p>Mae Lefi a&#39;r Sgwad yn helpu Cadi&#39;r gwningen i ymgartrefu yn Sw Ni ac annog y cwningod eraill i siarad â hi. Levi and the Squad help Cadi settle in and make friends with the other rabbits.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: A i Y Awyr Iach </p>
+<p>Y yw llythyren heddiw - &#39;y&#39; am &#39;ynys&#39; ac &#39;ysgol&#39;. Today&#39;s letter is Y - &#39;y&#39; for &#39;ynys&#39; (island) and &#39;ysgol&#39; (school).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: PiriPengwins </p>
+<p>Wrth chwarae hoci-iâ tu mewn i&#39;r ogof, mae Bwrlwm yn torri un o dlysau gwobr Pigonwy! While practising ice-hockey indoors, Bwrlwm breaks Pigonwy&#39;s prize trophy.</p>
+</li>
+<li>
+<p class="programme">11:40AM: Help Llaw </p>
+<p>Mae Harri ofn mynd at y deintydd, ond pan mae&#39;n cael galwad gan Anneira yn gofyn am ei help i drwsio cadair, i ffwrdd ag o. Harri is off to help Anneira at the dentist.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Anrhegion Melys Richard Holt </p>
+<p>Ar ôl mabwysiadu ci, mae Richard yn awyddus i ddiolch i&#39;r ganolfan achub leol! After adopting a dog for the first time, patisserie chef Richard is keen to thank his animal rescue centre.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Plygain Go Wahanol </p>
+<p>Plygain Go Wahanol fydd capeli Maldwyn a&#39;i chyffuniau yn cael eleni, gyda chwerthin, dagrau ac atgofion am blygeiniau&#39;r gorffennol. Join us for a different type of &#39;Plygain&#39; this year.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Sgwrs dan y Lloer </p>
+<p>Rhifyn estynedig. Sgwrsia Elin efo&#39;r cyflwynydd a&#39;r rhedwraig sydd wedi torri bob record eleni, Angharad Mair. Extended version. Elin Fflur chats to presenter and runner, Angharad Mair.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: New: Prynhawn Da </p>
+<p>Bydd Carys Edwards ac Ifan Meredith yn y stiwdio i drafod beth sydd ar y gweill yn 2027. Carys Edwards and Ifan Meredith will be in the studio to discuss what&#39;s in store for 2027.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Priodas Pum Mil </p>
+<p>Y tro hwn, mae tîm Priodas Pum Mil yn trefnu priodas i Gwyneth a Steve o Lan Ffestiniog. This week, the Priodas Pum Mil team organise the wedding of Gwyneth and Steve from Llan Ffestiniog.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: A i Y Awyr Iach </p>
+<p>&#39;Ch&#39; yw llythyren rhaglen heddiw - &#39;ch&#39; am &#39;chwilio&#39;. Today&#39;s letter is &#39;Ch&#39;: &#39;ch&#39; for &#39;chwilio&#39; (searching).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Cymylaubychain </p>
+<p>Taflu peli eira sy&#39;n mynd â bryd y Cymylaubychain ond am ryw reswm, dydy peli eira Haul ddim cystal â rhai pawb arall. The friends enjoy playing with snowballs but Haul&#39;s aren&#39;t very good!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Sw Ni </p>
+<p>Mae Lili&#39;r lemwr yn teimlo&#39;n wahanol, ond mae Lefi a&#39;r Sgwad yn dangos bod gwahaniaethau&#39;n dda. Lili the lemur feels different, but Levi and the Squad show her that being different is good.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: PiriPengwins </p>
+<p>Mae&#39;r Piris yn cynllunio trip i Bigyn y Pegwn er mwyn gweld yr enwog &#39;Goleuadau&#39;r De&#39;. The Piris plan a trip to &#39;Tippety Top&#39; to catch the famous Southern Lights.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Kim a Cai a Cranc </p>
+<p>Mae Cranc yn sylweddoli nad yw nyth pigog Gwylan yn gartre&#39; cyfforddus o gwbl! Cranc realises that Gwylan&#39;s spiky nest isn&#39;t a comfortable home!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Grisi a&#39;r Lemingod </p>
+<p>Mae cwsg Grisi yn cael ei amharu gan y Lemingod! Yet again, the Lemmings disrupt Grisi&#39;s rest!</p>
+</li>
+<li>
+<p class="programme">5:10PM: LEGO® DREAMZzz </p>
+<p>Mae disgyblion cynta Mistar Oswald yn cydnabod sut ma nhw&#39;n teimlo am ei gilydd tra ar antur fawr. Hannah and Siôr admit feelings for each other, while on an exciting mission.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: New: Drwg yn y Caws </p>
+<p>Gêm chwareus a direidus. Yn y gêm nesaf, Jed sy&#39;n ymuno â Lloyd fel y drwg yn y caws. In this next game, Jed joins Lloyd in a bid to outsmart the others.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: New: Newyddion Ni </p>
+<p>Rhaglen newyddion i bobl ifanc. A news programme for youngsters.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Welsh Whisperer: Ni&#39;n Teithio Nawr </p>
+<p>Llangeitho sy&#39;n cael sylw tro ma, a chaiff y Welsh Whisperer glywed hanes Daniel Rowland a thwf y Methodistiaid yng Nghymru. We&#39;re in Llangeitho, meeting local historian Dafydd Iolo Jones.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Rownd a Rownd </p>
+<p>Wrth i&#39;r cloc daro deuddeg, mae Jason a Dani&#39;n edrych ymlaen at bennod newydd, gyffrous. As the clock strikes twelve, Jason and Dani look forward to an exciting new chapter.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Heno </p>
+<p>Bydd Gwilym Bowen Rhys yn ymuno â ni yn y stiwdio am sgwrs a chân, a byddwn ni&#39;n dathlu pen-blwydd Radio Cymru yn 50 oed! Gwilym Bowen Rhys will join us in the studio for a chat and a song.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Llydaw Gwilym Bowen Rhys </p>
+<p>Yn y bennod hon mae Gwilym Bowen Rhys yn ymweld â Lannuon, Uhelgoad, Montreleuz, Landerne a Plougonveur. Gwilym Bowen Rhys travels to Brittany exploring the culture, cuisine and music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25PM: New: Taclo&#39;r Ty </p>
+<p>Mae Sarra&#39;n helpu Helen i gael trefn ar y ty ac yn creu stafell i Ilan-Rhun dyfu ynddi. Sarra helps Helen get organised and gives Ilan-Rhun a room that can grow with him.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Cefn Gwlad </p>
+<p>Brawd a chwaer sy&#39;n arddel hen draddodiadau teuluol wrth ffermio mynydd Carningli. Brother and sister preserving family traditions whilst farming on Carningli mountain.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: New: Godro Hi </p>
+<p>Colnet a Jac Northfield sy&#39;n datrys dirgelwch ar benwythnos &#39;Murder Mystery&#39;. Colnet and Jac Northfield become detectives on a &#39;Murder Mystery&#39; weekend.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Athrawon </p>
+<p>Yn y bennod gyntaf, rydyn ni&#39;n gweld yr athrawon newydd yn cyrraedd ar eu bore cyntaf yn yr ysgolion. We see the new teachers arrive on their first morning at the schools.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35PM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Teleshopping </p>
+<p>Home Shopping.</p>
+</li>
+<li>
+<p class="programme">1:00AM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+<li>
+<p class="programme">6:00AM: New: Blociau Rhif </p>
+<p>Mae&#39;n bryd cael ychydig o hwyl sbonciog wrth i &#39;r Blobiau Rhif feddiannu&#39;r sioe. It&#39;s time for some bouncy fun as the Numberblobs take over the show.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:05AM: Sion y Chef </p>
+<p>Mae Sam wedi mynd am drip pysgota ac wedi mynd â bocs o lysiau Siôn gydag e mewn camgymeriad! Sut fydd y criw yn datrys hyn tybed? Sam mixes up a box of ice with a box of vegetables!</p>
+</li>
+<li>
+<p class="programme">6:20AM: Yr Whws </p>
+<p>Mae Eli&#39;n gweld cwmwl llwyd siâp Eli lan fry, ac mae&#39;r Whws yn pendroni ydio&#39;n llwyd am ei fod yn flin? There&#39;s a funny cloud up high. The Woohoos wonder: is it grey because it&#39;s grumpy?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Twt </p>
+<p>Mae&#39;r Harbwr Feistr wedi gwneud Twt yn gyfrifol am yr Harbwr am y diwrnod. The Harbour Master has left Twt in charge for the day. Twt is very excited but will his day be a success?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Dal Dy Ddannedd </p>
+<p>Timau o Ysgol Casnewydd sy&#39;n ymuno â Pwdryn a Melys i chwarae llond trol o gemau lliwgar! Teams from Ysgol Casnewydd join Pwdryn and Melys to play a series of candyland themed games.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Blwi </p>
+<p>Mae Blwi&#39;n gweld hi&#39;n anodd dysgu reidio ei feic yn y Parc, ond mae ei ffrindiau&#39;n ysbrydoli hi i ddal ati. At the park, Blwi is struggling to learn how to ride her bike.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Ger a Gu </p>
+<p>Mae Meleri&#39;n gwrthod mynd i Draeth Bach oherwydd swn rhyfedd o&#39;r enw Chwiban y Dewin! Meleri won&#39;t go to her Traeth Bach because of a strange sound called The Wizard&#39;s Whistle!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: New: Twt Lol! </p>
+<p>Hwyl efo&#39;r Sanau yn canu, Tref y ci a&#39;i droli, Neli &#39;Neud O yn creu llond cegin o swn a ffeithiau gwirion gan Benji. Fun and chaos with the Singing Socks, Tref the dog and much, much more.</p>
+</li>
+<li>
+<p class="programme">7:30AM: New: PiriPengwins </p>
+<p>Mae&#39;r Piris yn darganfod bod storm eira wedi gadael coeden hud wedi ei ffurfio o rew. The Piris discover a snow storm has left a natural &#39;wishing tree&#39; made of ice.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Caban Jam Gareth </p>
+<p>Mae Gareth yn galw heibio Ysgol Teilo Sant lle mae&#39;r criw eisiau cân am ei hoff fwyd: pitsa! Gareth goes to Ysgol Teilo Sant where the crew want a song about their favourite food: pizza!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Cywion Bach </p>
+<p>Bara yw&#39;r gair arbennig heddiw, ac mae ffrindiau&#39;r Cywion Bach yn cael hwyl yn dawnsio, chwarae a phobi bara. Cywion Bach and their friends have fun dancing, playing and baking bread.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Blero&#39;n Mynd i Ocido </p>
+<p>Mae ieir Ffermwr Ffred wedi dianc ac mae&#39;r plu yn gwneud i Llinos Llosgfynydd cosi. Mae angen help Blero. Farmer Ffred&#39;s chickens have escaped &amp; their feathers make Llinos Llosgfynydd itch.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Odo </p>
+<p>Ar ddamwain torra Odo a Dwdl gloc cw-cw Penbandit. Er mwyn peidio dangos bod y cloc wedi torri Dwdl sy&#39;n dynwared y cloc cw-cw! Odo and Doodle accidentally break Camp Leader&#39;s cuckoo clock!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Digbi Draig </p>
+<p>Wedi ei ysbrydoli gan un o straeon anturus ei arwr Gruffudd Goch, mae Digbi&#39;n penderfynu troi&#39;n geidwad Pen Cyll. Digbi decides to become the guardian of Pen Cyll.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Kim a Cêt a Twrch </p>
+<p>Mae Kim a Cêt wedi darganfod mai Twrch sydd wedi bod yn dwyn synau&#39;r goedwig gyda&#39;i beiriant arbennig Y Sugnwr Swn! Twrch has been stealing the sounds of the forest with his special machine!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Nos Da Cyw </p>
+<p>Cyfres o straeon bach cyn cysgu. Heddiw, Owain Arthur sy&#39;n darllen Plwmp a&#39;r Ardd Flodau. A series of bedtime stories. Today, Owain Arthur reads Plwmp a&#39;r Ardd Flodau.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Sam Tan </p>
+<p>Mae Hanna, Jams a Sara yn lawnsio brechdan i&#39;r gofod ar ol ychydig o gweryla. When a space sandwich camera spots a distress flare they call Fireman Sam and his crew to save the day!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Ne-wff-ion </p>
+<p>Ar y Newffion heddiw mae crwban sydd wedi teithio yr holl ffordd o Fecsico i Fôn. Today&#39;s news: a cafe in an old toilet in Cardiff, and one of the reporters gets an unexpected visitor.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Crawc a&#39;i Ffrindiau </p>
+<p>Mae ymarfer canu Crawc mor drychinebus, mae&#39;n gorfod ymarfer lan yn ei falwn aer poeth. Could Crawc end up being the first Crawc in space, as he practises singng in a hot air balloon?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Deian a Loli </p>
+<p>Mae Mam eisiau taflu Terariwm Dad - ond ma&#39;r efeilliaid yn benderfynol o achub y byd bach! Mum wants to throw away Dad&#39;s Terrarium - but the twins are determined to save the little habitat!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Caru Canu a Stori </p>
+<p>Mae Deris Draig a&#39;i phlant yn cael eu gorfodi i adael eu cartref pan mae pobl yn dechrau adeiladu tai o gwmpas eu hogof. Deris and her children are in a spot of trouble with their home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Jen a Jim Pob Dim </p>
+<p>Mae&#39;n dawel ar y fferm heddiw - mae&#39;n rhaid bod rhywun ar goll. The farm is quiet today - someone must be missing! Can the &#39;llyfr pob dim&#39; help Jen and Jim find the missing animal?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: Blociau Cwestiynu </p>
+<p>Mae Buwch, Dafad a Cyw Iâr yr Asiant Cyfrinachol yn cymryd rhan mewn cystadleuaeth gerddorol wych. Cow, Sheep and Secret Agent Chicken take part in a marvellous musical contest.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Guto Gwningen </p>
+<p>Mae cystadleuaeth bowlio Guto Gwningen a Watcyn yn mynd allan o reolaeth ac yn arwain at helynt. Guto Gwningen and Watcyn&#39;s bowling rivalry get&#39;s out of hand, it leads to big trouble.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: Annibendod </p>
+<p>Mae Bela wrth ei bodd yn garddio ac yn falch tu hwnt o&#39;i blodau lliwgar. Pan aiff rhai ar goll, mae&#39;n gwybod pwy sydd ar fai - Anni! Bella&#39;s colourful flowers go missing - who&#39;s to blame?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Sali Mali </p>
+<p>Yn ystod toriad pwer trydan, mae Sali Mali&#39;n difyrru ei ffrindiau drwy wneud pypedau cysgod sy&#39;n ddiddorol ond hefyd yn ddychrynllyd. Sali Mali entertains her friends during a power-cut.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Odo </p>
+<p>Mae Odo a Dwdl wedi adeiladu den cudd ac yn penderfynu ar gnoc gyfrinachol i agor y drws. Ond mae problem! Odo and Doodle build a secret den and decide on a special knock to enter the den!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Octonots </p>
+<p>Mae nith a nai Capten Cwrwgl yn helpu eu hewythr i geisio achub tri walrws bach sydd mewn perygl ar ffloch iâ. Capten Cwrwgl&#39;s niece and nephew help save walrus pups on a drifting ice floe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Ger a Gu </p>
+<p>Mae Ger yn siomedig bod pawb wedi gweld Glas y Dorlan ym Mhorthoer ar wahân iddo fe! Ger is disapponted that everyone&#39;s spotted a Kingfisher in Porthoer apart from him!</p>
+</li>
+<li>
+<p class="programme">11:40AM: Waw! - Arnofio a Suddo </p>
+<p>Beth sy&#39;n arnofio a beth sy&#39;n suddo a pham? Dewch i ddarganfod mwy gyda Awi a&#39;r criw. What floats and what sinks and why? Come and discover more in the company of Awi and crew.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Cwpwrdd Epic Chris </p>
+<p>Y tro hwn fe fydd Chris yn coginio un o&#39;i hoff brydau o&#39;r tecawê sef shrimp lleol a saws XO. Hefyd: porc efo stwffin a chroen crispi, &amp; mwy. Chris cooks one of his favourite takeaway dishes.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Heno </p>
+<p>Bydd Gwilym Bowen Rhys yn ymuno â ni yn y stiwdio am sgwrs a chân, a byddwn ni&#39;n dathlu pen-blwydd Radio Cymru yn 50 oed! Gwilym Bowen Rhys will join us in the studio for a chat and a song.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Glyn Wise: Ar ol Big Brother </p>
+<p>20 mlynedd ar ôl Big Brother, mae Glyn Wise yn cyfnewid bywyd seleb am fywyd yn y goler wen. 20 years after Big Brother, Glyn Wise swaps celebrity life for the pulpit.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: New: Prynhawn Da </p>
+<p>Bydd Aled Jones yn trafod rhai o&#39;r podlediadau newydd sydd ar gael, a bydd Fflur Pierce yn ymuno â ni i drafod ail gyfres Y Cyfweliad. Fflur Pierce will join us to discuss Y Cyfweliad.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Cefn Gwlad </p>
+<p>Dathlu&#39;r Nadolig gydag un o gymeriadau mawr Llanafan - y ffermwr defaid Milwyn Davies. Celebrating Christmas with a real cracker - Llanafan sheep farmer Milwyn Davies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Blociau Cwestiynu </p>
+<p>Mae Celf yn benderfynol o greu gwaith celf perffaith gyda phatrymau o staeniau ar gyfer Llyffant. Arty is determined to create a perfect splatty-pattern artwork for Toad.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Pentre Papur Pop </p>
+<p>Ar yr antur popwych heddiw mae Huwcyn yn darganfod Crwb-bop ar y traeth! On today&#39;s poptastic adventure, Huwcyn find a Crwb-bop on the beach!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Odo </p>
+<p>Mae Odo yn adrodd hanes ei freuddwyd am siwpyr arwr i&#39;r banditos, ond roedd wedi dihuno cyn i&#39;r freuddwyd orffen. Odo relates to the campers a superhero dream that he had.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Ger a Gu </p>
+<p>Mae&#39;n gystadleuaeth cerfio pwmpenni: ond mae rhywun wedi cerfio pwmpen Ger heb i neb weld! It&#39;s the pumpkin carving contest but someone has carved Ger&#39;s pumpkin when no one is looking!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Waw! - Swn </p>
+<p>Swn yw&#39;r thema y tro yma i Awi a chriw waw. The theme this time for Awi and the &#39;Waw&#39; crew, is sound.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Y Doniolis </p>
+<p>Mae&#39;r Doniolis yn gyfrifol am goginio cacen penblwydd i Papa, ond a fydd Louigi a Louie&#39;n llwyddo ei gwneud mewn pryd a heb llanast? The Doniolis are in charge of baking a birthday cake.</p>
+</li>
+<li>
+<p class="programme">5:10PM: HE-MAN a Meistri&#39;r Bydysawd </p>
+<p>Mae Sgeletor yn datgelu ei gynlluniau i bobl Eternos ac mae Tila&#39;n cynnig cadoediad annisgwyl. Sgeletor unveils the full extent of his Hafoc-fueled plans to the people of Eternos.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35PM: Carlamu </p>
+<p>Cyfres yn dilyn rhai o blant Cymru sy&#39;n caru ceffylau a gweld y berthynas a&#39;r ymroddiad sy&#39;n ran o farchogaeth. Series following various children across Wales who love horses.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Codi Hwyl: Yr Alban </p>
+<p>Mae Dilwyn a John yn hwylio trwy Swnt Iona ac i fyny&#39;r Firth of Lorne i dref a harbwr Oban ar y tir mawr. John and Dilwyn taste local whisky and haggis on a visit to Oban on the mainland.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Y Deis </p>
+<p>Cwis llawn gwybodaeth, strategaeth a bach o lwc! Yn cystadlu am y Jacpot mae timau o Gaerdydd a Phort Talbot. Quiz that combines knowledge, strategy and luck!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Heno </p>
+<p>Cawn gwmni Steffan Powell yn y stiwdio i drafod cyfres newydd Y Llais a&#39;i sioe frecwast ar BBC Radio 5 Live. Steffan Powell will join us to discuss Y Llais and his show on BBC Radio 5 Live.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Pobol y Cwm </p>
+<p>Wrth i ni fynd yn ôl mewn amser i gyn y Nadolig, mae Ffion yn cynnig cysur i Howard. As we go back in time to before Christmas, Ffion provides a shoulder to cry on.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25PM: New: Rownd a Rownd </p>
+<p>Mae Mair yn paratoi i adnewyddu stafell y chweched a Britney yn gwthio Vince yn rhy bell. Mair prepares to decorate the sixth form common room and Britney pushes Vince too far.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Y Cyfweliad </p>
+<p>Y cyflwynydd teledu a radio, Jason Mohammad, fydd yn cael ei holi&#39;n dwll mewn ffordd fel na welwyd o&#39;r blaen. Jason Mohammad will be interrogated in a way that has never been seen before.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35PM: New: Clwb Rygbi: Super Rygbi Cymru </p>
+<p>Uchafbwyntiau gemau Super Rygbi Cymru. Highlights of Super Rygbi Cymru fixtures.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: Taclo&#39;r Ty </p>
+<p>Mae Sarra&#39;n helpu Helen i gael trefn ar y ty ac yn creu stafell i Ilan-Rhun dyfu ynddi. Sarra helps Helen get organised and gives Ilan-Rhun a room that can grow with him.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35PM: Lle Bach Mawr </p>
+<p>Ymunwch â&#39;r cynllunwyr Carwyn Lloyd Jones, Mandy Watkins a Gwyn Eiddior, sy&#39;n derbyn her o adnewyddu lle bach yn ddihangfa fawr. A challenge to renovate a small space into an amazing area.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40PM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Teleshopping </p>
+<p>Home Shopping.</p>
+</li>
+<li>
+<p class="programme">1:00AM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+<li>
+<p class="programme">6:00AM: New: Blociau Cwestiynu </p>
+<p>Mae Cer, Stop a&#39;r Tîm Diwrnod Glawog yn helpu&#39;r Tair Arth i aros yn sych ac i gael hwyl yn neidio yn y pyllau dwr y tu allan. Go, Stop, and the Rainy Day Crew help The Three Bears keep dry.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:05AM: Pentre Papur Pop </p>
+<p>Ar yr antur popwych heddiw mae&#39;r ffrindiau yn dysgu am saith rhyfeddod Pentre Papur Pop! On today&#39;s poptastic adventure, the friends are learning about the seven wonders of Pop Paper City!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Cymylaubychain </p>
+<p>Mae Bobo yn cynhyrfu&#39;n lân pan mae&#39;n clywed am allu&#39;r seren swyn i wireddu dymuniadau. Bobo is excited to hear about the star that makes wishes come true.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Twm Twrch </p>
+<p>Mae Cena Bach yn dwrch ifanc sydd wedi penderfynu ei fod isio bod yr un fath â&#39;r Ceidwad Twm Twrch. Cena Bach is a young mole who has decided he wants to be like Twm Twrch, the Keeper.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Awyr Iach </p>
+<p>Heddiw, bydd Meleri a&#39;r criw yn ymweld a Chastell Henllys. Gwri, Syfi and Esli walk part of the Wales Coast Path, and Huw meets younger members of Caernarfon girls football team.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Ein Byd Bach... </p>
+<p>Yn y bennod yma byddwn yn dysgu am sut mae&#39;r enfys yn ffurfio, be sy&#39;n neud y gwair yn wyrdd, am fwydydd lliwgar, a llawer mwy. We learn about the &#39;Aurora Borealis&#39; - the Northern Lights.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Joni Jet </p>
+<p>Mae Cwstenin Cranc yn torri mewn i&#39;r amgueddfa i ddwyn delw dychrynllyd, yr un noson â gwylnos yr ysgol yno. Cwstenin Cranc breaks into the museum to steal a terrifying statue,</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Misho </p>
+<p>Y teimlad o fod ofn sydd dan sylw yn Misho heddiw ac mae Billy Bang yn neud hi&#39;n anodd i blentyn bach wylio sioe Tân Gwyllt. Billy Bang makes it difficult to enjoy a Fireworks display.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: New: Mojo Swoptops </p>
+<p>Mae Mojo a Bo yn defnyddio &#39;Canllawiau&#39;r Coed&#39; i gadw Preston yn ddiogel tra&#39;n gwersylla. Mojo and Bo use the &#39;Way of the Woods&#39; to save Preston from danger!</p>
+</li>
+<li>
+<p class="programme">7:45AM: Byd Tad-cu </p>
+<p>Mae gan Tad-cu stori am ddyn o&#39;r enw Twm Twls sy&#39;n helpu ei ffrindiau gyda phob math o dasgau anarferol. Tac-cu spins one of his tall tales about a rather unusual handyman called Twm Twls.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Egin Bach </p>
+<p>Mae morgrug llwyglyd yn tarddu ar bicnic Septo a Pico, ac mae Ato a Pico&#39;n ceisio dod o hyd i rywle i blannu ffeuen unig. Atto and Pico try to find a place to plant a lonely broad bean.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Octonots </p>
+<p>Rhaid i&#39;r Octonots rwystro dau ferdysyn mantis rhag ymladd cyn i&#39;w crafangau cryfion chwalu&#39;r Octofad. The Octonauts must stop two mantis shrimps fighting before they destroy the Octopad.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Jen a Jim a&#39;r Cywiadur </p>
+<p>Mae&#39;n ben-blwydd ar Plwmp heddiw. Mae wedi derbyn anrheg anarferol, allwedd! It&#39;s Plwmp&#39;s birthday today. He has received an unusual gift, a key!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Chwedlau Tinga Tinga </p>
+<p>Straeon lliwgar o Africa am anifeiliaid y byd. Heddiw cawn glywed pam mae Gwahadden yn byw o dan y ddaear. Today we find out why Mole lives underground.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Sigldigwt </p>
+<p>Mae Gwesty Sigldigwt ar agor! Ymunwch gyda Tref y ci, Elin a Berian wrth iddynt edrych ar ôl pob math o anifeiliaid gyda help eu ffrindiau ifanc. Gwesty Sigldigwt is open! Come join us!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Pum Munud o Lonydd </p>
+<p>Cyfle i&#39;r gwylwyr iau ymlacio a thawelu ynghanol byd natur. Y thema hamddenol y tro hwn yw coed. A peaceful and mindful experience for the young audience to enjoy, surrounded by nature.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Guto Gwningen </p>
+<p>Mae anturiaethau Meri Mew a Nel Gynffonwen yn arwain at drafferth. Ydy Guto Gwningen yn gallu eu hachub? When Meri Mew and Nel Gynffonwen&#39;s antics lead to trouble but can Guto save them?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Caru Canu a Stori </p>
+<p>Mae Morus Mwnci wedi trefnu mordaith ac yn aros i&#39;w ffrindiau gyrraedd, ond does dim golwg o&#39;r un ohonyn nhw! Morus Monkey has organized a boat trip - but where on earth are his friends?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Pablo </p>
+<p>Mae gan Pablo ei ffordd ei hun o weld y byd, ond mae o&#39;n nerfus pan mae mam yn dweud ei bod hi eisiau iddo gwrdd â&#39;i ffrind arbennig hi. Mum wants Pablo to meet her special friend.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Amser Maith Maith yn ôl </p>
+<p>Oes y Tuduriaid a chartre&#39; prysur Teulu&#39;r Bowens yw stori Tadcu heddiw yn &#39;Amser Maith Maith yn ôl&#39;. Today&#39;s story comes from Tudor times and the home of the Bowen family is very busy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Blwi </p>
+<p>Mae Blwi a Bingo yn chwarae gêm o redeg gwesty ac mae Dad yn cael ei berswadio i fod yn westai. Blwi and Bingo decide to play a game and run a crazy hotel, Dad get&#39;s involved as a guest.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Shwshaswyn </p>
+<p>Mae Seren yn darganfod papur disglair wedi ei adael yn y parc, ac mae&#39;r Capten yn mynd ar y llithren. Seren finds shiny paper in the park, and the Captain discovers the joys of the slide.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20AM: Caban Jam Gareth </p>
+<p>Mae Gareth yr Orangutan a chriw Ysgol Pen Barras eisiau gwneud cân i gael pawb i ddawnsio. Gareth the Orangutan and the Pen Barras school crew want a song to make everybody dance.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: PiriPengwins </p>
+<p>Mae Granwen yn taro ei phwca hoci i mewn i&#39;r môr lle mae&#39;n suddo am byth. Granwen accidentally hits her hockey puck into the ocean where it sinks without trace.</p>
+</li>
+<li>
+<p class="programme">10:45AM: Help Llaw </p>
+<p>Mae Hari-Jac a Bela Fragola&#39;n paratoi parti ar gyfer Diwrnod Ffrindiau Hufen Iâ&#39;r Byd. Hari-Jac and Bela Fragola are preparing a party for World Ice Cream &amp; Friends Day.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Blociau Lliw </p>
+<p>Mae Brown yn mynd â&#39;r Blociau Lliw ar antur i&#39;r goedwig. Brown takes the Colourblocks exploring in the forest.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Shwshaswyn </p>
+<p>Heddiw, mae Seren yn codi a dymchwel castell tywod, mae Fflwff yn adeiladu twr o&#39;r cerrig sydd ar y traeth tra ma&#39;r Capten yn mynd i fyny ac i lawr ar donnau&#39;r môr. Come join the gang!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Twt </p>
+<p>Mae&#39;r Harbwr Feistr wedi gwneud Twt yn gyfrifol am yr Harbwr am y diwrnod. The Harbour Master has left Twt in charge for the day. Twt is very excited but will his day be a success?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Kim a Cai a Cranc </p>
+<p>Wrth ddilyn y dolffiniaid, mae Kim a Cai yn syrthio o dan y dwr, ble maen nhw&#39;n cwrdd â chreadur anferth - Morfil! While following the dolphins, Kim and Cai end up under the water.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Ne-wff-ion </p>
+<p>Heddiw ar Newffion Alaw gydag adroddiad ar agoriad swyddogol gardd synhwyrau Ysgol Llanilar. Today on Newffion Alaw reports on the official opening of Ysgol Llanilar&#39;s sensory garden.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Dan Do </p>
+<p>Y tro hwn: ymweliad â thy hynafol yng Nghonwy sy&#39;n llawn nodweddion annisgwyl. We visit a grand Edwardian home in the capital and an old miners cottage in the heart of Cwmtawe.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Heno </p>
+<p>Cawn gwmni Steffan Powell yn y stiwdio i drafod cyfres newydd Y Llais a&#39;i sioe frecwast ar BBC Radio 5 Live. Steffan Powell will join us to discuss Y Llais and his show on BBC Radio 5 Live.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Y Deis </p>
+<p>Cwis llawn gwybodaeth, strategaeth a bach o lwc! Yn cystadlu am y Jacpot mae timau o Aberystwyth, Ystrad Meurig/Llanbed a Chaerwedros. Quiz that combines knowledge, strategy and luck!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Llydaw Gwilym Bowen Rhys </p>
+<p>Yn y bennod hon mae Gwilym Bowen Rhys yn ymweld â Lannuon, Uhelgoad, Montreleuz, Landerne a Plougonveur. Gwilym Bowen Rhys travels to Brittany exploring the culture, cuisine and music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: New: Prynhawn Da </p>
+<p>Cawn glywed am elusen Calon Hearts a&#39;i phartneriaeth ag Undeb Rygbi Cymru, a bydd Caris Hedd yn cynnig awgrymiadau ar sut i fwynhau Ionawr Iach. Caris Hedd will share healthy tips.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Sgwrs Dan y Lloer </p>
+<p>Wrth i&#39;r fflamau gydio a&#39;r nos gau amdanom ni, fe fydd Elin Fflur a&#39;r delynores fyd-enwog Catrin Finch yn setlo am Sgwrs Dan y Lloer. This time, Elin Fflur chats with Catrin Finch.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Brethyn a Fflwff </p>
+<p>Mae Brethyn a Fflwff yn dod o hyd i sbwng sebonllyd yn yr iard. Maen nhw&#39;n cael dipyn o hwyl gyda&#39;r swigod di-ri. Tweedy and Fluff find a soapy sponge in the yard and have some bubbly fun.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Blero&#39;n Mynd i Ocido </p>
+<p>Mae Blero a&#39;i ffrindiau&#39;n mynd ar antur i ddarganfod i ble mae holl ddwr Ocido yn mynd. Blero and his friends go on a white water adventure down the drain.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Help Llaw </p>
+<p>Mae&#39;r adeiladwr yn sâl, felly mae Este a Brenda&#39;n galw Harri Help Llaw. The builder is ill, so Este and Brenda call Harri Help Llaw.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Joni Jet </p>
+<p>Tydi Jetboi na Jetferch ddim yn cymryd hen jet eu rhieni o ddifri: nes i Peredur greu helynt gyda&#39;i ddyfais clogyn newydd. Neither Jet-boy nor Jet-girl take their parents&#39; old jet seriously!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Caban Jam Gareth </p>
+<p>Mae Gareth yr Orangutan gyda chriw o Ysgol Glantwymyn yn llunio cân fachog am y bywyd ffermio. Gareth the Orangutan and a crew from Glantwymyn create a catchy song about the farming life.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Criw&#39;r Cwt </p>
+<p>Mae&#39;r Criw yn ceisio helpu Elfis gyda system sain ar gyfer parti pen-blwydd y cwn bach. The Coop try to help Elvis out with a sound system for the puppies&#39; birthday party.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10PM: Bwystfil </p>
+<p>Pa fwystfil neu greadur sy&#39;n cael y sylw y tro yma? What creature deserves our attention this time?</p>
+</li>
+<li>
+<p class="programme">5:20PM: New: Prosiect Alffa </p>
+<p>Cyfres antur ôl-apocalyptaidd. Tro yma, mae&#39;r Zeds yn Ysgol Morgan Llwyd, Wrecsam. A post-apocalyptic adventure show. This time, the Zeds have overrun Ysgol Morgan Llwyd, Wrexham.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: New: Newyddion Ni </p>
+<p>Rhaglen newyddion i bobl ifanc. A news programme for youngsters.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Y Cyfweliad </p>
+<p>Y cyflwynydd teledu a radio, Jason Mohammad, fydd yn cael ei holi&#39;n dwll mewn ffordd fel na welwyd o&#39;r blaen. Jason Mohammad will be interrogated in a way that has never been seen before.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Rownd a Rownd </p>
+<p>Mae Mair yn paratoi i adnewyddu stafell y chweched a Britney yn gwthio Vince yn rhy bell. Mair prepares to decorate the sixth form common room and Britney pushes Vince too far.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Heno </p>
+<p>Byddwn ni&#39;n fyw o Blygain Dinas Mawddwy a chawn gyfarfod â Nikole Roberts, pencampwraig codi pwysau o Fangor. We&#39;ll be live from the Dinas Mawddwy Plygain, and we&#39;ll meet Nikole Roberts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Pobol y Cwm </p>
+<p>Wrth ddathlu&#39;r Nadolig gyda Morgan, mae Iolo yn darganfod pwy oedd yn gyfrifol am ddirgelwch diweddar y chutneys. Iolo uncovers the truth about the mysterious chutneys incident.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25PM: New: Y Deis </p>
+<p>Cwis llawn gwybodaeth, strategaeth a bach o lwc! Yn cystadlu am y Jacpot mae timau o Abertawe, Llanelli a Phenmachno/Llandudno. Quiz that combines knowledge, strategy and luck!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Glyn Wise: Ar ol Big Brother </p>
+<p>20 mlynedd ar ôl Big Brother, mae Glyn Wise yn cyfnewid bywyd seleb am fywyd yn y goler wen. 20 years after Big Brother, Glyn Wise swaps celebrity life for the pulpit.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Noson Lawen </p>
+<p>Lleisiau cyfarwydd yr orsaf yn dathlu pen-blwydd Radio Cymru yn 50 oed!Featuring Caryl Parry Jones, Ifan Jones Evans, Trystan and Emma, Rhys Meirion, Al Hughes and many more familiar voices.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: Cymru 35-28 Crysau Duon: Ble Oeddet Ti? </p>
+<p>Cyfle i hel atgofion am lwyddiant hanesyddol Cymru yn erbyn y Crysau Duon yn Nhachwedd. An opportunity to reminisce about Wales&#39; historic success against the All Blacks in November.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Teleshopping </p>
+<p>Home Shopping.</p>
+</li>
+<li>
+<p class="programme">1:00AM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+<li>
+<p class="programme">6:00AM: New: Blociau Rhif </p>
+<p>Mae&#39;r Blociau Rhif yn darganfod swyn hudol sy&#39;n eu gwneud i gyd yn anweledig. O diar! The Numberblocks discover a magic spell that makes them all invisible, Uh-oh!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:05AM: Sion y Chef </p>
+<p>Mae Siôn wedi trefnu dawns-ginio ac yn cael gwersi cha cha cha gan Mama Polenta. Siôn learns the cha cha cha, but has to improvise when the town hall roof collapses.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Yr Whws </p>
+<p>Mae Gelert yn meddwl bod ei lindysyn wedi diflannu. Mae&#39;r Whws yn darganfod bod lindys yn troi i mewn i bili palod. Today, the Woohoos work out that caterpillars turn into butterflies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Twt </p>
+<p>Mae Cen Twyn wrthi&#39;n trwsio corn Twt ac yn addo y bydd yn swnllyd iawn. Cen Twyn is repairing Twt&#39;s funnel and has promised Twt that once repaired it will be louder than ever.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Dal Dy Ddannedd </p>
+<p>Timau o Ysgol Ynys Wen sy&#39;n ymuno â Pwdryn a Melys i chwarae llond trol o gemau lliwgar! Teams from Ysgol Ynys Wen join Pwdryn and Melys to play a series of candyland themed games.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Blwi </p>
+<p>Tro Bingo yw hi i ddod â phyped y feithrinfa adref ac mae&#39;r teulu&#39;n penderfynu mynd heb eu sgriniau am y penwythnos. Bingo brings Bob Bilbi home and records how they spent their weekend.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Ger a Gu </p>
+<p>Mae camera cyflymder newydd Grwmbaltwnc i&#39;w weld yn dal Ger yn mynd rhy gyflym ar ei sgwter! Grwmbaltwnc&#39;s new speed camera seems to catch Ger breaking the speed limit on his scooter!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Bendibwmbwls </p>
+<p>Mae Ben Dant ar antur newydd i ailgylchu, i droi sbwriel yn sbeshal a gwastraff yn gampwaith. Ben Dant joins pupils from Ysgol Gynradd Llanfairpwllgwyngyll, to create a superb treasure.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: New: PiriPengwins </p>
+<p>Mae penblwydd Pancos yn gwawrio ac mae&#39;n edrych ymlaen at dreulio&#39;r diwrnod yn glanhau. Pancos&#39; birthday dawns and he&#39;s excited to spend it doing a spring-clean but Granwen has other plans!</p>
+</li>
+<li>
+<p class="programme">7:45AM: New: Garej Fferm Fach </p>
+<p>Mae Hywel y ffermwr hud yn mynd i weld peiriant cryf a defnyddiol iawn, y tractor. Hywel the magical farmer goes to see a strong and useful machine at work. the tractor.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Cywion Bach </p>
+<p>Dere i ganu, chwarae a dysgu&#39;r gair Balwn gyda&#39;r Cywion Bach. Come and sing, play and learn with the word Balwn (Ballon).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Blero&#39;n Mynd i Ocido </p>
+<p>Mae popgorn enfawr yn rhydd yn Ocido - mae angen help Blero a Swn cyn iddo ddymchwel y ddinas. A giant popcorn is on the loose - can Blero and Swn stop it before it flattens the city?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Odo </p>
+<p>Mae angen Odo i greu glaw er mwyn i Thelma&#39;r fronfraith fod y deryn cynta i ganu wedi i&#39;r glaw stopio. Odo needs to make rain, so Thelma will be the first bird to sing when the rain stops.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Digbi Draig </p>
+<p>Mae prinder dwr ym Mhen Cyll. Mae Digbi a&#39;i ffrindiau&#39;n ceisio dysgu pam. There&#39;s a water-shortage in Pen Cyll. Digbi and his friends go in search of the reason.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Kim a Cêt a Twrch </p>
+<p>Tybed all Morus Y Gwynt helpu Kim a Cêt ddod o hyd i Twrch? Can Morus y Gwynt help Kim and Cêt find Twrch?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Nos Da Cyw </p>
+<p>Cyfres o straeon bach cyn cysgu. Heddiw, Lloyd Lewis sy&#39;n darllen &#39;Beth sy&#39;n Gwneud Rhywun yn Hapus&#39;. Bedtime stories. Today, Lloyd Lewis reads &#39;Beth sy&#39;n Gwneud Rhywun yn Hapus&#39;.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Sam Tan </p>
+<p>Tasg ddiweddara Joe a Hanna yw clirio&#39;r mor o blastig. Ond dechreua pethau fynd yn lletchwith pan mae llong danfor Joe yn colli pwer! A Sea Turtle has been spotted offshore near Pontypandy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Ne-wff-ion </p>
+<p>Ar y Newffion heddiw, cawn ymweld a chegin gymunedol sy&#39;n darparu bwyd am ddim. A chat with Tudur Owen about protecting Welsh names and we hear about Carwyn y Corrach&#39;s recent adventures.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Crawc a&#39;i Ffrindiau </p>
+<p>Mae hi mor niwlog, mae Crëyr yn cael trafferth cludo pecyn o gacennau i Llwyd ac mae pethau&#39;n mynd o ddrwg i waeth. Crëyr struggles to deliver her cake package to Llwyd in deep fog.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Deian a Loli </p>
+<p>Mae Deian yn chwaraewr hunanol ac yn gwrthod pashio&#39;r bêl! Will Deian and Loli be able to help the Blues or will Deian&#39;s selfish tendencies with the ball stop them from getting victory?!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Caru Canu a Stori </p>
+<p>O na, mae &#39;na Fwci Bo yn y jwngl ac mae&#39;r swn ofnadwy mae&#39;n gwneud yn codi ofn ar yr anifeiliaid! There&#39;s a Bwci Bo in the jungle and the awful noise it&#39;s making is scaring the animals!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Jen a Jim Pob Dim </p>
+<p>Mae Jen a Jim eisiau mynd am dro ar eu beiciau i rywle sy&#39;n agos i&#39;w cartre&#39;. Jen and Jim want to go for a ride on their bikes. How will they know which places are far and which are near?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: Blociau Cwestiynu </p>
+<p>A all Celf oleuo&#39;r pedwar sgwâr ar y llawr dawnsio cyn i&#39;r amser ddod i ben? Can Arty light up all four squares on the dancefloor before the time runs out?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Guto Gwningen </p>
+<p>Pan mae Guto Gwningen yn clywed am ladrad ei dad,mae&#39;n Cynllunio i ddwyn tatws Mr Puw! When Guto Gwningen hears about his father&#39;s greatest heist,he embarks on his own, Mr Puw&#39;s potatoes!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: Annibendod </p>
+<p>Mae Gwyneth Gwrtaith yn cynnal te prynhawn. Ond mae pethau&#39;n mynd yn anniben iawn pan bod gyrr o wartheg yn ymyrryd. An afternoon tea turns into chaos when a herd of cows turn up.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Pum Munud o Lonydd </p>
+<p>Cyfle i&#39;r gwylwyr iau ymlacio a thawelu ynghanol byd natur. Y thema hamddenol y tro hwn yw dwr. A peaceful and mindful experience for the young audience to enjoy, surrounded by nature.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Odo </p>
+<p>Mae Odo am ddysgu canu&#39;r piano. Mam Dwdl sy&#39;n ei ddysgu, ond nid yw pethau&#39;n mynd yn dda o gwbl! Odo decides to have his first piano lesson. Doodle&#39;s mum teaches him but it all goes wrong!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Bendibwmbwls </p>
+<p>Mae Ben Dant ar antur i droi sbwriel yn sbeshal yn Ysgol Gymunedol Penisarwaun. Ben Dant is on an adventure to turn rubbish into something special in Ysgol Gymunedol Penisarwaun.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Ger a Gu </p>
+<p>Mae Grwmbaltwnc yn falch iawn o&#39;i chwch gwenyn newydd. Ond mae Ger wedi drysu - ble mae&#39;r gwenyn? Grwmbaltwnc is proud of her new beehive, but Ger can&#39;t see any bees!</p>
+</li>
+<li>
+<p class="programme">11:40AM: Waw! - Ffrithiant </p>
+<p>Mae Awi a chriw &#39;Waw&#39; yn sylwi ar bopeth sy&#39;n &#39;waw&#39; yn y byd o&#39;n cwmpas. Heddi, mae&#39;r criw yn darganfod mwy am olwynion a ffrithiant. The crew discover more about wheels and friction.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Taclo&#39;r Ty </p>
+<p>Cyfres Newydd. Mae Sarra Elgan a&#39;r tîm yn helpu Fran i drawsnewid ystafell anniben i fod yn ofod creadigol. New Series.The team transform a cluttered spare room into a practical music space.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Heno </p>
+<p>Byddwn ni&#39;n fyw o Blygain Dinas Mawddwy a chawn gyfarfod â Nikole Roberts, pencampwraig codi pwysau o Fangor. We&#39;ll be live from the Dinas Mawddwy Plygain, and we&#39;ll meet Nikole Roberts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Welsh Whisperer: Ni&#39;n Teithio Nawr </p>
+<p>Pentref Llanrhaeadr, Sir Ddinbych sy&#39;n cael y sylw yr wythnos hon, a dechreuwn gyda Phillip Williams, sy&#39;n esbonio dryswch enw&#39;r pentre! This week, a jolly trip to Llanrhaeadr, Denbighshire.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Y Cyfweliad </p>
+<p>Y cyflwynydd teledu a radio, Jason Mohammad, fydd yn cael ei holi&#39;n dwll mewn ffordd fel na welwyd o&#39;r blaen. Jason Mohammad will be interrogated in a way that has never been seen before.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: New: Prynhawn Da </p>
+<p>Cawn gwmni Huw Fash yn y stiwdio gyda&#39;i syniadau ffasiwn diweddaraf, a bydd criw Cylchgrawn Cara hefyd yn ymuno â ni. We&#39;ll be joined by Huw Fash, who will share his latest fashion ideas.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Cynefin </p>
+<p>Cwmystwyth sy&#39;n mynd â bryd Heledd Cynwal, Iestyn Jones a Siôn Tomos Owen wrth iddyn nhw chwilio am straeon cudd a hanesion difyr. The crew explore Cwmystwyth and its interesting stories.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Odo </p>
+<p>Pan mae Odo yn darganfod bod cyfeillgarwch yn gallu newid, mae e a Dwdl yn ceisio dod o hyd i ffordd i osgoi cael eu gwahanu. Odo and Doodle look for a way to avoid ever being separated.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Chwedlau Tinga Tinga </p>
+<p>Straeon lliwgar o Affrica am anifeiliaid y byd. Heddiw cawn ddysgu pam mae Chwyddwiber yn colli ei groen. Today we hear why Puffadder sheds his skin.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Bendibwmbwls </p>
+<p>Mae Ben Dant ar antur i droi sbwriel yn sbeshal yn Ysgol Gymraeg Gorslas. Ben Dant is on an adventure to turn rubbish into something special in Ysgol Gymraeg Gorslas.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: Guto Gwningen </p>
+<p>Mae&#39;r cwningod yn trio dod o hyd i&#39;r ffordd orau o gludo llysiau o ardd Mr Puw yn eu sled. The rabbits are trying to find a way to transport vegetables from Mr Puw&#39;s garden in their sled.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Annibendod </p>
+<p>Mae Anni a Cai&#39;n penderfynu chwarae cuddio. Ond mae Cai a Bochau&#39;n methu dod o hyd i Anni, ydy hi&#39;n creu annibendod yn rhywle? Anni and Cai decide to play hide and seek, but there&#39;s chaos!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Grisi a&#39;r Lemingod </p>
+<p>Mae&#39;r Lemingod yn achosi trafferth pan maen nhw&#39;n dod o hyd i belydr uwch-dechnoleg. The Lemmings cause trouble when they find a high-tech ray which splits things (and Grisi!).</p>
+</li>
+<li>
+<p class="programme">5:10PM: Siwrne Ni </p>
+<p>Cyfres newydd yn dilyn plant a&#39;u teuluoedd wrth iddyn nhw deithio mewn car gyda&#39;i gilydd ar siwrnai arbennig. This time, gymnast Ffion is on her way to a pre-competition training session.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Anifail Perffaith </p>
+<p>Mali sy&#39;n chwilio am ei hanifail perffaith, yn benderfynol o ddod o hyd i un cwtshlyd a llawn personoliaeth. Mali is determined to find a cuddly pet full of personality.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:25PM: Li Ban </p>
+<p>Mae galar Li Ban a Dyf yn newid i fod yn gwestiynau. Pwy odd yn gyfrifol am hyn? Pam odd rhaid iddynt neud y fath beth? Li Ban and Dyf&#39;s grief sharpens into questions. Who was behind this?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35PM: New: Lôn Dirgelion </p>
+<p>Mae&#39;r lleidr sy&#39;n terfysgu Llundain ar hyn o bryd eisiau diemwnt y Frenhines. A thief wants the Queen&#39;s diamond.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Taclo&#39;r Ty </p>
+<p>Mae Sarra&#39;n helpu Helen i gael trefn ar y ty ac yn creu stafell i Ilan-Rhun dyfu ynddi. Sarra helps Helen get organised and gives Ilan-Rhun a room that can grow with him.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Clwb Rygbi: Super Rygbi Cymru </p>
+<p>Uchafbwyntiau gemau Super Rygbi Cymru. Highlights of Super Rygbi Cymru fixtures.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Heno </p>
+<p>Bydd Rhydian Jenkins yn ymuno â ni am sgwrs a chân. Cawn gipolwg ar trends ffitrwydd a lles 2027. Rhydian Jenkins will join us for a chat and a performance.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Pobol y Cwm </p>
+<p>Aiff Colin i weld Tom yn y carchar, ond ydi o&#39;n llwyddo i berswadio Tom i newid ei ble? Colin visits Tom in prison, but will he succeed in persuading Tom to change his plea?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25PM: New: Rownd a Rownd </p>
+<p>Mae Kay yn dioddef wrth geisio gwrthod alcohol, a Vince yn cyrraedd pen ei dennyn efo Britney. Kay&#39;s suffering whilst trying to give up alcohol, and Vince has had enough of Britney&#39;s threats</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Y Byd yn ei Le </p>
+<p>Cyfres wleidyddol sy&#39;n dadansoddi&#39;r diweddara o&#39;r byd gwleidyddol. Political series which analyses the latest from the political world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45PM: Cefn Gwlad </p>
+<p>Dathlu&#39;r Nadolig gydag un o gymeriadau mawr Llanafan - y ffermwr defaid Milwyn Davies. Celebrating Christmas with a real cracker - Llanafan sheep farmer Milwyn Davies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: Llydaw Gwilym Bowen Rhys </p>
+<p>Yn y bennod hon mae Gwilym Bowen Rhys yn ymweld â Lannuon, Uhelgoad, Montreleuz, Landerne a Plougonveur. Gwilym Bowen Rhys travels to Brittany exploring the culture, cuisine and music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20PM: Codi Hwyl: Yr Alban </p>
+<p>Yn Ross of Mull mae John a Dilwyn yn gweld olion pentrefi a gafodd eu gwagio ddwy ganrif yn ôl i wneud lle i fwy o ddefaid. Dilwyn and John visit Ross of Mull and the magical Isle of Iona.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Teleshopping </p>
+<p>Home Shopping.</p>
+</li>
+<li>
+<p class="programme">1:00AM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+<li>
+<p class="programme">6:00AM: New: Blociau Cwestiynu </p>
+<p>Mae Cer eisiau rhoi syrpreis i Llyffant drwy greu twr blodau lliwgar ar gyfer ei ardd. Go wants to surprise Toad by making a colourful flower tower for his garden.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:05AM: Pentre Papur Pop </p>
+<p>Ar yr antur popwych heddiw mae&#39;r ffrindiau&#39;n mynd i&#39;r parc dwr! Ond pan mae Pip yn nerfus, fydd o&#39;n dweud wrth Twm sut mae&#39;n teimlo? On today&#39;s adventure, the friends go to a waterpark!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Cymylaubychain </p>
+<p>Mae&#39;n ddiwrnod glawog, diflas yn y nen heddiw ond yn gyfle da i&#39;r Cymylaubychain hel atgofion am ddiwrnodiau brafiach. It&#39;s a wet, miserable day today but remember the happy, better days!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Twm Twrch </p>
+<p>Mae Mishmosh wedi adeiladu peiriant enfawr sy&#39;n medru twnelu&#39;n llawer cynt na thyrchod. Mishmosh has built an enormous machine that can tunnel much quicker than moles!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Awyr Iach </p>
+<p>Heddiw, bydd Huw a chriw o ffrindiau yn adeiladu rafft, ac fe gawn ni gwrdd a Hetti a&#39;i cheffyl, Bunny. Today, Meleri will be meeting Megan and a lot of pigeons!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Ein Byd Bach... </p>
+<p>Heddiw, byddwn yn dysgu am sut mae&#39;r byd yn troi, beth yw rhewlif a sut mae&#39;n symud, a llawer mwy. Today we discover how different plants grow at different rates, and learn about wind!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Joni Jet </p>
+<p>Mae bot danfon parseli&#39;n mynd yn dw-lal, ac yn creu trafferthion mawr ar hyd a lled Dyffryn Dryswch. A parcel delivery bot goes haywire, and creates big problems all over Dyffryn Dryswch.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Misho </p>
+<p>Teimlad o bryder sydd dan sylw yn Misho heddiw, ac mae&#39;r Llyfrgellydd Llwyd yn neud hi&#39;n anodd i blentyn bach ddarllen. The Llyfrgellydd Llwyd makes it difficult for a small child to read.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: New: Mojo Swoptops </p>
+<p>Mae yna son bod anghenfil octopws nawcoes yn Llyn Swopdre, mae angen ymchwilio! Is there a nine-legged octopus monster in Lake Swoppiton, or is it a tall tale?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Byd Tad-cu </p>
+<p>Yn rhaglen heddiw, mae Nanw&#39;n gofyn &#39;Beth sy&#39;n digwydd tu mewn i gyfrifiadur?&#39;. In today&#39;s programme, Nanw asks &#39;What happens inside a computer?&#39; and Tad-cu spins one of his tall tales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Egin Bach </p>
+<p>Mae Ato a Nano&#39;n darganfod pa mor gryf mae morgrug, ac mae Pico&#39;n dysgu sut i jyglo pys,ond fyddai&#39;n well gan Septo eu bwyta. Pico learns to juggle peas, but Zepto would rather eat them.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Octonots </p>
+<p>Mae&#39;r Octonots yn dod ar draws llyffaint dart gwenwynig ar ôl i eger llanw peryglus daro&#39;r Amason. The Octonauts find out about poison dart frogs after a tidal bore sweeps up the Amazon.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Jen a Jim Pob Dim </p>
+<p>Mae Plwmp wedi agor stondin gacennau ac mae ei ffrindiau wedi heidio draw i brynu&#39;r cacennau blasus. Plwmp has trouble counting money when he tries to buy some cakes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Chwedlau Tinga Tinga </p>
+<p>Straeon lliwgar o Affrica am anifeiliaid y byd. Heddiw cawn glywed pam mae&#39;r wiwer yn hel cnau. Today we find out why Squirrel gathers nuts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Parc Glan Gwil </p>
+<p>Mae tymor gwyliau newydd Parc Glan Gwil ar fîn cychwyn. A all Misha Mop a Glynwen Glanhau baratoi popeth mewn pryd? Can Misha Mop and Glynwen Glanhau get everything ready for the holidays?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Howie </p>
+<p>Mae Howie&#39;n torri ei farcud newydd ond mae Hilda wrth law i helpu iddo hedfan eto. Howie breaks his new kite but Hilda is on hand to help it soar again!</p>
+</li>
+<li>
+<p class="programme">9:05AM: Guto Gwningen </p>
+<p>Mae Guto Gwningen yn cael ei orfodi i ddatgelu lleoliad y ty coeden gyfrinachol i Flops a Mops. Guto Gwningen is forced to reveal the location of the secret treehouse to Flops and Mops.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Caru Canu a Stori </p>
+<p>Pan mae Twm Twcan yn dod o hyd i gist ar y traeth, mae&#39;n arwain at ddiwrnod yn llawn cerddoriaeth hyfryd. When Twm Twcan finds a chest on the beach, it leads to a day of beautiful music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Pablo </p>
+<p>Mae mam yn dweud ei fod o&#39;n rhy fach, felly sut mae Pablo am gael tro ar y sleid? When mum says he&#39;s too small for the big slide, Pablo has to find a way to have a go.</p>
+</li>
+<li>
+<p class="programme">9:40AM: Waw! - Gwenyn </p>
+<p>Ymunwch â Awi a chriw Waw i ryfeddu at y gwenyn mêl! Join Awi and the &#39;Waw&#39; Crew to marvel at Honey bees!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cymylaubychain </p>
+<p>Mae Baba Pinc yn falch iawn o&#39;i hun. Mae wedi creu gêm newydd sbon, ond a fydd pawb arall yn mwynhau ei chwarae cystal â hi? Will everyone enjoy playing Baba Pinc&#39;s new game?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Pablo </p>
+<p>Mae Pablo eisiau gwybod beth sy&#39;n digwydd ym mhennod nesaf ei hoff sioe deledu, ac mae ef a&#39;r anifeiliaid yn mynd ar daith am yr ateb. Pablo wants to know more about his fave TV programme.</p>
+</li>
+<li>
+<p class="programme">10:25AM: Blociau Lliw </p>
+<p>Heddiw, mae&#39;r Blociau Lliw yn teithio drwy Wlad y Lliwiau mewn llong awyr. Today, the Colourblocks are on an airship travelling through Colourland.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Crawc a&#39;i Ffrindiau </p>
+<p>Mae Crawc yn penderfynu cadw&#39;n heini er mwyn ennill ras yn erbyn y gwencwn. Crawc resolves to keep fit in order to win the racing challenge thrown down by the weasels.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: Fferm Fach </p>
+<p>Mae Gwen angen gwybod mwy am y cennin felly mae Hywel y ffermwr hudol yn mynd â hi i Fferm Fach lle mae e&#39;n tyfu&#39;r genhinen. Gwen gets to know more about leeks with Hywel the magical farmer.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Yr Whws </p>
+<p>Mae&#39;r Whws yn archwilio&#39;r holl synau cerddorol ma nhw&#39;n gallu eu creu gyda phethau ma nhw&#39;n eu ffeindio ar yr ynys. Today, the Woohoos explore all the different musical sounds they can make.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Shwshaswyn </p>
+<p>Mae Seren yn creu darlun, mae&#39;r Capten yn sylwi ar ddiferion paent ac mae Fflwff yn dysgu sut i stampio siapiau. Seren paints a picture and Fflwff learns to stamp shapes on canvas.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Dreigiau Cadi </p>
+<p>Mae&#39;r dreigiau&#39;n gyffrous gan fod Cadi yn mynd â nhw i&#39;r sinema, ond mae&#39;r ffilm wedi mynd ar goll! All Bledd a Cef achub y dydd? The dragons are excited - Cadi is taking them to the cinema!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: PiriPengwins </p>
+<p>Wedi blino&#39;n llwyr ar ddatrys problemau a helpu ei ffrindiau Piri, mae Craff angen gorffwys. Exhausted with constant requests for help and needing a rest, Craff deliberately disappears.</p>
+</li>
+<li>
+<p class="programme">11:40AM: Deian a Loli </p>
+<p>Fydd yr efeilliaid yn gallu helpu Mali&#39;r falwen i gael cartref newydd, ac ailgartrefu eu hunain hefyd? Can the twins help Mali the snail find a new home, and rehome themselves as well?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Sain Ffagan </p>
+<p>Mae&#39;r adran gadwraeth yn brysur yn gweithio ar eitemau Fictorianaidd o Ysgol Maestir tra bod angen gwaith ditectif wrth ddelio gyda thwr y cloc. More interesting artefacts from St. Fagans.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Heno </p>
+<p>Bydd Rhydian Jenkins yn ymuno â ni am sgwrs a chân. Cawn gipolwg ar trends ffitrwydd a lles 2027. Rhydian Jenkins will join us for a chat and a performance.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Y Deis </p>
+<p>Cwis llawn gwybodaeth, strategaeth a bach o lwc! Yn cystadlu am y Jacpot mae timau o Abertawe, Llanelli a Phenmachno/Llandudno. Quiz that combines knowledge, strategy and luck!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Taclo&#39;r Ty </p>
+<p>Mae Sarra&#39;n helpu Helen i gael trefn ar y ty ac yn creu stafell i Ilan-Rhun dyfu ynddi. Sarra helps Helen get organised and gives Ilan-Rhun a room that can grow with him.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: New: Prynhawn Da </p>
+<p>Bydd Nerys yn y stiwdio gyda&#39;i syniadau ar gyfer &#39;Fakeaway&#39; iach, a bydd y Clwb Clecs yn rhoi&#39;r byd yn ei le. We&#39;ll meet Gabby, who is on the BBC Children in Need National Youth Board.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Noson Lawen </p>
+<p>Glitz a razzmatazz gydag Owain Williams a Celyn Cartwright yn cyflwyno sêr y sioeau cerdd. Glitz and razzmatazz as Owain Williams and Celyn Cartwright present stars of the musicals.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Blociau Lliw </p>
+<p>Mae&#39;r Trên Bach Trefnus yn ei ôl, ac mae&#39;r tîm yn helpu ffrindiau Leim i drefnu ei chyngerdd. The Sorting Express is back, and the team helps Lime&#39;s friends to organise her concert.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Misho </p>
+<p>Y teimlad o fod ofn sydd dan sylw heddiw, ac mae Dr Aw yn ei gwneud hi&#39;n anodd iawn i blentyn bach fynd i weld y Doctor. Series that looks at situations that can worry small children.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Dreigiau Cadi </p>
+<p>Mae cystadleuaeth y Trên Blodau yn cyd-fynd â noson arbennig Crugwen a Dai. Ond mae &#39;na broblem! The Flower Train competition coincides with Crugwen and Dai&#39;s night. But there&#39;s a problem!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Crawc a&#39;i Ffrindiau </p>
+<p>Mae Crawc yn penderfynu marchogaeth ei geffyl am y tro cyntaf gan nad yw ei gar na&#39;i garafán yn gweithio. Crawc decides to ride his horse as car and caravan are out of action.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Deian a Loli </p>
+<p>Daw ymwelydd i&#39;r ty yn ystod storm i holi&#39;r efeilliaid am eu cymorth i fynd i lygad y storm! A visitor arrives during a storm, asking the twins for their help to reach the eye of the storm.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: PwySutPam? </p>
+<p>Yn yr ail bennod o&#39;r gyfres cawn wybod mwy am gewri tawel ein byd, sef coed, a pham ei fod mor bwysig ein bod yn eu gwarchod. We learn about the silent giants of our world - trees.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: New: Y Tri Mysgedwr </p>
+<p>Mae lladron yn ymosod ar y Brenin Louis ond mae&#39;n cael ei achub gan fachgen hynod o&#39;r enw Jussac. Louis is attacked by bandits but is saved by a surprising boy named Jussac.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:25PM: EPIG </p>
+<p>Cyfle i weld beth sy&#39;n digwydd ym myd y campau anturus. Y tro hwn, bydd Lloyd a Ben yn nigwyddiad BMX arbennig yng Nghaerdydd. This time, Lloyd and Ben are at a BMX event in Cardiff.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: New: Newyddion Ni </p>
+<p>Rhaglen newyddion i bobl ifanc. A news programme for youngsters.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Llydaw Gwilym Bowen Rhys </p>
+<p>Yn y bennod hon mae Gwilym Bowen Rhys yn ymweld â Lannuon, Uhelgoad, Montreleuz, Landerne a Plougonveur. Gwilym Bowen Rhys travels to Brittany exploring the culture, cuisine and music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Sgwrs Dan y Lloer </p>
+<p>Sgwrsio dan olau&#39;r lloer gyda un o&#39;n sêr mwyaf ni: y bytholwyrdd Margaret Williams. Sgwrs sy&#39;n gyfuniad o&#39;r llon a&#39;r lleddf. A chat with one of our biggest stars: Margaret Williams.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Heno </p>
+<p>Bydd yr actores Leisa Gwenllian yn ymuno â Trystan yn y stiwdio. Byddwn ni&#39;n n dymuno pen-blwydd hapus i&#39;r Fonesig Shirley Bassey yn 90 oed! Leisa Gwenllian will join Trystan in the studio.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Newyddion S4C </p>
+<p>Newyddion S4C a&#39;r Tywydd. S4C News &amp; Weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50PM: Clwb Rygbi Ewrop: Dreigiau v Bayonnais </p>
+<p>Gêm Grwp A yng Nghwpan Her yr EPCR rhwng y Dreigiau a Bayonnais. C/G 20:00. EPCR Challenge Cup Group A game between the Dragons and Bayonnais. K/O 20:00.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: Priodas Pum Mil </p>
+<p>Y tro hwn, mae tîm Priodas Pum Mil yn trefnu priodas i Gwyneth a Steve o Lan Ffestiniog. This week, the Priodas Pum Mil team organise the wedding of Gwyneth and Steve from Llan Ffestiniog.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: Y Cyfweliad </p>
+<p>Mae&#39;r criw yn holi&#39;r gantores a chyflwynydd Caryl Parry Jones. &#39;Does dim cwestiwn yn rhy fawr nac yn rhy fach. The crew question the singer and presenter Caryl Parry Jones.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40PM: ..programmes start at 6.00am </p>
+<p>..programmes start at 6.00am</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBeebies listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>CBeebies listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="CBeebies.uk" data-remove="Remove CBeebies from favourites">Add CBeebies to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="cbeebies.docx">Word version</a></li>
+<li><a href="cbeebies.txt">Plain text version</a></li>
+<li><a href="cbeebies-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">6:58PM the day before: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">12:58AM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: This Is CBeebies </p>
+<p>This Is CBeebies. Programmes start at 6.00am.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Baby Jake </p>
+<p>Baby Jake Loves the Boogie Beat. The adventures of magical Baby Jake and friends. Baby Jake and Sydney the Monkey go on a tropical adventure and play a boogie beat.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Bing </p>
+<p>Talkie Taxi. Children&#39;s animation. Bing and Sula discover a new toy at Amma&#39;s creche - a talking ride-on car. It seems like fun until talkie taxi keeps saying the same thing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Tralala </p>
+<p>Bedtime Story. Tralala wants someone to read her to sleep, but everyone keeps nodding off. Followed by Small Potatoes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Roots and Fruits </p>
+<p>Leek. Live from the Roots and Fruits theatre, it&#39;s Leek, who won&#39;t let anything, not even the chilly conditions backstage, stop him from singing his song Can&#39;t Hold Me Down.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Go Jetters Go! </p>
+<p>Zanzibar. Searching for ginger in Zanzibar, Kym tries to copy Kyan&#39;s zingy moves until she discovers that her own unique strengths can help her find the G.O Star.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Mojo Swoptops </p>
+<p>Stinkano. Mojo and Bo need to clear out Swoppiton before Preston&#39;s smelly sandwich &#39;stinkplodes&#39;!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Chuggington </p>
+<p>Superstar Brewster. Brewster gets himself in a jam when he accidentally takes credit for Rosa&#39;s work.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Bing </p>
+<p>Sparkle Magic. Children&#39;s animation. Bing goes to play with Sula, who is engrossed in a game of sparkle magic when he arrives. Bing wants to play too, but Sula will not let him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Bing </p>
+<p>Camping. Sula and Bing go camping to see the night sky. But then Bing sees a scary shadow...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Hey Duggee </p>
+<p>The Big Day Out Badge. Duggee takes the Squirrels and their parents on an exciting mystery trip.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Hey Duggee </p>
+<p>The Tree Badge. Duggee helps the Squirrels learn about all the amazing things trees do for the creatures who live among them, and earn their tree badges in the process!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40AM: Bluey Minisodes </p>
+<p>Robo Bingo. Mum tries to get Robo Bingo to clean its teeth, with very specific instructions.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Go Jetters </p>
+<p>The Paddy Fields of China. Animated adventure comedy series. The Go Jetters swing into action when Glitch uses real landmarks for his crazy golf course.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: Peter Rabbit </p>
+<p>The Tale of Nutkin on the Run. Animated series. When Squirrel Nutkin angers Old Brown by taking his glasses, it is up to Peter and his friends to put things right.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Octonauts </p>
+<p>Octonauts and the Convict Fish. The Octonauts evacuate the creatures living around a reef before a large archway collapses.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Zog </p>
+<p>Zog&#39;s Huge Roar. Zog cures Fifi&#39;s hiccups with a big dragon roar. But when patients are too scared to be treated by him, Zog must choose between being a scary dragon or a doctor.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Justin&#39;s House </p>
+<p>Justin&#39;s Last Badge. Justin Fletcher entertains with singing, dancing and comedy. Things don&#39;t quite go as planned when Justin tries to get his Wild Camping badge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Something Special: We&#39;re All Friends </p>
+<p>Beach Day. Mr Tumble is getting ready for a day at the beach but has some unexpected passengers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Bluey </p>
+<p>Bumpy and the Wise Old Wolfhound. Bingo is sick in hospital, so Bluey and Dad send her a homemade video to lift her spirits.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Bluey </p>
+<p>Dirt. Judo wants to play in the dirt with Bluey and Bingo, but she&#39;s not supposed to get dirty!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: The Weasy Family </p>
+<p>When Grizzy and the Lemmings accidentally crash-land on the Weasy family&#39;s farm, the Ducklings think Grizzy is their favourite teddy bear brought to life. Poor Weasy feels left out.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50AM: CBeebies Prom: Wildlife Jamboree - Part 1 </p>
+<p>Part 1. Join amazing animals and CBeebies friends in the first part of this musical celebration.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: Zog </p>
+<p>Gadabout&#39;s Stitch-Up. With Pearl entranced by Fifi&#39;s glowing tummy mushrooms, Zog fears the worst when Gadabout attempts to mend Boom&#39;s wing himself.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: Rafi the Wishing Wizard </p>
+<p>The Loud Wish. On a school trip, Finn feels unheard during a treasure hunt, so Rafi wishes he was louder. But Finn&#39;s booming voice doesn&#39;t mean his friends will listen to him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45AM: Spidey and His Amazing Friends </p>
+<p>Odd Bot Team Up/The Lost King. Doc Ock and Spidey get trapped. Spidey searches for a lost chess piece.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Octonauts: Above &amp; Beyond </p>
+<p>Secret Beneath the Snow. Paani seeks refuge in a grouse&#39;s burrow during a snowstorm but then gets trapped.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Vegesaurs </p>
+<p>Baby Cuke. Ginger aids a teething baby Cuke with an incessant sucking habit to get back to its herd.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Supertato </p>
+<p>The Chilli Rocket. Chilli pretends he&#39;s a superskateboarder, but he can&#39;t really skate at all!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Andy&#39;s Dinosaur Adventures </p>
+<p>T-Rex and Pumice. Children&#39;s dinosaur history series. Andy travels back to the time of Tyrannosaurus rex - one of the largest meat-eating dinosaurs of its day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50AM: Dodge&#39;s Pup School </p>
+<p>Don&#39;t Touch! Miss Collie tells the pups they cannot play on the new climbing frame as the paint is wet. The temptation becomes too much, and Dodge is accidentally knocked into the wet paint!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Big Cook Little Cook </p>
+<p>Wiggly Woo the Worm. Small is pretending to be a detective as something has eaten all the salad in the garden.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20PM: Monster Makes </p>
+<p>Carrots! Rebecca and Murphi are dealing with a glut of carrots from the vegetable patch, which inspires them to make a carton bunny rabbit and a cardboard kitty cat.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Molly and Mack </p>
+<p>Mum&#39;s Guitar. Mack is reminded of his mum&#39;s guitar, whilst Moira finds some roller boots in the Hub.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Hey Duggee </p>
+<p>The Shape Badge. Animated preschool series. It is a lovely day and the Squirrels are playing the shape game outside. Working out which shape goes where is quite tricky.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Octonauts </p>
+<p>Octonauts and the Spinner Dolphins. Preschool animation. The Octonauts struggle to save a pod of spinner dolphins who seem to be swimming in their sleep.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Vida the Vet </p>
+<p>Vida&#39;s New Helpers. When Popcorn gets sick, Fergie and Kipp offer to help Vida out in the clinic. But their competitive natures get in the way of them working together.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25PM: Kiri and Lou </p>
+<p>Super Sticky Situation. Lou wakes up to find himself on a lily pad in the middle of the lake. He freaks out at first, but his Calm Inner Voice comes to the rescue.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Go Jetters Go! </p>
+<p>Taj Mahal, India. Searching for a jewel in India, Kym discovers that the Taj Mahal is the treasure itself and must stop Grandmaster Glitch from damaging it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Big Lizard </p>
+<p>The Day We Left. With the ship fixed, it is time to leave Proxima. But should Big Lizard come too?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Yukee </p>
+<p>Rain Rain Come and Play. As everyone huddles in Sonny&#39;s caravan during a storm, Toad admits he&#39;s frightened of the sound. Can Yukee find a way to calm him?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55PM: Froglets </p>
+<p>Moon. Ziff, Pipp and Button don their spacesuits to become the first frogs to walk on the moon.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Something Special: We&#39;re All Friends </p>
+<p>Star Chart. Justin meets two Irish dancing stars, while Mr Tumble earns stars for his star chart.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: What&#39;s in Your Plant Pot? </p>
+<p>Aloe Vera. Ethnobotanist Rebecca shows the Fact Pack how aloe vera gel comes from the plant.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: I Spy, You Spy </p>
+<p>Lake. Elsee plays I-spy next to a beautiful lake with her new friend Olivia.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:35PM: Go Jetters Go! </p>
+<p>Singapore. Kym takes on her first challenge in Singapore to win the Go Jetters Cup. She must stop Glitch from destroying the famous Merlion to earn her first G.O Star.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:45PM: Zog </p>
+<p>Gadabout to the Rescue. Help! Fifi has hurt herself picking a rare mountain herb, and Zog and the doctors must work together to rescue her.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Bluey </p>
+<p>Dirt. Judo wants to play in the dirt with Bluey and Bingo, but she&#39;s not supposed to get dirty!</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: MaeBee </p>
+<p>Mae, Bee and the Beast of the Blue. On a shopping trip to Pondland, Mae and Bee embark on a mission to retrieve a lost toy from a mysterious island - but all is not what it seems.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Tralala </p>
+<p>Happity Birthday. Tralala and Batty use clever mathematics to get enough cake for the guests at their party.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Rafi the Wishing Wizard </p>
+<p>The Basketball Wish. Rafi&#39;s magic basketball makes every basket, but she discovers that real victory is earned, and scoring only feels special when you&#39;ve worked for it.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Nick Cope&#39;s Popcast </p>
+<p>Be Nice, Be Kind. Today is Nick&#39;s birthday and he is super excited, until a card arrives with an odd message from the T-Rex. We hope it doesn&#39;t spoil Nick&#39;s special day!</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:35PM: Love Monster </p>
+<p>Day after Woo Hoo Day. Love Monster tries to tidy up after a party on the green creates a mess. It&#39;s a big job for one person, so he should ask for help, but everyone else is asleep!</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Topsy and Tim </p>
+<p>Twin Twins. Live-action children&#39;s show. Topsy and Tim enjoy making life-sized cardboard cut-outs of themselves, but milk is accidentally spilled over Tim&#39;s cardboard twin.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Dylan&#39;s Playtime Adventures </p>
+<p>Delivery Driver. Dylan the driver wants to deliver his packages safely, but his final item of the day is going to be a real challenge.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Piggy Builders </p>
+<p>Potluck Picnic. Wilf thinks he&#39;s been left out of a picnic, so he sulks and builds a huge tower. The Piggies must convince him to join them before the tower collapses.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Hey Duggee </p>
+<p>The Carrot Badge. The Squirrels are admiring Duggee&#39;s crop of giant carrots when they hear a noise. They find the Rabbits busy preparing for the Carrot Solstice.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Tiny Tunes </p>
+<p>Pop Goes the Weasel. Lisa and the children create pop-up weasels and sing and sign Pop Goes the Weasel!</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Nick Cope&#39;s Popcast </p>
+<p>Dinosaur. Nick and Norman get a visit from a giant T-Rex, and Norman does his best dinosaur roar.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: Zog </p>
+<p>Zog&#39;s Taxi Service. Gadabout and Pearl need Zog&#39;s help to catch a stink beetle for an urgent cure. Little do they know, Zog has become a taxi for the gnomes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Bluey </p>
+<p>Postman. Bluey must find a way to play postman and the ground&#39;s lava without squabbling with Bingo.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: Andy and the Band: Rock Star School </p>
+<p>Welcome Back. A visit to Moxy&#39;s old school gives the band their biggest odd job yet.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: JoJo &amp; Gran Gran </p>
+<p>It&#39;s Time for a Treasure Hunt. JoJo and Gran Gran join Jaxon and Ezra in the park for Cynthia&#39;s pirate-themed treasure hunt. Who will be the first to find the treasure?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Puffin Rock </p>
+<p>Stormy Weather. Oona and Baba get stuck on the cliff during a storm.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35PM: Charlie and Lola </p>
+<p>But I Am an Alligator. Children&#39;s animation about a pair of siblings. Lola has got an alligator costume and she will not take it off, making Charlie very embarrassed.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Moon and Me </p>
+<p>Balloons. Mr Onion can&#39;t choose a balloon. He holds onto all of them, and is taken to the clouds!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10PM: BeddyByes </p>
+<p>Floating. MeMo and BaBa enjoy seeing and playing with floaty things.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: In the Night Garden </p>
+<p>Igglepiggle&#39;s Blanket in Makka Pakka&#39;s Ditch. Series for young children about a magical place. When Igglepiggle loses his blanket, Upsy Daisy helps him look for it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: CBeebies Bedtime Stories </p>
+<p>Joe Wicks - Would You Like a Banana? Joe Wicks tells the tale of a gorilla who really isn&#39;t keen on bananas.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">6:58PM the day before: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">12:58AM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: This Is CBeebies </p>
+<p>This Is CBeebies. Programmes start at 6.00am.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Baby Jake </p>
+<p>Baby Jake Loves Party Time. The adventures of magical Baby Jake and friends. Baby Jake and the Hamsternauts go on a space adventure and enjoy a party.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Bing </p>
+<p>Kite. Children&#39;s animation. It&#39;s a windy day, and Bing wants to fly his Hoppity Voosh kite with Flop. And he wants to do it all by himself.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Tralala </p>
+<p>Sick of Being Sick. Tralala is stuck at home sick, but Batty won&#39;t give up trying to play with her. Followed by Small Potatoes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Roots and Fruits </p>
+<p>Grapefruit. Live from the Roots and Fruits theatre, it&#39;s Grapefruit dedicating the song All My Friends to the close pals who go with her everywhere.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Go Jetters Go! </p>
+<p>Machu Picchu. Kym dreams of flying the Vroomster at Machu Picchu, but strict no-fly rules means she has to ride a llama to the top to reach the next G.O Star.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Mojo Swoptops </p>
+<p>Swoppiton Speed Scramble. How can Mojo and Bo win the big race when they have to keep stopping and swopping?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Chuggington </p>
+<p>You for a Day. Wilson and Brewster switch places for the day to prove who has the tougher job.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Bing </p>
+<p>Tree. Children&#39;s animation. Bing wants to dig the biggest hole and gets upset when Pando accidentally fills it in. It takes Flop to show them how they can work together.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Bing </p>
+<p>Bus Ride. The seaside bus breaks down, but Bing still finds a way to have fun.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Hey Duggee </p>
+<p>The Cheese Badge. Duggee and the Squirrels go on a mission to contain an outbreak.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Hey Duggee </p>
+<p>The Radio Badge. The Squirrels find some of Duggee&#39;s radio equipment and decide to start their own show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40AM: Bluey Minisodes </p>
+<p>Butlers. Jerry Lee, the chief scientist in the dream house, is onboarding a new butler.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Go Jetters </p>
+<p>Cappadocia, Turkey. Animated adventure comedy series. A game of hide-and-seek threatens to topple the fairy chimneys of Cappadocia in Turkey.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: Peter Rabbit </p>
+<p>The Tale of the Wriggly Worms. Animated series. When Peter makes a rash promise to appease an angry Tommy Brock, he and his friends find themselves worming for their lives.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Octonauts </p>
+<p>Octonauts and the Emperor Penguins. Animation. The Octonauts journey across a dangerous expanse of ice to help a penguin mother get back to her family.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Zog </p>
+<p>The Draggles. Pearl accidentally gives Fizz and Zog a laughing disease called the draggles. The doctors must create an emotion potion before every dragon chuckles themselves to exhaustion.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Justin&#39;s House </p>
+<p>The Dusterlings. Justin Fletcher entertains with singing, dancing and comedy. The mischievous Dusterlings go rogue, making a mess of the house and tickling anyone that moves.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Something Special: We&#39;re All Friends </p>
+<p>Stories. Justin and his friends are on a pirate adventure - searching for buried treasure! Meanwhile, Mr Tumble is struggling to decide which story to read to Tumble Ted.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Bluey </p>
+<p>Trampoline. When Dad has to stop having fun with the girls and go to work, Bluey and Bingo scramble to keep him playing games with them on the trampoline!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Bluey </p>
+<p>The Decider. The Heelers and Lucky&#39;s family get together to watch the big game!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Chuggington </p>
+<p>The Big Freeze. Freezing temperatures and a fire at the lighthouse mean trouble for Chuggington.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: CBeebies Prom: Wildlife Jamboree - Part 2 </p>
+<p>Part 2. Join amazing animals and CBeebies friends in the second part of this musical celebration.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Zog </p>
+<p>Twiggy Takes Over. Zog and the doctors do their best to care for Twiggy until his demands become too much. Once they realise what is really wrong, they help Twiggy feel special again.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50AM: Rafi the Wishing Wizard </p>
+<p>The Breakfast Wish. Rafi&#39;s breakfast wish causes kitchen chaos when she wakes up early to surprise her dads.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Spidey and His Amazing Friends </p>
+<p>Robo-Spideys/Saber-Toothed Kitten. Team Spidey faces robot copies. Black Cat transforms.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Octonauts: Above &amp; Beyond </p>
+<p>Salt-Mining Elephants. When a herd of elephants is trapped in a cave, the Octonauts have to get them out quickly!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Vegesaurs </p>
+<p>Sleep-Pea Heads. Ginger is leading the baby Pea-Rexes home through a shortcut and gets lost.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40AM: Supertato </p>
+<p>Carrot the Champion. Evil Pea captures Supertato, but Carrot finally masters the ultimate flip kick and rescues her.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Andy&#39;s Dinosaur Adventures </p>
+<p>Diplodocus and Fern. Children&#39;s dinosaur history series. Andy travels back in time 152 million years, to the era of diplodocus.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Big Cook Little Cook </p>
+<p>Camar the Crocodile. Jen has brought in the board game snakes and ladders but has lost the dice.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20PM: Monster Makes </p>
+<p>Silly Hat Party. After washing all their silly hats, Rebecca and Murphi create a clothes peg giraffe and use scraps of wool to make a fun woolly head game. Then it&#39;s party time!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Molly and Mack </p>
+<p>Caitlin&#39;s Dungarees. A wriggly Caitlin doesn&#39;t want to admit that she&#39;s grown out of her favourite dungarees.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Hey Duggee </p>
+<p>The Juice Badge. Animated preschool series. Duggee makes the Squirrels juice from fresh fruit in the garden. The Squirrels meet a little bug, full of woes about being too small.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Octonauts </p>
+<p>Bluefin Tuna. The Octonauts must find a way to help an injured tuna catch up with her school, before they speed out of reach.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Vida the Vet </p>
+<p>Sweetwood&#39;s Itchy Scratchies. When animal after animal show up at Vida&#39;s clinic with a mysterious rash, she&#39;s determined to find the cause. It&#39;s poison ivy!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25PM: Kiri and Lou </p>
+<p>Amazing Ears. Kiri and Lou want to meet Dalvanius, who is very good at camouflage. He says he&#39;ll only reveal himself if they promise not to laugh at his ears.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Go Jetters Go! </p>
+<p>Bannau Brycheiniog, Wales. In Wales, Kym learns to read the signs and finds a starry surprise.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Big Lizard </p>
+<p>The Day We Landed. Cosima and Dad crash-land on an unexplored planet, Proxima B, and meet Big Lizard!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Yukee </p>
+<p>The Music Box. Sonny thinks he has found a box of broken junk, but it actually contains parts of something very special. Can Yukee and her friends put all the pieces back together again?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55PM: Froglets </p>
+<p>Detectives. The Froglets find a magnifying glass and become detectives to hunt for a missing crayon.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Something Special: We&#39;re All Friends </p>
+<p>Hairdressers. Educational series using Makaton sign language. Justin and his friends go for a haircut today, while Mr Tumble has lots of messy fun pretending to be a hairdresser.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: What&#39;s in Your Plant Pot? </p>
+<p>Sunflower. Artist Ingrid shows the Fact Pack sunflowers and explains why they inspire her artwork. They then have fun painting them just like history&#39;s most famous artists!</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: I Spy, You Spy </p>
+<p>Train Station. Elsee meets her new friend Amara at the train station and plays a game of I-spy.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Go Jetters Go! </p>
+<p>Leaning Tower of Pisa. Searching for a G.O Star at the Leaning Tower of Pisa, Kym and Lars must stop Glitch from damaging the famous landmark and use the G.O Fix to save the day.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:45PM: Zog </p>
+<p>Watch Out, Madam Dragon. There&#39;s an outbreak of firewarts among the little dragons. Zog tries his best to keep Madam Dragon out of harm&#39;s way.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Bluey </p>
+<p>The Decider. The Heelers and Lucky&#39;s family get together to watch the big game!</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: MaeBee </p>
+<p>Mae, Bee and the Talentless Turtle. Following Lionel&#39;s advice, Mae and Bee help Marsha the turtle find her talent.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Tralala </p>
+<p>Blackberry Patch. Tralala and friends save the day after Sid gets stuck in a blackberry bush.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Rafi the Wishing Wizard </p>
+<p>The Bubble Wish. Rafi&#39;s bubble wish fills the park with magical fun.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Nick Cope&#39;s Popcast </p>
+<p>The Blackbird and the Bluebird. Nick hears birds singing and a strange sound - a broken clock. Can he find the key?</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:35PM: Love Monster </p>
+<p>In a Spin Day. Love Monster wants to teach Bad Idea Puppy his perfect new song for the In a Spin Day opening ceremony, but Bad Idea Puppy keeps making mistakes.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Topsy and Tim </p>
+<p>New Babysitter. Live-action children&#39;s show. Mummy and Dad are going out for dinner, and the twins are being looked after by their new babysitter, Danielle.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Dylan&#39;s Playtime Adventures </p>
+<p>Hotel Cleaner. Dylan the hotel cleaner wants to make his guest&#39;s room cosy for bedtime, but he accidentally washes the guest&#39;s teddy and needs to dry it, fast!</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Piggy Builders </p>
+<p>Garden Helpers. Fiona calls the Piggies to help tidy up her garden, but they bring along a game that drives them crazy. Can they manage to work and play without causing a big mess?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Hey Duggee </p>
+<p>The Face Painting Badge. The Squirrels have their faces painted, which leads to cases of mistaken identity.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Tiny Tunes </p>
+<p>Pat-a-Cake. In Tall Trees Forest, Lisa and a group of children make pretend cakes, learn British Sign Language signs for pat, cake and baby, and sing and sign the rhyme Pat-a-Cake.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Nick Cope&#39;s Popcast </p>
+<p>Baby. There&#39;s a smelly pong in the caravan, and Nick and Norman need to get to the bottom of it!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: Zog </p>
+<p>Don&#39;t Wake Zog. Zog starts sleepwalking, wreaking havoc in the forest. Pearl and Gadabout need to work together to help him, but they can&#39;t seem to put their personal disagreements aside.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Bluey </p>
+<p>The Quiet Game. Bluey and Bingo are playing the quiet game so won&#39;t tell Dad which toy to buy for Muffin.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: Andy and the Band: Rock Star School </p>
+<p>Teachers Rock. Andy is determined to make the Odd Socks into &#39;proper&#39; teachers, but the band&#39;s unique methods lead to chaos. Can they turn it around before the school day ends?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: JoJo &amp; Gran Gran </p>
+<p>It&#39;s Time to Ice-Skate. JoJo and Gran Gran go ice-skating. While Gran Gran is a little nervous, JoJo is a natural. With Jared&#39;s help Gran Gran soon gets the hang of it!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Puffin Rock </p>
+<p>Rock Music. Oona is nervous about her first dawn chorus and practises singing with Mama.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35PM: Charlie and Lola </p>
+<p>It Is Absolutely Completely Not Messy. Children&#39;s animation with the siblings. Lola won&#39;t tidy up the bedroom, and Charlie can&#39;t persuade her that a tidy room is a good thing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Moon and Me </p>
+<p>Favourite Stories. The friends are all reading books together and thinking about their favourite stories.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10PM: BeddyByes </p>
+<p>Flute. MeMo plays the flute beautifully. BaBa is disheartened when they struggle to play like MeMo. MeMo helps BaBa find a way to make some lovely music and join in with the recorder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: In the Night Garden </p>
+<p>The Ninky Nonk Wants a Kiss. Series for young children. Upsy Daisy kisses everything in the garden. She kisses a tree and a flower. Suddenly the Ninky Nonk stops and will not go.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: CBeebies Bedtime Stories </p>
+<p>Oti Mabuse - There&#39;s Only One of You. Oti Mabuse reads a story celebrating uniqueness in this Bedtime Story.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">6:58PM the day before: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">12:58AM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: This Is CBeebies </p>
+<p>This Is CBeebies. Programmes start at 6.00am.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Tiny Wonders </p>
+<p>Hedge. The Nogglins discover a tangly place. Itty wants to climb the highest. How will she get everyone back down again?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:05AM: Roots and Fruits </p>
+<p>Cucumber. Live from the Roots and Fruits theatre, it&#39;s Cucumber performing Cool Under Pressure.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Bing </p>
+<p>Knack. Sula, Pando, Flop and Padget all have a knack, a special thing that only they can do. Bing is frustrated when all his own knacks are easy for everyone else to do, too.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: Teletubbies </p>
+<p>Being Quiet. Preschool fun from Teletubbyland. Tinky Winky can&#39;t sleep and goes outside to play so as not to wake the other Teletubbies. But his footsteps are noisy and wake them.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Tee and Mo </p>
+<p>Action Ape. Preschool animation. It&#39;s bathtime, but Tee wants one more game with his favourite toy, Action Ape. Mo&#39;s attempts to get Tee into the bath cause some bubble trouble!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Colourblocks </p>
+<p>The Mixed-Up Picture Machine. Magenta&#39;s mixed-up picture maker accidentally makes funny images.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Bluey Minisodes </p>
+<p>Animals. Mum is playing the animal game on Bingo&#39;s back.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Bing </p>
+<p>Magnets. Coco shows Bing how magnets work, but then Bing drops the magnet behind the flowerbed!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Mojo Swoptops </p>
+<p>Got Your Goat. How hard can it be to pick one plant at the top of a mountain with Mojo&#39;s chopper top? Pretty hard when there&#39;s a hungry goat who wants that plant even more than they do!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Hey Duggee </p>
+<p>The Balloon Badge. Animated preschool series. Something unexpected happens when Duggee gives Tino the mouse some birthday balloons.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Hey Duggee </p>
+<p>The Hide-and-Seek Badge. Animated preschool series. Duggee and the Squirrels play hide-and-seek. The Squirrels have hidden in good places, but Duggee finds them all - except Roly.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Bluey </p>
+<p>Relax. Bluey and Bingo would rather explore their hotel room than relax on the beach.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Bluey </p>
+<p>Mr Monkeyjocks. Bluey and Bingo must prove Mr Monkeyjocks is special to save him from being chucked out.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40AM: Go Jetters Go! </p>
+<p>Greenland. After overhearing the Go Jetters, Kym is convinced they don&#39;t want her on their team. She heads to Greenland alone and unexpectedly teams up with Glitch&#39;s Grimbots.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Peter Rabbit </p>
+<p>The Tale of the Saving of the Shrew. Animated series. When Mr Tod tramples on the Shrew&#39;s precious dandelions, the angry Shrew vows revenge.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Octonauts: Above &amp; Beyond </p>
+<p>Spider Crab Surprise. The Octonauts identify a mysterious creature that turns out to be a spider crab in need.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Numberblocks </p>
+<p>Three. The animated adventures of friends who can always count on each other. Learn all about the number three with Numberblock Three.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Colourblocks </p>
+<p>Meet Gold and Silver. Meet Gold and Silver who sparkle and shine! Blue discovers these new friends who show him just what they can do with their exciting, shiny colours.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Zog </p>
+<p>Zog&#39;s Huge Roar. Zog cures Fifi&#39;s hiccups with a big dragon roar. But when patients are too scared to be treated by him, Zog must choose between being a scary dragon or a doctor.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Playtime Towers </p>
+<p>Unicorn. Bella and Lift visit Tincy and Brock in the Sing Song Forest, where a unicorn inspires a Tincy Twist and lights up the forest with song.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bing </p>
+<p>Bubbles. Children&#39;s animation. Bing and Pando learn to blow bubbles. Bing struggles to get the hang of it, and when he finally blows a big bubble he&#39;s outraged because Pando pops it.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Yakka Dee! </p>
+<p>Lion. Preschool series about words. Dee encourages a friend to say &#39;lion&#39;, and we go on a whirlwind word adventure, seeing what lions look like and what they do.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Tralala </p>
+<p>Happity Birthday. Tralala and Batty use clever mathematics to get enough cake for the guests at their party.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: MaeBee </p>
+<p>Mae, Bee and the Crown Jewel. Mae and Bee go on a quest to find a new jewel for King Gob&#39;s crown.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Kiri and Lou </p>
+<p>Yum Yum Baronies. Kiri and Lou are going to have a feast of their favourite fruit: yum yum baronies. But Lou loses control and eats them all before Kiri can have any!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Twirlywoos </p>
+<p>More About Joining Up. Stop-motion preschool programme. The Twirlywoos learn about joining up by making paperclip chains and putting the fruit tea machine back together.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Something Special: We&#39;re All Friends </p>
+<p>Outdoor Adventure. Mr Tumble, Justin and his friend all have some rollercoaster fun.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Teletubbies </p>
+<p>Footprints. Laa-Laa leaves muddy footprints on a rug but magically makes them disappear by singing. The children in Tummy Tales enjoy a squelchy walk.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: My First </p>
+<p>Tall Ships. Jeneba visits some real tall ships with her mum for the very first time. They go to a museum to learn about them before exploring lots of different vessels on the water.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: I Spy, You Spy </p>
+<p>Forest. Elsee plays I-spy in a beautiful forest with her new friend Raffaella.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: New: I Can Grow It </p>
+<p>Evergreen Plants. Aaron, Joda and Mia find some evergreen plants, learning how they stay green all year.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50AM: Maddie + Triggs </p>
+<p>Raindrops. When rain threatens to spoil a family camping trip, Maddie and Triggs receive a visit from a happy little raindrop, who soon has the whole gang dancing around the tent.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Dylan&#39;s Playtime Adventures </p>
+<p>Firefighter. Dylan the firefighter wants to put out fires and do a big rescue. But when all the firefighters get stuck, who will rescue them?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Vegesaurs </p>
+<p>I Spy. During a game of I-spy, Ginger spots something that none of the Peas can see.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Bluey </p>
+<p>The Dump. On a trip to the dump, Dad claims he&#39;s the best at everything.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Hey Duggee </p>
+<p>The Mountain Badge. The Squirrels need to rescue Enid when they see her at the top of the Mighty Sugar Bun Mountain.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Raa Raa the Noisy Lion </p>
+<p>A Time to Be Quiet, a Time to Be Loud. Stop-frame animation featuring Raa Raa, who lives in the Jingly Jangly Jungle. Raa Raa has spotted an exciting new thing. What could it be?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40AM: Tiny Tunes </p>
+<p>Pop Goes the Weasel. Lisa and the children create pop-up weasels and sing and sign Pop Goes the Weasel!</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Our Family </p>
+<p>Ted Goes Camping. Ted braves the great outdoors and sets up camp in his backyard! The family enjoys hot dogs and toasted marshmallows around the tent before a night sleeping under the stars.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: My World Kitchen </p>
+<p>Ameliya&#39;s Trinidadian Pepper Roti. Ameliya is making roti: dough filled with colourful carrot, cheese, pepper and spinach.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Aneeshwar and Lizzie Go Wild </p>
+<p>Galapagos Tortoise and Giant African Snail. Aneeshwar and Lizzie meet the Galapagos tortoise and the giant African land snail.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Balamory </p>
+<p>One-Man Band. PC Plum is determined to perform Great-Granny Plum&#39;s song at the Balamory ceilidh all by himself, but he soon realises it isn&#39;t easy being a one-man band.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Topsy and Tim </p>
+<p>Rainy House. Live-action children&#39;s show. A hole in the roof means rain water is leaking in through the ceiling of Topsy and Tim&#39;s bedroom!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Waffle&#39;s After School Club </p>
+<p>Waffle&#39;s Magic. Mrs Hobbs thinks she&#39;s magicked Waffle the Wonder Dog away, but Waffle is on an adventure of his own, sniffing for a biscuit backstage.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Puffin Rock </p>
+<p>Puffins v Foxes. Isabelle and Oona are looking for Mossy. Flynne is sure that she can find him first.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Yukee </p>
+<p>Fly Away Feathers. Yukee and the garden gang help a touring musical pigeon get back in the air.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Lu &amp; the Bally Bunch </p>
+<p>Bright Beetle Lu. Lu struggles to do all the things she wants to do in her new costume.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25PM: Piggy Builders </p>
+<p>Kitty Builder. Impatient Kitty tries to build a machine alone, which leads to chaos.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Numberblocks </p>
+<p>On Your Head. When their numberlings fall off, the Numberblocks have to work out who they are and how numbers work.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Alphablocks </p>
+<p>How Now Brown Cow. Educational fun. The Alphablocks meet their match when Brown Cow and her singing friends Owl, Howl and Growl take the stage!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Something Special: We&#39;re All Friends </p>
+<p>Lunchtime. Educational series using Makaton sign language. Mr Tumble wants to eat his lunch outside, while Justin and his friends go shopping for their lunchtime picnic.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Teletubbies </p>
+<p>Messy Fun. Preschool series. The Teletubbies get very messy when the Tubby Custard Machine takes them on a Tubby Custard Ride, which splats tubby custard everywhere.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Let&#39;s Go for a Walk </p>
+<p>Whale Boat and Rockpool Walk. Ranger Hamza and the Ramblers are on a walk to make faces in the sand. Along the way, they explore a rockpool and spot a heron.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35PM: Molly and Mack </p>
+<p>James and Alice. James and Alice surprise the Hubbers with some very exciting news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Grace&#39;s Amazing Machines </p>
+<p>Cleaning Machines. Series for young children that celebrates lots of different amazing machines. In this episode, Grace shows off three amazing machines that are all made to clean things.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Waffle the Wonder Dog </p>
+<p>Waffle the Grand-Dog. Gram and Grand visit. Waffle loves Gram; he&#39;ll only leave his new dog doormat for her.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Vegesaurs </p>
+<p>Meet Ginger. Ginger discovers some unexpected guests hiding in her tail - three baby Pea-Rexes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Octonauts </p>
+<p>Octonauts and the Tree Lobsters. Animated series. When a storm washes Peso onto a mysterious, rocky island, he meets a band of lobster-like insects thought to be extinct.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35PM: Peter Rabbit </p>
+<p>The Tale of the Stolen Firewood. Animated series. When Peter, Lily and Benjamin go out to collect firewood, they soon find that not one but three predators are after some too.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Hey Duggee </p>
+<p>The Soap Opera Badge. After accidentally breaking the Chickens&#39; TV aerial, the Squirrels recreate the final episode of their favourite soap opera.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Piripenguins </p>
+<p>Misty Mountain Mystery. The Piris hike to Tippety Top to see the southern lights but must brave some ice fog.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Supertato </p>
+<p>Teething Problems. Evil Pea is annoyed by Supertato&#39;s winning smile, so she takes all the toothpaste in the supermarket to make sure it disappears forever.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: The Weasy Family </p>
+<p>Mission Showtime. Spicy directs a show without Weasy, so he forces his way onto the stage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Mojo Swoptops </p>
+<p>Mojo Draws the Line. Mojo and Bo were supposed to paint fresh lines on the street. But when they get into a race with Tao, the paint goes in every direction, causing wild traffic chaos.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: Bluey </p>
+<p>Relax. Bluey and Bingo would rather explore their hotel room than relax on the beach.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Bluey </p>
+<p>Mr Monkeyjocks. Bluey and Bingo must prove Mr Monkeyjocks is special to save him from being chucked out.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Zog </p>
+<p>The Great Gnome Games. Pearl&#39;s excited to train Great Gnanna to defend her title in the Great Gnome Games.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05PM: Andy&#39;s Prehistoric Adventures </p>
+<p>Argentinosaurus and Eggshell. Preschool adventure series. Andy travels back 95 million years in search of an eggshell belonging to one of the biggest animals to ever walk the earth.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Waffle the Wonder Dog </p>
+<p>Waffle Tries to Be Good. Preschool comedy drama series. When Jess takes Evie for her first school visit, Waffle goes along too. He tries to behave, but it&#39;s hard for a Wonder Dog!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Rafi the Wishing Wizard </p>
+<p>The Suitcase Wish. Jake is packing to go away for a few days, but Rafi wants him to stay, so she makes a wish. Suddenly, Jake&#39;s suitcase starts to magically unpack itself.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: JoJo &amp; Gran Gran </p>
+<p>It&#39;s Time to Build a Scarecrow. JoJo and Gran Gran make a scarecrow for the community garden.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Sarah &amp; Duck </p>
+<p>Bags of Bags. Animation. Scarf Lady has misplaced Bag in the big shop, so Sarah and Duck help with the search.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Clangers </p>
+<p>The Singing Asteroid. Stop-motion animation. Tiny and her flower friends are playing a lovely tune with the music trees when suddenly they hear a strange voice joining in.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10PM: BeddyByes </p>
+<p>Catch. A frustrated BaBa wants to catch a ball, so MeMo tries to teach BaBa. With eyes open and concentrating hard, BaBa eventually catches some seeds knocked over at Yummy Time.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: In the Night Garden </p>
+<p>Too Loud Tombliboos! Nice and Quiet. Series for young children. The Tombliboos practise music so loudly it can be heard across the garden. The Pontipine children know how to stop it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: CBeebies Bedtime Stories </p>
+<p>Tom Odell - Gary&#39;s Banana Drama. Tom Odell reads Gary&#39;s Banana Drama.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">6:58PM the day before: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">12:58AM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: This Is CBeebies </p>
+<p>This Is CBeebies. Programmes start at 6.00am.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Tiny Wonders </p>
+<p>Snail. The Noggle is landing, there must be a Tiny Wonder to explore. The Nogglins discover a racetrack in the garden. Fidd wants to win, but which way is the fastest?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:05AM: Roots and Fruits </p>
+<p>Orange. Live from the Roots and Fruits theatre, it&#39;s the daring tightrope-walking Orange!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Bing </p>
+<p>Hearts. Animation. Sula and Bing tag their favourite things around the house with heart-shaped stickies. When Sula tags Hoppity Voosh, Bing is not sure he wants to share him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: Teletubbies </p>
+<p>Music. Preschool series. The Teletubbies become a pop group and perform a song. In Tummy Tales, children watch a one-man band playing music and accompany him by playing their own.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Tee and Mo </p>
+<p>Cold. Preschool animation. It&#39;s a cold day and Tee wants to play outside. Mo agrees, but only if he puts on enough layers. A fun dress-up game ensues!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Colourblocks </p>
+<p>Space Craft. Yellow, Red and Blue&#39;s crafting inspires them to depart on an imaginative adventure to a distant planet.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Bluey Minisodes </p>
+<p>Tattoo Shop. Dad visits the &#39;tattoo shop&#39; and the kids give him some ink - he wants skulls and snakes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Bing </p>
+<p>Shop. While looking for items to sell, Bing and Sula find Mr Rainybow without his head!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Mojo Swoptops </p>
+<p>Cheesy Bang Bang. The cheese delivery race is on as Mojo and the racer top try to deliver food faster than Filo. But the competition gets too hot when an explosive souffle is on the table!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Hey Duggee </p>
+<p>The Sheep Badge. Animated preschool series. The Squirrels are playing with their toys when they notice that there is a sheep in the clubhouse.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Hey Duggee </p>
+<p>The Spider Badge. Animated preschool series. The Squirrels are playing in the clubhouse when Norrie discovers a spider in the dressing-up box.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Bluey </p>
+<p>Stickbird. On the beach, Bingo and Dad get creative when they find a stick shaped like a bird&#39;s head.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Bluey </p>
+<p>Double Babysitter. Both Uncle Rad and Frisky accidently turn up to babysit Bluey and Bingo.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40AM: Go Jetters Go! </p>
+<p>Aoshima Island, Japan. Expecting karaoke in Japan, Kym instead discovers an island full of cats. She and Xuli must work together to stop Glitch from causing chaos and find the G.O Star.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Peter Rabbit </p>
+<p>The Tale of Cotton-Tail&#39;s Party. Animated series. When Peter gives the Shrew some worms to entice him to Cotton-tail&#39;s birthday party, he accidentally puts everyone in danger.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Octonauts: Above &amp; Beyond </p>
+<p>Mysterious Webs. When the Reef Base&#39;s power is knocked out, Octo-Agents lead the charge to restore it.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Numberblocks </p>
+<p>One, Two, Three! Animated adventures. Three does magic tricks with apples to show the others who goes first, who is biggest and how to surprise the number friends.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Colourblocks </p>
+<p>Apples and Easels. Join Red, Lime and Purple as they visit Pale Yellow&#39;s art studio. Pale Yellow shows them how different materials and techniques can be used to make art.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Zog </p>
+<p>Gadabout&#39;s Stitch-Up. With Pearl entranced by Fifi&#39;s glowing tummy mushrooms, Zog fears the worst when Gadabout attempts to mend Boom&#39;s wing himself.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Playtime Towers </p>
+<p>Rocket. Bella and Lift have a blast playing rockets.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bing </p>
+<p>Paddling Pool. Children&#39;s animation. Bing and Sula are disappointed that there is no water in the paddling pool, until Bing realises that there are new games they can play.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Yakka Dee! </p>
+<p>Apple. Preschool series about words. Dee encourages a friend to say &#39;apple&#39;, and we go on a whirlwind word adventure, exploring what apples look and taste like.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Tralala </p>
+<p>Blackberry Patch. Tralala and friends save the day after Sid gets stuck in a blackberry bush.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: MaeBee </p>
+<p>Mae, Bee and the Oak Knot Door. A magical key unlocks a door to some giant-sized fun.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Kiri and Lou </p>
+<p>Imaginary Friend. Kiri feels left out when Lou plays with their new friend Sorry. But then she discovers how fun it can be to have an imaginary friend.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Twirlywoos </p>
+<p>More About Going Over. Stop-motion preschool programme. The Twirlywoos watch an athlete going over some hurdles in a field and decide to try going over them themselves.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Something Special: We&#39;re All Friends </p>
+<p>A Big Concert! George from the CBeebies House helps Justin with a big concert.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Teletubbies </p>
+<p>Bouncy Ball. Preschool series. Laa-Laa&#39;s bouncy ball makes a mess in Home Dome, where the other Teletubbies have just sat down to eat bowls of yummy tubby custard.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: My First </p>
+<p>Bird Watching. Logan decides that he would like to go birdwatching, so he and his parents head over to a wildlife centre to learn how to birdwatch properly.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: I Spy, You Spy </p>
+<p>Canal Boat. Elsee plays I-spy with her friend Athena whilst on a canal boat trip.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: New: I Can Grow It </p>
+<p>Plants in Winter. Aaron, Novah and Abbie explore the winter garden and find some really clever plants.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50AM: Maddie + Triggs </p>
+<p>Bicycle Bell. A bicycle ride with Dad soon turns into an intergalactic space adventure. Maddie and Triggs imagine themselves as brave explorers, shooting like rockets into the unknown.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Dylan&#39;s Playtime Adventures </p>
+<p>Pizza Delivery Pup. Dylan the Pizza Delivery Pup wants to deliver a delicious pizza fast - but every shortcut is another adventure.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Vegesaurs </p>
+<p>Baby Banana. Ginger and the Peas look after a baby Bananaraptor, who proves to be more than a handful.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Bluey </p>
+<p>Zoo. Bluey&#39;s backyard zoo is home to wonderful animals, especially the big blue daddy gorilla. But when he grabs visitor Bingo and escapes, zookeeper Bluey must recapture the wild beast.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Hey Duggee </p>
+<p>The Accessory Badge. The Squirrels see Duggee accessorising his tie and want to learn how to do it themselves. All of the Squirrels accessorise an item and showcase their goods.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Raa Raa the Noisy Lion </p>
+<p>The Right Sound. Stop-frame animation featuring Raa Raa, who lives in the Jingly Jangly Jungle. One of the pipes on Huffty&#39;s toot stick has broken.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40AM: Tiny Tunes </p>
+<p>Pat-a-Cake. In Tall Trees Forest, Lisa and a group of children make pretend cakes, learn British Sign Language signs for pat, cake and baby, and sing and sign the rhyme Pat-a-Cake.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Our Family </p>
+<p>Audrey Goes to the Farm. Audrey visits a farmyard and gets to feed some of the animals. Like any good farmer, she enjoys a cuddle with a baby goat before heading off on a tractor ride!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: My World Kitchen </p>
+<p>Izaac&#39;s Lancashire Chorley Cakes. Izaac is baking Chorley cakes, a fruity recipe that comes from Lancashire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Aneeshwar and Lizzie Go Wild </p>
+<p>Painted Dog and Coati. Aneeshwar and Lizzie meet two amazing animals and reveal a surprising connection between them in the wild. This time, it&#39;s the painted dog and the coati.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Balamory </p>
+<p>Storytime. When Dr Ollie discovers the Story Bus is delayed, he vows to save the day by inventing a new story to tell Miss Hoolie and the children.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Topsy and Tim </p>
+<p>Strange Beds. Live-action children&#39;s show. Topsy and Tim can&#39;t sleep in the bunk beds as usual because their bedroom is being redecorated by DIY Derek.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Waffle&#39;s After School Club </p>
+<p>Waffle&#39;s Birthday Surprise. Waffle&#39;s birthday surprise: puppuccino mishaps, birthday sing along and lots of tail wags.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Puffin Rock </p>
+<p>Marvin&#39;s Rocky. Marvin loses his favourite rock, and when no other rock will do, Oona helps him get the old one back from the seagulls!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Yukee </p>
+<p>Staying Up Late. The garden gang are intrigued when Yukee says she&#39;s going to show them the Man in the Moon.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Lu &amp; the Bally Bunch </p>
+<p>Gotcha! Declan upsets Lu and Barnaby when he doesn&#39;t play by the rules.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25PM: Piggy Builders </p>
+<p>Crazy Golf. The Piggies want to teach Wilf how to play golf.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Numberblocks </p>
+<p>Ten&#39;s Place. Welcome to Ten&#39;s Place, where trainer Ten puts her friends through their paces with a high-energy number workout.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Alphablocks </p>
+<p>Fair. Educational fun. It&#39;s O&#39;s birthday, but R has forgotten to get him a present! Can she magic up a big wheel, a helter-skelter and a hall of mirrors from thin air?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Something Special: We&#39;re All Friends </p>
+<p>Vehicles. Educational series using Makaton sign language. Mr Tumble goes on a surprise bus journey with his family, while Justin and his friends go on a boat adventure!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Teletubbies </p>
+<p>Silly Sausages. Preschool series. Tinky Winky, Laa-Laa and Po laugh themselves silly with a funny joke, but when they tell it to Dipsy, it doesn&#39;t tickle Dipsy in the same way.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Let&#39;s Go for a Walk </p>
+<p>Woolly Bench and Giant Spiderweb Walk. Ranger Hamza and the Ramblers find a woolly bench and wash a giant greenhouse on a walk to catch a bus.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35PM: Molly and Mack </p>
+<p>Sneaky Sneakers. Caitlin accidentally breaks one of her Granny Moira&#39;s walkie-talkies. Bob and Mack are roped in to help her fix it and put it back in Moira&#39;s office before she notices.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Grace&#39;s Amazing Machines </p>
+<p>Useful Machines. Series for young children that celebrates lots of different amazing machines. In this episode, Grace shows off three amazingly useful machines!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Waffle the Wonder Dog </p>
+<p>Waffle and Pepper. Vet Jess and Waffle visit the kennels to check on Waffle&#39;s new friend Pepper, who is sad. Waffle helps to find out the reason why - snuggly toy PegStar is broken.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Vegesaurs </p>
+<p>Dinner Time. Ginger joins the baby Pea-Rexes on their expedition to find dinner.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Octonauts </p>
+<p>Octonauts and the Convict Fish. The Octonauts evacuate the creatures living around a reef before a large archway collapses.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35PM: Peter Rabbit </p>
+<p>The Tale of Jeremy Fisher&#39;s Recital. Animated series. When Sammy Whiskers and Mr Tod crash Jeremy Fisher&#39;s annual lakeside get-together, it is up to Peter to save the party.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Hey Duggee </p>
+<p>The Mythical Creature Badge. The Squirrels find a hidden book about mythical creatures.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Piripenguins </p>
+<p>My Fair Pancake. When the Emperor Penguin visits the berg, he discovers Pancake is a long-lost prince. Pancake learns how to act royal, but all the attention goes to his head.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Supertato </p>
+<p>Tatocar Takeover. Evil Pea uses a remote control to drive the Tato Team to the far side of the supermarket. Can they return and save the fruit and veggie aisle?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: The Weasy Family </p>
+<p>Mission Cow. Weasy smashes a hole in the grain store with his boomerang. The farmer thinks his cow is to blame and decides to sell it. The ducklings need to sort this out!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Mojo Swoptops </p>
+<p>Stinkano. Mojo and Bo need to clear out Swoppiton before Preston&#39;s smelly sandwich &#39;stinkplodes&#39;!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: Bluey </p>
+<p>Stickbird. On the beach, Bingo and Dad get creative when they find a stick shaped like a bird&#39;s head.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Bluey </p>
+<p>Double Babysitter. Both Uncle Rad and Frisky accidently turn up to babysit Bluey and Bingo.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Zog </p>
+<p>The Fun Doctor. When Mara calls Pearl sensible, she wants to prove how fun she is. With her eye off the ball, Pearl starts to make medical mistakes. Can she be a fun doctor?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05PM: Andy&#39;s Prehistoric Adventures </p>
+<p>Woolly Mammoth and Tusk. Preschool adventure series. Andy arrives 30,000 years in the past, joins a herd of woolly mammoths and bumps into one of his own ancient ancestors.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Waffle the Wonder Dog </p>
+<p>Moving Waffle. Preschool comedy drama series. Waffle is not allowed to go on a family camping trip but accidentally goes on a different adventure.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Rafi the Wishing Wizard </p>
+<p>The Lights Out Wish. Rafi wishes for all the lights to go out so she can see a meteor shower.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: JoJo &amp; Gran Gran </p>
+<p>It&#39;s Time for a Tea Party. JoJo and Gran Gran go to a Tyrannosaurus tea party at the museum!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Sarah &amp; Duck </p>
+<p>Ribbon Fall. Animation. The Ribbon Sisters invite Sarah and Duck to their favourite seasonal event in the park.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Clangers </p>
+<p>Small&#39;s New Star. Stop-motion animation. The Iron Chicken dumps a huge bundle of junk metal on to the Clangers&#39; planet. Major wants to keep it, but Small has an idea to transform it.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10PM: BeddyByes </p>
+<p>Wait. BaBa is eager to start a race and forgets to wait for Gramma Leeba to say go. MeMo helps BaBa understand that sometimes you have to wait before rushing in.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: In the Night Garden </p>
+<p>Makka Pakka Gets Lost. Children&#39;s animation. Makka Pakka is in the garden looking for stones but gets lost and worries that he will not be able to find his way back.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: CBeebies Bedtime Stories </p>
+<p>Joanna Page - Leaf. Joanna Page tells the story of a lost polar bear.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">6:58PM the day before: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">12:58AM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: This Is CBeebies </p>
+<p>This Is CBeebies. Programmes start at 6.00am.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Tiny Wonders </p>
+<p>Honeycomb. The children are in the meadow. The Nogglins discover a land of hexagons, and everywhere looks the same. Itty leads the way, but can she find a route back?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:05AM: Roots and Fruits </p>
+<p>Corn. Live from the Roots and Fruits theatre, it&#39;s Corn singing an A-maiz-ing Counting Song.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Bing </p>
+<p>Storytime. Animation. Bing wants Flop to read him his favourite book as he has his bath, but Bing joins in with the story too enthusiastically.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: Teletubbies </p>
+<p>Making Sounds. Preschool fun from Teletubbyland. Po makes silly, funny sounds with the levers and buttons in Home Dome and then the Tubby Phone rings for a silly Tubby Phone Dance.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Tee and Mo </p>
+<p>Shelves. Preschool animation. Tee is super excited when new flat-pack shelving arrives for his room. However, he soon discovers it is going to take some time for Mo to build it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Colourblocks </p>
+<p>Doorways to Art. A game of chase the balloon leads to Red and Green visiting Pencil Land, Shape Land and Paint Land, discovering that there are many ways to make art.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Bluey Minisodes </p>
+<p>Phoney. After a big day, everyone wants to sit back and listen to some relaxing music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Bing </p>
+<p>Ball. Bing, Sula and Pando are kicking a ball around the garden. Sula does the best kick, but Bing kicks it the wrong way. As Bing kicks it back, he accidentally breaks Flop&#39;s window!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Mojo Swoptops </p>
+<p>UFO. Mojo and Bo only wanted to help fix a satellite dish with Mojo&#39;s chopper top. Now they&#39;ve been mistaken for a UFO, and the whole town is in a tizzy about invading aliens!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Hey Duggee </p>
+<p>The We Love Animals Badge. Animated preschool series. When Duggee strokes Enid the cat, the Squirrels want to find animals they can stroke too.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Hey Duggee </p>
+<p>The Decorating Badge. Animated preschool series. Duggee is painting the clubhouse. The Squirrels ask if they can help too, but they have some different colours in mind.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Bluey </p>
+<p>Show and Tell. Bluey wants to know why Dad is always bossing her around!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Bluey </p>
+<p>Bad Mood. Bingo is stomping around the house with Dad causing chaos, but can Bluey get her to stop?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40AM: Go Jetters Go! </p>
+<p>Great Wall of China. When Glitch covers the Great Wall of China with giant posters, Kym and Foz must use the G.O Roll to pick them all up and find the G.O Star.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Peter Rabbit </p>
+<p>The Tale of the Thing-A-Ma-Jig. Animated reimagining of Beatrix Potter&#39;s children&#39;s classic. The rabbits endeavour to find out the function of Mr Bouncer&#39;s new invention.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Octonauts: Above &amp; Beyond </p>
+<p>Land of Fire and Ice. The Octonauts race to save a herd of reindeer as a volcanic eruption melts a glacier.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Numberblocks </p>
+<p>Four. The animated adventures of friends who can always count on each other. Four is the new block on the block and he can&#39;t wait to share how much he loves to be square.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Colourblocks </p>
+<p>Hide and Sparkle. Lime and Purple meet Blue&#39;s new friends, Gold and Silver.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Zog </p>
+<p>The Draggles. Pearl accidentally gives Fizz and Zog a laughing disease called the draggles. The doctors must create an emotion potion before every dragon chuckles themselves to exhaustion.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Playtime Towers </p>
+<p>Kite. Bella and Lift visit Patch, and they create a delicious Flyaway Kite Sandwich.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bing </p>
+<p>Blankie. Children&#39;s animation. Bing inadvertently pees on his blankie. Fortunately, his Hoppity Voosh toy has a cape just as soft and huggy, and it even smells just right too.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Yakka Dee! </p>
+<p>Ball. Preschool series about words. Dee encourages a friend to say &#39;ball&#39;, and we go on a whirlwind word adventure, looking at many different kinds of balls.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Tralala </p>
+<p>Fresh Vegetables. Tralala and Sid scramble to prepare a last-minute dinner for their new neighbours.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: MaeBee </p>
+<p>Mae, Bee and the Ear Worm. When Mae makes up half of the catchiest song ever, she accidentally creates an earworm that spreads it around like a cold until everyone is stuck singing!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Kiri and Lou </p>
+<p>Super Sticky Situation. Lou wakes up to find himself on a lily pad in the middle of the lake. He freaks out at first, but his Calm Inner Voice comes to the rescue.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Twirlywoos </p>
+<p>More About Balancing. Stop-motion preschool programme. The Twirlywoos find themselves on a stage watching a performer balancing blocks, so they decide to try balancing things too.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Something Special: We&#39;re All Friends </p>
+<p>The Zoo. Justin and his friends visit a zoo, where they meet pandas, lemurs and elephants! Meanwhile, Tumble Cottage ends up full of animals when all the teddies have play dates.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Teletubbies </p>
+<p>Roundy Round. Preschool series. Tinky Winky, Dipsy, Laa-Laa and Po do a roundy round dance and watch children in Tummy Tales ride a carousel which goes round and round too.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: My First </p>
+<p>Fruit Picking. Join Sam as he goes fruit picking for the first time.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: I Spy, You Spy </p>
+<p>Cafe. Elsee joins her friend Fiadh at a local café for a game of I-spy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: New: I Can Grow It </p>
+<p>Spiky and Sticky. Aaron, Novah and Adrian discover how spiky and sticky plants stay safe and help birds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50AM: Maddie + Triggs </p>
+<p>Leaves. While playing in the garden, Maddie and Triggs make a new friend named Reginald. They soon discover that crunchy leaves mean much more to this tiny little caterpillar.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Dylan&#39;s Playtime Adventures </p>
+<p>Gardener. Dylan the gardener wants to make something grow! But growing takes time, so he and his pals need to get creative...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Vegesaurs </p>
+<p>Wasabi&#39;s Big Day Off. When Wasabi injures his leg, Ginger and the Peas are forced to wait on him hand and foot.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Bluey </p>
+<p>Backpackers. Mum and Dad are going on an adventure wearing the kids as their cheeky backpacks!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Hey Duggee </p>
+<p>The Ambition Badge. The Squirrels learn how to achieve their ambitions.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Raa Raa the Noisy Lion </p>
+<p>Huffty Loses His Voice. Stop-frame animation featuring Raa Raa, who lives in the Jingly Jangly Jungle. Raa Raa and his friends investigate after Huffty loses his voice.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40AM: Tiny Tunes </p>
+<p>Baa Baa Black Sheep. In Tall Trees Forest, Lisa and the children weave trees from wool on paper plates, learn signs for wool, bags and lane, and sing and sign Baa Baa Black Sheep.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Our Family </p>
+<p>Sporty Audrey. Audrey flexes her sporting skills with a table tennis lesson and a family game of mini-golf. And she even teaches Mum some very bendy yoga! Join in!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: My World Kitchen </p>
+<p>Aniyah&#39;s Brazilian Feijoada. Aniyah serves feijoada - a Brazilian stew containing black beans.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Aneeshwar and Lizzie Go Wild </p>
+<p>Pygmy Marmoset and Orb Weaver Spider. Aneeshwar and Lizzie meet two amazing animals and reveal a surprising connection between them. This time, it&#39;s the pygmy marmoset and orb weaver spider.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Balamory </p>
+<p>Plant Panic. With the harbour master away, Penny Pocket tends to his beloved pet plant, Colin. But Colin is in a sad and droopy state - she needs to find a way to get him better!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Topsy and Tim </p>
+<p>Double Playdate. Live-action children&#39;s show. When Topsy and Tim&#39;s friends Tony Welch and Vinda come to play, things don&#39;t quite go to plan at first.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Waffle&#39;s After School Club </p>
+<p>Waffle Brings Us All Together. Mrs Hobbs challenges the after schoolers to vote for their favourite activity - and to do it again on Mr Brooklyn-Bell&#39;s arrival.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Puffin Rock </p>
+<p>The Perfect Spot. Mama and Papa are taking Oona and Baba on a family outing to experience something special, but to see the big surprise, they need to find the perfect spot!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Yukee </p>
+<p>All Change. Yukee is struggling with a tune on her ukulele, so she tells her friends she&#39;s going to give it up.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Lu &amp; the Bally Bunch </p>
+<p>Sing Along. Lu upsets Barnaby when she co-opts his favourite song.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25PM: Piggy Builders </p>
+<p>Potluck Picnic. Wilf thinks he&#39;s been left out of a picnic, so he sulks and builds a huge tower. The Piggies must convince him to join them before the tower collapses.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Numberblocks </p>
+<p>Balancing Bridge. It&#39;s all in the balance as the Numberblocks try to make it across a very wobbly bridge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Alphablocks </p>
+<p>Ants. Educational fun. A, N and T sit down for a nice picnic, but soon everyone is getting tickled, the food starts disappearing and N gets the blame.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Something Special: We&#39;re All Friends </p>
+<p>Weather. Educational series using Makaton sign language. Mr Tumble helps Aunt Polly dry her washing, while Justin and his friends enjoy different types of weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Teletubbies </p>
+<p>Red. Preschool series. A red balloon floats into Teletubbyland and Po leads the tubby phone dance in a special episode about Po&#39;s favourite colour.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Let&#39;s Go for a Walk </p>
+<p>Ten-Mile Snake and Willow Tree Walk. Ranger Hamza and the Ramblers stomp like giants and find a ten-mile-long snake on a walk to play a train game!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35PM: Molly and Mack </p>
+<p>Double Trouble. Bob&#39;s identical twin, Ted, comes to the Big Hub for a visit. When Molly finds out that they used to pretend to be one another as kids, she has an idea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Grace&#39;s Amazing Machines </p>
+<p>Wind Machines. Series for young children that celebrates lots of different amazing machines. In this episode, Grace shows off three amazing machines which use the wind to move!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Waffle the Wonder Dog </p>
+<p>Helpful Waffle. Waffle tries to help his friend Pepper find a new owner.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Vegesaurs </p>
+<p>Fly Bok Fly. Ginger and the baby Pea-Rexes must teach a lost baby Bokchoydactyl how to fly.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Octonauts </p>
+<p>Octonauts and the Emperor Penguins. Animation. The Octonauts journey across a dangerous expanse of ice to help a penguin mother get back to her family.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35PM: Peter Rabbit </p>
+<p>The Tale of the Runaway Rabbit. Animated series. Peter is left to babysit Cotton-tail but can&#39;t resist an exciting event at the squirrel camp. He brings his sleeping sister along.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Hey Duggee </p>
+<p>The Counting Badge. The Squirrels try the ultimate achievement of counting to 100.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Piripenguins </p>
+<p>Gone Bird. Exhausted with requests for help, Looph deliberately disappears. The Piris turn detective, searching the berg with little success until her ingenious plan is finally revealed.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Supertato </p>
+<p>The Amazing Jalapeno. Chilli must save the amazing Jalapeno when Evil Pea ruins his tart-jumping record attempt.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: The Weasy Family </p>
+<p>Mission Skateboard. Skateboarding ace Weasy shares his skills but soon realises he is not the best.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Mojo Swoptops </p>
+<p>Swoppiton Speed Scramble. How can Mojo and Bo win the big race when they have to keep stopping and swopping?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: Bluey </p>
+<p>Show and Tell. Bluey wants to know why Dad is always bossing her around!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Bluey </p>
+<p>Bad Mood. Bingo is stomping around the house with Dad causing chaos, but can Bluey get her to stop?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Zog </p>
+<p>Bump on the Noggin. Gadabout forgets he is a doctor, returning to his knightly ways.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05PM: Andy&#39;s Prehistoric Adventures </p>
+<p>Epidexipteryx and Tail Feather. Preschool adventure series. Andy heads 160 million years into the past in search of a feather belonging to a tiny dinosaur called the epidexipteryx.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Waffle the Wonder Dog </p>
+<p>Waffle and the Fleas. Preschool comedy drama series. The Brooklyn-Bells call on Mrs Hobbs to persuade her not to move house, only to find that her cat, George, has fleas.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Rafi the Wishing Wizard </p>
+<p>The Puppy Wish. Magical pup Beanbag teaches Rafi that pets are a big responsibility.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: JoJo &amp; Gran Gran </p>
+<p>It&#39;s Time for Poetry. JoJo and Gran Gran read poetry at the library and are inspired to write their own.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Sarah &amp; Duck </p>
+<p>Garden Gaming. Animation. When Duck gets frustrated with his new computer game, Sarah builds a version he can play.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Clangers </p>
+<p>Baby Soup Clanger. Stop-motion animation. When Baby Soup Dragon helps Tiny and Small, he decides he wants to be a Clanger instead of a Soup Dragon.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10PM: BeddyByes </p>
+<p>I Spy. MeMo and BaBa enjoy playing I spy with my little eye but start using other senses to discover things: hearing with their little ears and smelling with their little noses.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: In the Night Garden </p>
+<p>Jumping for Everybody. Series for young children set in a magical forest. The Pontipines count to six. Upsy Daisy shows Igglepiggle how to jump up and down, and everyone joins in.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: CBeebies Bedtime Stories </p>
+<p>Radzi Chinyanganya - Mixed. Radzi Chinyanganya reads a Bedtime Story about how the world can be a much brighter place.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">6:58PM the day before: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">12:58AM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: This Is CBeebies </p>
+<p>This Is CBeebies. Programmes start at 6.00am.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Tiny Wonders </p>
+<p>Red Onion. Everyone&#39;s busy in the kitchen. The Nogglins discover a race track. Ready, steady, go! Fidd is the fastest, but can Nono keep up?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:05AM: Roots and Fruits </p>
+<p>Plum. Live from the Roots and Fruits theatre, it&#39;s Plum performing the Sugar Plum Fairy Bounce!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Bing </p>
+<p>Giving. Children&#39;s animation. Bing has a great time choosing the perfect present for Sula. But when it&#39;s time to hand it over, he decides he wants to keep it for himself.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: Teletubbies </p>
+<p>Rainbow. Preschool series. The Teletubbies go for a walk on a lovely sunny day, but clouds appear and it starts to rain. A rainbow path gives them a magical trail to follow.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Tee and Mo </p>
+<p>Tee&#39;s Garden. Preschool animation. Tee would love a garden of his own that looks as amazing as Mr Og&#39;s. Mo does her best to help him create one, but gardens take time to grow.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Colourblocks </p>
+<p>Prop Art. Blue, Gold and Silver craft quickfire props so that Dark Red&#39;s show can go on. But when they&#39;re forced to change the props, the show&#39;s storyline must also change.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Bluey Minisodes </p>
+<p>Government. Dad is using Bingo&#39;s back as a typewriter to type a letter to the government.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Bing </p>
+<p>Accident. Bing has a broken arm, making all of his usual activities hurt - even drinking juice!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Mojo Swoptops </p>
+<p>Ice Scream. Betty the ice cream van can&#39;t stop, so the chase is on for Mojo and Bo!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Hey Duggee </p>
+<p>The Tidy Up Badge. Animated preschool series. It is time for a Squirrel clubhouse spring clean. Duggee is dusting when the doorbell goes and a big package arrives for him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Hey Duggee </p>
+<p>The Circus Badge. Animated preschool series. The circus has come to town and the Squirrels are very excited until they see that it is a flea circus. It is so tiny!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Bluey </p>
+<p>Dragon. Bluey asks Dad to help her draw a dragon for her story.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Bluey </p>
+<p>Octopus. Chloe tries to teach her dad a game she learnt at Bluey&#39;s house.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40AM: Go Jetters Go! </p>
+<p>Luxor, Egypt. Kym and Kyan&#39;s search for a G.O Star in Egypt is disrupted by Glitch&#39;s powerful Golden Grimbot, who even turns on its creator to claim the prize first.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Peter Rabbit </p>
+<p>The Tale of the Spectacular Sledge. Animated reimagining of Beatrix Potter&#39;s children&#39;s classic. The rabbits build a spectacular sledge to transport some winter vegetables.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Octonauts: Above &amp; Beyond </p>
+<p>Beetle Invasion. Calico Jack and Kwazii attempt to move bombardier beetles to a more hospitable island.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Numberblocks </p>
+<p>Five. The animated adventures of friends who can always count on each other. Five arrives to get the band together, and the party started, with a big high five.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Colourblocks </p>
+<p>Colour Group Concert. Pop star Lime is putting on a music show and invites groups of Colourblocks to perform onstage with her. But what do the members of the different groups have in common?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Zog </p>
+<p>Twiggy Takes Over. Zog and the doctors do their best to care for Twiggy until his demands become too much. Once they realise what is really wrong, they help Twiggy feel special again.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Playtime Towers </p>
+<p>Teddy Bear. Bella and Lift visit the Fortress of Fun, where Kingsley and Queen Jumpolina play a game of Teddy Bear Snap with the Playtimers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bing </p>
+<p>Boo. Children&#39;s animation. Coco shows Bing how to do really good big boos, and together they make Flop jump. Bing then finds out the power of boo has to be scaled down for babies.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Yakka Dee! </p>
+<p>Mouse. Preschool series about words. Dee encourages a friend to say &#39;mouse&#39;, and we go on a whirlwind word adventure, meeting lots of different mice.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Tralala </p>
+<p>Car La La Wash. Tralala, Batty and Erik host a car wash and get some surprising customers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: MaeBee </p>
+<p>Mae, Bee and the Shooting Star. Mae and Bee go on their first gnomish star hunt, hoping to get their wishes granted.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Kiri and Lou </p>
+<p>Amazing Ears. Kiri and Lou want to meet Dalvanius, who is very good at camouflage. He says he&#39;ll only reveal himself if they promise not to laugh at his ears.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Twirlywoos </p>
+<p>More About Over. Stop-motion preschool programme. At a garden fete, the Twirlywoos watch a girl try to knock over a stack of cans with three balls and help her win a prize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Something Special: We&#39;re All Friends </p>
+<p>Beach Day. Mr Tumble is getting ready for a day at the beach but has some unexpected passengers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Teletubbies </p>
+<p>New Toy. Preschool series. The children in Tummy Tales play pass the parcel, while the Dup Dup delivers toys for the Teletubbies to play with.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: My First </p>
+<p>Camera. Join Dylan as he uses a camera for the first time.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: I Spy, You Spy </p>
+<p>Rugby. Elsee joins her friend Karlaine to watch a rugby match and play a game of I-spy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: New: I Can Grow It </p>
+<p>Seasons. Nelly, Isla and Aaron discover how the garden changes throughout the year.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50AM: Maddie + Triggs </p>
+<p>Waves. While playing at the beach, Maddie and Triggs try to save their sandcastle from the incoming tide, so it can be a fancy home for their magical new friend, Sailor Nancy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Dylan&#39;s Playtime Adventures </p>
+<p>Deep-Sea Diver. Dylan the diver wants to take a picture of the deepest, darkest bottom of the sea. When he discovers it is too dark for his camera, he turns to a new friend for some help.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Vegesaurs </p>
+<p>Babies on Board. The gang leads a herd of baby Vegesaurs on a sneak and peek adventure across the valley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Bluey </p>
+<p>The Adventure. Princesses, horses and magic wands. Bluey and Chloe can play any role they want, when they embark on an adventure to save their playground kingdom from the Greedy Queen.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Hey Duggee </p>
+<p>The Rainbow Badge. The Squirrels see a rainbow for the very first time, but it disappears so quickly! Together they decide to create a rainbow themselves from everything around them.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Raa Raa the Noisy Lion </p>
+<p>Raa Raa Finds a Voice. Stop-frame animation featuring Raa Raa, who lives in the Jingly Jangly Jungle. Raa Raa is upset when Topsy says that he should stick to doing &#39;Raa Raa&#39; things.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40AM: Tiny Tunes </p>
+<p>A Sailor Went to Sea, Sea, Sea. Lisa and the kids make binoculars, then sign and sing A Sailor Went to Sea, Sea, Sea.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Our Family </p>
+<p>Iona and Elba&#39;s Ice Cream Parlour. Iona and Elba make some delicious ice creams with loads of sprinkles! Who wants one?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: My World Kitchen </p>
+<p>Harry&#39;s Lithuanian Kugelis. Kugelis is a Lithuanian dish that contains bacon, grated potato, eggs and spring onions.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Aneeshwar and Lizzie Go Wild </p>
+<p>Jaguar and Anaconda. Aneeshwar and Lizzie meet two amazing animals and reveal a surprising connection between them in the wild. This time, it&#39;s the jaguar and anaconda.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Balamory </p>
+<p>Solar Scramble. Ava&#39;s solar gadgets malfunction, making her doubt her skills. But with PC Plum&#39;s encouragement, she realises that each invention needs a different-sized solar panel.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Topsy and Tim </p>
+<p>New Clothes. Live-action children&#39;s show. Topsy and Tim are growing out of their old, matching twin clothes, so Mummy buys them new jeans.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Waffle the Wonder Dog </p>
+<p>Meeting Waffle. Preschool comedy drama series. A newlywed family discover a lost puppy hiding among their wedding presents. Daughter Evie wants to keep him and call him Waffle.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Puffin Rock </p>
+<p>Spiky Sitting. When double act Phoenix and Mossy find Spiky far away from his burrows, they decide to take him home. Poor wee fella, he&#39;s so small and helpless... or is he?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Yukee </p>
+<p>Chrysalis Creche. TapTap becomes very protective when strange eggs appear in the branches of her tree, so everyone helps to keep the garden nice and quiet.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Lu &amp; the Bally Bunch </p>
+<p>The Big Laugh. Lu upsets Elodie when she laughs at an involuntary noise she makes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25PM: Piggy Builders </p>
+<p>Garden Helpers. Fiona calls the Piggies to help tidy up her garden, but they bring along a game that drives them crazy. Can they manage to work and play without causing a big mess?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Numberblocks </p>
+<p>Sixteen. Meet the really big square who always gets the party started: Sixteen!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Alphablocks </p>
+<p>Ink. Educational fun. When I finds some invisible ink, she plays all kinds of incredible tricks on the other Alphablocks, but soon wishes she hadn&#39;t!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Something Special: We&#39;re All Friends </p>
+<p>Quiet and Loud. Mr Tumble tries to keep quiet, as Grandad Tumble is having a nap.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Teletubbies </p>
+<p>Reflections. Preschool series. The Teletubbies say eh-oh to their reflections and watch some children do the same in Tummy Tales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Let&#39;s Go for a Walk </p>
+<p>Square Spiders and Raindrops Walk. Ranger Hamza and the Ramblers listen to raindrops and meet a square spider on a walk to the florist.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35PM: Molly and Mack </p>
+<p>Game Day. Mack wants his game day at the Big Hub to be a success. But no-one understands Magnus&#39;s favourite game, and Mrs Juniper and Moira get a bit competitive over Snakes and Ladders.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Grace&#39;s Amazing Machines </p>
+<p>Motorbike Machines. CBeebies&#39; motorcycle rider, Grace, shows off three amazing motorbike machines!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Waffle the Wonder Dog </p>
+<p>Waffle Pop Dog. Doug makes a music kit and receives help to compose a song for the school show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Vegesaurs </p>
+<p>Rollercoaster Brocs. Split is terrified of sliding down the necks of giant Broccolisauruses.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Octonauts </p>
+<p>Octonauts and the Flamingos. Preschool animation. The Octonauts wade through a swamp to find a lost flamingo chick before hungry predators do.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35PM: Peter Rabbit </p>
+<p>The Tale of Cotton-Tail&#39;s Cake. Animated series. When Cotton-tail&#39;s birthday cake is stolen and Peter vows to get it back, he finds himself in hot water with some angry villains!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Hey Duggee </p>
+<p>The What Happened Badge. The Squirrels try and tell us what has just happened.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Piripenguins </p>
+<p>Flutter&#39;s Honour. Pancake saves Flutter, who vows to repay him, but his behaviour drives Pan to distraction.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Supertato </p>
+<p>Robotato Returns. Evil Pea needs rescuing when Robotato malfunctions and takes her to the top of Tato Tower.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: The Weasy Family </p>
+<p>Mission Obstacle Course. When Weasy keeps losing the obstacle race, he decides to cheat in an unusual way.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Mojo Swoptops </p>
+<p>Flap Away Home. When a lost bird takes a liking to Bo, it is up to Mojo to fly it home. But it&#39;s a stormy trip, and Bo will need to do some flying of his own!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: Bluey </p>
+<p>Dragon. Bluey asks Dad to help her draw a dragon for her story.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Bluey </p>
+<p>Octopus. Chloe tries to teach her dad a game she learnt at Bluey&#39;s house.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Zog </p>
+<p>Fifi&#39;s Delivery Service. Fifi needs to exercise but has a cart full of pies to deliver. Zog and the doctors must help her before her creaking bones turn to stone forever.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05PM: Andy&#39;s Prehistoric Adventures </p>
+<p>Nothrotheriops and Dung. Preschool adventure series. Andy travels 15,000 years into the past to meet a giant prehistoric sloth.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Waffle the Wonder Dog </p>
+<p>Waffle&#39;s Sort of Birthday. It&#39;s Waffle&#39;s birthday party, but can he stay out of trouble until his birthday surprise?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Rafi the Wishing Wizard </p>
+<p>The Pirate Wish. At the swimming pool, Rafi&#39;s pirate wish turns a game into a real adventure. But when Captain Ruby refuses to listen and sails straight ahead, things quickly go wrong.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: JoJo &amp; Gran Gran </p>
+<p>It&#39;s Time to Find Monty&#39;s Ball. When Monty loses his favourite ball, JoJo and Gran Gran decide to help him find it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Sarah &amp; Duck </p>
+<p>Origami Overload. Animation. John has a problem with the origami flamingos he has made and needs Sarah and Duck&#39;s help.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Clangers </p>
+<p>Holes. Stop-motion animation. Tiny and Small find a box that has fallen from space. It contains two circles of black cloth that are actually holes, one leading to another.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10PM: BeddyByes </p>
+<p>Up and Down and Upside Down. MeMo and BaBa have fun exploring up, down and upside down on the seesaw and as they play with the Yummies. What goes up, must come down!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: In the Night Garden </p>
+<p>Hiding in Flowerpots. Series for young children. The Pontipines set off for a walk around the garden. Mr and Mrs Pontipine lose the children. Which flowerpot are they hiding in?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: CBeebies Bedtime Stories </p>
+<p>Cat Deeley - Love Makes a Family. Join Cat Deeley to celebrate the one thing that makes every family a family... and that&#39;s love!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">6:58PM the day before: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">12:58AM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: This Is CBeebies </p>
+<p>This Is CBeebies. Programmes start at 6.00am.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Tiny Wonders </p>
+<p>Volcanic Rock. The family is walking down the track. The Nogglins have fun discovering some caves. But who is Yapp-Yapp talking to?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:05AM: Roots and Fruits </p>
+<p>Celery. Live from the Roots and Fruits theatre, it&#39;s Celery performing We&#39;re Here to Grow.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Bing </p>
+<p>Hula Hoop. Children&#39;s animation. Bing tries Coco&#39;s hula hoop and finds out that it is harder than it looks, but they all find lots of other hoopy games on the way.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: Teletubbies </p>
+<p>Twinkle Twinkle. Preschool fun from Teletubbyland. The Teletubbies are all sleeping - apart from Tinky Winky. Tinky Winky sees a star in the sky which sings Twinkle Twinkle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Tee and Mo </p>
+<p>Ouchy. When Tee trips and hurts his leg, Mo fusses over him. Tee realises he likes the attention and begins to milk it. Will Mo cotton on?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Colourblocks </p>
+<p>Everyone&#39;s an Artist. When the Colourblocks create a giant mural of self-portraits, Orange is unsure she can create art - until her friends help her find her own individual style.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Bluey Minisodes </p>
+<p>Drums. Bingo is in the music shop with Mum when she discovers an electronic drum kit.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Bing </p>
+<p>Puppet Show. Bing and Sula are doing a puppet show for Flop, Amma and Pando, and Coco wants to join in. But Bing&#39;s loud Biteysaurus isn&#39;t welcome, as he is hurting Sula&#39;s ears!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Mojo Swoptops </p>
+<p>Runaway Tour. Preston&#39;s automated scooter tour of Swoppiton doesn&#39;t go as planned. Mojo and Bo must find a way to chase down and scoop up those scooters, and get the tour back on track!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Hey Duggee </p>
+<p>The Egg Badge. Animated preschool series. One of the chickens is laying her eggs. One chick, two chicks and OOPS! Oh dear, the third chick is a little bit stuck!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Hey Duggee </p>
+<p>The Puppy Badge. Duggee&#39;s nephew Dugley comes to stay.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Bluey </p>
+<p>Wild Girls. Coco wants to play &#39;wild girls&#39; with Indy, but Chloe wants her to try another game.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Bluey </p>
+<p>Bin Night. Bingo tells Dad about a new kid at kindy who is mean to her. Mum offers some good advice.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40AM: Go Jetters Go! </p>
+<p>Space. The final challenge of Kym&#39;s Go Jetters Cup quest takes her and Xuli into space. A Groovy Clue sends them to the International Space Station to find the very last G.O Star.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Peter Rabbit </p>
+<p>The Tale of Cotton-Tail&#39;s Tooth. Animated series. When Cotton-tail is taken ill, Peter must fetch Dr Bobtail through the snow-covered woods. Mr Tod has other ideas.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Octonauts: Above &amp; Beyond </p>
+<p>Wild Windstorms. Dashi pilots the Octoray through wild windstorms in Antarctica and New Zealand.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Numberblocks </p>
+<p>Three Little Pigs. Children&#39;s animated adventures. The Numberblocks present their very own, very numbery version of the classic tale The Three Little Pigs and the Big Bad Square.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Colourblocks </p>
+<p>Dark Red&#39;s Poster Problem. Green and Dark Red call for help from the Printing Crew to print lots of copies of a poster they&#39;ve created advertising Dark Red&#39;s show.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Zog </p>
+<p>Gadabout&#39;s Dance. When Gadabout gives himself Dance Fever, Zog and Pearl must find a cure before sunset.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Playtime Towers </p>
+<p>Hat. Bella and Lift set off for the colourful world of Boxtropolis, where Sketch and the Playtimers get in a party mood making party hats.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bing </p>
+<p>Talkie Taxi. Children&#39;s animation. Bing and Sula discover a new toy at Amma&#39;s creche - a talking ride-on car. It seems like fun until talkie taxi keeps saying the same thing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Yakka Dee! </p>
+<p>Beans. Preschool series about words. Dee encourages a friend to say &#39;beans&#39;, and we go on a whirlwind word adventure, looking at lots of different kinds of beans.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Tralala </p>
+<p>Ratta Tat Tat. When Tralala finds her rhythm, Batty searches for hers too. Can they share?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: MaeBee </p>
+<p>Mae, Bee and the Gnomad&#39;s Call. Da-Nono takes Mae to a Gnomad Moot to meet the other side of her family.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Kiri and Lou </p>
+<p>No Gnashing. Kiri and Lou are invited to lunch with two very slow snails, Hemi and Lemi. Kiri is famished, but she tries to be polite and not gnash her teeth.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Twirlywoos </p>
+<p>More About Gone. Stop-motion preschool programme. The Twirlywoos are in a park, hiding under a pile of leaves to avoid the park keeper. Will he ever catch up with the Twirlywoos?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Something Special: We&#39;re All Friends </p>
+<p>Stories. Justin and his friends are on a pirate adventure - searching for buried treasure! Meanwhile, Mr Tumble is struggling to decide which story to read to Tumble Ted.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Teletubbies </p>
+<p>Sing Song. Preschool series. Laa-Laa makes up a lovely song and sings with the other Teletubbies. A children&#39;s choir sings in Tummy Tales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: My First </p>
+<p>Fishing Trip. Jaxon goes fishing with his family, buying fishing supplies, learning about fish in an aquarium and taking a boat out to sea. Jaxon ends up catching a real fish!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: I Spy, You Spy </p>
+<p>Wind Farm Beach. Elsee plays I-spy whilst on a beach walk with Mohamoud.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: I Can Grow It </p>
+<p>Colours. Isla and Abbie join Aaron to discover all the amazing spring colours bursting out around the city garden - but what will they find?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50AM: Maddie + Triggs </p>
+<p>Echoes. Maddie and Triggs are magically transported to a world of echoes inside the belly of a whale, where they try to help their new friend Harriot rediscover her singing voice.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Dylan&#39;s Playtime Adventures </p>
+<p>Hotel Manager. Dylan the manager wants to help a guest enjoy their stay at his hotel, but he soon discovers that giving them a good night&#39;s sleep can be pretty exhausting!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Vegesaurs </p>
+<p>Day at the Beach. On a hot summer&#39;s day, Ginger and the Peas try to find the perfect spot on the beach.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Bluey </p>
+<p>Copycat. Bluey&#39;s having fun copying everything Dad says and does, but the game takes a serious turn when Bluey finds a hurt budgie and they have to make an emergency trip to the vet.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Hey Duggee </p>
+<p>The Dream Badge. Duggee helps the Squirrels learn about dreams and what they can mean.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Raa Raa the Noisy Lion </p>
+<p>Zebby&#39;s Snack Time. Stop-frame animation featuring Raa Raa, who lives in the Jingly Jangly Jungle. Zebby wants to have a snack and Raa Raa decides to join her.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40AM: Tiny Tunes </p>
+<p>Down in the Jungle. Lisa and the children wash toy clothes and sign and sing Down in the Jungle.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Our Family </p>
+<p>Kyra and Khloe&#39;s Garden Fun. Kyra and Khloe get busy with some gardening before making their own garden juice bar!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: My World Kitchen </p>
+<p>Aksara&#39;s Sri Lankan Fish Curry. Aksara&#39;s curry is made using tamarind paste and is served on a banana leaf.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Aneeshwar and Lizzie Go Wild </p>
+<p>Tapir and Fruit Bat. Aneeshwar and Lizzie meet tapirs and fruit bats.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Balamory </p>
+<p>Volcano Mix-Up. PC Plum jumps to conclusions when he hears about a volcanic eruption in Balamory.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Topsy and Tim </p>
+<p>Lost Keys. Live action children&#39;s show. Grandma and Mossy the dog visit Topsy and Tim but when it is time to take them home, Dad cannot find his house keys anywhere.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Waffle the Wonder Dog </p>
+<p>Night Night, Waffle. Preschool comedy drama series. The family spend their first night together, but they and their neighbours are kept awake by Waffle&#39;s constant barking.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Puffin Rock </p>
+<p>Bernie Down Under. Bernie goes on an underground adventure while minding Baba and Lala.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Yukee </p>
+<p>Showdown on the Sundial Stage. When Rock Night is double-booked, everyone&#39;s beloved Sundial Stage quickly becomes a crowded and noisy place to be.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Lu &amp; the Bally Bunch </p>
+<p>Power Flower. Declan gets carried away when he&#39;s put in charge of an all-powerful flower.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25PM: Piggy Builders </p>
+<p>Cesar&#39;s Big Idea. Cesar has a great idea, but maybe he is aiming too high.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Numberblocks </p>
+<p>Square Club. Things get totally out of hand at a Square Club meeting, until a certain someone arrives to save the day.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Alphablocks </p>
+<p>Crash! Educational fun. T&#39;s tip-top trick is a tremendously tall tower of teacups - as long as he can avoid any assistance from accident-prone A.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Something Special: We&#39;re All Friends </p>
+<p>Recycling. Educational series using Makaton sign language. Mr Tumble tidies up his bedroom. Meanwhile, Justin and his friends play in a recycling band!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Teletubbies </p>
+<p>Big Dance. Preschool series. The children in Tummy Tales and the Teletubbies both spend some time dancing.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Let&#39;s Go for a Walk </p>
+<p>Spaceship and Musical Instruments Walk. Ranger Hamza and the Ramblers blast off into space and gallop like knights on a walk to make music!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35PM: Molly and Mack </p>
+<p>Mum&#39;s Guitar. Mack is reminded of his mum&#39;s guitar, whilst Moira finds some roller boots in the Hub.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Grace&#39;s Amazing Machines </p>
+<p>Water Machines. Series for young children that celebrates lots of different amazing machines. In this episode, Grace shows off three amazing machines that all go on water!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Waffle the Wonder Dog </p>
+<p>Sponsored Waffle. Waffle, Simon, Doug, Evie and Ruby do a sponsored silence to raise money for the school.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Vegesaurs </p>
+<p>Hide-and-Seek. Ginger teaches the baby Pea-Rexes a new survival skill through a game of hide-and-seek.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Octonauts </p>
+<p>Octonauts and the Tiger Shark. Preschool animation. Tweak must help her friend Sandy the sea turtle escape a hungry tiger shark.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35PM: Peter Rabbit </p>
+<p>The Tale of the Terrible Trap. Animated series. Tired of being constantly humiliated, the predators devise a plan that will get rid of that pesky Peter Rabbit once and for all!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Hey Duggee </p>
+<p>The Telling Time Badge. John the Crab needs help planning a surprise party for Nigel. It will only work if everyone is on time with the preparations.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Piripenguins </p>
+<p>Top of the Swaps. Facing some tricky problems, the Piris find clever solutions through swapping items.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Supertato </p>
+<p>Fruit and Veggie Friends Day. Evil Pea tries to ruin Fruit and Veggie Friends Day, but Supertato keeps stopping her.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: The Weasy Family </p>
+<p>Mission Bubbles. Sunny and Spicy are happily playing with bubbles until Weasy shows up and pops them - he&#39;s ruining their game! It&#39;s time to teach him a lesson.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Mojo Swoptops </p>
+<p>Clock Tower Heist. The clock tower is missing a hand. Detectives Mojo and Bo are on the case!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: Bluey </p>
+<p>Wild Girls. Coco wants to play &#39;wild girls&#39; with Indy, but Chloe wants her to try another game.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Bluey </p>
+<p>Bin Night. Bingo tells Dad about a new kid at kindy who is mean to her. Mum offers some good advice.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Zog </p>
+<p>Substitute Dragon. Zog and the doctors become teachers for the day, looking after the little dragons.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05PM: Andy&#39;s Prehistoric Adventures </p>
+<p>Ophthalmosaurus and Painting. Preschool adventure series. Andy plunges into an underwater adventure, 150 million years back in time, as he searches for a giant swimming reptile.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Waffle the Wonder Dog </p>
+<p>Waffle So Far. While home alone with Waffle, Simon remembers all the chaotic times they&#39;ve shared.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Rafi the Wishing Wizard </p>
+<p>The Dragon Wish. Rafi wishes for a brave dragon to protect her from a storm but finds a scared one instead. She discovers how to help somebody else face their fears.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35PM: JoJo &amp; Gran Gran </p>
+<p>It&#39;s Time to Make a Sorrel Drink. JoJo and Gran Gran make sorrel drinks together, and JoJo comes up with her own recipe that uses her favourite ingredients.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Sarah &amp; Duck </p>
+<p>Shallot Circus. Animation. The Shallots have discovered acrobatics and are inspired by the Ribbon Sisters to put on a show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Clangers </p>
+<p>Bubble Trouble. Stop-motion animation. Major Clanger has invented a machine for cleaning up the planet. Small and Tiny can&#39;t resist trying it for themselves.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10PM: BeddyByes </p>
+<p>MeMo&#39;s Messy Painting. MeMo is frustrated with a messy painting. BaBa and friends help MeMo see its beauty.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: In the Night Garden </p>
+<p>Pinky Ponk Adventure. Series for young children set in a magical forest. The Pinky Ponk gets stuck in a tree and tips up. Everybody slides up and down and the Pinky Ponk breaks free.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: CBeebies Bedtime Stories </p>
+<p>David Schwimmer - The Smeds and the Smoos. David Schwimmer tells the tale of the Smeds and the Smoos.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: ..programmes start at 6.00am </p>
+<p>No description available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

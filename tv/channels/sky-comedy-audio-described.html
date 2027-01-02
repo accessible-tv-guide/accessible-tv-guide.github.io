@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Comedy audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Comedy audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkyComedy.uk" data-remove="Remove Sky Comedy from favourites">Add Sky Comedy to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-comedy-audio-described.docx">Word version</a></li>
+<li><a href="sky-comedy-audio-described.txt">Plain text version</a></li>
+<li><a href="sky-comedy.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:15AM: Hustle: Romesh Ranganathan Live Live At The O2 </p>
+<p>Romesh takes to the stage to share his latest thoughts on life, family, the art of self-improvement and the world&#39;s &#39;hustle&#39; culture.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Sort Of </p>
+<p>Sort of Miracle: Following a series of uncharacteristic messages, Sabi and Aqsa head home to check in on their mum, prompting Sabi to bare their truth. (Series 1, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Sort Of </p>
+<p>Sort of Hospital Again: A medical emergency forces Sabi to go to the ER, while Wolf cracks when pressured to reveal secrets to Raffo. (Series 3, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Will &amp; Grace </p>
+<p>Marry Me a Little: Grace and Leo plan an extravagant bash in place of their invalid park nuptials, and Will has to come to terms with giving Grace away to another man. (Series 5, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Will &amp; Grace </p>
+<p>Marry Me a Little More: Grace and Leo plan an extravagant bash in place of their invalid park nuptials, and Will has to come to terms with giving Grace away to another man. (Series 5, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Will &amp; Grace </p>
+<p>The Honeymoon&#39;s Over: Karen moves into Jack&#39;s apartment and soon turns the place into a disaster zone. Jack is also in hiding from the &#39;Gay Mafia&#39;. (Series 5, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Will &amp; Grace </p>
+<p>All About Christmas Eve: Grace&#39;s loyalties are divided when she has to decide between taking Will or Leo to the theatre. Will faces a similar plight with Jack and Karen. (Series 5, episode 11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Will &amp; Grace </p>
+<p>Field of Queens: Will and Elliot bond over being rubbish at football, and Karen goes on a date with a handsome restaurant owner. (Series 5, episode 12)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:45AM: Wellington Paranormal </p>
+<p>Demon Girl: Mockumentary comedy horror following two New Zealand cops who stumble upon a young woman possessed by a demon. Created by Taika Waititi and Jemaine Clement. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: Wellington Paranormal </p>
+<p>Cop Circles: Now firmly part of the Paranormal Unit, O&#39;Leary and Minogue are sent to the rural outskirts to investigate sightings of a cow stuck up a tree. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45AM: Wellington Paranormal </p>
+<p>Things That Do the Bump in the Night: Minogue and O&#39;Leary attend a noise complaint at what is apparently a 70s-themed party. But when the music goes off, a mystery arrives. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: Sort Of </p>
+<p>Sort of 2gethr: Sabi has an awkward first day on the job with Imran. Bessy struggles to make sense of her life. Strong language/mature themes. (Series 2, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55AM: Sort Of </p>
+<p>Sort of Hospital Again: A medical emergency forces Sabi to go to the ER, while Wolf cracks when pressured to reveal secrets to Raffo. (Series 3, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Sort Of </p>
+<p>Sort of Anything You Want: Raffo finds herself at an emotional edge, while Wolf surprises Sabi with a gift. 7ven and Mackenzie organise a party, before shutting it down. (Series 3, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Sort Of </p>
+<p>Sort of Anything You Want: Raffo finds herself at an emotional edge, while Wolf surprises Sabi with a gift. 7ven and Mackenzie organise a party, before shutting it down. (Series 3, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Sort Of </p>
+<p>Sort of Gone Again: A big decision is decided by the flip of a coin and at the end of it all, a new adventure begins. (Series 3, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Will &amp; Grace </p>
+<p>Fagmalion - Part 1: Gay it Forward: Karen sets Will up on a less than satisfactory date and Grace struggles to work out her new, bohemian neighbour. (Series 5, episode 13)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Will &amp; Grace </p>
+<p>Fagmalion - Part 2: Attack of the Clones: Will and Jack help integrate Barry into his new lifestyle, and Grace is upset when Leo goes to Africa for a month for work. (Series 5, episode 14)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Will &amp; Grace </p>
+<p>Homojo: Jack faces Karen&#39;s wrath after befriending her rival, Lorraine. Meanwhile, Will and Grace try to rekindle their friendship with a games night. (Series 5, episode 15)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Will &amp; Grace </p>
+<p>Women and Children First: Grace, Karen, Rosario and their neighbours have a girly night out in Brooklyn, and Jack&#39;s odd relationship with his old babysitter baffles Will. (Series 5, episode 16)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Will &amp; Grace </p>
+<p>Fagmalion - Part 3: Bye, Bye, Beardy: Will and Jack reveal a newly transformed Barry at the HRC Gala, while Karen and her rival battle it out at a silent auction. (Series 5, episode 17)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:15AM: Wellington Paranormal </p>
+<p>The She Wolf of Kurimarama Street: Trying to help a pizza delivery guy who was attacked by a big dog wearing jeans, Minogue and O&#39;Leary discover that a werewolf is on the loose. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: Wellington Paranormal </p>
+<p>A Normal Night: A series of weird incidents greet Minogue and O&#39;Leary, including a plastic bag mistaken for a ghost and a mysterious clown. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: Wellington Paranormal </p>
+<p>Zombie Cops: When fellow officers Donovan and Laupepe become infected by a zombie, Minogue and O&#39;Leary must catch them before they begin the apocalypse. (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Sort Of </p>
+<p>Sort of Gone Again: A big decision is decided by the flip of a coin and at the end of it all, a new adventure begins. (Series 3, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Sort Of </p>
+<p>Sort of Gone: Sitcom premiere following gender-fluid millennial Sabi Mehboob, who balances a host of identities in everything from love to sexuality to family to career. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Will &amp; Grace </p>
+<p>Pilot - Love &amp; Marriage: Will and Grace are best friends. In fact, they&#39;re absolutely perfect for each other - except that Will just happens to be gay. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Will &amp; Grace </p>
+<p>A New Lease on Life: Will must decide whether to support Grace&#39;s independence or selfishly keep her close by inviting her to share his living space. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sort Of </p>
+<p>Sort of Gone: Sitcom premiere following gender-fluid millennial Sabi Mehboob, who balances a host of identities in everything from love to sexuality to family to career. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Sort Of </p>
+<p>Sort of Back: Bessy is in a coma and Paul is not handling the stress very well. Sabi&#39;s dreams of Berlin with 7ven disappear from the drop-down menu. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Based On A True Story </p>
+<p>Liquid Gold: Ava and Nathan struggle with parenthood and try to convince Matt to return home; Matt fills in Nathan with the events surrounding Ruby&#39;s death. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Based On A True Story </p>
+<p>Control F for Murder: Matt, Ava and Tory strike a deal - Tory will attend law school if Ava makes an effort to make new friends. (Series 2, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Will &amp; Grace </p>
+<p>It&#39;s the Gay Pumpkin, Charlie Brown: A reluctant Will and Grace go on a Halloween bike ride with her new beau, Leo. Meanwhile, Karen attends a gay men&#39;s therapy group. (Series 5, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50AM: Will &amp; Grace </p>
+<p>Boardroom and a Parked Place: It&#39;s shocks all round when Will finds out his boss has been released from a mental home. The gang discover Karen is living in her limo. (Series 5, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Based On A True Story </p>
+<p>Liquid Gold: Ava and Nathan struggle with parenthood and try to convince Matt to return home; Matt fills in Nathan with the events surrounding Ruby&#39;s death. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Based On A True Story </p>
+<p>Control F for Murder: Matt, Ava and Tory strike a deal - Tory will attend law school if Ava makes an effort to make new friends. (Series 2, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Will &amp; Grace </p>
+<p>Marry Me a Little: Grace and Leo plan an extravagant bash in place of their invalid park nuptials, and Will has to come to terms with giving Grace away to another man. (Series 5, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Will &amp; Grace </p>
+<p>Marry Me a Little More: Grace and Leo plan an extravagant bash in place of their invalid park nuptials, and Will has to come to terms with giving Grace away to another man. (Series 5, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Will &amp; Grace </p>
+<p>The Needle and the Omelette: Leo tricks Grace into meeting his parents. Meanwhile, Jack faces an acting dilemma and Will and Karen get Botox. (Series 5, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Will &amp; Grace </p>
+<p>Marry Me a Little: Grace and Leo plan an extravagant bash in place of their invalid park nuptials, and Will has to come to terms with giving Grace away to another man. (Series 5, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:50AM: Avenue 5 </p>
+<p>I Was Flying: When a malfunction occurs aboard a luxury space cruise ship, it&#39;s up to engineer Billie McEvoy to warn those in charge. Comedy with Hugh Laurie. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25AM: Avenue 5 </p>
+<p>And Then He&#39;s Gonna Shoot Off...: As Rav plots a rescue mission, Ryan hears a more optimistic theory about the ship&#39;s future. Comedy with Hugh Laurie. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05AM: Sort Of </p>
+<p>Sort of Back Again: After shocking news, Sabi takes some time to process the situation - but their absence soon causes loved ones to worry. (Series 1, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Sort Of </p>
+<p>Sort of Future: As Sabi braces for their father&#39;s return, Deenzie drops world-shaking news. Strong language/mature themes. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Will &amp; Grace </p>
+<p>Head Case: When Grace suggests knocking down a wall to create a master bathroom, Will is forced to confront his issues on change. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Will &amp; Grace </p>
+<p>Between a Rock and Harlin&#39;s Place: When Grace decorates Will&#39;s boss Harlin&#39;s apartment, she gets carried away with a cowboy theme. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sort Of </p>
+<p>Sort of Mary Poppins: After a run-in with a choking hazard, Raffo is admitted to the same hospital as Bessy, leading to a collision of worlds. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Sort Of </p>
+<p>Sort of Stable: Sabi and the family do their best to get used to the new rhythm, while Paul pretends to be Bessy in order to text with Penny. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Based On A True Story </p>
+<p>Relapse: Ava investigates a crime scene and runs into an old friend. Nathan takes a giant financial risk for a chance at redemption. (Series 2, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Based On A True Story </p>
+<p>Y&#39;all Ready for This?: Ava and Nathan try to rekindle their relationship by going to a sex party, but Ava&#39;s true motives are hidden. (Series 2, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Will &amp; Grace </p>
+<p>The Needle and the Omelette: Leo tricks Grace into meeting his parents. Meanwhile, Jack faces an acting dilemma and Will and Karen get Botox. (Series 5, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50AM: Will &amp; Grace </p>
+<p>Marry Me a Little: Grace and Leo plan an extravagant bash in place of their invalid park nuptials, and Will has to come to terms with giving Grace away to another man. (Series 5, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Based On A True Story </p>
+<p>Relapse: Ava investigates a crime scene and runs into an old friend. Nathan takes a giant financial risk for a chance at redemption. (Series 2, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Based On A True Story </p>
+<p>Y&#39;all Ready for This?: Ava and Nathan try to rekindle their relationship by going to a sex party, but Ava&#39;s true motives are hidden. (Series 2, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Will &amp; Grace </p>
+<p>The Honeymoon&#39;s Over: Karen moves into Jack&#39;s apartment and soon turns the place into a disaster zone. Jack is also in hiding from the &#39;Gay Mafia&#39;. (Series 5, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Will &amp; Grace </p>
+<p>All About Christmas Eve: Grace&#39;s loyalties are divided when she has to decide between taking Will or Leo to the theatre. Will faces a similar plight with Jack and Karen. (Series 5, episode 11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Will &amp; Grace </p>
+<p>Marry Me a Little More: Grace and Leo plan an extravagant bash in place of their invalid park nuptials, and Will has to come to terms with giving Grace away to another man. (Series 5, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Will &amp; Grace </p>
+<p>The Honeymoon&#39;s Over: Karen moves into Jack&#39;s apartment and soon turns the place into a disaster zone. Jack is also in hiding from the &#39;Gay Mafia&#39;. (Series 5, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:45AM: Avenue 5 </p>
+<p>I&#39;m a Hand Model: Ryan turns to Karen when he notices his staff&#39;s customer service is slipping. Judd sets Iris a fundraising mission. Comedy from the creator of The Thick of It. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20AM: Avenue 5 </p>
+<p>Wait a Minute, then who was that on that Ladder?: Iris sets up a risky meet-and-greet with Judd and the passengers. Meanwhile, Ryan and Billie head below deck. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05AM: Sort Of </p>
+<p>Sort of 2gethr: Sabi has an awkward first day on the job with Imran. Bessy struggles to make sense of her life. Strong language/mature themes. (Series 2, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Sort Of </p>
+<p>Sort of Broke: Sabi needs to get paid. Paul is blindsided when Bessy makes a big decision without telling anyone. Strong language/mature themes. (Series 2, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Will &amp; Grace </p>
+<p>Boo! Humbug!: On Halloween, Jack dresses up as David &#39;Hutch&#39; Soul while Karen is costumed as a cat woman. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Will &amp; Grace </p>
+<p>William, Tell: When Jack reveals that Will once had an affair with a client, she becomes paranoid that Will is keeping secrets from her. (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sort Of </p>
+<p>Sort of a Party: Sabi encourages Violet to work through her complex emotions, as the family looks for the best way to celebrate her birthday. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Sort Of </p>
+<p>Sort of Ellen: When Sabi bails on a fun night to look after the kids, their relationship with Paul reaches a breaking point. (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Based On A True Story </p>
+<p>Double Fault: Nathan plays a redemption match, as Ava and Matt decode a cipher from the new killer haunting LA. (Series 2, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Based On A True Story </p>
+<p>Based on a Drew Story: Reeling from Nathan&#39;s public embarrassment, he and Ava try to track down Drew. Matt and Tory plan their wedding ceremony. (Series 2, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Will &amp; Grace </p>
+<p>Marry Me a Little More: Grace and Leo plan an extravagant bash in place of their invalid park nuptials, and Will has to come to terms with giving Grace away to another man. (Series 5, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50AM: Will &amp; Grace </p>
+<p>The Honeymoon&#39;s Over: Karen moves into Jack&#39;s apartment and soon turns the place into a disaster zone. Jack is also in hiding from the &#39;Gay Mafia&#39;. (Series 5, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Based On A True Story </p>
+<p>Double Fault: Nathan plays a redemption match, as Ava and Matt decode a cipher from the new killer haunting LA. (Series 2, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Based On A True Story </p>
+<p>Based on a Drew Story: Reeling from Nathan&#39;s public embarrassment, he and Ava try to track down Drew. Matt and Tory plan their wedding ceremony. (Series 2, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Will &amp; Grace </p>
+<p>Field of Queens: Will and Elliot bond over being rubbish at football, and Karen goes on a date with a handsome restaurant owner. (Series 5, episode 12)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Will &amp; Grace </p>
+<p>Fagmalion - Part 1: Gay it Forward: Karen sets Will up on a less than satisfactory date and Grace struggles to work out her new, bohemian neighbour. (Series 5, episode 13)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Will &amp; Grace </p>
+<p>All About Christmas Eve: Grace&#39;s loyalties are divided when she has to decide between taking Will or Leo to the theatre. Will faces a similar plight with Jack and Karen. (Series 5, episode 11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Will &amp; Grace </p>
+<p>Field of Queens: Will and Elliot bond over being rubbish at football, and Karen goes on a date with a handsome restaurant owner. (Series 5, episode 12)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:55AM: Avenue 5 </p>
+<p>He&#39;s Only There To Stop His Skeleton From Falling Over: A crisis gives Billie a shot at the limelight. Iris vets the comedian&#39;s material for the upcoming party. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Avenue 5 </p>
+<p>Was It Your Ears?: Ryan and Billie try to find out what&#39;s behind a constant beeping. Judd gets another bright idea and Rav turns to the president for help. (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05AM: Sort Of </p>
+<p>Sort of Who She Is: Imran finds it hard to deal with Raffo&#39;s independence when she joins a weekly dance class. Strong language/mature themes. (Series 2, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Sort Of </p>
+<p>Sort of Amsterdam: 7ven hosts a cottage weekend for Sabi, Wolf, and Arrow, which is gatecrashed by her mum. Strong language/mature themes. (Series 2, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Will &amp; Grace </p>
+<p>Where There&#39;s a Will, There&#39;s No Way: Grace blames her relationship with Will as the reason for her lack of interest in dating. (Series 1, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Will &amp; Grace </p>
+<p>The Buying Game: Grace has the opportunity to buy the studio that serves as her office space and turns to Will for advice. (Series 1, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sort Of </p>
+<p>Sort of Miracle: Following a series of uncharacteristic messages, Sabi and Aqsa head home to check in on their mum, prompting Sabi to bare their truth. (Series 1, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Sort Of </p>
+<p>Sort of Back Again: After shocking news, Sabi takes some time to process the situation - but their absence soon causes loved ones to worry. (Series 1, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Based On A True Story </p>
+<p>Shotgun Wedding: Matt&#39;s past comes back to haunt Ava and Nathan. Ava realises her obsession has become an addiction. (Series 2, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Based On A True Story </p>
+<p>This Week&#39;s Guest: Ava and Nathan go on a game show - with deadly stakes. Meanwhile, Tory and Matt head on the run from the police. (Series 2, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Will &amp; Grace </p>
+<p>All About Christmas Eve: Grace&#39;s loyalties are divided when she has to decide between taking Will or Leo to the theatre. Will faces a similar plight with Jack and Karen. (Series 5, episode 11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50AM: Will &amp; Grace </p>
+<p>Field of Queens: Will and Elliot bond over being rubbish at football, and Karen goes on a date with a handsome restaurant owner. (Series 5, episode 12)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Based On A True Story </p>
+<p>Shotgun Wedding: Matt&#39;s past comes back to haunt Ava and Nathan. Ava realises her obsession has become an addiction. (Series 2, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Based On A True Story </p>
+<p>This Week&#39;s Guest: Ava and Nathan go on a game show - with deadly stakes. Meanwhile, Tory and Matt head on the run from the police. (Series 2, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Will &amp; Grace </p>
+<p>Fagmalion - Part 2: Attack of the Clones: Will and Jack help integrate Barry into his new lifestyle, and Grace is upset when Leo goes to Africa for a month for work. (Series 5, episode 14)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Will &amp; Grace </p>
+<p>Homojo: Jack faces Karen&#39;s wrath after befriending her rival, Lorraine. Meanwhile, Will and Grace try to rekindle their friendship with a games night. (Series 5, episode 15)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Will &amp; Grace </p>
+<p>Fagmalion - Part 1: Gay it Forward: Karen sets Will up on a less than satisfactory date and Grace struggles to work out her new, bohemian neighbour. (Series 5, episode 13)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Will &amp; Grace </p>
+<p>Fagmalion - Part 2: Attack of the Clones: Will and Jack help integrate Barry into his new lifestyle, and Grace is upset when Leo goes to Africa for a month for work. (Series 5, episode 14)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:20AM: Avenue 5 </p>
+<p>Are You A Spider, Matt?: Judd calls on Ryan to help him charm an uber-wealthy passenger. Meanwhile, Rav deals with the fallout as the ship hits the media. (Series 1, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: Avenue 5 </p>
+<p>This is Physically Hurting Me: As Karen supervises the throwing of all non-essential items from the ship, the passengers start to suspect all is not as it seems. (Series 1, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Sort Of </p>
+<p>Sort of Opening: On the eve of the opening of the new club-gallery, a moment between Bessy and Sabi creates tension in their relationship. Strong language/mature themes. (Series 2, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Will &amp; Grace </p>
+<p>The Truth about Will and Dogs: Grace decides to adopt a dog, but the winsome pooch soon becomes Will&#39;s obsession. (Series 1, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Will &amp; Grace </p>
+<p>The Big Vent: Will and Grace become hooked on a real-life soap opera unfolding in their apartment block by eavesdropping through a vent in their floor. (Series 1, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sort Of </p>
+<p>Sort of Future: As Sabi braces for their father&#39;s return, Deenzie drops world-shaking news. Strong language/mature themes. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Sort Of </p>
+<p>Sort of 2gethr: Sabi has an awkward first day on the job with Imran. Bessy struggles to make sense of her life. Strong language/mature themes. (Series 2, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Avenue 5 </p>
+<p>I Was Flying: When a malfunction occurs aboard a luxury space cruise ship, it&#39;s up to engineer Billie McEvoy to warn those in charge. Comedy with Hugh Laurie. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Avenue 5 </p>
+<p>And Then He&#39;s Gonna Shoot Off...: As Rav plots a rescue mission, Ryan hears a more optimistic theory about the ship&#39;s future. Comedy with Hugh Laurie. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Will &amp; Grace </p>
+<p>Fagmalion - Part 1: Gay it Forward: Karen sets Will up on a less than satisfactory date and Grace struggles to work out her new, bohemian neighbour. (Series 5, episode 13)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50AM: Will &amp; Grace </p>
+<p>Fagmalion - Part 2: Attack of the Clones: Will and Jack help integrate Barry into his new lifestyle, and Grace is upset when Leo goes to Africa for a month for work. (Series 5, episode 14)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Avenue 5 </p>
+<p>I Was Flying: When a malfunction occurs aboard a luxury space cruise ship, it&#39;s up to engineer Billie McEvoy to warn those in charge. Comedy with Hugh Laurie. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Avenue 5 </p>
+<p>And Then He&#39;s Gonna Shoot Off...: As Rav plots a rescue mission, Ryan hears a more optimistic theory about the ship&#39;s future. Comedy with Hugh Laurie. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Will &amp; Grace </p>
+<p>Women and Children First: Grace, Karen, Rosario and their neighbours have a girly night out in Brooklyn, and Jack&#39;s odd relationship with his old babysitter baffles Will. (Series 5, episode 16)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Will &amp; Grace </p>
+<p>Fagmalion - Part 3: Bye, Bye, Beardy: Will and Jack reveal a newly transformed Barry at the HRC Gala, while Karen and her rival battle it out at a silent auction. (Series 5, episode 17)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Will &amp; Grace </p>
+<p>Homojo: Jack faces Karen&#39;s wrath after befriending her rival, Lorraine. Meanwhile, Will and Grace try to rekindle their friendship with a games night. (Series 5, episode 15)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Will &amp; Grace </p>
+<p>Women and Children First: Grace, Karen, Rosario and their neighbours have a girly night out in Brooklyn, and Jack&#39;s odd relationship with his old babysitter baffles Will. (Series 5, episode 16)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

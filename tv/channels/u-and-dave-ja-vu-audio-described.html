@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U&amp;Dave ja vu audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>U&amp;Dave ja vu audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="UAndDavejavu.uk" data-remove="Remove U&amp;Dave ja vu from favourites">Add U&amp;Dave ja vu to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="u-and-dave-ja-vu-audio-described.docx">Word version</a></li>
+<li><a href="u-and-dave-ja-vu-audio-described.txt">Plain text version</a></li>
+<li><a href="u-and-dave-ja-vu.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:30AM: Hit Point </p>
+<p>When Bella&#39;s investigation leads her to Hackney Marshes - confirming her suspicions - she asks Leo for help. Can he find a way out while ensuring Bella doesn&#39;t come to harm?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Top Gear </p>
+<p>High-octane hijinks. Jeremy falls in love with the Mercedes CLK Black, Richard takes on some annoyingly cool French skiers, and Spooks stars Rupert Penry-Jones and Peter Firth guest.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Top Gear </p>
+<p>The not-so-wise Jeremy Clarkson, Richard Hammond and James May embark on an action-packed road trip as they try to follow the path of the Three Wise Men across the Middle East.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: World&#39;s Most Dangerous Roads </p>
+<p>Guatemala: Joe Swash and Seann Walsh are no strangers to jungles after appearing on I&#39;m A Celebrity..., but neither of them has sought an ancient Mayan temple in Guatemala before.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Gavin and Stacey </p>
+<p>Happy couple Stacey and Gavin are welcomed home after their honeymoon, but a confession from Nessa threatens to spoil the occasion.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Gavin and Stacey </p>
+<p>Smithy goes missing after learning that he&#39;s going to be a dad. Stacey is shocked to hear of Gwen&#39;s new domestic arrangements.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Gavin and Stacey </p>
+<p>Smithy and Nessa visit the hospital for their first ultrasound scan, and Stacey looks forward to a trip to see her family home after she struggles to adjust to life as an &#39;Essex wife&#39;.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Gavin and Stacey </p>
+<p>Mick becomes a celebrity after finding a body. Gav and Stacey go house-hunting, but tensions between the pair escalate at a bowling alley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Gavin and Stacey </p>
+<p>Bryn plans a special treat for Gwen&#39;s birthday, but things take a surprising turn when an uninvited guest turns up. Stacey tells Gavin of her decision.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:25PM: Gavin and Stacey </p>
+<p>The newlyweds begin leading separate lives. In Essex, Smithy takes a glum Gavin on a boys&#39; night out, while in Barry, Stacey seeks to distract herself by going to bingo.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Gavin and Stacey </p>
+<p>Nessa goes into labour a month early, and the newlyweds are forced to put aside their differences to find Smithy before the baby&#39;s birth.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40PM: Gavin and Stacey: The Christmas Announcement </p>
+<p>The hit sitcom returns for a festive special. Nessa and the Wests head east with some help from Dave and his coach - meanwhile, Mick is preoccupied with his new love.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Mortimer &amp; Whitehouse: Gone Fishing </p>
+<p>Paul and Bob fish on the River Wensum in search of roach - they realise that age is taking its toll on their physicality, but Bob has a plan to help Paul recapture his youth.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40PM: Mortimer &amp; Whitehouse: Gone Fishing </p>
+<p>Paul fishes at the famous Bridge Pool near Christchurch in Dorset in a bid to catch sea trout - Bob arrives late, but he redeems himself by hooking the first fish of the day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20PM: Mortimer &amp; Whitehouse: Gone Fishing </p>
+<p>Paul and Bob decide to try and catch a legendary pike - facing the future, they write a eulogy for each other and invite a consultant cardiologist to dinner for some medical tips.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:25AM: Silence is Golden </p>
+<p>Dermot O&#39;Leary hosts the game show as a kidnapped dog, a very naughty Santa, and comedians including Laura Smyth test a studio audience&#39;s resolve to win 250,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Top Gear </p>
+<p>The boys return with more motoring fun and banter. Here, they head to Romania in search of the world&#39;s greatest road. Actor Eric Bana is the Star in a Reasonably Priced Car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Mortimer &amp; Whitehouse: Gone Fishing </p>
+<p>Paul and Bob fish on the River Wensum in search of roach - they realise that age is taking its toll on their physicality, but Bob has a plan to help Paul recapture his youth.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50AM: Mortimer &amp; Whitehouse: Gone Fishing </p>
+<p>Paul fishes at the famous Bridge Pool near Christchurch in Dorset in a bid to catch sea trout - Bob arrives late, but he redeems himself by hooking the first fish of the day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Mortimer &amp; Whitehouse: Gone Fishing </p>
+<p>Paul and Bob decide to try and catch a legendary pike - facing the future, they write a eulogy for each other and invite a consultant cardiologist to dinner for some medical tips.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: World&#39;s Most Dangerous Roads </p>
+<p>Sri Lanka: Former Soccer Saturday buddies Jeff Stelling and Chris Kamara reunite for an epic journey across Sri Lanka where they reaffirm their friendship along the way.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Gavin and Stacey </p>
+<p>Gavin starts his job in Cardiff and Smithy has to come to terms with not living near his best friend, but Neil&#39;s christening offers an opportunity for everyone to reunite.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Gavin and Stacey </p>
+<p>Dave is unhappy about Nessa&#39;s plans to visit Essex, Stacey ensures Gavin sticks to his promise while she finds a new job, and Pam and Mick host a beer and curry night.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25PM: Gavin and Stacey </p>
+<p>The Essex boys plan a big night out in Cardiff and a sleepover at Bryn&#39;s, but Smithy is concerned about seeing Nessa again. Meanwhile, Stacey tells Gavin about a worrying discovery.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Gavin and Stacey </p>
+<p>Gavin is uncomfortable with Gwen and Bryn knowing the details of his and Stacey&#39;s sex life. Pete and Dawn prepare to renew their vows.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Gavin and Stacey </p>
+<p>Bank Holiday Monday sees the Essex mob arrive for a day at the beach in Barry, where Gavin has a heart-to-heart with his dad, while Dave finds Nessa and Smithy enjoying the fair.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Gavin and Stacey </p>
+<p>With preparations for the wedding in full swing, Stacey has news for Gavin. Bryn and Jason put their big secret to bed, and Smithy has a final chat with Nessa.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Guy Martin: Proper Jobs </p>
+<p>Trawlerman: In one of the most intense experiences of his life, Grimsby-based Guy Martin takes on the dangerous job of working as a deckhand on a fishing trawler.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Guy Martin: Proper Jobs </p>
+<p>Wildlife Warden: Guy gets to grips with nature as a wildlife warden on the remote Calf of Man island while trying his hand at birdwatching, rat catching, and cleaning up a beach for seals.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">2:55AM: Silence is Golden </p>
+<p>Dermot O&#39;Leary hosts the game show as the cast of Magic Mike Live, a rampaging spider, and comedians including Thanyia Moore test a studio audience&#39;s resolve to win 250,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Top Gear </p>
+<p>Strap in for a spin with Jeremy, James and Richard. Here, the chaps attempt to build their own electric car, while the Star in a Reasonably Priced Car is actor Michael Sheen.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Border Force America&#39;s Gatekeepers </p>
+<p>Suspicions are raised when a routine x-ray reveals suspicious packages hidden inside the tyres of a pick-up truck. Officers also seize a large shipment of marijuana.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Border Force America&#39;s Gatekeepers </p>
+<p>People forced out of their homes in Honduras by the notorious MS-13 gang plead their case for asylum in America. Officers discover 3,000lb of marijuana hidden in a cargo truck.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Rick Stein&#39;s Mediterranean Escapes </p>
+<p>Corsica and Sardinia: Join Rick Stein on a culinary tour of the sun-kissed Mediterranean. In Sardinia, Rick samples an especially good spaghetti with cuttlefish ink and tomato sauce.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Rick Stein&#39;s Mediterranean Escapes </p>
+<p>Sardinia and Sicily: Rick Stein explores the food of the Mediterranean. In Sardinia, Rick watches the local fishermen catch mullet using age-old methods, then takes a ferry to Sicily.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Canal Boat Diaries </p>
+<p>New. Llangollen to Crickheath: Robbie begins a new canal adventure in Wales and encounters towering aqueducts and stunning scenery along the way.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Top Gear </p>
+<p>The sometimes outrageous, always jocular motoring show with Clarkson and chums. Jeremy celebrates the 50th birthday of the Jaguar E-type with a typically low-key birthday party.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Rick Stein&#39;s Mediterranean Escapes </p>
+<p>Corsica and Sardinia: Join Rick Stein on a culinary tour of the sun-kissed Mediterranean. In Sardinia, Rick samples an especially good spaghetti with cuttlefish ink and tomato sauce.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Rick Stein&#39;s Mediterranean Escapes </p>
+<p>Sardinia and Sicily: Rick Stein explores the food of the Mediterranean. In Sardinia, Rick watches the local fishermen catch mullet using age-old methods, then takes a ferry to Sicily.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:00AM: Silence is Golden </p>
+<p>Dermot O&#39;Leary hosts the game show as some special fire performers, a stripping Jedward, and comedians including Suzi Ruffell test a studio audience&#39;s resolve to win 250,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Top Gear </p>
+<p>Four-wheeled news and views. Jeremy and Richard take a look at the unique charm of some old Lancia cars. And future host Chris Evans is the Star in a Reasonably Priced Car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Border Force America&#39;s Gatekeepers </p>
+<p>Officers prepare to transfer two members of a cartel. In Laredo, a cop from Caracas, Venezuela, pleads his case for asylum in the United States.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Border Force America&#39;s Gatekeepers </p>
+<p>A refugee from Venezuela tells officers how she paid human traffickers to smuggle her to the Mexico-US border. In Laredo, an American couple are caught smuggling methamphetamine.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Rick Stein&#39;s Mediterranean Escapes </p>
+<p>Sicily and Puglia: A colourful culinary tour of the Mediterranean. Rick continues his travels in Sicily and enjoys the ambience of Catania&#39;s busy fish market - he then travels on to Puglia.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Rick Stein&#39;s Mediterranean Escapes </p>
+<p>Puglia and Corfu: In Corfu, Rick attends a family feast, visits the island&#39;s kitchens and learns how to make authentic Greek food.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Canal Boat Diaries </p>
+<p>New. Frankton Junction to Grindley Brook: Robbie&#39;s journey on the Llangollen Canal takes an unexpected turn when his boat gets stuck in silt and a passing hire boat comes to the rescue.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Top Gear </p>
+<p>Ciao! Jeremy Clarkson, Richard Hammond and James May travel to Italy for a series of challenges and increasingly loud arguments. Geordie randomist Ross Noble guests.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Rick Stein&#39;s Mediterranean Escapes </p>
+<p>Sicily and Puglia: A colourful culinary tour of the Mediterranean. Rick continues his travels in Sicily and enjoys the ambience of Catania&#39;s busy fish market - he then travels on to Puglia.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Rick Stein&#39;s Mediterranean Escapes </p>
+<p>Puglia and Corfu: In Corfu, Rick attends a family feast, visits the island&#39;s kitchens and learns how to make authentic Greek food.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:00AM: Silence is Golden </p>
+<p>Dermot O&#39;Leary hosts the game show as a dad&#39;s naughty secrets and comedians including Amy Gledhill and Huge Davies test a studio audience&#39;s resolve to win 250,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Top Gear </p>
+<p>Richard invents airport vehicle racing, while Jeremy&#39;s test of the Renaultsport Twingo 133 involves a tunnel, a ferry and Ross Kemp. British film director Guy Ritchie stops by.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Border Force America&#39;s Gatekeepers </p>
+<p>A family from Venezuela plead with officers to enter America. In Progreso, a suspected drug dealer is caught smuggling pills in his underpants.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Border Force America&#39;s Gatekeepers </p>
+<p>More than 100 boxes full of drugs are discovered inside an unlikely vehicle at the World Trade Bridge. In Progreso, a suspected gang member attempts to cross into the US.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Rick Stein&#39;s Mediterranean Escapes </p>
+<p>Mallorca and Catalonia: Rick Stein discovers the delights of Mediterranean food, including seafood and roast lamb in Mallorca, and Catalonian food at Barcelona&#39;s Boqueria Market.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Rick Stein&#39;s Mediterranean Escapes </p>
+<p>Morocco and Turkey: As Rick&#39;s engaging guide to Mediterranean food reaches Morocco, he enjoys couscous, tucks into tagines and mint tea, and cooks the Moroccan dish of kefta mkaouara.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Canal Boat Diaries </p>
+<p>New. Grindley Brook to Middlewich: As Robbie leaves the scenic Llangollen Canal, he faces a journey of running repairs and narrowboat maintenance on the old Naughty Lass.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Top Gear </p>
+<p>Motoring madness. Jeremy Clarkson and Richard Hammond find second-hand bargains at the price of the Nissan Pixo and F1 star Sebastian Vettel tries out the Reasonably Priced Car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Rick Stein&#39;s Mediterranean Escapes </p>
+<p>Mallorca and Catalonia: Rick Stein discovers the delights of Mediterranean food, including seafood and roast lamb in Mallorca, and Catalonian food at Barcelona&#39;s Boqueria Market.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Rick Stein&#39;s Mediterranean Escapes </p>
+<p>Morocco and Turkey: As Rick&#39;s engaging guide to Mediterranean food reaches Morocco, he enjoys couscous, tucks into tagines and mint tea, and cooks the Moroccan dish of kefta mkaouara.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:00AM: Silence is Golden </p>
+<p>Dermot O&#39;Leary hosts the game show as Scary Poppins, her pet tarantula, Ed Sheeran and comedians including Nick Helm test a studio audience&#39;s resolve to win 250,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Top Gear </p>
+<p>Jeremy, Richard and James take over a gallery in Middlesbrough in a quest to prove that cars can be more popular than art - a task that requires some unusual promotion.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Border Force America&#39;s Gatekeepers </p>
+<p>A man kidnapped by a Mexican drug cartel flees across the bridge into America. At Progreso International Bridge, a woman is caught hiding anti-anxiety pills.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Border Force America&#39;s Gatekeepers </p>
+<p>Officers intercept an arsenal of weapons being smuggled into Mexico. A consignment of Fentanyl is discovered in a freezer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Rick Stein&#39;s Far Eastern Odyssey </p>
+<p>Cambodia and Vietnam: Rick Stein is on an epic culinary journey through the Far East&#39;s diverse food cultures. In Cambodia, he enjoys swimmer crabs and samples the local beef dish lok lak.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Rick Stein&#39;s Far Eastern Odyssey </p>
+<p>Vietnam and Thailand: Rick Stein takes a colourful look at the Far East&#39;s diverse food cultures. He tries delicious street food in Hanoi and samples the night food stalls in Bangkok.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Canal Boat Diaries </p>
+<p>New. Winsford to Weston Point: With the Anderton Boat Lift out of action, Robbie explores the scenic River Weaver onboard a borrowed narrowboat called &#39;Tench&#39;.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Top Gear </p>
+<p>Jeremy Clarkson, Richard Hammond and James May try to make train travel cheaper, faster and more interesting - good luck with that, lads. The very funny Rowan Atkinson guests.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Rick Stein&#39;s Far Eastern Odyssey </p>
+<p>Cambodia and Vietnam: Rick Stein is on an epic culinary journey through the Far East&#39;s diverse food cultures. In Cambodia, he enjoys swimmer crabs and samples the local beef dish lok lak.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Rick Stein&#39;s Far Eastern Odyssey </p>
+<p>Vietnam and Thailand: Rick Stein takes a colourful look at the Far East&#39;s diverse food cultures. He tries delicious street food in Hanoi and samples the night food stalls in Bangkok.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:00AM: Silence is Golden </p>
+<p>Dermot O&#39;Leary hosts the game show as a naked picnic, an imperilled goldfish, and comedians including Nabil Abdulrashid test a studio audience&#39;s resolve to win 250,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Top Gear </p>
+<p>The Hamster takes to the track in the Lexus supercar. And will bluesman Seasick Steve turn into Carsick Steve when he becomes the latest Star in a Reasonably Priced Car?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Border Force America&#39;s Gatekeepers </p>
+<p>Officers discover the fuel tanks on a truck are full of liquid meth. Three men wearing identical clothing cause suspicion. A man is caught smuggling reptiles.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Border Force America&#39;s Gatekeepers </p>
+<p>A woman is suspected of smuggling someone else&#39;s baby over the border. Drugs are found hidden in a consignment of carrots. A pill smuggler is caught following an earlier tip-off.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Rick Stein&#39;s Far Eastern Odyssey </p>
+<p>Thailand and Malaysia: More colourful eastern adventures with Rick Stein. In Thailand, he learns the art of hot and sour tom yum goong, and in Melaka he enjoys Nyonya cuisine.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Rick Stein&#39;s Far Eastern Odyssey </p>
+<p>Malaysia 2 and Sri Lanka: Adventures in far eastern cuisine. Rick Stein explores the multifaceted food of Penang, and in Sri Lanka he visits a bustling fishing village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Canal Boat Diaries </p>
+<p>New. Runcorn to Middlewich: Robbie sets off from Runcorn on the Bridgewater Canal, but a series of unfortunate mishaps soon tests his patience - from lost camera footage to closed canals.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Top Gear </p>
+<p>More madcap motoring with the team, plus all the not-quite-latest news and views from the vehicular world. Jeremy tests an updated version of the classic Jensen Interceptor.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Rick Stein&#39;s Far Eastern Odyssey </p>
+<p>Thailand and Malaysia: More colourful eastern adventures with Rick Stein. In Thailand, he learns the art of hot and sour tom yum goong, and in Melaka he enjoys Nyonya cuisine.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Rick Stein&#39;s Far Eastern Odyssey </p>
+<p>Malaysia 2 and Sri Lanka: Adventures in far eastern cuisine. Rick Stein explores the multifaceted food of Penang, and in Sri Lanka he visits a bustling fishing village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

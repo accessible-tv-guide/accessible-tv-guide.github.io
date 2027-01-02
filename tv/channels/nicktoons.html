@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nicktoons listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Nicktoons listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="Nicktoons.uk" data-remove="Remove Nicktoons from favourites">Add Nicktoons to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="nicktoons.docx">Word version</a></li>
+<li><a href="nicktoons.txt">Plain text version</a></li>
+<li><a href="nicktoons-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin and Eleanor train to be lifeguards in &#39;The Lifeguard&#39;, then in &#39;Scarecrowner&#39;, Miss Croner&#39;s prized cherries go missing, and she suspects crows - but could it be chipmunks? (Series 5, episode 23)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks argue over who is best suited to lead them to victory in &#39;Mutiny&#39;, then in &#39;Reality or Not&#39;, Alvin is tired of seeing his celebrity status overshadowed by Reality TV stars. (Series 1, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave, Simon and Theodore are worried for Alvin&#39;s safety in &#39;The Karate Kidder&#39;, then in &#39;Playing Favourites&#39;, Alvin and Theo challenge Simon to a go-cart race. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette decides to plant a garden on the school grounds in &#39;Jeanette&#39;s Secret Garden&#39;, then in &#39;Treasure Hunt&#39;, the Chipmunks set off in search of lost treasure. (Series 2, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin must prove that alien life exists in &#39;Across the Universe&#39;, and in &#39;Britt&#39;s Picks&#39;, Brittany&#39;s furious when she thinks Alvin has been writing on her blog, and vows to get him back? (Series 3, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany and the girls release a video that Alvin, Simon, and Theodore can&#39;t top in &#39;Viral&#39;, and in &#39;Brothers of Dagarack&#39;, Simon asks Alvin and Theodore not to see a new movie without him (Series 2, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>I Will Survive: When Alvin gets hurt, Simon agrees to face off against Derek on a survival reality show, where there&#39;s room for only one winner. Is playing dirty the only way to win? (Series 1, episode 48)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: ALVINNN!!! and The Chipmunks </p>
+<p>Treasure Hunt: When Alvin finds an old map in Miss Croner&#39;s basement, the Chipmunks set off in search of lost treasure.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin begs Dave to spend a weekend alone with him in &#39;Alvin&#39;s Wild Weekend&#39;, then in &#39;For Whom the Bell Tolls&#39;, a hypnotist accidentally turns Simon into a bumbling fool! (Series 2, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany is preparing a class speech on inner beauty in &#39;Suck Toad&#39;, then in &#39;Secret Admirer&#39;, Alvin believes that Kevin has a secret crush on one of the Chipettes. (Series 2, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon agrees to face off against Derek on a reality show in &#39;I Will Survive&#39;, then in &#39;Alvin&#39;s Got A Brand New Bag&#39;, Alvin accidentally ruins Brittany&#39;s bag and must replace it. (Series 1, episode 26)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin almost drives a local toy store out of business in &#39;Unboxing Day&#39;, then in &#39;Dave&#39;s Pavillion&#39;, Dave&#39;s new pavilion is surprisingly ruined for some reason. But who is to blame? (Series 5, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette is proclaimed a fashion trendsetter by Brittany&#39;s icon in &#39;She&#39;s Got Style&#39;, then in &#39;Super Heroes&#39;, Theodore thinks he&#39;s a real superhero, and Alvin and Simon can&#39;t convince him. (Series 1, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin agrees not to speak for 24 hours in &#39;Spoiler-Itis&#39;, then in &#39;Something&#39;s Fishy&#39;, when Alvin and Simon think Theodore&#39;s pet goldfish has died, they try to replace it before he notices. (Series 3, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys build a treehouse in the backyard and move out in &#39;Independence Day&#39;, and in &#39;Opposites Attract&#39;, an invention of Simon&#39;s accidently magnetizes Alvin and Simon to each other. (Series 3, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin kidnaps Simon&#39;s robot Geizmo in &#39;Geizmo&#39;s Day Out&#39;, then in &#39;Unbored&#39;, when Dave takes away Alvin&#39;s phone, the boredom Alvin experiences is enough to drive him crazy. (Series 4, episode 25)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin decides to host the coolest paintball party in &#39;It&#39;s My Party&#39;, then in &#39;Keeping up with the Humphries&#39;, the boys feel pressure to keep up with their nemesis Bocarter. (Series 2, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin decides to be a hero with disastrous results in &#39;Fire Safety&#39;, then in &#39;Castle Catstrophe&#39;, Cheesy and Alvin cause an accident at a historic castle. (Series 5, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin sneaks into Simon&#39;s new virtual reality game in &#39;The Chosen Chipmunk&#39;, then in &#39;Double Dangus&#39;, Officer Dangus has a twin brother that&#39;s a bully, which will not do. (Series 4, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin goes all out to make a new friend in &#39;Talking Teddy&#39;s Revenge&#39;, then in &#39;Snail-A-Palooza&#39;, Alvin lies to Theodore about a fake holiday to get out of chores, but things soon get real. (Series 3, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore mistakenly thinks he&#39;s the oldest brother in &#39;Big Bro Theodore&#39;, and in &#39;No Putts, No Glory&#39;, Alvin fools Theodore into believing he&#39;s good at mini golf which of course backfires. (Series 4, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany takes up painting to impress her fashion idol in &#39;Art For Art&#39;s Sake&#39;, and then in &#39;Mancave&#39;, Alvin, convinced that Julie and her son are trying to move in, tries to stop it. (Series 1, episode 25)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore gets stuck taking care of Miss Croner&#39;s cats in &#39;The Cat Sitter&#39;, then in &#39;Addicted&#39;, The Chipettes challenge the Chipmunks to go three hours without their favourite things. (Series 3, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys accidently break Dave&#39;s new flat screen TV in &#39;The Fugitives&#39;, and in &#39;Sherlock Chipmunk&#39;, Jeanette and Eleanor act as Sherlock Holmes and Watson when Theodore&#39;s teddy disappears. (Series 3, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany dreams of being a fashion designer in &#39;The Devil Wears Rodentia&#39;, then in &#39;Career Day&#39;, Alvin suspects Dave of being a local bank robber when Dave starts acting suspiciously. (Series 3, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin is convinced his mojo was in a cap he gave away in &#39;Mojo Missing&#39;, then in &#39;Who&#39;s The Animal&#39;, Alvin finds himself mistaken for a Tasmanian devil during a costume visit to the zoo. (Series 1, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin accidentally clones himself in &#39;Double Trouble&#39;, then in &#39;Liar Liar&#39;, Alvin tells a small lie that quickly turns into a huge disaster, dragging everyone into his tangled web. (Series 2, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin and Simon have a secret club in &#39;Mysterions&#39;, and in &#39;The Crow That Ate My Homework&#39;, Dave promises to take Alvin to a park if he gets a good grade on his test, but a crow steals it. (Series 4, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Derek plans a wild party at Alvin&#39;s house in &#39;Animal House Party&#39;, then in &#39;Dr. Zap vs Electroboy&#39;, Theodore is hit by lightning and believes he&#39;s like his comic book hero. (Series 4, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin pretends to write a broadway show in &#39;Writer&#39;s Blocked&#39;, and in &#39;Jinxed!&#39;, after Theodore sees Alvin accidentally ruin Dave&#39;s computer, Alvin jinxes Theodore so he can&#39;t tell on him. (Series 5, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin takes Theodore&#39;s drums, so Theodore mimics him in &#39;Little Drummer Boy&#39;, then in &#39;Special Ingredient, Alvin sabotages Theodore&#39;s pancakes. (Series 5, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin and Eleanor train to be lifeguards in &#39;The Lifeguard&#39;, then in &#39;Scarecrowner&#39;, Miss Croner&#39;s prized cherries go missing, and she suspects crows - but could it be chipmunks? (Series 5, episode 23)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks argue over who is best suited to lead them to victory in &#39;Mutiny&#39;, then in &#39;Reality or Not&#39;, Alvin is tired of seeing his celebrity status overshadowed by Reality TV stars. (Series 1, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave, Simon and Theodore are worried for Alvin&#39;s safety in &#39;The Karate Kidder&#39;, then in &#39;Playing Favourites&#39;, Alvin and Theo challenge Simon to a go-cart race. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette decides to plant a garden on the school grounds in &#39;Jeanette&#39;s Secret Garden&#39;, then in &#39;Treasure Hunt&#39;, the Chipmunks set off in search of lost treasure. (Series 2, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin must prove that alien life exists in &#39;Across the Universe&#39;, and in &#39;Britt&#39;s Picks&#39;, Brittany&#39;s furious when she thinks Alvin has been writing on her blog, and vows to get him back? (Series 3, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany and the girls release a video that Alvin, Simon, and Theodore can&#39;t top in &#39;Viral&#39;, and in &#39;Brothers of Dagarack&#39;, Simon asks Alvin and Theodore not to see a new movie without him (Series 2, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin begs Dave to spend a weekend alone with him in &#39;Alvin&#39;s Wild Weekend&#39;, then in &#39;For Whom the Bell Tolls&#39;, a hypnotist accidentally turns Simon into a bumbling fool! (Series 2, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany is preparing a class speech on inner beauty in &#39;Suck Toad&#39;, then in &#39;Secret Admirer&#39;, Alvin believes that Kevin has a secret crush on one of the Chipettes. (Series 2, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon agrees to face off against Derek on a reality show in &#39;I Will Survive&#39;, then in &#39;Alvin&#39;s Got A Brand New Bag&#39;, Alvin accidentally ruins Brittany&#39;s bag and must replace it. (Series 1, episode 26)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin almost drives a local toy store out of business in &#39;Unboxing Day&#39;, then in &#39;Dave&#39;s Pavillion&#39;, Dave&#39;s new pavilion is surprisingly ruined for some reason. But who is to blame? (Series 5, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette is proclaimed a fashion trendsetter by Brittany&#39;s icon in &#39;She&#39;s Got Style&#39;, then in &#39;Super Heroes&#39;, Theodore thinks he&#39;s a real superhero, and Alvin and Simon can&#39;t convince him. (Series 1, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin agrees not to speak for 24 hours in &#39;Spoiler-Itis&#39;, then in &#39;Something&#39;s Fishy&#39;, when Alvin and Simon think Theodore&#39;s pet goldfish has died, they try to replace it before he notices. (Series 3, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys build a treehouse in the backyard and move out in &#39;Independence Day&#39;, and in &#39;Opposites Attract&#39;, an invention of Simon&#39;s accidently magnetizes Alvin and Simon to each other. (Series 3, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore tries to overcome his fear of sleep-overs in &#39;Theo&#39;s Big Night Out&#39;, then in &#39;The Bodyguard&#39;, Alvin decides he needs a personal bodyguard, and trains Theodore for the job. (Series 3, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks take in a stray dog, but must keep the puppy hidden from Dave in &#39;Dog Days&#39;, then in &#39;Dragon Dad&#39;, Theodore orders a dragon egg in the hopes of it hatching into a real dragon. (Series 2, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Principal&#39;s cat goes missing in &#39;The Music Box&#39;, then in &#39;Special Delivery&#39;, Theodore&#39;s been mistakenly mailed off in a box, so Simon and Alvin have to get him home. (Series 2, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin talks Dave into a poor scheme in &#39;Tour Bus&#39;, then in &#39;Game Show&#39;, Alvin signs the Chipmunks up for a game show that forces losing contestants to perform dangerous stunts. (Series 4, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipettes fall in love with a cute little mouse in &#39;Of Mice and Munks&#39;, and in &#39;Simon Saves the World&#39;, Simon&#39;s new invention creates a time loop and changing gravity inside the house. (Series 4, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin suffers another implausible miscommunication in &#39;Party Animals&#39;, and then in &#39;Warren Seville&#39;, Theodore invents a new imaginary friend. (Series 5, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave enforces strict study rules after Alvin blames him for bad grades in &#39;Alvin Gets Schooled&#39;, then in &#39;My Life As a Dog&#39;, Theodore acts as a dog. (Series 5, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Munks help a world-famous runner in &#39;Run Aimee Run&#39;, then in &#39;Theo vs Simon&#39;, Theodore embarks on a quest to find one thing he can do better than Simon, but it won&#39;t be so easy. (Series 5, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave refuses to let Alvin get a dangerous toy sports car in &#39;Safety Third&#39;, then in &#39;Mister Manners&#39;, Alvin must pass a manners course before he gets his dream meeting with a Princess. (Series 1, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks decide to find Dave a new girlfriend in &#39;Slippin Thru My Fingers&#39;, then in &#39;Driving Dave Crazy&#39;, the Chipmunks accidentally ruin Dave&#39;s new song for the music festival. (Series 1, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: ALVINNN!!! and The Chipmunks </p>
+<p>The boy&#39;s imaginations run wild when Dave disappears in &#39;Taken&#39;, then in &#39;The Flying Beast&#39;, Alvin tries to convince Dave that he&#39;s being hunted by a flying beast. (Series 5, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore&#39;s teddy bear gets bear-napped in &#39;Switcheroo&#39;, and in &#39;The Paperboy&#39;, when Alvin starts stealing the morning paper to sell at school, Dave blames the paperboy and refuses to pay. (Series 3, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore struggles to do good deeds in &#39;Knights&#39;, and then in &#39;Snake Charmer&#39;, Alvin and Simon create a fake snake to help Dave get over his fear of snakes. (Series 2, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin&#39;s Secret Powers: In order to get Theodore to do his bidding, Alvin tells Theodore that he has secret powers and can turn rubbish into sweeties. (Series 1, episode 47)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette&#39;s Secret Garden: Jeanette decides to plant a garden on the school grounds, but Bocarter manages to install vending machines instead.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin&#39;s too short for a new amusement park ride in &#39;U-Fly&#39;, then in &#39;Yeti or Not&#39;, Alvin convinces Theodore there&#39;s a Yeti nearby, making life miserable for the rest of the family. (Series 5, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin convinces Dave to give him his own room in &#39;A Room of One&#39;s Own&#39;, then in &#39;Carts and Crafts&#39;, Alvin inadvertently destroys Theodore&#39;s bicycle, so enters a contest to win a new bike. (Series 1, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin suspects his neighbour is responsible for a recent heist in &#39;What A Gem&#39;, and in &#39;Family Spirit&#39;, Alvin tries to get out of the family picnic with Dave to go to a soccer game. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave&#39;s old high school visits in &#39;The Dinner&#39;, then in &#39;The Tour&#39;, The Chipmunks can&#39;t wait to go on a World tour until Theodore and Alvin realize what they&#39;ll be leaving behind. (Series 5, episode 26)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon is too embarrassed to kiss his co-star in the school play in &#39;Kiss Conspiracy&#39;, then in &#39;House Guests&#39;, Alvin secretly decides to rent out their house for a Hawaiian home-swap. (Series 1, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin and Brittany learn parenting isn&#39;t easy in &#39;Baby Mama Drama&#39;, then in &#39;Ballet Boys&#39;, when Alvin&#39;s soccer team struggles, the coach makes the team learn ballet to help their skills. (Series 3, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys get stuck with Miss Miller as a babysitter in &#39;Temporary Mom&#39;, then in &#39;Tee For Two&#39;, Alvin volunteers to caddy a charity golf tournament and gets paired up with Miss Smith. (Series 3, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin must prove that alien life exists in &#39;Across the Universe&#39;, and in &#39;Britt&#39;s Picks&#39;, Brittany&#39;s furious when she thinks Alvin has been writing on her blog, and vows to get him back? (Series 3, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany and the girls release a video that Alvin, Simon, and Theodore can&#39;t top in &#39;Viral&#39;, and in &#39;Brothers of Dagarack&#39;, Simon asks Alvin and Theodore not to see a new movie without him (Series 2, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin begs Dave to spend a weekend alone with him in &#39;Alvin&#39;s Wild Weekend&#39;, then in &#39;For Whom the Bell Tolls&#39;, a hypnotist accidentally turns Simon into a bumbling fool! (Series 2, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany is preparing a class speech on inner beauty in &#39;Suck Toad&#39;, then in &#39;Secret Admirer&#39;, Alvin believes that Kevin has a secret crush on one of the Chipettes. (Series 2, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon agrees to face off against Derek on a reality show in &#39;I Will Survive&#39;, then in &#39;Alvin&#39;s Got A Brand New Bag&#39;, Alvin accidentally ruins Brittany&#39;s bag and must replace it. (Series 1, episode 26)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin almost drives a local toy store out of business in &#39;Unboxing Day&#39;, then in &#39;Dave&#39;s Pavillion&#39;, Dave&#39;s new pavilion is surprisingly ruined for some reason. But who is to blame? (Series 5, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette is proclaimed a fashion trendsetter by Brittany&#39;s icon in &#39;She&#39;s Got Style&#39;, then in &#39;Super Heroes&#39;, Theodore thinks he&#39;s a real superhero, and Alvin and Simon can&#39;t convince him. (Series 1, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin agrees not to speak for 24 hours in &#39;Spoiler-Itis&#39;, then in &#39;Something&#39;s Fishy&#39;, when Alvin and Simon think Theodore&#39;s pet goldfish has died, they try to replace it before he notices. (Series 3, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys build a treehouse in the backyard and move out in &#39;Independence Day&#39;, and in &#39;Opposites Attract&#39;, an invention of Simon&#39;s accidently magnetizes Alvin and Simon to each other. (Series 3, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore tries to overcome his fear of sleep-overs in &#39;Theo&#39;s Big Night Out&#39;, then in &#39;The Bodyguard&#39;, Alvin decides he needs a personal bodyguard, and trains Theodore for the job. (Series 3, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks take in a stray dog, but must keep the puppy hidden from Dave in &#39;Dog Days&#39;, then in &#39;Dragon Dad&#39;, Theodore orders a dragon egg in the hopes of it hatching into a real dragon. (Series 2, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Principal&#39;s cat goes missing in &#39;The Music Box&#39;, then in &#39;Special Delivery&#39;, Theodore&#39;s been mistakenly mailed off in a box, so Simon and Alvin have to get him home. (Series 2, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin talks Dave into a poor scheme in &#39;Tour Bus&#39;, then in &#39;Game Show&#39;, Alvin signs the Chipmunks up for a game show that forces losing contestants to perform dangerous stunts. (Series 4, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipettes fall in love with a cute little mouse in &#39;Of Mice and Munks&#39;, and in &#39;Simon Saves the World&#39;, Simon&#39;s new invention creates a time loop and changing gravity inside the house. (Series 4, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin suffers another implausible miscommunication in &#39;Party Animals&#39;, and then in &#39;Warren Seville&#39;, Theodore invents a new imaginary friend. (Series 5, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave enforces strict study rules after Alvin blames him for bad grades in &#39;Alvin Gets Schooled&#39;, then in &#39;My Life As a Dog&#39;, Theodore acts as a dog. (Series 5, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Munks help a world-famous runner in &#39;Run Aimee Run&#39;, then in &#39;Theo vs Simon&#39;, Theodore embarks on a quest to find one thing he can do better than Simon, but it won&#39;t be so easy. (Series 5, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave refuses to let Alvin get a dangerous toy sports car in &#39;Safety Third&#39;, then in &#39;Mister Manners&#39;, Alvin must pass a manners course before he gets his dream meeting with a Princess. (Series 1, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks decide to find Dave a new girlfriend in &#39;Slippin Thru My Fingers&#39;, then in &#39;Driving Dave Crazy&#39;, the Chipmunks accidentally ruin Dave&#39;s new song for the music festival. (Series 1, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The boy&#39;s imaginations run wild when Dave disappears in &#39;Taken&#39;, then in &#39;The Flying Beast&#39;, Alvin tries to convince Dave that he&#39;s being hunted by a flying beast. (Series 5, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore&#39;s teddy bear gets bear-napped in &#39;Switcheroo&#39;, and in &#39;The Paperboy&#39;, when Alvin starts stealing the morning paper to sell at school, Dave blames the paperboy and refuses to pay. (Series 3, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore struggles to do good deeds in &#39;Knights&#39;, and then in &#39;Snake Charmer&#39;, Alvin and Simon create a fake snake to help Dave get over his fear of snakes. (Series 2, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin&#39;s too short for a new amusement park ride in &#39;U-Fly&#39;, then in &#39;Yeti or Not&#39;, Alvin convinces Theodore there&#39;s a Yeti nearby, making life miserable for the rest of the family. (Series 5, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin convinces Dave to give him his own room in &#39;A Room of One&#39;s Own&#39;, then in &#39;Carts and Crafts&#39;, Alvin inadvertently destroys Theodore&#39;s bicycle, so enters a contest to win a new bike. (Series 1, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin suspects his neighbour is responsible for a recent heist in &#39;What A Gem&#39;, and in &#39;Family Spirit&#39;, Alvin tries to get out of the family picnic with Dave to go to a soccer game. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave&#39;s old high school visits in &#39;The Dinner&#39;, then in &#39;The Tour&#39;, The Chipmunks can&#39;t wait to go on a World tour until Theodore and Alvin realize what they&#39;ll be leaving behind. (Series 5, episode 26)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon is too embarrassed to kiss his co-star in the school play in &#39;Kiss Conspiracy&#39;, then in &#39;House Guests&#39;, Alvin secretly decides to rent out their house for a Hawaiian home-swap. (Series 1, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin and Brittany learn parenting isn&#39;t easy in &#39;Baby Mama Drama&#39;, then in &#39;Ballet Boys&#39;, when Alvin&#39;s soccer team struggles, the coach makes the team learn ballet to help their skills. (Series 3, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys get stuck with Miss Miller as a babysitter in &#39;Temporary Mom&#39;, then in &#39;Tee For Two&#39;, Alvin volunteers to caddy a charity golf tournament and gets paired up with Miss Smith. (Series 3, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Miss Miller gets robbed in &#39;The Great Chipmunk Detective&#39;, and in &#39;Guitar Hero&#39;, Alvin begrudgingly agrees to teach Miss Smith guitar, but she won&#39;t reveal why she needs to learn. (Series 3, episode 25)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>When Alvin makes fun of Simon&#39;s magic act, Simon challenges him to a magic duel in &#39;Simon the Superb&#39;, then in &#39;The Sub&#39;, Alvin reluctantly signs up to teach the after school music class. (Series 2, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipettes set out to prove that being a superhero isn&#39;t just a guy thing in &#39;Super Girls&#39;, then in &#39;Held Back&#39;, Alvin must pass his next test, or be separated from his brothers. (Series 2, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The chipmunks think Dave is in danger in &#39;The Exchange Student&#39;, then in &#39;Crystal Ball Birthday&#39;, Annie and Amber plan Brittany&#39;s birthday party, pitting her against Jeanette and Eleanor. (Series 4, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Road Warrior / My Fair Chipette: More adventures with the pint-sized chipmunks. And Alvin, who is also a chipmunk, and therefore of broadly similar size.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin takes Simon&#39;s place on a camping trip in &#39;Excavation Vacation&#39;, and in &#39;Trophy Dad&#39;, The Chipmunks suspect Dave is lying about the various awards he&#39;s won. (Series 5, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theo&#39;s art project gains fans but then gets hacked in &#39;Mr. Lou&#39;, then in &#39;Love Song&#39;, Simon panics when Dave&#39;s song reveals his poem. (Series 5, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Cheesy enlists Theodore and Alvin to steal desserts from the school kitchen in &#39;The Underground&#39;, then in &#39;Game House&#39;, Simon invents a virtual reality game that quickly gets out of hand. (Series 5, episode 25)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: ALVINNN!!! and The Chipmunks </p>
+<p>Eleanor decides to move in with Alvin and his brothers in &#39;Sister Act&#39;, then in &#39;Lil&#39; T&#39;, Theodore posts a video of himself rapping on the Internet and it becomes a mega-hit! (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: ALVINNN!!! and The Chipmunks </p>
+<p>The girls are remembering their home in &#39;The Tree House&#39;, then in &#39;Saving Simon&#39;, Alvin and Theodore think that Simon is going away to a boarding school, and try to keep him at home. (Series 1, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon is alarmed to discover he&#39;s been tagging private property in his sleep in &#39;Simsky&#39;, then in &#39;Lucky Day&#39;, Alvin&#39;s luck goes from bad to worse after Theodore finds a four-leaf clover. (Series 3, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon invents a device that can override the need to sleep in &#39;Dr. Sleep&#39;, then in &#39;Davey Boy&#39;, Alvin zaps Dave with a youth ray, turning him into an irresponsible teen. (Series 5, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys disobey Dave&#39;s orders to not play a dangerous game in &#39;Mega Bounce Battle&#39;, then in &#39;Gossip Guy&#39;, the school newspaper has a sudden increase in sales when a gossip column appears. (Series 4, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>Let Them Eat Crumbs: It&#39;s the big Bake-Off, and Eleanor has prepared her signature cake. Brittany and Alvin eat the cake without knowing its importance. Can they re-make the cake in time? (Series 1, episode 45)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: ALVINNN!!! and The Chipmunks </p>
+<p>Wish Upon a Star: When Theodore wishes on a shooting star the Chipmunks try to learn what the wish is so they can make it come true.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin accuses Dave of yelling at him too much in &#39;Alvin Management&#39;, then in &#39;Time Capsule&#39;, the school digs up an old high school time capsule, and Miss Smith and Dave keep an old secret. (Series 4, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore must prove he&#39;s got the right stuff in &#39;Lost in Space...Camp&#39;, then in &#39;Super Hot Chocolate&#39;, Theodore loses his sense of taste. (Series 3, episode 23)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: ALVINNN!!! and The Chipmunks </p>
+<p>Pirates show up at the house in &#39;Pirates Life&#39;, then in &#39;World Record&#39;, The Chipmunks and Chipettes compete to set a world record in hopes of winning a new virtual reality game. (Series 4, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette wants to give a toast to Brittany at her upcoming party in &#39;My Sister The Weirdo&#39;, then in &#39;Turf War&#39;, Alvin decides to borrow Brittany&#39;s baby-sitting job. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin accidentally creates a potion that turns Theodore into a 30-foot giant in &#39;Theozilla&#39;, then in &#39;Doggone It&#39;, all the phones at school are missing, and Alvin is blamed. (Series 1, episode 21)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon goes missing and no one else notices in &#39;Oh Brother Where Art Thou&#39;, then in &#39;The Wall&#39;, the girls at school cast votes for the cutest chipmunk on the bathroom wall. (Series 3, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave&#39;s amnesia lets the boys skip school for skiing in &#39;Dave Rebooted&#39;, then in &#39;Germs&#39;, ,Theodore fears germs after a school talk. (Series 3, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave gets bad reviews on the internet in &#39;You Troll&#39;, then in &#39;Life of the Party&#39;, The Chipmunks along with Kevin and Cheesy decide to crash BoCarter&#39;s party after not being invited. (Series 4, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin almost drives a local toy store out of business in &#39;Unboxing Day&#39;, then in &#39;Dave&#39;s Pavillion&#39;, Dave&#39;s new pavilion is surprisingly ruined for some reason. But who is to blame? (Series 5, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin accidentally creates a potion that turns Theodore into a 30-foot giant in &#39;Theozilla&#39;, then in &#39;Doggone It&#39;, all the phones at school are missing, and Alvin is blamed. (Series 1, episode 21)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany is hurt before a major school event in &#39;The Temp&#39;, and in &#39;Parent Trap&#39;, Bocarter&#39;s father helps him with his class project, so Alvin gets Dave&#39;s help, bringing heated competion. (Series 2, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin and Eleanor train to be lifeguards in &#39;The Lifeguard&#39;, then in &#39;Scarecrowner&#39;, Miss Croner&#39;s prized cherries go missing, and she suspects crows - but could it be chipmunks? (Series 5, episode 23)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>The chipmunks think Dave is in danger in &#39;The Exchange Student&#39;, then in &#39;Crystal Ball Birthday&#39;, Annie and Amber plan Brittany&#39;s birthday party, pitting her against Jeanette and Eleanor. (Series 4, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore gets stuck taking care of Miss Croner&#39;s cats in &#39;The Cat Sitter&#39;, then in &#39;Addicted&#39;, The Chipettes challenge the Chipmunks to go three hours without their favourite things. (Series 3, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore&#39;s new toy is annoying Alvin and Simon in &#39;Talking Teddy&#39;, then in &#39;Principal Interest&#39;, Alvin is none-too thrilled about going back to school, until he sees the new Principal. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin agrees not to speak for 24 hours in &#39;Spoiler-Itis&#39;, then in &#39;Something&#39;s Fishy&#39;, when Alvin and Simon think Theodore&#39;s pet goldfish has died, they try to replace it before he notices. (Series 3, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>When Alvin makes fun of Simon&#39;s magic act, Simon challenges him to a magic duel in &#39;Simon the Superb&#39;, then in &#39;The Sub&#39;, Alvin reluctantly signs up to teach the after school music class. (Series 2, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Munks help a world-famous runner in &#39;Run Aimee Run&#39;, then in &#39;Theo vs Simon&#39;, Theodore embarks on a quest to find one thing he can do better than Simon, but it won&#39;t be so easy. (Series 5, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipettes fall in love with a cute little mouse in &#39;Of Mice and Munks&#39;, and in &#39;Simon Saves the World&#39;, Simon&#39;s new invention creates a time loop and changing gravity inside the house. (Series 4, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks and Chipettes play in a dodgeball tournament in &#39;Munk Vs Machine&#39;, then in &#39;Shack Magic&#39;, The Chipmunks find a shack that magically fills with toys and games, but is it magic? (Series 4, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys disobey Dave&#39;s orders to not play a dangerous game in &#39;Mega Bounce Battle&#39;, then in &#39;Gossip Guy&#39;, the school newspaper has a sudden increase in sales when a gossip column appears. (Series 4, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette decides to plant a garden on the school grounds in &#39;Jeanette&#39;s Secret Garden&#39;, then in &#39;Treasure Hunt&#39;, the Chipmunks set off in search of lost treasure. (Series 2, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Miss Croner has a disagreement with Miss Miller in &#39;Gone Gal&#39;, and in &#39;Time Traveller&#39;s Party&#39;, Simon tells Alvin time travel is impossible, until a man from the future shows up at home. (Series 5, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon invents a device that can override the need to sleep in &#39;Dr. Sleep&#39;, then in &#39;Davey Boy&#39;, Alvin zaps Dave with a youth ray, turning him into an irresponsible teen. (Series 5, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks get stuck in traffic in &#39;Car Wars&#39;, then in &#39;Mr. Fix-It&#39;, Simon gets annoyed with everyone asking him to fix things so he decides to play dumb until he gets some thanks. (Series 5, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin wants the lead role in a play in &#39;Best in Shoe&#39;, then in &#39;Royal Pain&#39;, Brittany becomes convinced she&#39;s a long lost princess, and carries her new royal status a little too far. (Series 4, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore helps Simon to try and get past his perfectionism in &#39;Artsy Smartsy&#39;, then in &#39;The Crush&#39;, Simon has a crush on the babysitter and secretly prepares a romantic dinner. (Series 4, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin accuses Dave of yelling at him too much in &#39;Alvin Management&#39;, then in &#39;Time Capsule&#39;, the school digs up an old high school time capsule, and Miss Smith and Dave keep an old secret. (Series 4, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin must prove that alien life exists in &#39;Across the Universe&#39;, and in &#39;Britt&#39;s Picks&#39;, Brittany&#39;s furious when she thinks Alvin has been writing on her blog, and vows to get him back? (Series 3, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin suspects his neighbour is responsible for a recent heist in &#39;What A Gem&#39;, and in &#39;Family Spirit&#39;, Alvin tries to get out of the family picnic with Dave to go to a soccer game. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin&#39;s too short for a new amusement park ride in &#39;U-Fly&#39;, then in &#39;Yeti or Not&#39;, Alvin convinces Theodore there&#39;s a Yeti nearby, making life miserable for the rest of the family. (Series 5, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore tries to overcome his fear of sleep-overs in &#39;Theo&#39;s Big Night Out&#39;, then in &#39;The Bodyguard&#39;, Alvin decides he needs a personal bodyguard, and trains Theodore for the job. (Series 3, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon&#39;s game launch is disrupted by Jeanette&#39;s changes in &#39;The Return of Thornbergaupht&#39;, then in &#39;Squashed&#39;, Alvin ropes Dave into playing squash. (Series 5, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Miss Miller gets robbed in &#39;The Great Chipmunk Detective&#39;, and in &#39;Guitar Hero&#39;, Alvin begrudgingly agrees to teach Miss Smith guitar, but she won&#39;t reveal why she needs to learn. (Series 3, episode 25)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany dreams of being a fashion designer in &#39;The Devil Wears Rodentia&#39;, then in &#39;Career Day&#39;, Alvin suspects Dave of being a local bank robber when Dave starts acting suspiciously. (Series 3, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave gets a parenting app to help supervise The Chipmunks in &#39;The App&#39;, then in &#39;Don Juan Theodoro&#39;, Alvin, Simon and the Chipettes give Theodore conflicting dating tips. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore&#39;s teddy bear gets bear-napped in &#39;Switcheroo&#39;, and in &#39;The Paperboy&#39;, when Alvin starts stealing the morning paper to sell at school, Dave blames the paperboy and refuses to pay. (Series 3, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany hastily enters a skateboard contest in &#39;Skater Girl&#39;, then in &#39;All Washed Up&#39;, Simon&#39;s robot Geizmo goes around town dismantling washing machines, but is he actually helping? (Series 5, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Eleanor and Jeanette wonder if Brittany would care for them in &#39;Sick as a Chipmunk&#39;, then in &#39;Instant Gram, Dave makes several embarrassing posts on social media, and Alvin tries to help. (Series 4, episode 23)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Pirates show up at the house in &#39;Pirates Life&#39;, then in &#39;World Record&#39;, The Chipmunks and Chipettes compete to set a world record in hopes of winning a new virtual reality game. (Series 4, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin and Simon have a secret club in &#39;Mysterions&#39;, and in &#39;The Crow That Ate My Homework&#39;, Dave promises to take Alvin to a park if he gets a good grade on his test, but a crow steals it. (Series 4, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theo&#39;s art project gains fans but then gets hacked in &#39;Mr. Lou&#39;, then in &#39;Love Song&#39;, Simon panics when Dave&#39;s song reveals his poem. (Series 5, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin takes Theodore&#39;s drums, so Theodore mimics him in &#39;Little Drummer Boy&#39;, then in &#39;Special Ingredient, Alvin sabotages Theodore&#39;s pancakes. (Series 5, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys build a treehouse in the backyard and move out in &#39;Independence Day&#39;, and in &#39;Opposites Attract&#39;, an invention of Simon&#39;s accidently magnetizes Alvin and Simon to each other. (Series 3, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin kidnaps Simon&#39;s robot Geizmo in &#39;Geizmo&#39;s Day Out&#39;, then in &#39;Unbored&#39;, when Dave takes away Alvin&#39;s phone, the boredom Alvin experiences is enough to drive him crazy. (Series 4, episode 25)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin&#39;s convinced Dave will abandon him in the desert in &#39;Deserted&#39;, and in &#39;The Great Snack Off&#39;, Alvin and Theodore play a seemingly innocent game, which leads to unexpected consequences. (Series 5, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin notices Brittany being nice to him in &#39;Brittany the Body Snatcher&#39;, and in &#39;Agent Smith&#39;, to earn a job on the school newspaper, Alvin helps Simon uncover the biggest story ever seen. (Series 2, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon moves into a tree for some alone time in &#39;Back To Basics&#39;, then in &#39;Report Cards&#39;, Alvin worries about his bad report card and does everything to catch the mail before Dave sees it. (Series 3, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: ALVINNN!!! and The Chipmunks </p>
+<p>Derek plans a wild party at Alvin&#39;s house in &#39;Animal House Party&#39;, then in &#39;Dr. Zap vs Electroboy&#39;, Theodore is hit by lightning and believes he&#39;s like his comic book hero. (Series 4, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore is training for a TV baking competition with Eleanor in &#39;Allergic Reaction&#39;, then in &#39;Lice-enced to Teach&#39;, Dave sets up a classroom in the house, and becomes the teacher. (Series 4, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: ALVINNN!!! and The Chipmunks </p>
+<p>Eleanor enters a knight competition in &#39;A Knight&#39;s Tail&#39;, and then in &#39;Dreambomber&#39;, Alvin is having the best dreams of his life, until Theodore subconsciously invades them. (Series 5, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany and the girls release a video that Alvin, Simon, and Theodore can&#39;t top in &#39;Viral&#39;, and in &#39;Brothers of Dagarack&#39;, Simon asks Alvin and Theodore not to see a new movie without him (Series 2, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon is ecstatic when he&#39;s elected the school&#39;s safety monitor in &#34;To Serve and Protect&#34;, then in &#34;Kickin&#39; It Old School&#34;, Dave takes away the Chipmunks technology during a camping trip. (Series 1, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10AM: ALVINNN!!! and The Chipmunks </p>
+<p>The girls are remembering their home in &#39;The Tree House&#39;, then in &#39;Saving Simon&#39;, Alvin and Theodore think that Simon is going away to a boarding school, and try to keep him at home. (Series 1, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Principal&#39;s cat goes missing in &#39;The Music Box&#39;, then in &#39;Special Delivery&#39;, Theodore&#39;s been mistakenly mailed off in a box, so Simon and Alvin have to get him home. (Series 2, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys accidently break Dave&#39;s new flat screen TV in &#39;The Fugitives&#39;, and in &#39;Sherlock Chipmunk&#39;, Jeanette and Eleanor act as Sherlock Holmes and Watson when Theodore&#39;s teddy disappears. (Series 3, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave gets a parenting app to help supervise The Chipmunks in &#39;The App&#39;, then in &#39;Don Juan Theodoro&#39;, Alvin, Simon and the Chipettes give Theodore conflicting dating tips. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin pretends to write a broadway show in &#39;Writer&#39;s Blocked&#39;, and in &#39;Jinxed!&#39;, after Theodore sees Alvin accidentally ruin Dave&#39;s computer, Alvin jinxes Theodore so he can&#39;t tell on him. (Series 5, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin encourages Simon to write a frank email in &#39;Un-send!&#39;, then in &#39;The Orb&#39;, when Simon notices that Theodore has a hard time saying no, he creates the &#34;No-Buddy&#34;. (Series 2, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Miss Croner attempts to help Theodore discover his destiny in &#39;Theodore&#39;s Calling&#39;, then in &#39;Clumsy Jeanette&#39;, Jeanette&#39;s new glasses cause a clumsy change. (Series 4, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Road Warrior / My Fair Chipette: More adventures with the pint-sized chipmunks. And Alvin, who is also a chipmunk, and therefore of broadly similar size.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave, Simon and Theodore are worried for Alvin&#39;s safety in &#39;The Karate Kidder&#39;, then in &#39;Playing Favourites&#39;, Alvin and Theo challenge Simon to a go-cart race. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave&#39;s old high school visits in &#39;The Dinner&#39;, then in &#39;The Tour&#39;, The Chipmunks can&#39;t wait to go on a World tour until Theodore and Alvin realize what they&#39;ll be leaving behind. (Series 5, episode 26)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Coach Dobkins challenges Miss Smith to a baseball game in &#39;The C Team&#39;, then in &#39;Father Daughter Dance&#39;, The Chipettes each want Dave to be their date for the dance. (Series 3, episode 26)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>The boy&#39;s imaginations run wild when Dave disappears in &#39;Taken&#39;, then in &#39;The Flying Beast&#39;, Alvin tries to convince Dave that he&#39;s being hunted by a flying beast. (Series 5, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks decide to find Dave a new girlfriend in &#39;Slippin Thru My Fingers&#39;, then in &#39;Driving Dave Crazy&#39;, the Chipmunks accidentally ruin Dave&#39;s new song for the music festival. (Series 1, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon agrees to do whatever crazy thing Alvin wants him to do in &#39;Simon Says&#39;, then in &#39;Sing Like A Canary&#39;, a cute singing bird replaces Alvin in the band after he makes too many demands. (Series 4, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>The town is under attack when Simon creates a drone in &#39;Pizza Dash&#39;, then in &#39;Glory Days&#39;, the Chipmunks worry that they&#39;re making Dave boring when they find out he used to be a rock star. (Series 3, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave is concerned that The Chipmunks are obsessed with a video game in &#39;Mystic Mountain&#39;, and in &#39;Candy Confessions&#39;, Alvin wants a skateboard, but Theodore uses the money to buy sweets. (Series 1, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon creates a Super Hero costume for a convention he&#39;s attending in &#39;Munk Man&#39;, and in &#39;Ride Along&#39;, when Alvin&#39;s bicycle is stolen, he joins forces with Officer Dangus to solve the case. (Series 2, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore must prove he&#39;s got the right stuff in &#39;Lost in Space...Camp&#39;, then in &#39;Super Hot Chocolate&#39;, Theodore loses his sense of taste. (Series 3, episode 23)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin decides to host the coolest paintball party in &#39;It&#39;s My Party&#39;, then in &#39;Keeping up with the Humphries&#39;, the boys feel pressure to keep up with their nemesis Bocarter. (Series 2, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette signs The Chipmunks and Chipettes up for a competition in &#39;Going Green&#39;, then in &#39;Tattle Tail&#39;, Alvin likes a girl at school so he agrees to look after her talking bird. (Series 1, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin accidentally clones himself in &#39;Double Trouble&#39;, then in &#39;Liar Liar&#39;, Alvin tells a small lie that quickly turns into a huge disaster, dragging everyone into his tangled web. (Series 2, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin and Brittany wind up in a battle royale in &#39;Bubble Wrap&#39;, and in &#39;Chess Mate&#39;, a cute girl joins the chess club, so Alvin enlists Jeanette to teach him to play so he can join too. (Series 5, episode 21)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave discovers he didn&#39;t graduate from high school and ends up in class with Alvin in &#39;Back to School&#39;, then in &#39;Bromance&#39;, Simon has found a new best friend, but then gets ditched. (Series 1, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany takes up painting to impress her fashion idol in &#39;Art For Art&#39;s Sake&#39;, and then in &#39;Mancave&#39;, Alvin, convinced that Julie and her son are trying to move in, tries to stop it. (Series 1, episode 25)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave enforces strict study rules after Alvin blames him for bad grades in &#39;Alvin Gets Schooled&#39;, then in &#39;My Life As a Dog&#39;, Theodore acts as a dog. (Series 5, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin convinces Dave to give him his own room in &#39;A Room of One&#39;s Own&#39;, then in &#39;Carts and Crafts&#39;, Alvin inadvertently destroys Theodore&#39;s bicycle, so enters a contest to win a new bike. (Series 1, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>A new boy band tries to steal the spotlight in &#39;We&#39;re the Chipmunks&#39;, then in &#39;Save the Dance&#39;, the Principal gives Alvin &amp; Derek an ultimatum - if they fight, the dance will be cancelled. (Series 2, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin talks Dave into a poor scheme in &#39;Tour Bus&#39;, then in &#39;Game Show&#39;, Alvin signs the Chipmunks up for a game show that forces losing contestants to perform dangerous stunts. (Series 4, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Cheesy enlists Theodore and Alvin to steal desserts from the school kitchen in &#39;The Underground&#39;, then in &#39;Game House&#39;, Simon invents a virtual reality game that quickly gets out of hand. (Series 5, episode 25)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin suffers another implausible miscommunication in &#39;Party Animals&#39;, and then in &#39;Warren Seville&#39;, Theodore invents a new imaginary friend. (Series 5, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore gives Dave an ugly handmade vest in &#39;The Gift&#39;, and then in &#39;Theo Knows Best&#39;, when Theodore finds a winning lottery ticket, everyone has ideas on how the money should be spent. (Series 3, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks don&#39;t want to perform in the school play in &#39;The Curse of MacBeth&#39;, then in &#39;Zeela The Great&#39;, Simon&#39;s robot Geizmo becomes jealous of Jeanette&#39;s robot Zeela. (Series 5, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys get stuck with Miss Miller as a babysitter in &#39;Temporary Mom&#39;, then in &#39;Tee For Two&#39;, Alvin volunteers to caddy a charity golf tournament and gets paired up with Miss Smith. (Series 3, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipettes set out to prove that being a superhero isn&#39;t just a guy thing in &#39;Super Girls&#39;, then in &#39;Held Back&#39;, Alvin must pass his next test, or be separated from his brothers. (Series 2, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Eleanor decides to move in with Alvin and his brothers in &#39;Sister Act&#39;, then in &#39;Lil&#39; T&#39;, Theodore posts a video of himself rapping on the Internet and it becomes a mega-hit! (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette is proclaimed a fashion trendsetter by Brittany&#39;s icon in &#39;She&#39;s Got Style&#39;, then in &#39;Super Heroes&#39;, Theodore thinks he&#39;s a real superhero, and Alvin and Simon can&#39;t convince him. (Series 1, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin borrows Simon&#39;s invisibility suit in &#39;Overlooked&#39;, and in &#39;Wish Upon a Star&#39;, when Theodore makes a wish, the Chipmunks try to learn what it is, so that they can make it come true. (Series 2, episode 21)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette wants to give a toast to Brittany at her upcoming party in &#39;My Sister The Weirdo&#39;, then in &#39;Turf War&#39;, Alvin decides to borrow Brittany&#39;s baby-sitting job. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin is convinced his mojo was in a cap he gave away in &#39;Mojo Missing&#39;, then in &#39;Who&#39;s The Animal&#39;, Alvin finds himself mistaken for a Tasmanian devil during a costume visit to the zoo. (Series 1, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore struggles to do good deeds in &#39;Knights&#39;, and then in &#39;Snake Charmer&#39;, Alvin and Simon create a fake snake to help Dave get over his fear of snakes. (Series 2, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon agrees to face off against Derek on a reality show in &#39;I Will Survive&#39;, then in &#39;Alvin&#39;s Got A Brand New Bag&#39;, Alvin accidentally ruins Brittany&#39;s bag and must replace it. (Series 1, episode 26)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin decides to be a hero with disastrous results in &#39;Fire Safety&#39;, then in &#39;Castle Catstrophe&#39;, Cheesy and Alvin cause an accident at a historic castle. (Series 5, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave&#39;s amnesia lets the boys skip school for skiing in &#39;Dave Rebooted&#39;, then in &#39;Germs&#39;, ,Theodore fears germs after a school talk. (Series 3, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore mistakenly thinks he&#39;s the oldest brother in &#39;Big Bro Theodore&#39;, and in &#39;No Putts, No Glory&#39;, Alvin fools Theodore into believing he&#39;s good at mini golf which of course backfires. (Series 4, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin dresses Theodore like a baby to impress the girl of his dreams in &#39;Baby Whisperer&#39;, then in &#39;Let&#39;s Make A Deal&#39;, making a present for Dave, Alvin creates a snowball effect of chaos. (Series 2, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin begs Dave to spend a weekend alone with him in &#39;Alvin&#39;s Wild Weekend&#39;, then in &#39;For Whom the Bell Tolls&#39;, a hypnotist accidentally turns Simon into a bumbling fool! (Series 2, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin catches Simon taking a test to discover his soul-mate in &#39;Albrittina&#39;, then in &#39;Simon for President&#39;, Simon and Alvin decide to launch their own campaigns for class president. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave gets bad reviews on the internet in &#39;You Troll&#39;, then in &#39;Life of the Party&#39;, The Chipmunks along with Kevin and Cheesy decide to crash BoCarter&#39;s party after not being invited. (Series 4, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin almost drives a local toy store out of business in &#39;Unboxing Day&#39;, then in &#39;Dave&#39;s Pavillion&#39;, Dave&#39;s new pavilion is surprisingly ruined for some reason. But who is to blame? (Series 5, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin accidentally creates a potion that turns Theodore into a 30-foot giant in &#39;Theozilla&#39;, then in &#39;Doggone It&#39;, all the phones at school are missing, and Alvin is blamed. (Series 1, episode 21)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany is hurt before a major school event in &#39;The Temp&#39;, and in &#39;Parent Trap&#39;, Bocarter&#39;s father helps him with his class project, so Alvin gets Dave&#39;s help, bringing heated competion. (Series 2, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin and Eleanor train to be lifeguards in &#39;The Lifeguard&#39;, then in &#39;Scarecrowner&#39;, Miss Croner&#39;s prized cherries go missing, and she suspects crows - but could it be chipmunks? (Series 5, episode 23)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: ALVINNN!!! and The Chipmunks </p>
+<p>The chipmunks think Dave is in danger in &#39;The Exchange Student&#39;, then in &#39;Crystal Ball Birthday&#39;, Annie and Amber plan Brittany&#39;s birthday party, pitting her against Jeanette and Eleanor. (Series 4, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette wants to give a toast to Brittany at her upcoming party in &#39;My Sister The Weirdo&#39;, then in &#39;Turf War&#39;, Alvin decides to borrow Brittany&#39;s baby-sitting job. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin suspects his neighbour is responsible for a recent heist in &#39;What A Gem&#39;, and in &#39;Family Spirit&#39;, Alvin tries to get out of the family picnic with Dave to go to a soccer game. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin&#39;s too short for a new amusement park ride in &#39;U-Fly&#39;, then in &#39;Yeti or Not&#39;, Alvin convinces Theodore there&#39;s a Yeti nearby, making life miserable for the rest of the family. (Series 5, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore tries to overcome his fear of sleep-overs in &#39;Theo&#39;s Big Night Out&#39;, then in &#39;The Bodyguard&#39;, Alvin decides he needs a personal bodyguard, and trains Theodore for the job. (Series 3, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon&#39;s game launch is disrupted by Jeanette&#39;s changes in &#39;The Return of Thornbergaupht&#39;, then in &#39;Squashed&#39;, Alvin ropes Dave into playing squash. (Series 5, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Miss Miller gets robbed in &#39;The Great Chipmunk Detective&#39;, and in &#39;Guitar Hero&#39;, Alvin begrudgingly agrees to teach Miss Smith guitar, but she won&#39;t reveal why she needs to learn. (Series 3, episode 25)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany dreams of being a fashion designer in &#39;The Devil Wears Rodentia&#39;, then in &#39;Career Day&#39;, Alvin suspects Dave of being a local bank robber when Dave starts acting suspiciously. (Series 3, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave gets a parenting app to help supervise The Chipmunks in &#39;The App&#39;, then in &#39;Don Juan Theodoro&#39;, Alvin, Simon and the Chipettes give Theodore conflicting dating tips. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore&#39;s teddy bear gets bear-napped in &#39;Switcheroo&#39;, and in &#39;The Paperboy&#39;, when Alvin starts stealing the morning paper to sell at school, Dave blames the paperboy and refuses to pay. (Series 3, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany hastily enters a skateboard contest in &#39;Skater Girl&#39;, then in &#39;All Washed Up&#39;, Simon&#39;s robot Geizmo goes around town dismantling washing machines, but is he actually helping? (Series 5, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Eleanor and Jeanette wonder if Brittany would care for them in &#39;Sick as a Chipmunk&#39;, then in &#39;Instant Gram, Dave makes several embarrassing posts on social media, and Alvin tries to help. (Series 4, episode 23)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Pirates show up at the house in &#39;Pirates Life&#39;, then in &#39;World Record&#39;, The Chipmunks and Chipettes compete to set a world record in hopes of winning a new virtual reality game. (Series 4, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin and Simon have a secret club in &#39;Mysterions&#39;, and in &#39;The Crow That Ate My Homework&#39;, Dave promises to take Alvin to a park if he gets a good grade on his test, but a crow steals it. (Series 4, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theo&#39;s art project gains fans but then gets hacked in &#39;Mr. Lou&#39;, then in &#39;Love Song&#39;, Simon panics when Dave&#39;s song reveals his poem. (Series 5, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin takes Theodore&#39;s drums, so Theodore mimics him in &#39;Little Drummer Boy&#39;, then in &#39;Special Ingredient, Alvin sabotages Theodore&#39;s pancakes. (Series 5, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys build a treehouse in the backyard and move out in &#39;Independence Day&#39;, and in &#39;Opposites Attract&#39;, an invention of Simon&#39;s accidently magnetizes Alvin and Simon to each other. (Series 3, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin kidnaps Simon&#39;s robot Geizmo in &#39;Geizmo&#39;s Day Out&#39;, then in &#39;Unbored&#39;, when Dave takes away Alvin&#39;s phone, the boredom Alvin experiences is enough to drive him crazy. (Series 4, episode 25)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin&#39;s convinced Dave will abandon him in the desert in &#39;Deserted&#39;, and in &#39;The Great Snack Off&#39;, Alvin and Theodore play a seemingly innocent game, which leads to unexpected consequences. (Series 5, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin notices Brittany being nice to him in &#39;Brittany the Body Snatcher&#39;, and in &#39;Agent Smith&#39;, to earn a job on the school newspaper, Alvin helps Simon uncover the biggest story ever seen. (Series 2, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon moves into a tree for some alone time in &#39;Back To Basics&#39;, then in &#39;Report Cards&#39;, Alvin worries about his bad report card and does everything to catch the mail before Dave sees it. (Series 3, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Derek plans a wild party at Alvin&#39;s house in &#39;Animal House Party&#39;, then in &#39;Dr. Zap vs Electroboy&#39;, Theodore is hit by lightning and believes he&#39;s like his comic book hero. (Series 4, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore is training for a TV baking competition with Eleanor in &#39;Allergic Reaction&#39;, then in &#39;Lice-enced to Teach&#39;, Dave sets up a classroom in the house, and becomes the teacher. (Series 4, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Eleanor enters a knight competition in &#39;A Knight&#39;s Tail&#39;, and then in &#39;Dreambomber&#39;, Alvin is having the best dreams of his life, until Theodore subconsciously invades them. (Series 5, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany and the girls release a video that Alvin, Simon, and Theodore can&#39;t top in &#39;Viral&#39;, and in &#39;Brothers of Dagarack&#39;, Simon asks Alvin and Theodore not to see a new movie without him (Series 2, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon is ecstatic when he&#39;s elected the school&#39;s safety monitor in &#34;To Serve and Protect&#34;, then in &#34;Kickin&#39; It Old School&#34;, Dave takes away the Chipmunks technology during a camping trip. (Series 1, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The girls are remembering their home in &#39;The Tree House&#39;, then in &#39;Saving Simon&#39;, Alvin and Theodore think that Simon is going away to a boarding school, and try to keep him at home. (Series 1, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Principal&#39;s cat goes missing in &#39;The Music Box&#39;, then in &#39;Special Delivery&#39;, Theodore&#39;s been mistakenly mailed off in a box, so Simon and Alvin have to get him home. (Series 2, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys accidently break Dave&#39;s new flat screen TV in &#39;The Fugitives&#39;, and in &#39;Sherlock Chipmunk&#39;, Jeanette and Eleanor act as Sherlock Holmes and Watson when Theodore&#39;s teddy disappears. (Series 3, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin sneaks into Simon&#39;s new virtual reality game in &#39;The Chosen Chipmunk&#39;, then in &#39;Double Dangus&#39;, Officer Dangus has a twin brother that&#39;s a bully, which will not do. (Series 4, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin goes all out to make a new friend in &#39;Talking Teddy&#39;s Revenge&#39;, then in &#39;Snail-A-Palooza&#39;, Alvin lies to Theodore about a fake holiday to get out of chores, but things soon get real. (Series 3, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany is preparing a class speech on inner beauty in &#39;Suck Toad&#39;, then in &#39;Secret Admirer&#39;, Alvin believes that Kevin has a secret crush on one of the Chipettes. (Series 2, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon is alarmed to discover he&#39;s been tagging private property in his sleep in &#39;Simsky&#39;, then in &#39;Lucky Day&#39;, Alvin&#39;s luck goes from bad to worse after Theodore finds a four-leaf clover. (Series 3, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave refuses to let Alvin get a dangerous toy sports car in &#39;Safety Third&#39;, then in &#39;Mister Manners&#39;, Alvin must pass a manners course before he gets his dream meeting with a Princess. (Series 1, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon goes missing and no one else notices in &#39;Oh Brother Where Art Thou&#39;, then in &#39;The Wall&#39;, the girls at school cast votes for the cutest chipmunk on the bathroom wall. (Series 3, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks argue over who is best suited to lead them to victory in &#39;Mutiny&#39;, then in &#39;Reality or Not&#39;, Alvin is tired of seeing his celebrity status overshadowed by Reality TV stars. (Series 1, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin helps the mathletes stand up to the school bullies in &#39;Members Only&#39;, then in &#39;The New Kid&#39;, Alvin befriends a lonely new kidl, but the new student may not be who he says he is. (Series 2, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon is too embarrassed to kiss his co-star in the school play in &#39;Kiss Conspiracy&#39;, then in &#39;House Guests&#39;, Alvin secretly decides to rent out their house for a Hawaiian home-swap. (Series 1, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave is awarded for an award that is not what he thinks it is in &#39;Granny Awards&#39;, then in &#39;Sick Day&#39;, Alvin and Kevin pretend to be sick to miss school and visit the Dagarack Convention. (Series 4, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin takes Simon&#39;s place on a camping trip in &#39;Excavation Vacation&#39;, and in &#39;Trophy Dad&#39;, The Chipmunks suspect Dave is lying about the various awards he&#39;s won. (Series 5, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette and the Chipmunks rescue a chimpanzee in &#39;Chimpmania&#39;, then in &#39;Dad Jokes&#39;, Dave will be hosting an auction where he&#39;ll have to tell jokes, but will Alvin tell him he&#39;s not funny? (Series 4, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: ALVINNN!!! and The Chipmunks </p>
+<p>Coach Dobkins kicks Cheesy and Theodore off the track team in &#39;Between a Rope and A Hard Place&#39;, then in &#39;World Day&#39;, The Chipmunks each get represent a country for a school presentation. (Series 4, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin and Brittany learn parenting isn&#39;t easy in &#39;Baby Mama Drama&#39;, then in &#39;Ballet Boys&#39;, when Alvin&#39;s soccer team struggles, the coach makes the team learn ballet to help their skills. (Series 3, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin tells Theodore that he can turn rubbish into sweets in &#39;Alvin&#39;s Secret Powers&#39;, then in &#39;Warbie&#39;, The Chipmunks find a baby bird that&#39;s fallen from its nest. (Series 1, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore gets roped into doing Alvin&#39;s job in &#39;Adventures in Babysitting&#39;, then in &#39;Alvin&#39;s Assistant&#39;, Kevin agrees to be Alvin&#39;s assistant but ends up running errands instead. (Series 4, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin pretends to write a broadway show in &#39;Writer&#39;s Blocked&#39;, and in &#39;Jinxed!&#39;, after Theodore sees Alvin accidentally ruin Dave&#39;s computer, Alvin jinxes Theodore so he can&#39;t tell on him. (Series 5, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin encourages Simon to write a frank email in &#39;Un-send!&#39;, then in &#39;The Orb&#39;, when Simon notices that Theodore has a hard time saying no, he creates the &#34;No-Buddy&#34;. (Series 2, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: ALVINNN!!! and The Chipmunks </p>
+<p>Miss Croner attempts to help Theodore discover his destiny in &#39;Theodore&#39;s Calling&#39;, then in &#39;Clumsy Jeanette&#39;, Jeanette&#39;s new glasses cause a clumsy change. (Series 4, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Road Warrior / My Fair Chipette: More adventures with the pint-sized chipmunks. And Alvin, who is also a chipmunk, and therefore of broadly similar size.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave, Simon and Theodore are worried for Alvin&#39;s safety in &#39;The Karate Kidder&#39;, then in &#39;Playing Favourites&#39;, Alvin and Theo challenge Simon to a go-cart race. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave&#39;s old high school visits in &#39;The Dinner&#39;, then in &#39;The Tour&#39;, The Chipmunks can&#39;t wait to go on a World tour until Theodore and Alvin realize what they&#39;ll be leaving behind. (Series 5, episode 26)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave is concerned that The Chipmunks are obsessed with a video game in &#39;Mystic Mountain&#39;, and in &#39;Candy Confessions&#39;, Alvin wants a skateboard, but Theodore uses the money to buy sweets. (Series 1, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>A new boy band tries to steal the spotlight in &#39;We&#39;re the Chipmunks&#39;, then in &#39;Save the Dance&#39;, the Principal gives Alvin &amp; Derek an ultimatum - if they fight, the dance will be cancelled. (Series 2, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin talks Dave into a poor scheme in &#39;Tour Bus&#39;, then in &#39;Game Show&#39;, Alvin signs the Chipmunks up for a game show that forces losing contestants to perform dangerous stunts. (Series 4, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Cheesy enlists Theodore and Alvin to steal desserts from the school kitchen in &#39;The Underground&#39;, then in &#39;Game House&#39;, Simon invents a virtual reality game that quickly gets out of hand. (Series 5, episode 25)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin suffers another implausible miscommunication in &#39;Party Animals&#39;, and then in &#39;Warren Seville&#39;, Theodore invents a new imaginary friend. (Series 5, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore gives Dave an ugly handmade vest in &#39;The Gift&#39;, and then in &#39;Theo Knows Best&#39;, when Theodore finds a winning lottery ticket, everyone has ideas on how the money should be spent. (Series 3, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks don&#39;t want to perform in the school play in &#39;The Curse of MacBeth&#39;, then in &#39;Zeela The Great&#39;, Simon&#39;s robot Geizmo becomes jealous of Jeanette&#39;s robot Zeela. (Series 5, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys get stuck with Miss Miller as a babysitter in &#39;Temporary Mom&#39;, then in &#39;Tee For Two&#39;, Alvin volunteers to caddy a charity golf tournament and gets paired up with Miss Smith. (Series 3, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipettes set out to prove that being a superhero isn&#39;t just a guy thing in &#39;Super Girls&#39;, then in &#39;Held Back&#39;, Alvin must pass his next test, or be separated from his brothers. (Series 2, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Eleanor decides to move in with Alvin and his brothers in &#39;Sister Act&#39;, then in &#39;Lil&#39; T&#39;, Theodore posts a video of himself rapping on the Internet and it becomes a mega-hit! (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette is proclaimed a fashion trendsetter by Brittany&#39;s icon in &#39;She&#39;s Got Style&#39;, then in &#39;Super Heroes&#39;, Theodore thinks he&#39;s a real superhero, and Alvin and Simon can&#39;t convince him. (Series 1, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin borrows Simon&#39;s invisibility suit in &#39;Overlooked&#39;, and in &#39;Wish Upon a Star&#39;, when Theodore makes a wish, the Chipmunks try to learn what it is, so that they can make it come true. (Series 2, episode 21)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette wants to give a toast to Brittany at her upcoming party in &#39;My Sister The Weirdo&#39;, then in &#39;Turf War&#39;, Alvin decides to borrow Brittany&#39;s baby-sitting job. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin is convinced his mojo was in a cap he gave away in &#39;Mojo Missing&#39;, then in &#39;Who&#39;s The Animal&#39;, Alvin finds himself mistaken for a Tasmanian devil during a costume visit to the zoo. (Series 1, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore struggles to do good deeds in &#39;Knights&#39;, and then in &#39;Snake Charmer&#39;, Alvin and Simon create a fake snake to help Dave get over his fear of snakes. (Series 2, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon agrees to face off against Derek on a reality show in &#39;I Will Survive&#39;, then in &#39;Alvin&#39;s Got A Brand New Bag&#39;, Alvin accidentally ruins Brittany&#39;s bag and must replace it. (Series 1, episode 26)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin decides to be a hero with disastrous results in &#39;Fire Safety&#39;, then in &#39;Castle Catstrophe&#39;, Cheesy and Alvin cause an accident at a historic castle. (Series 5, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave&#39;s amnesia lets the boys skip school for skiing in &#39;Dave Rebooted&#39;, then in &#39;Germs&#39;, ,Theodore fears germs after a school talk. (Series 3, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore mistakenly thinks he&#39;s the oldest brother in &#39;Big Bro Theodore&#39;, and in &#39;No Putts, No Glory&#39;, Alvin fools Theodore into believing he&#39;s good at mini golf which of course backfires. (Series 4, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin dresses Theodore like a baby to impress the girl of his dreams in &#39;Baby Whisperer&#39;, then in &#39;Let&#39;s Make A Deal&#39;, making a present for Dave, Alvin creates a snowball effect of chaos. (Series 2, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin begs Dave to spend a weekend alone with him in &#39;Alvin&#39;s Wild Weekend&#39;, then in &#39;For Whom the Bell Tolls&#39;, a hypnotist accidentally turns Simon into a bumbling fool! (Series 2, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin catches Simon taking a test to discover his soul-mate in &#39;Albrittina&#39;, then in &#39;Simon for President&#39;, Simon and Alvin decide to launch their own campaigns for class president. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave gets bad reviews on the internet in &#39;You Troll&#39;, then in &#39;Life of the Party&#39;, The Chipmunks along with Kevin and Cheesy decide to crash BoCarter&#39;s party after not being invited. (Series 4, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin almost drives a local toy store out of business in &#39;Unboxing Day&#39;, then in &#39;Dave&#39;s Pavillion&#39;, Dave&#39;s new pavilion is surprisingly ruined for some reason. But who is to blame? (Series 5, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin accidentally creates a potion that turns Theodore into a 30-foot giant in &#39;Theozilla&#39;, then in &#39;Doggone It&#39;, all the phones at school are missing, and Alvin is blamed. (Series 1, episode 21)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany is hurt before a major school event in &#39;The Temp&#39;, and in &#39;Parent Trap&#39;, Bocarter&#39;s father helps him with his class project, so Alvin gets Dave&#39;s help, bringing heated competion. (Series 2, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin and Eleanor train to be lifeguards in &#39;The Lifeguard&#39;, then in &#39;Scarecrowner&#39;, Miss Croner&#39;s prized cherries go missing, and she suspects crows - but could it be chipmunks? (Series 5, episode 23)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The chipmunks think Dave is in danger in &#39;The Exchange Student&#39;, then in &#39;Crystal Ball Birthday&#39;, Annie and Amber plan Brittany&#39;s birthday party, pitting her against Jeanette and Eleanor. (Series 4, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore gets stuck taking care of Miss Croner&#39;s cats in &#39;The Cat Sitter&#39;, then in &#39;Addicted&#39;, The Chipettes challenge the Chipmunks to go three hours without their favourite things. (Series 3, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore&#39;s new toy is annoying Alvin and Simon in &#39;Talking Teddy&#39;, then in &#39;Principal Interest&#39;, Alvin is none-too thrilled about going back to school, until he sees the new Principal. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin agrees not to speak for 24 hours in &#39;Spoiler-Itis&#39;, then in &#39;Something&#39;s Fishy&#39;, when Alvin and Simon think Theodore&#39;s pet goldfish has died, they try to replace it before he notices. (Series 3, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>When Alvin makes fun of Simon&#39;s magic act, Simon challenges him to a magic duel in &#39;Simon the Superb&#39;, then in &#39;The Sub&#39;, Alvin reluctantly signs up to teach the after school music class. (Series 2, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Munks help a world-famous runner in &#39;Run Aimee Run&#39;, then in &#39;Theo vs Simon&#39;, Theodore embarks on a quest to find one thing he can do better than Simon, but it won&#39;t be so easy. (Series 5, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipettes fall in love with a cute little mouse in &#39;Of Mice and Munks&#39;, and in &#39;Simon Saves the World&#39;, Simon&#39;s new invention creates a time loop and changing gravity inside the house. (Series 4, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks and Chipettes play in a dodgeball tournament in &#39;Munk Vs Machine&#39;, then in &#39;Shack Magic&#39;, The Chipmunks find a shack that magically fills with toys and games, but is it magic? (Series 4, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys disobey Dave&#39;s orders to not play a dangerous game in &#39;Mega Bounce Battle&#39;, then in &#39;Gossip Guy&#39;, the school newspaper has a sudden increase in sales when a gossip column appears. (Series 4, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette decides to plant a garden on the school grounds in &#39;Jeanette&#39;s Secret Garden&#39;, then in &#39;Treasure Hunt&#39;, the Chipmunks set off in search of lost treasure. (Series 2, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Miss Croner has a disagreement with Miss Miller in &#39;Gone Gal&#39;, and in &#39;Time Traveller&#39;s Party&#39;, Simon tells Alvin time travel is impossible, until a man from the future shows up at home. (Series 5, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon invents a device that can override the need to sleep in &#39;Dr. Sleep&#39;, then in &#39;Davey Boy&#39;, Alvin zaps Dave with a youth ray, turning him into an irresponsible teen. (Series 5, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks get stuck in traffic in &#39;Car Wars&#39;, then in &#39;Mr. Fix-It&#39;, Simon gets annoyed with everyone asking him to fix things so he decides to play dumb until he gets some thanks. (Series 5, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin wants the lead role in a play in &#39;Best in Shoe&#39;, then in &#39;Royal Pain&#39;, Brittany becomes convinced she&#39;s a long lost princess, and carries her new royal status a little too far. (Series 4, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore helps Simon to try and get past his perfectionism in &#39;Artsy Smartsy&#39;, then in &#39;The Crush&#39;, Simon has a crush on the babysitter and secretly prepares a romantic dinner. (Series 4, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin accuses Dave of yelling at him too much in &#39;Alvin Management&#39;, then in &#39;Time Capsule&#39;, the school digs up an old high school time capsule, and Miss Smith and Dave keep an old secret. (Series 4, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin must prove that alien life exists in &#39;Across the Universe&#39;, and in &#39;Britt&#39;s Picks&#39;, Brittany&#39;s furious when she thinks Alvin has been writing on her blog, and vows to get him back? (Series 3, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin suspects his neighbour is responsible for a recent heist in &#39;What A Gem&#39;, and in &#39;Family Spirit&#39;, Alvin tries to get out of the family picnic with Dave to go to a soccer game. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin&#39;s too short for a new amusement park ride in &#39;U-Fly&#39;, then in &#39;Yeti or Not&#39;, Alvin convinces Theodore there&#39;s a Yeti nearby, making life miserable for the rest of the family. (Series 5, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore tries to overcome his fear of sleep-overs in &#39;Theo&#39;s Big Night Out&#39;, then in &#39;The Bodyguard&#39;, Alvin decides he needs a personal bodyguard, and trains Theodore for the job. (Series 3, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon&#39;s game launch is disrupted by Jeanette&#39;s changes in &#39;The Return of Thornbergaupht&#39;, then in &#39;Squashed&#39;, Alvin ropes Dave into playing squash. (Series 5, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40AM: ALVINNN!!! and The Chipmunks </p>
+<p>Miss Miller gets robbed in &#39;The Great Chipmunk Detective&#39;, and in &#39;Guitar Hero&#39;, Alvin begrudgingly agrees to teach Miss Smith guitar, but she won&#39;t reveal why she needs to learn. (Series 3, episode 25)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany dreams of being a fashion designer in &#39;The Devil Wears Rodentia&#39;, then in &#39;Career Day&#39;, Alvin suspects Dave of being a local bank robber when Dave starts acting suspiciously. (Series 3, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin is convinced his mojo was in a cap he gave away in &#39;Mojo Missing&#39;, then in &#39;Who&#39;s The Animal&#39;, Alvin finds himself mistaken for a Tasmanian devil during a costume visit to the zoo. (Series 1, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany and the girls release a video that Alvin, Simon, and Theodore can&#39;t top in &#39;Viral&#39;, and in &#39;Brothers of Dagarack&#39;, Simon asks Alvin and Theodore not to see a new movie without him (Series 2, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon is ecstatic when he&#39;s elected the school&#39;s safety monitor in &#34;To Serve and Protect&#34;, then in &#34;Kickin&#39; It Old School&#34;, Dave takes away the Chipmunks technology during a camping trip. (Series 1, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>The girls are remembering their home in &#39;The Tree House&#39;, then in &#39;Saving Simon&#39;, Alvin and Theodore think that Simon is going away to a boarding school, and try to keep him at home. (Series 1, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Principal&#39;s cat goes missing in &#39;The Music Box&#39;, then in &#39;Special Delivery&#39;, Theodore&#39;s been mistakenly mailed off in a box, so Simon and Alvin have to get him home. (Series 2, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>The boys accidently break Dave&#39;s new flat screen TV in &#39;The Fugitives&#39;, and in &#39;Sherlock Chipmunk&#39;, Jeanette and Eleanor act as Sherlock Holmes and Watson when Theodore&#39;s teddy disappears. (Series 3, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin sneaks into Simon&#39;s new virtual reality game in &#39;The Chosen Chipmunk&#39;, then in &#39;Double Dangus&#39;, Officer Dangus has a twin brother that&#39;s a bully, which will not do. (Series 4, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin goes all out to make a new friend in &#39;Talking Teddy&#39;s Revenge&#39;, then in &#39;Snail-A-Palooza&#39;, Alvin lies to Theodore about a fake holiday to get out of chores, but things soon get real. (Series 3, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Brittany is preparing a class speech on inner beauty in &#39;Suck Toad&#39;, then in &#39;Secret Admirer&#39;, Alvin believes that Kevin has a secret crush on one of the Chipettes. (Series 2, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon is alarmed to discover he&#39;s been tagging private property in his sleep in &#39;Simsky&#39;, then in &#39;Lucky Day&#39;, Alvin&#39;s luck goes from bad to worse after Theodore finds a four-leaf clover. (Series 3, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave refuses to let Alvin get a dangerous toy sports car in &#39;Safety Third&#39;, then in &#39;Mister Manners&#39;, Alvin must pass a manners course before he gets his dream meeting with a Princess. (Series 1, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon goes missing and no one else notices in &#39;Oh Brother Where Art Thou&#39;, then in &#39;The Wall&#39;, the girls at school cast votes for the cutest chipmunk on the bathroom wall. (Series 3, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31AM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks argue over who is best suited to lead them to victory in &#39;Mutiny&#39;, then in &#39;Reality or Not&#39;, Alvin is tired of seeing his celebrity status overshadowed by Reality TV stars. (Series 1, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin helps the mathletes stand up to the school bullies in &#39;Members Only&#39;, then in &#39;The New Kid&#39;, Alvin befriends a lonely new kidl, but the new student may not be who he says he is. (Series 2, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon is too embarrassed to kiss his co-star in the school play in &#39;Kiss Conspiracy&#39;, then in &#39;House Guests&#39;, Alvin secretly decides to rent out their house for a Hawaiian home-swap. (Series 1, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave is awarded for an award that is not what he thinks it is in &#39;Granny Awards&#39;, then in &#39;Sick Day&#39;, Alvin and Kevin pretend to be sick to miss school and visit the Dagarack Convention. (Series 4, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin takes Simon&#39;s place on a camping trip in &#39;Excavation Vacation&#39;, and in &#39;Trophy Dad&#39;, The Chipmunks suspect Dave is lying about the various awards he&#39;s won. (Series 5, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Jeanette and the Chipmunks rescue a chimpanzee in &#39;Chimpmania&#39;, then in &#39;Dad Jokes&#39;, Dave will be hosting an auction where he&#39;ll have to tell jokes, but will Alvin tell him he&#39;s not funny? (Series 4, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Coach Dobkins kicks Cheesy and Theodore off the track team in &#39;Between a Rope and A Hard Place&#39;, then in &#39;World Day&#39;, The Chipmunks each get represent a country for a school presentation. (Series 4, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin and Brittany learn parenting isn&#39;t easy in &#39;Baby Mama Drama&#39;, then in &#39;Ballet Boys&#39;, when Alvin&#39;s soccer team struggles, the coach makes the team learn ballet to help their skills. (Series 3, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin tells Theodore that he can turn rubbish into sweets in &#39;Alvin&#39;s Secret Powers&#39;, then in &#39;Warbie&#39;, The Chipmunks find a baby bird that&#39;s fallen from its nest. (Series 1, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore gets roped into doing Alvin&#39;s job in &#39;Adventures in Babysitting&#39;, then in &#39;Alvin&#39;s Assistant&#39;, Kevin agrees to be Alvin&#39;s assistant but ends up running errands instead. (Series 4, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin pretends to write a broadway show in &#39;Writer&#39;s Blocked&#39;, and in &#39;Jinxed!&#39;, after Theodore sees Alvin accidentally ruin Dave&#39;s computer, Alvin jinxes Theodore so he can&#39;t tell on him. (Series 5, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin encourages Simon to write a frank email in &#39;Un-send!&#39;, then in &#39;The Orb&#39;, when Simon notices that Theodore has a hard time saying no, he creates the &#34;No-Buddy&#34;. (Series 2, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Miss Croner attempts to help Theodore discover his destiny in &#39;Theodore&#39;s Calling&#39;, then in &#39;Clumsy Jeanette&#39;, Jeanette&#39;s new glasses cause a clumsy change. (Series 4, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Road Warrior / My Fair Chipette: More adventures with the pint-sized chipmunks. And Alvin, who is also a chipmunk, and therefore of broadly similar size.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave, Simon and Theodore are worried for Alvin&#39;s safety in &#39;The Karate Kidder&#39;, then in &#39;Playing Favourites&#39;, Alvin and Theo challenge Simon to a go-cart race. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave&#39;s old high school visits in &#39;The Dinner&#39;, then in &#39;The Tour&#39;, The Chipmunks can&#39;t wait to go on a World tour until Theodore and Alvin realize what they&#39;ll be leaving behind. (Series 5, episode 26)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Coach Dobkins challenges Miss Smith to a baseball game in &#39;The C Team&#39;, then in &#39;Father Daughter Dance&#39;, The Chipettes each want Dave to be their date for the dance. (Series 3, episode 26)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>The boy&#39;s imaginations run wild when Dave disappears in &#39;Taken&#39;, then in &#39;The Flying Beast&#39;, Alvin tries to convince Dave that he&#39;s being hunted by a flying beast. (Series 5, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The Chipmunks decide to find Dave a new girlfriend in &#39;Slippin Thru My Fingers&#39;, then in &#39;Driving Dave Crazy&#39;, the Chipmunks accidentally ruin Dave&#39;s new song for the music festival. (Series 1, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon agrees to do whatever crazy thing Alvin wants him to do in &#39;Simon Says&#39;, then in &#39;Sing Like A Canary&#39;, a cute singing bird replaces Alvin in the band after he makes too many demands. (Series 4, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>The town is under attack when Simon creates a drone in &#39;Pizza Dash&#39;, then in &#39;Glory Days&#39;, the Chipmunks worry that they&#39;re making Dave boring when they find out he used to be a rock star. (Series 3, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Dave is concerned that The Chipmunks are obsessed with a video game in &#39;Mystic Mountain&#39;, and in &#39;Candy Confessions&#39;, Alvin wants a skateboard, but Theodore uses the money to buy sweets. (Series 1, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Simon creates a Super Hero costume for a convention he&#39;s attending in &#39;Munk Man&#39;, and in &#39;Ride Along&#39;, when Alvin&#39;s bicycle is stolen, he joins forces with Officer Dangus to solve the case. (Series 2, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: ALVINNN!!! and The Chipmunks </p>
+<p>Theodore must prove he&#39;s got the right stuff in &#39;Lost in Space...Camp&#39;, then in &#39;Super Hot Chocolate&#39;, Theodore loses his sense of taste. (Series 3, episode 23)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:31PM: ALVINNN!!! and The Chipmunks </p>
+<p>Alvin decides to host the coolest paintball party in &#39;It&#39;s My Party&#39;, then in &#39;Keeping up with the Humphries&#39;, the boys feel pressure to keep up with their nemesis Bocarter. (Series 2, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

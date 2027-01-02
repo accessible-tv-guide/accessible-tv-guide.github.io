@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Sports Mix listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Sports Mix listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkySportsMix.uk" data-remove="Remove Sky Sports Mix from favourites">Add Sky Sports Mix to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-sports-mix.docx">Word version</a></li>
+<li><a href="sky-sports-mix.txt">Plain text version</a></li>
+<li><a href="sky-sports-mix-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: F1 2026: Race to the Title </p>
+<p>It&#39;s lights out for the Spanish Grand Prix, taking place at the brand-new Madring. Lando Norris starts from pole with Kimi Antonelli joining the Brit on the front row. (13.09)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Greatest Solheim </p>
+<p>Take a look back at a dramatic 2019 Solheim Cup from the famous Gleneagles in Scotland, featuring interviews from the key players involved in the drama that saw Europe win back the trophy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: World Darts Championship Hlts </p>
+<p>Highlights from the opening session on day 18 of the World Darts Championship, marking the start of the quarter-finals at Alexandra Palace. (01.01)</p>
+</li>
+<li>
+<p class="programme">4:00AM: World Darts Championship Hlts </p>
+<p>Highlights from the evening session on day 18 of the World Darts Championship as the quarter-finals continued at Alexandra Palace. (01.01)</p>
+</li>
+<li>
+<p class="programme">5:00AM: NBA On Fire </p>
+<p>Step beyond the NBA&#39;s hardwood with a weekly behind-the-scenes deep dive into all the latest action, both and off the court.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Darts Gold: Lewis v Anderson </p>
+<p>A look back at some classic darts action. Here, reigning champion Gary &#39;The Flying Scotsman&#39; Anderson meets &#39;Jackpot&#39; Adrian Lewis in the final of the 2016 World Darts Championship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Darts Gold: Lloyd v Van Barneveld </p>
+<p>A look back at some classic darts action. Here, then number one seed Colin Lloyd faces Raymond van Barneveld in the second round of the 2007 PDC World Darts Championship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: F1 2026: Race to the Title </p>
+<p>It&#39;s lights out for the Spanish Grand Prix, taking place at the brand-new Madring. Lando Norris starts from pole with Kimi Antonelli joining the Brit on the front row. (13.09)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Carlos Sainz: 250 Grand Prixs </p>
+<p>Williams&#39; Carlos Sainz reflects on his 250th Formula 1 grand prix appearance.</p>
+</li>
+<li>
+<p class="programme">8:30AM: F1 2026: Race to the Title </p>
+<p>It&#39;s lights out in Baku. George Russell starts in P1 for the 12th time in his career as Charles Leclerc and Oscar Piastri complete the top three. Kimi Antonelli begins down in 16th. (26.09)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: F1 2026: Race to the Title </p>
+<p>It&#39;s lights out for the Bahrain Grand Prix in Malaysia. Oscar Piastri was the previous Bahrain race winner, but the last time F1 took to Malaysia, Max Verstappen took the top step. (04.10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: F1 2026: Race to the Title </p>
+<p>It&#39;s lights out at Marina Bay Circuit for the Singapore Grand Prix. With the Ferraris of Charles Leclerc and Lewis Hamilton behind, polesitter Max Verstappen eyes back-to-back wins. (11.10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: F1 2026: Race to the Title </p>
+<p>It&#39;s lights out for the United States Grand Prix in Austin. Polesitter Kimi Antonelli could become F1&#39;s youngest world champion if the Italian wins and other results go his way. (25.10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Kimi Antonelli - World Champion </p>
+<p>A special feature dedicated to Formula 1&#39;s youngest-ever world champion Kimi Antonelli, who clinched the title with a podium finish at the Mexico City Grand Prix.</p>
+</li>
+<li>
+<p class="programme">3:30PM: F1 2026: Race to the Title </p>
+<p>It&#39;s lights out for the Mexico City Grand Prix. Lewis Hamilton takes a record 105th career pole, and a first for Ferrari. George Russell and Charles Leclerc complete the top three. (01.11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: F1 2026: Race to the Title </p>
+<p>It&#39;s lights out at Interlagos. With Mercedes closing in on the constructors&#39; title, Lando Norris leads a mixed-up grid as a number of big names bid to fight their way from the back. (08.11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: F1 2026: Race to the Title </p>
+<p>It&#39;s lights out for the 2026 Las Vegas Grand Prix. Polesitter Max Verstappen is joined on the front row by George Russell, with Lando Norris and Isack Hadjar on the second row. (21.11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: F1 2026: Race to the Title </p>
+<p>It&#39;s lights out at Lusail International Circuit for the 2026 Qatar Grand Prix. Mercedes&#39; George Russell lines up in pole ahead of teammate Kimi Antonelli and McLaren&#39;s Lando Norris. (29.11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: F1 2026: Race to the Title </p>
+<p>It&#39;s lights out for the season-ending Abu Dhabi Grand Prix. Red Bull&#39;s Isack Hadjar starts on pole for the first time in his F1 career, with world champion Kimi Antonelli in second. (06.12)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: World Darts Championship Hlts </p>
+<p>Highlights from the opening session of day 17 at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (30.12)</p>
+</li>
+<li>
+<p class="programme">1:00AM: World Darts Championship Hlts </p>
+<p>Highlights from the evening session of day 17 at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (30.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: World Darts Championship Hlts </p>
+<p>Highlights from the opening session on day 18 of the World Darts Championship, marking the start of the quarter-finals at Alexandra Palace. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:00AM: World Darts Championship Hlts </p>
+<p>Highlights from the evening session on day 18 of the World Darts Championship as the quarter-finals continued at Alexandra Palace. (01.01)</p>
+</li>
+<li>
+<p class="programme">4:00AM: World Darts Championship Hlts </p>
+<p>On the penultimate day of the 2026-27 World Darts Championship at Alexandra Palace, the semi-finals get underway. (02.01)</p>
+</li>
+<li>
+<p class="programme">5:00AM: Women&#39;s T20 World Cup Hlts </p>
+<p>In a bid to put their title defence back on track after back-to-back defeats, reigning ICC Women&#39;s T20 World Cup champions New Zealand face a similarly winless Ireland. (19.06)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Darts Gold:Painter v Van der Voort </p>
+<p>A look back at some classic darts action. Here, Kevin Painter takes on Vincent Van Der Voort in the second round of the 2010 PDC World Darts Championship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Darts Gold: Van Gerwen v Anderson </p>
+<p>A look back at some classic darts action. Here, Michael van Gerwen takes on Gary Anderson in the third round of the 2014 PDC World Darts Championship.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Taylor v Wright 2017 </p>
+<p>Appearing for the final time on the Winter Gardens stage, revisit Phil Taylor&#39;s World Matchplay Final with Peter Wright in 2017. Contains flashing images.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: World Darts Championship Hlts </p>
+<p>Highlights from the opening session of day 14 at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (27.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: World Darts Championship Hlts </p>
+<p>Highlights from the evening session of day 14 at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (27.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: World Darts Championship Hlts </p>
+<p>Highlights from the opening session of day 15 at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (28.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: World Darts Championship Hlts </p>
+<p>Highlights from day 15 at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (28.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: World Darts Championship Hlts </p>
+<p>Highlights from the opening session of day 16 at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (29.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: World Darts Championship Hlts </p>
+<p>Highlights from the evening session of day 16 at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (29.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: World Darts Championship Hlts </p>
+<p>Highlights from the opening session of day 17 at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (30.12)</p>
+</li>
+<li>
+<p class="programme">1:30PM: World Darts Championship Hlts </p>
+<p>Highlights from the evening session of day 17 at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (30.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: World Darts Championship Hlts </p>
+<p>Highlights from the opening session on day 18 of the World Darts Championship, marking the start of the quarter-finals at Alexandra Palace. (01.01)</p>
+</li>
+<li>
+<p class="programme">3:30PM: World Darts Championship Hlts </p>
+<p>Highlights from the evening session on day 18 of the World Darts Championship as the quarter-finals continued at Alexandra Palace. (01.01)</p>
+</li>
+<li>
+<p class="programme">4:30PM: World Darts Championship Hlts </p>
+<p>On the penultimate day of the 2026-27 World Darts Championship at Alexandra Palace, the semi-finals get underway. (02.01)</p>
+</li>
+<li>
+<p class="programme">5:30PM: Live NFL RedZone </p>
+<p>Follow the full story from a packed Sunday of action in the National Football League with all the key moments, live stats, analysis and more.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">5:30PM the day before: Live NFL RedZone </p>
+<p>Follow the full story from a packed Sunday of action in the National Football League with all the key moments, live stats, analysis and more.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Fight Night: Billam-Smith v Clarke </p>
+<p>A decade on from their clash as amateurs, British rivals Chris Billam-Smith and Cheavon Clarke meet again in the headline act of Zuffa Boxing 12 at the Copper Box Arena. (07.11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Fight Night: Turhan v Baumgardner </p>
+<p>Alycia Baumgardner, the reigning unified WBO, WBA and IBF super featherweight world champion, moves up a division to challenge for Elif Nur Turhan&#39;s IBF lightweight world title. (08.11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Taylor v Wright 2017 </p>
+<p>Appearing for the final time on the Winter Gardens stage, revisit Phil Taylor&#39;s World Matchplay Final with Peter Wright in 2017. Contains flashing images.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: World Darts Championship Hlts </p>
+<p>The 2026-27 World Darts Championship reaches its climax at Ally Pally as the winner of the Sid Waddell Trophy is crowned in the final. (03.01)</p>
+</li>
+<li>
+<p class="programme">5:00AM: Women&#39;s T20 World Cup Hlts </p>
+<p>Six-time champions Australia, the competition&#39;s most successful team, face the Netherlands at the ICC Women&#39;s T20 World Cup. Australia raced to victory over Bangladesh previously. (20.06)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Darts Gold: Lewis v Barneveld </p>
+<p>A chance to relive some classic darts matches. Here Adrian Lewis takes on Raymond van Barneveld in the last 16 of the 2015 World Darts Championship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Darts Gold: Mardle v Thornton </p>
+<p>A chance to relive some classic darts matches. Here Wayne Mardle plays Robert Thornton in the last 32 of the 2009 World Darts Championship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: PL Greatest: Bolton v M&#39;boro 2003 </p>
+<p>A chance to relive a classic Premier League match. Here, Bolton Wanderers fight for their top-flight survival against Middlesbrough on the final day of the 2002-03 season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: PL Greatest Liverpool/Arsenal 2004 </p>
+<p>A chance to relive a classic Premier League match. Here, Liverpool take on Arsenal back in 2004 at Anfield in a match that saw some late, late drama.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: PL Greatest Games:Leics/Everton&#39;16 </p>
+<p>Relive a classic Premier League match. Here, Leicester City celebrate their iconic Premier League title triumph in style as they host Everton at the King Power Stadium in May 2016.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: PL Greatest:N Forest/Liverpool &#39;92 </p>
+<p>Relive a classic Premier League match. Here, Nottingham Forest met Liverpool on the opening weekend of the inaugural Premier League season in 1992, in Sky Sports&#39; first Premier League game.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Women&#39;s T20 World Cup Hlts </p>
+<p>In a bid to put their title defence back on track after back-to-back defeats, reigning ICC Women&#39;s T20 World Cup champions New Zealand face a similarly winless Ireland. (19.06)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Hundred Highlights </p>
+<p>MI London face London Spirit in the Women&#39;s Hundred. (29.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: The Hundred Highlights </p>
+<p>In an all-London clash from the Men&#39;s Hundred, Spirit visit MI London at the Oval in search of a first win of the season. The hosts aim to build on victory over Southern Brave. (29.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: WBBL Highlights </p>
+<p>Defending WBBL champions Hobart Hurricanes - beaten in the opening game of their title defence - travel to face the formidable Ellyse Perry and the Sydney Sixers. (01.11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: ATP Final: Brussels </p>
+<p>Germany&#39;s Jan-Lennard Struff, a win away from a first tour-level title since 2024, targets ATP 250 triumph in the Belgian capital in a meeting with Dutchman Tallon Griekspoor. (25.10)</p>
+</li>
+<li>
+<p class="programme">10:00AM: WTA Final: Prague </p>
+<p>A women&#39;s singles champion is crowned in Prague.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: LET Golf Highlights </p>
+<p>Tournament highlights from the 2026 edition of the Aramco China Championship on the Ladies European Tour, taking place at Mission Hills in Shenzhen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: PGA Tour Golf Highlights </p>
+<p>The fourth and final day of the PGA Tour&#39;s Cadillac Championship, held at Trump National Doral in Miami. This is the fifth Signature Event during the 2026 season. (03.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Hungarian F1 Highlights </p>
+<p>It&#39;s lights out at the Hungaroring in Budapest for the 2026 Hungarian Grand Prix. (26.07)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Indycar Series </p>
+<p>It&#39;s IndyCar race day as the field line-up for the season-opening Grand Prix of St Petersburg. Team Penske&#39;s Scott McLaughlin takes to the front after earning his 12th career pole. (01.03)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: NFL Highlights </p>
+<p>The surging Denver Broncos pull up to the Bank of America Stadium in Charlotte for a week nine NFL collision with the 3-4 Carolina Panthers. (08.11)</p>
+</li>
+<li>
+<p class="programme">4:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the opening day of the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (11.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the opening session of day two at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (12.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: NBA On Fire </p>
+<p>Step beyond the NBA&#39;s hardwood with a weekly behind-the-scenes deep dive into all the latest action, both and off the court.</p>
+</li>
+<li>
+<p class="programme">6:30PM: WBBL Hlts </p>
+<p>Melbourne Stars meet Melbourne Renegades in the WBBL. (22.11)</p>
+</li>
+<li>
+<p class="programme">7:00PM: WBBL Hlts </p>
+<p>In a Melbourne derby from the WBBL, fourth-in-the-table Renegades - winners over Brisbane previously - take on rivals Stars, who are without a win in their last two. (28.11)</p>
+</li>
+<li>
+<p class="programme">8:00PM: WBBL Hlts </p>
+<p>The Thunder and Sixers go toe to toe in an all-Sydney WBBL affair. Both teams find themselves in winning form, carrying victories over the Strikers and Stars respectively. (28.11)</p>
+</li>
+<li>
+<p class="programme">9:00PM: Hungarian F1 Highlights </p>
+<p>It&#39;s lights out at the Hungaroring in Budapest for the 2026 Hungarian Grand Prix. (26.07)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: NFL Highlights </p>
+<p>The surging Denver Broncos pull up to the Bank of America Stadium in Charlotte for a week nine NFL collision with the 3-4 Carolina Panthers. (08.11)</p>
+</li>
+<li>
+<p class="programme">11:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the opening day of the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (11.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: WDC 2027 Highlights </p>
+<p>Highlights from the opening session of day two at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (12.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Indycar Series </p>
+<p>It&#39;s IndyCar race day as the field line-up for the season-opening Grand Prix of St Petersburg. Team Penske&#39;s Scott McLaughlin takes to the front after earning his 12th career pole. (01.03)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: ATP Final: Brussels </p>
+<p>Germany&#39;s Jan-Lennard Struff, a win away from a first tour-level title since 2024, targets ATP 250 triumph in the Belgian capital in a meeting with Dutchman Tallon Griekspoor. (25.10)</p>
+</li>
+<li>
+<p class="programme">3:00AM: WTA Final: Prague </p>
+<p>A women&#39;s singles champion is crowned in Prague.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: LET Golf Highlights </p>
+<p>Tournament highlights from the 2026 edition of the Aramco China Championship on the Ladies European Tour, taking place at Mission Hills in Shenzhen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Hundred Highlights </p>
+<p>MI London face London Spirit in the Women&#39;s Hundred. (29.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: The Hundred Highlights </p>
+<p>In an all-London clash from the Men&#39;s Hundred, Spirit visit MI London at the Oval in search of a first win of the season. The hosts aim to build on victory over Southern Brave. (29.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Darts Gold: Barneveld v Bunting </p>
+<p>A chance to relive some classic darts matches. Here Raymond van Barneveld faces Stephen Bunting in the quarter-finals of the 2015 World Darts Championship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Darts Gold: Barneveld v Baxter </p>
+<p>A chance to relive some classic darts matches. Here Raymond van Barneveld plays Ronnie Baxter in the last 16 of the 2009 World Darts Championship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: PL Greatest: Man Utd/Liverpool &#39;09 </p>
+<p>A chance to relive a Premier League classic. Here, Manchester United host rivals Liverpool at Old Trafford back in 2009 in a match that saw five goals.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: PL Greatest:Bradford/Liverpool &#39;00 </p>
+<p>A chance to relive a classic Premier League match. Here, Bradford City take on Liverpool at Valley Parade back in 2000 in one of the Bantams&#39; great Premier League matches.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: PL Greatest: Leeds/Liverpool 2000 </p>
+<p>A chance to relive a Premier League classic. Here, Leeds take on Liverpool at Elland Road in a captivating seven-goal thriller back in 2000 that saw Mark Viduka score four times.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: PL Greatest: Man City v QPR &#39;12 </p>
+<p>A chance to relive a Premier League classic. Here, arguably the Premier League&#39;s most memorable moment, as Man City take on QPR on the final day of the 2011-12 season...Aguerroooooo!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Women&#39;s T20 World Cup Hlts </p>
+<p>Six-time champions Australia, the competition&#39;s most successful team, face the Netherlands at the ICC Women&#39;s T20 World Cup. Australia raced to victory over Bangladesh previously. (20.06)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Hundred Highlights </p>
+<p>Out to continue their unbeaten start to the Women&#39;s Hundred campaign, Lauren Bell and Southern Brave take on Ellyse Perry&#39;s winless Birmingham Phoenix outfit. (30.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: The Hundred Highlights </p>
+<p>The bottom two in the Men&#39;s Hundred, Southern Brave and Birmingham Phoenix, clash at the Utilita Bowl. The hosts are currently winless, losing their opening three games. (30.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: WBBL Highlights </p>
+<p>Last season&#39;s beaten WBBL finalists Perth Scorchers take a trip to Melbourne for a clash with the Stars, whose winning start came to an end against Adelaide on Saturday. (02.11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: ATP Final: Basel </p>
+<p>Valentin Vacherot competes in his first final of 2026 against eighth seed Jiri Lehecka. Vacherot, the 2025 Shanghai Masters champion, is the first Monegasque to reach the final. (01.11)</p>
+</li>
+<li>
+<p class="programme">10:00AM: WTA Final: Athens </p>
+<p>A women&#39;s singles champion is crowned in Athens.</p>
+</li>
+<li>
+<p class="programme">11:00AM: LET Golf Highlights </p>
+<p>Tournament highlights from the season-ending Andalucia Costa del Sol Open de Espana on the Ladies European Tour, taking place at La Cala Resort.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: PGA Tour Golf Highlights </p>
+<p>Day four of the PGA Tour&#39;s Truist Championship, taking place at Quail Hollow Club. Sepp Straka outfought Shane Lowry for the win at this event a year ago. (10.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Dutch F1 Highlights </p>
+<p>It&#39;s lights out in Zandvoort for the final time as polesitter Lando Norris bids to replicate his Hungary win. Mercedes men George Russell and Kimi Antonelli round out the top three. (23.08)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Indycar Series </p>
+<p>It&#39;s IndyCar race day at Phoenix Raceway as the 2026 field of drivers line-up on the grid for the start of the Good Ranchers 250. Poleman David Malukas targets his first career win. (07.03)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: NFL Highlights </p>
+<p>For the first time since 2022, the New England Patriots and Green Bay Packers lock horns in the NFL. The Packers&#39; last victory over the Patriots in New England dates back to 2002. (08.11)</p>
+</li>
+<li>
+<p class="programme">4:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the evening session of day two at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (12.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the opening session of day three at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (13.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: DP World Tour Golf Highlighs </p>
+<p>Day four of the BMW Australian PGA Championship, held in Sydney. This event forms part of the Opening Swing as the new season of the DP World Tour gets underway. (29.11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: DP World Tour Golf Highlighs </p>
+<p>The fourth and final day of the DP World Tour&#39;s Capital.com Australian Open, held at Kingston Heath Golf Club in Melbourne. Rasmus Neergaard-Petersen reigns as champion. (05.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: DP World Tour Golf Highlighs </p>
+<p>The fourth and final round of the 2026 Nedbank Golf Challenge in honour of Gary Player, a DP World Tour event taking place in Sun City, South Africa. (06.12)</p>
+</li>
+<li>
+<p class="programme">8:30PM: NBA On Fire </p>
+<p>Step beyond the NBA&#39;s hardwood with a weekly behind-the-scenes deep dive into all the latest action, both and off the court.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Dutch F1 Highlights </p>
+<p>It&#39;s lights out in Zandvoort for the final time as polesitter Lando Norris bids to replicate his Hungary win. Mercedes men George Russell and Kimi Antonelli round out the top three. (23.08)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: NFL Highlights </p>
+<p>For the first time since 2022, the New England Patriots and Green Bay Packers lock horns in the NFL. The Packers&#39; last victory over the Patriots in New England dates back to 2002. (08.11)</p>
+</li>
+<li>
+<p class="programme">11:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the evening session of day two at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (12.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: WDC 2027 Highlights </p>
+<p>Highlights from the opening session of day three at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (13.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Indycar Series </p>
+<p>It&#39;s IndyCar race day at Phoenix Raceway as the 2026 field of drivers line-up on the grid for the start of the Good Ranchers 250. Poleman David Malukas targets his first career win. (07.03)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: ATP Final: Basel </p>
+<p>Valentin Vacherot competes in his first final of 2026 against eighth seed Jiri Lehecka. Vacherot, the 2025 Shanghai Masters champion, is the first Monegasque to reach the final. (01.11)</p>
+</li>
+<li>
+<p class="programme">3:00AM: WTA Final: Athens </p>
+<p>A women&#39;s singles champion is crowned in Athens.</p>
+</li>
+<li>
+<p class="programme">4:00AM: LET Golf Highlights </p>
+<p>Tournament highlights from the season-ending Andalucia Costa del Sol Open de Espana on the Ladies European Tour, taking place at La Cala Resort.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Hundred Highlights </p>
+<p>Out to continue their unbeaten start to the Women&#39;s Hundred campaign, Lauren Bell and Southern Brave take on Ellyse Perry&#39;s winless Birmingham Phoenix outfit. (30.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: The Hundred Highlights </p>
+<p>The bottom two in the Men&#39;s Hundred, Southern Brave and Birmingham Phoenix, clash at the Utilita Bowl. The hosts are currently winless, losing their opening three games. (30.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Darts Gold: Priestley v Wilson </p>
+<p>A chance to relive some classic darts matches. Here Dennis Priestley takes on Jocky Wilson in the group stage of the 1995 World Darts Championship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Darts Gold: Taylor v Mardle </p>
+<p>A chance to relive some classic darts matches. Here Phil Taylor takes on Wayne Mardle in the semi-finals of the 2006 World Darts Championship.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: PL Greatest:C Palace/L&#39;Pool 2014 </p>
+<p>A chance to relive a classic clash from the Premier League. Here, Crystal Palace host Liverpool at Selhurst Park towards the end of the 2013-14 season in a vital match in the title race.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: PL Greatest : Man U/Man City 2009 </p>
+<p>Relive some classic action from the Premier League archive. Here, Man Utd and Man City meet in a memorable derby encounter that produced seven goals and went to the final minute.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: PL Greatest Games:Leics/Man U &#39;14 </p>
+<p>A chance to relive a classic match from the Premier League. Here, Leicester City host Manchester United in an eight-goal thriller at the King Power Stadium back in 2014.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: PL Greatest Games:Man Utd/Derby&#39;97 </p>
+<p>Relive a Premier League classic. Here, Derby County visit Manchester United at Old Trafford back in 1997 on what would be one of the Rams&#39; most memorable Premier League afternoons.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Women&#39;s T20 World Cup Hlts </p>
+<p>Bangladesh face Pakistan in the ICC Women&#39;s T20 World Cup. (20.06)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Hundred Highlights </p>
+<p>The unbeaten Manchester Super Giants face Trent Rockets in the Women&#39;s Hundred. Both teams enter this match-up in good form on the back of wins over SunRisers and Fire respectively. (31.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: The Hundred Highlights </p>
+<p>The top two in the Men&#39;s Hundred, Manchester Super Giants and Trent Rockets, meet at Old Trafford. The Super Giants&#39; winning start came to an end at the hands of the SunRisers. (31.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: WBBL Highlights </p>
+<p>Struggling to kickstart the defence of their WBBL crown, the Hurricanes welcome Melbourne Renegades to Hobart as both teams search for their first win of the campaign. (04.11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: ATP Final: Vienna </p>
+<p>Carlos Alcaraz, now 25-0 at ATP 500 level, embarks on his fifth tour-level final of the season in Vienna against fifth seed Alex de Minaur, who beat Alexander Zverev in the semis. (01.11)</p>
+</li>
+<li>
+<p class="programme">10:00AM: WTA Final: Washington </p>
+<p>Jessica Pegula targets a second Washington crown as the American takes on Filipino star Alex Eala, who is searching for a first career WTA title. (02.08)</p>
+</li>
+<li>
+<p class="programme">11:00AM: LET Golf Highlights </p>
+<p>Tournament highlights from the PIF Saudi Ladies International, an LET event staged at Riyadh Golf Club. In a league of her own last season, Jeeno Thitikul cruised to victory.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: PGA Tour Golf Highlights </p>
+<p>Revisit the fourth and final round of the PGA Tour&#39;s ONEflight Myrtle Beach Classic, taking place at Dunes Golf and Beach Club. (10.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Italian F1 Highlights </p>
+<p>It&#39;s lights out at Monza with a shock name on pole as Pierre Gasly leads the way from George Russell. The Ferraris take the second row, while Kimi Antonelli starts at the back. (06.09)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Indycar Series </p>
+<p>It&#39;s NTT IndyCar Series race day as the Grand Prix of Arlington gets underway. In what is his 117th IndyCar event, Sweden&#39;s Marcus Ericsson lines up at the front for the first time. (15.03)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: NFL Highlights </p>
+<p>The NFL&#39;s top rushing teams face off at Soldier Field as the 6-2 Chicago Bears welcome the 3-5 Tampa Bay Buccaneers during week nine of the season. (08.11)</p>
+</li>
+<li>
+<p class="programme">4:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the evening session of day three at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (13.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the evening session of day four at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (14.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: TGL Highlights: Jupiter Links v LA </p>
+<p>The opening exchanges of the 2027 TGL season, Tiger Woods&#39; Jupiter Links Golf Club face defending SoFi Cup champion Los Angeles Golf Club. (27.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: TGL Highlights: The Bay v NYGC </p>
+<p>The Bay Golf Club go toe to toe with New York Golf Club in the third match of the 2027 TGL season at the SoFi Center. (03.01)</p>
+</li>
+<li>
+<p class="programme">8:00PM: NBA: Phoenix Suns @ Denver Nuggets </p>
+<p>The Denver Nuggets meet the Phoenix Sun in a match-up from the 2026-27 NBA regular season.</p>
+</li>
+<li>
+<p class="programme">10:00PM: NFL Highlights </p>
+<p>The NFL&#39;s top rushing teams face off at Soldier Field as the 6-2 Chicago Bears welcome the 3-5 Tampa Bay Buccaneers during week nine of the season. (08.11)</p>
+</li>
+<li>
+<p class="programme">11:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the evening session of day three at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (13.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: WDC 2027 Highlights </p>
+<p>Highlights from the evening session of day four at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (14.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Indycar Series </p>
+<p>It&#39;s NTT IndyCar Series race day as the Grand Prix of Arlington gets underway. In what is his 117th IndyCar event, Sweden&#39;s Marcus Ericsson lines up at the front for the first time. (15.03)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: ATP Final: Vienna </p>
+<p>Carlos Alcaraz, now 25-0 at ATP 500 level, embarks on his fifth tour-level final of the season in Vienna against fifth seed Alex de Minaur, who beat Alexander Zverev in the semis. (01.11)</p>
+</li>
+<li>
+<p class="programme">3:00AM: WTA Final: Washington </p>
+<p>Jessica Pegula targets a second Washington crown as the American takes on Filipino star Alex Eala, who is searching for a first career WTA title. (02.08)</p>
+</li>
+<li>
+<p class="programme">4:00AM: LET Golf Highlights </p>
+<p>Tournament highlights from the PIF Saudi Ladies International, an LET event staged at Riyadh Golf Club. In a league of her own last season, Jeeno Thitikul cruised to victory.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Hundred Highlights </p>
+<p>The unbeaten Manchester Super Giants face Trent Rockets in the Women&#39;s Hundred. Both teams enter this match-up in good form on the back of wins over SunRisers and Fire respectively. (31.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: The Hundred Highlights </p>
+<p>The top two in the Men&#39;s Hundred, Manchester Super Giants and Trent Rockets, meet at Old Trafford. The Super Giants&#39; winning start came to an end at the hands of the SunRisers. (31.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Darts Gold: Anderson v Baxter </p>
+<p>A chance to relive some classic darts action. Here, Bob Anderson takes on Ronnie Baxter in the round of 16 stage at the 2005 PDC World Darts Championship.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Darts Gold: Anderson v Harvey </p>
+<p>A chance to relive some classic darts action. Here, back at the 1999 PDC World Darts Championship, Bob Anderson takes on Jamie Harvey.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: PL Greatest: B&#39;mouth/Liverpool &#39;16 </p>
+<p>A chance to relive a Premier League classic. Here, Bournemouth host Liverpool at the Vitality Stadium in the 2016-17 season in a game that saw the Cherries complete a thrilling comeback.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: PL Greatest: Arsenal/Spurs 2010 </p>
+<p>A chance to relive a Premier League classic. Here, Arsenal take on Spurs in a memorable five-goal north London derby at the Emirates in 2010, in a game that saw a stunning comeback.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: PL Greatest Games: Wolves/WBA &#39;12 </p>
+<p>A chance to relive a classic match from the Premier League. Here, Black Country rivals Wolves and West Brom clash at Molineux back in 2012 in a memorable match for the Baggies.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: PL Greatest: Burnley/Man U 2009 </p>
+<p>A chance to relive a classic Premier League match. Here, Burnley take on Manchester United at Turf Moor in August 2009 on what would be a memorable evening for the Clarets.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Women&#39;s T20 World Cup Hlts </p>
+<p>At Headingley, England eye a third consecutive win at the Women&#39;s T20 World Cup in a showdown with rivals Scotland. The hosts will be without captain Nat Sciver-Brunt due to injury. (20.06)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Hundred Highlights </p>
+<p>Birmingham Phoenix face Welsh Fire in the Women&#39;s Hundred. Phoenix are still searching for lift off, while Fire aim to bounce back from defeat to the Rockets last time out. (01.08)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: The Hundred Highlights </p>
+<p>Birmingham Phoenix face Joe Root&#39;s Welsh Fire in the Men&#39;s Hundred. The hosts sit bottom of the pile having lost two of their three games so far. (01.08)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: WBBL Highlights </p>
+<p>Adelaide Strikers take to the field for their second WBBL match of the season - a 20-over clash with the winless Brisbane Heat, who come from defeat to the Sixers and Thunder. (05.11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: ATP Final: Paris </p>
+<p>A blockbuster decider in Paris sees Carlos Alcaraz and Ben Shelton clash. The top-five rivals share the stage again for the first time since their five-set epic at the US Open. (08.11)</p>
+</li>
+<li>
+<p class="programme">10:00AM: WTA Final: Memphis </p>
+<p>Teenager Kristina Liutova bids to cap her breakthrough run in Memphis with a WTA title on debut as the 16-year-old plays fellow first-time finalist Darja Vidmanova. (02.08)</p>
+</li>
+<li>
+<p class="programme">11:00AM: LET Golf Highlights </p>
+<p>Tournament highlights from the LET&#39;s Ford Women&#39;s NSW Open at Wollongong Golf Club in New South Wales, Australia. England&#39;s Mimi Rhodes clinched her maiden tour win at this event in 2025.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: PGA Tour Golf Highlights </p>
+<p>The fourth and final day of the CJ CUP Byron Nelson, taking place at TPC Craig Ranch in Texas. Scottie Scheffler dominated his hometown event last year, finishing at 31 under. (24.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Spanish F1 Highlights </p>
+<p>It&#39;s lights out for the Spanish Grand Prix, taking place at the brand-new Madring. Lando Norris starts from pole with Kimi Antonelli joining the Brit on the front row. (13.09)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Indycar Series </p>
+<p>It&#39;s IndyCar race day as the field lines up for the start of the Grand Prix of Alabama. Four-time series champion Alex Palou occupies pole for the first time this season. (29.03)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: NFL Highlights </p>
+<p>One side must give as the Minnesota Vikings - the hardest team to score against - line up against the free-scoring Buffalo Bills. Both teams have raced to 6-1 starts in the NFL. (09.11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the opening session of day five at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (15.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the evening session of day five at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (15.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: ATP/WTA Tour Classic Matches </p>
+<p>Andre Agassi and Pete Sampras met in the 2001 Indian Wells final - one of 34 career meetings. Agassi eyed a second consecutive win over Sampras in their first meeting in over a year.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: ATP/WTA Tour Classic Matches </p>
+<p>In the 1996 Indian Wells final, Steffi Graf - having made her competitive return after a four-month injury layoff - would compete with Spain&#39;s Conchita Martinez for the title.</p>
+</li>
+<li>
+<p class="programme">8:00PM: NBA On Fire </p>
+<p>Step beyond the NBA&#39;s hardwood with a weekly behind-the-scenes deep dive into all the latest action, both and off the court.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Premier League Stories </p>
+<p>Meet Pedro Porro&#39;s parents and discover where his football journey began. Through their memories and his own reflections, trace his rise from a boy with a dream to the Premier League.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Spanish F1 Highlights </p>
+<p>It&#39;s lights out for the Spanish Grand Prix, taking place at the brand-new Madring. Lando Norris starts from pole with Kimi Antonelli joining the Brit on the front row. (13.09)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: NFL Highlights </p>
+<p>One side must give as the Minnesota Vikings - the hardest team to score against - line up against the free-scoring Buffalo Bills. Both teams have raced to 6-1 starts in the NFL. (09.11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the opening session of day five at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (15.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: WDC 2027 Highlights </p>
+<p>Highlights from the evening session of day five at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (15.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Indycar Series </p>
+<p>It&#39;s IndyCar race day as the field lines up for the start of the Grand Prix of Alabama. Four-time series champion Alex Palou occupies pole for the first time this season. (29.03)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: ATP Final: Paris </p>
+<p>A blockbuster decider in Paris sees Carlos Alcaraz and Ben Shelton clash. The top-five rivals share the stage again for the first time since their five-set epic at the US Open. (08.11)</p>
+</li>
+<li>
+<p class="programme">3:00AM: WTA Final: Memphis </p>
+<p>Teenager Kristina Liutova bids to cap her breakthrough run in Memphis with a WTA title on debut as the 16-year-old plays fellow first-time finalist Darja Vidmanova. (02.08)</p>
+</li>
+<li>
+<p class="programme">4:00AM: LET Golf Highlights </p>
+<p>Tournament highlights from the 2026 Australian Women&#39;s Classic at Magenta Shores Golf and Country Club in New South Wales. Belgium&#39;s Manon De Roey clinched last year&#39;s title.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Hundred Highlights </p>
+<p>Birmingham Phoenix face Welsh Fire in the Women&#39;s Hundred. Phoenix are still searching for lift off, while Fire aim to bounce back from defeat to the Rockets last time out. (01.08)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: The Hundred Highlights </p>
+<p>Birmingham Phoenix face Joe Root&#39;s Welsh Fire in the Men&#39;s Hundred. The hosts sit bottom of the pile having lost two of their three games so far. (01.08)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Darts Gold: Part v Harrington </p>
+<p>A chance to relive some classic darts action. Here, at the 2001 PDC World Darts Championship, John Part takes on Rod Harrington in the semi-final.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Darts Gold: Priestley v Deller </p>
+<p>A chance to relive some classic darts action. Dennis Priestley meets Keith Deller here in the opening round of the 2001 PDC World Darts Championship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: PL Greatest: Cardiff/Man City 2013 </p>
+<p>Relive some classic action from the Premier League archive. Here, Cardiff meet Man City on a memorable afternoon in south Wales back in 2013.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: PL Greatest: Arsenal/Charlton 2001 </p>
+<p>A chance to relive a classic match from the Premier League. Here, Arsenal take on Charlton Athletic at Highbury back in 2001 on a memorable afternoon for the Addicks.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: PL Greatest: Coventry/Man Utd 1997 </p>
+<p>A look at the greatest Premier League game for each club, as voted for by fans. Here, for Coventry City, the stunning late comeback 3-2 win over Manchester United back in December 1997.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: PL Greatest:Everton/Wimbledon 1994 </p>
+<p>Everton: Enjoy the greatest Premier League game for each of the league&#39;s 47 clubs, as voted for by fans. For Everton, the 3-2 win over Wimbledon in 1994 that ensured the Toffees&#39; survival.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Women&#39;s T20 World Cup Hlts </p>
+<p>West Indies face Sri Lanka at the ICC Women&#39;s T20 World Cup. (21.06)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Hundred Highlights </p>
+<p>London Spirit play Southern Brave in the Women&#39;s Hundred. (01.08)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: The Hundred Highlights </p>
+<p>London Spirit face Southern Brave in the Men&#39;s Hundred at Lord&#39;s. Both teams got off mark previously with victories over MI London and Birmingham Phoenix respectively. (01.08)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: WBBL Highlights </p>
+<p>Collecting two wins from two so far, Heather Knight and Sydney Thunder go for a third at home to the visiting Perth Scorchers - last season&#39;s runners-up. (05.11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: ATP Final: Stockholm </p>
+<p>Top seed Taylor Fritz, through to his sixth tour-level final of 2026, competes for the Stockholm title in a clash with first-time finalist Thiago Agustin Tirante of Argentina. (14.11)</p>
+</li>
+<li>
+<p class="programme">10:00AM: WTA Final: Toronto </p>
+<p>World number two Elena Rybakina, seeking her third title of the season, meets Iga Swiatek in the Toronto final - the Pole&#39;s first of 2026. The record between the two stands at 6-6. (13.08)</p>
+<p class="available">Audio description available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: LET Golf Highlights </p>
+<p>Tournament highlights from the 2026 Australian Women&#39;s Classic at Magenta Shores Golf and Country Club in New South Wales. Belgium&#39;s Manon De Roey clinched last year&#39;s title.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: PGA Tour Golf Highlights </p>
+<p>The fourth and final day of the 2026 Charles Schwab Challenge, a PGA Tour event taking place at Colonial Country Club in Fort Worth, Texas. (31.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Azerbaijan F1 Highlights </p>
+<p>It&#39;s lights out in Baku. George Russell starts in P1 for the 12th time in his career as Charles Leclerc and Oscar Piastri complete the top three. Kimi Antonelli begins down in 16th. (26.09)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Indycar Series </p>
+<p>It&#39;s NTT IndyCar Series race day as the field lines up on the grid for the start of the Sonsio Grand Prix, taking place on Indianapolis Motor Speedway&#39;s road course. (09.05)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: NFL Highlights </p>
+<p>In firm control of the AFC South after eight weeks, the Jacksonville Jaguars attempt to press home their advantage against the 4-4 Ravens in Baltimore at the M&amp;T Bank Stadium. (06.11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the opening session of day six at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (16.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the evening session of day six at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (16.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Justin Rose: Chasing Forever </p>
+<p>Chasing the ultimate dream of lifting the Claret Jug, this is Justin Rose&#39;s story. Told through four decades of tournament footage, this documentary unpacks his defining moments.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Fight Night: </p>
+<p>The vacant IBF middleweight world title is on the line in Dublin as Irishman Aaron McKenna steps inside the ring to face Italy&#39;s Etinosa Oliha. (08.08)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Fight Night: </p>
+<p>British heavyweight Johnny Fisher makes an eagerly awaited return as the Romford Bull headlines his Zuffa Boxing debut against Belgium&#39;s Michael Pirotton at the Copper Box Arena. (26.09)</p>
+</li>
+<li>
+<p class="programme">9:00PM: Azerbaijan F1 Highlights </p>
+<p>It&#39;s lights out in Baku. George Russell starts in P1 for the 12th time in his career as Charles Leclerc and Oscar Piastri complete the top three. Kimi Antonelli begins down in 16th. (26.09)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: NFL Highlights </p>
+<p>In firm control of the AFC South after eight weeks, the Jacksonville Jaguars attempt to press home their advantage against the 4-4 Ravens in Baltimore at the M&amp;T Bank Stadium. (06.11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: WDC 2027 Highlights </p>
+<p>Highlights from the opening session of day six at the 2026-27 World Darts Championship, held at London&#39;s Alexandra Palace. (16.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

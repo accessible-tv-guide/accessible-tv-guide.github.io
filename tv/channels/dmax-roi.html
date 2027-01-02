@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DMAX ROI listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>DMAX ROI listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="DMAX.ie" data-remove="Remove DMAX ROI from favourites">Add DMAX ROI to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="dmax-roi.docx">Word version</a></li>
+<li><a href="dmax-roi.txt">Plain text version</a></li>
+<li><a href="dmax-roi-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Naked And Afraid </p>
+<p>Strength In Pain. An adventuress teams up with a wilderness instructor to take on the tropical rainforests of Honduras. But will they survive a close encounter with a deadly snake? Series 2, episode 28</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Naked And Afraid </p>
+<p>The Monster. A California Buddhist and an Oregon fisherman take on the dangers of the bush in Queensland, Australia. How will they fare against the local saltwater crocodiles? Series 2, episode 29</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baggage Battles </p>
+<p>Golden Ticket. The baggage battlers hunt down bargains at an estate auction in Nashville, Tennessee. Will Billy be tempted by a mystery box with the inscription New Orleans, Tahiti? Series 3, episode 14</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Baggage Battles </p>
+<p>Swami Says. The buyers are once again on the road in search of profit, this time at an estate auction in Texas. Unique, high-end merchandise is the order of the day in Austin. Series 4, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Deadliest Catch </p>
+<p>Graduation Day. The season closes with a fierce storm, a great prank on the Northwestern by the crew of the Time Bandit and the departure of one of the fleet&#39;s most valued fishermen. Series 7, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Deadliest Catch </p>
+<p>Sea Change. Massive change strikes every returning boat as Opilio Season begins. Edgar finally says goodbye to the Northwestern and a new captain boards the Cornelia Marie. Series 7, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Deadliest Catch </p>
+<p>Frontier Medicine. Ice and injuries have the captains considering desperate measures as the fleet battles for survival in the face of an epic arctic hurricane. Series 7, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Deadliest Catch </p>
+<p>Birds, Bones And Blood. As winter storms rip through the crab grounds, the Ramblin&#39; Rose takes a big risk and the Time Bandit courts danger at the dock. Series 7, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Outback Opal Hunters </p>
+<p>Risky Business. Justin gambles thousands of dollars as he is struggling this season. Kelly is in desperate need for a big find underground and Aaron and Greg&#39;s claim might pay off. Series 2, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Outback Opal Hunters </p>
+<p>Hot Hot Heat. The Rookies&#39; relationship is on the rocks as they battle their biggest claim yet. With two partners working at different speeds, there&#39;s a fight brewing. Series 2, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Outback Opal Hunters </p>
+<p>Machine Mayhem. It&#39;s the last chance for the Rookies&#39; partnership. Meanwhile, the Cooke brothers fight busted hoses and breakdowns in their quest to strike it rich. Series 2, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Hoffman Family Gold </p>
+<p>The Mother Lode. After disappointing results from an ancient riverbed, Todd&#39;s team focuses on finding premium pay dirt. Plus, a mine owner pushes Randy to a breaking point. Series 1, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Hoffman Family Gold </p>
+<p>Bless This Hot Mess. With their million-dollar goal in sight, the Hoffmans&#39; best working wash plant breaks down. Todd&#39;s last shot is to fire up the Hot Mess. Series 1, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hoffman Family Gold </p>
+<p>No Gold, No Glory. As Alaska&#39;s brutal winter bites, Todd works the night shift hoping to hit his million-dollar goal. Will the final gold weigh be a big win - or another disaster? Series 1, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Aussie Gold Hunters </p>
+<p>Marcus and Linden fear a flat battery could leave them stuck in the outback for days. Plus, Shane and Russell attempt to get their season on track. Series 5, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Aussie Gold Hunters </p>
+<p>A wet plant disaster threatens the Dust Devils&#39; potentially lucrative fine gold find. Plus, the Gold Timers desperately try to turn their season around. Series 5, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Aussie Gold Hunters </p>
+<p>The Gold Gypsies could be sitting on a fortune but must decide whether to take a huge gamble. A water shortage halts Shane and Russell&#39;s operations. Series 5, episode 10</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Hoarding: Buried Alive </p>
+<p>Unbelievable. Brad&#39;s hoard has taken over his mobile home. Mary has been evicted and has just weeks to clean out her stuff or have her home condemned. Series 3, episode 17</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Hoarding: Buried Alive </p>
+<p>Are You Serious? Hoarding has ruined Carol&#39;s relationship with her daughter. Plus, Amy&#39;s years of collecting have left her home nearly unlivable. Series 3, episode 18</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Jack Osbourne&#39;s Night Of Terror: Bigfoot </p>
+<p>Jack Osbourne and Jason Mewes have questioned the existence of Bigfoot for years. Now, they venture deep into the woods of Idaho to uncover the truth.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Expedition Unknown: Hunt for... </p>
+<p>Return Of The Yeti. Josh Gates heads into the Himalayas to obtain scientific evidence of the Yeti. This time his mission is personal and takes him into uncharted territory. Series 1, episode 1</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Body Bizarre </p>
+<p>A Life Changing Accident. Natalie suffered major, life-changing burns after a bonfire explosion. Now, aged 18, she&#39;s not letting her burns hold her back. Series 8, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Body Bizarre </p>
+<p>I Have Vanishing Bones. Natalia was born with a rare condition referred to as the &#39;vanishing bone disease&#39;. Sanja has a condition that causes blisters to form on her skin. Series 8, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baggage Battles </p>
+<p>Inflated Egos. The buyers return to Georgia, but this time take their auction battle out of Atlanta to the city of Commerce. Artefacts and iconic advertising pieces are up for grabs. Series 4, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Baggage Battles </p>
+<p>Intergalactic Bounty. An eclectic mix of items calls to the buyers, drawing them back once again to do battle in Nashville. Items include a box full of license plates. Series 4, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Chasing Classic Cars </p>
+<p>A Mysterious Find. When four sisters need advice about what to do with their father&#39;s 1939 328 BMW, they call on Wayne. But importantly, will he be able to make them a profit? Series 6, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Chasing Classic Cars </p>
+<p>What Wayne Wants. Wayne Carini welcomes viewers into the world of high-end car collecting. He must auction off a number of vehicles in his quest to obtain a 1911 Winton 17b. Series 6, episode 14</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Chasing Classic Cars </p>
+<p>Red Hot and Rowdy. Wayne Carini welcomes viewers into the world of high-end car collecting. A woman turns to Wayne for help in selling her late husband&#39;s 1965 Shelby Cobra 427 S/C. Series 6, episode 15</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Chasing Classic Cars </p>
+<p>Chance of a Lifetime. Wayne welcomes viewers into the world of high-end car collecting. He gets a personal look at the last remaining original 1967 Ferrari 275 GTB/4 N.A.R.T. Spyder. Series 6, episode 16</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Chasing Classic Cars </p>
+<p>Invitation Only. Wayne Carini welcomes viewers into high-end car collecting. He presents an exclusive look at the hottest parties occurring at the Pebble Beach Concours d&#39;Elegance. Series 6, episode 17</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Chasing Classic Cars </p>
+<p>Cannonball&#39;s Run. Wayne is hired to sell automotive journalist Brock Yates&#39; Eliminator roadster; the vehicle is picked up from the Saratoga Automobile Museum and taken to auction. Series 6, episode 18</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Kindig Customs </p>
+<p>Fiberglass, Fiberglass And More Fiberglass. One of Dave&#39;s favourite designs is the Mercedes Gul-Wing, and a client has a kit version. But it has many flaws which need addressed. Series 5, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Kindig Customs </p>
+<p>The Snowball Episode. A &#39;41 Chevy that has bounced around numerous shops rolls in for a quick trunk lid fix, but the team quickly discover a lot more wrong with the car. Series 5, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Kindig Customs </p>
+<p>Green For The Money. Every defect with the Mercedes Gul-Wing has finally been addressed, but questions and challenges remain. Will the client pick Kevin or Dave&#39;s vision? Series 5, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Kindig Customs </p>
+<p>Where&#39;s The Gold Paulie. A car doesn&#39;t always need to be totally rebuilt. Dave swaps the chassis and upgrade performance for a 1955 Nomad to give the car the edge it was missing. Series 5, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Junkyard Empire </p>
+<p>Ready, Set, Tow! The team revives three classics - a vintage race car, a Hot Wheels Ramblin&#39; Wrecker tow truck racer, and a 1970 Camaro rescued from Hurricane Sandy. Series 3, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Junkyard Empire </p>
+<p>Too Much Rough, Not Enough Diamond. When Andy&#39;s dad, Bobby, decides to fix up the ultimate junker, he has his doubts. But Bobby&#39;s ready to prove Andy wrong with some old tricks. Series 3, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Ant Anstead: Born Mechanic </p>
+<p>Jaguar XJS: Double Trouble. Ant buys two Jaguar XJS, hoping one can donate spare parts. But with brake problems and the gearstick floppy, are they just double trouble? Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Ant Anstead: Born Mechanic </p>
+<p>Lotus Elan: A Labour Of Love. Ant hopes restoring and selling a 1973 Lotus Elan will help pay for more renovations at the farmhouse. But he hits major engine problems. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Chasing Classic Cars </p>
+<p>Two Wheelin&#39; It. Wayne heads to a local farm to check out a Studebaker that turns out to be a bit of a bust. Later he discovers a 922 Martin motorcycle and sidecar. Series 7, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Chasing Classic Cars </p>
+<p>Size Doesn&#39;t Matter. Wayne heads to Kansas for a one-off 1955 Mantarey. Then, he is off to New York where he intends to swap a child&#39;s vintage Ferrari for a 1984 512 BBi Boxer. Series 7, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Chasing Classic Cars </p>
+<p>Are You The Great Gatsby? While the shop restores a 1967 Corvette, Wayne heads up to Maine where he&#39;s tracking down a 1931 Packard that&#39;s been in the family for decades. Series 7, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Chasing Classic Cars </p>
+<p>Running Down a Dream. Wayne&#39;s got his eye on an original 1904 Ford. But when the bidding forces a disappointed Wayne to put down his paddle, he&#39;s in for a surprise of a lifetime. Series 7, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Mysteries Of The Deep </p>
+<p>Debris Of Amelia Earhart. Jeremy explores aircraft debris that may be linked to the disappearance of Amelia Earhart. Plus, he examines an ancient anchor in the Mediterranean. Series 2, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Mysteries Of The Deep </p>
+<p>Titanic Phenomenon. Jeremy Wade explores a ground-breaking scientific discovery that could change everything known about the most infamous shipwreck, the Titanic. Series 2, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Alaska Triangle </p>
+<p>Haunted Fairground. A fairground on the city limits of Fairbanks is rumoured to be home to a dark spirit. Ghost hunters try to contact this powerful poltergeist. Series 2, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Alaska Triangle </p>
+<p>Ghosts Of Independence Mine. A team of ghost hunters investigate an abandoned gold mine. Plus, numerous sightings suggest a fearsome Yeti inhabits the Alaskan mountains. Series 2, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Expedition X </p>
+<p>Beasts Of Britain. In England, Jess and Phil search for a legendary beast that&#39;s said to stalk the wilderness. After an encounter, they realise the creature is more than a myth. Series 4, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Expedition X </p>
+<p>Transylvanian Terror. The team explore a haunted forest near the site of the Dracula legend. During a night investigation, Jess is watched by someone or something sinister. Series 4, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Expedition X </p>
+<p>Ghosts Of Eloise Asylum Part 1. Phil and Jess join Josh Gates at a decaying mental hospital in Detroit. They investigate the reported spirits that threaten those who dare to enter. Series 4, episode 12</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baggage Battles </p>
+<p>Steal Drum. The buyers are once again in Nashville, TN. Billy, Mark, Laurence and Sally have returned to Music City Auction for all the great items that always seem to be on offer. Series 4, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Baggage Battles </p>
+<p>Monster Money. The buyers are in Hollywood for one of the largest movie monster memorabilia auctions of all time. Items include pieces from Frankenstein and Wolf Man movies. Series 4, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Gold Divers </p>
+<p>Last Call Part 1. With just 24 hours left to make or break the season, an equipment malfunction jeopardises Shawn&#39;s operation. Kris becomes the last Kelly standing. Series 10, episode 19</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Gold Divers </p>
+<p>Last Call Part 2. With just 24 hours left to make or break the season, an equipment malfunction jeopardises Shawn&#39;s operation. Kris becomes the last Kelly standing. Series 10, episode 20</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Aussie Gold Hunters: Mine SOS </p>
+<p>The Gibsons. Paul Mackie and his team of experts travel to the unforgiving Western Australian Pilbara to help an Indigenous family gold mine save itself from financial disaster. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Building Off The Grid </p>
+<p>Building Off The Grid. Mike Reynolds is considered a hero by many for his radical building techniques. The team need to build an &#39;earthship&#39; in a month, can they complete it on time? Series 1, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Building Off The Grid </p>
+<p>Alaska. The Perrins brothers build a remote log hunting cabin in the heart of the Alaskan Range. The process includes the use of archaic tools, materials and pioneering techniques. Series 1, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Deadliest Catch </p>
+<p>Bering Sea Swim Club. Skippers Sig and Phil try to re-exchange their deckhands in a high seas transfer. But when both fall into the freezing water it&#39;s a race to fish them out. Series 6, episode 4</p>
+</li>
+<li>
+<p class="programme">12:00PM: Mysteries of the Missing </p>
+<p>Curse Of The Bermuda Triangle. After five planes vanish in the Bermuda Triangle, science points to a strange geological force. And, satellites reveal lost tribes in the Amazon. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Expedition Unknown </p>
+<p>City Of Gold. Josh treks the Inca Trail through the Andes and into the Peruvian Amazon in search of a mythical city of gold. His journey takes a detour to the ruins of Machu Picchu. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Expedition Unknown </p>
+<p>Captain Morgan&#39;s Lost Gold. Josh dives into the Lajas Reef in search of the treasure of legendary pirate Henry Morgan. His journey takes him to a modern marvel, the Panama Canal. Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Alaska: Homestead Rescue </p>
+<p>Green Mountain Gurus. The Raneys bring some homesteading mastery to a Vermont couple. Marty creates viable access through dense terrain, while Misty builds an underground garden. Series 4, episode 10</p>
+<p class="available">Audio description available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Outback Opal Hunters </p>
+<p>The Bushmen stay up late to drive out poachers from their mine. Plus, Col Duff reunites with Greg in one last push to find opal before the summer heat gets too much. Series 3, episode 19</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Outback Opal Hunters </p>
+<p>The Young Guns risk it all to find rare pineapple opal. Meanwhile, the Boulder Boys take on deadly ground and the Bushmen face a race to the hospital. Series 3, episode 20</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Aussie Gold Hunters </p>
+<p>The Ferals are on the gold when a four-wheeler crash leaves them man down. Plus, the Poseidon Crew battle to overcome a catastrophic mechanical failure. Series 8, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Aussie Gold Hunters </p>
+<p>The Gold Devils pin their hopes on an exploration mission to a rugged outback lease. Plus, flood waters cripple the Gold Retrievers&#39; new plant. Series 8, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: I&#39;m Alive </p>
+<p>Battlegrounds. A young woman stung by a scorpion whilst on deployment in Iraq, and a teenage boy preyed upon by three huge lions, share their extraordinary tales of survival. Series 2, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Animals On Drugs </p>
+<p>Cocaine Hippos. Hippos from an infamous cocaine kingpin&#39;s compound threaten Colombian wildlife, prompting a daring plan by biologist Forrest Galante to stop them. Series 1, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Expedition X </p>
+<p>Ghosts In The Swamp. The team investigate a Texas swamp. The area is filled with snakes but what frightens Phil and Jess are mysterious lights that have haunted locals for decades. Series 2, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Naked And Afraid </p>
+<p>Rain Of Terror. Amateur outdoor adventurer Kaila joins forces with survivalist expert Trevor to try to survive in the isolated and inhospitable jungle in Ecuador&#39;s &#39;Cloud Forest&#39;. Series 2, episode 30</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Naked And Afraid </p>
+<p>Hangry. Stonemason Shannon teams up with firefighter Tim in the extreme heat of Trinidad&#39;s tropical rainforests amongst tumultuous rainstorms and bubbling mud volcanoes. Series 2, episode 31</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baggage Battles </p>
+<p>Greedy Pig. The buyers head south again, this time to the affluent Atlanta suburb of Alpharetta, seeking valuable items at a local Man Cave auction. But who will come away happy? Series 4, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Baggage Battles </p>
+<p>Walk the Plank. Super Auctions collects some of the most iconic items from Orlando&#39;s star attractions and sells them to the highest bidder. How will the buyers get on? Series 4, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Gold Divers </p>
+<p>Winter, Lose Or Draw. The worst winter in 100 years is forecast for Nome, Alaska. Shawn chases a jackpot along an ancient riverbed, and Kris goes all-in on new equipment. Series 10, episode 21</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Gold Divers </p>
+<p>Snow Man&#39;s Land. As another snowstorm approaches Nome, Vernon sets up his operation on the promising Claim 56. The Kellys race to get their new equipment on the ice. Series 10, episode 22</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Aussie Gold Hunters: Mine SOS </p>
+<p>Chris And Vince. Paul Mackie and the team try to find the causes of a two-year dry streak that threatens to end the dreams of rookie prospectors Chris Moore and Vince Federici. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Building Off The Grid </p>
+<p>North Pole. In North Pole, Alaska, the mayor builds a remote family cabin about 16-miles from the nearest town. The harsh cold conditions and location are a big challenge. Series 1, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Building Off The Grid </p>
+<p>Yurts So Good. Chris and Catelyn Williams are building a luxury yurt with mountain views and modern amenities in Montana. Features include solar power, kitchen and hot running water. Series 1, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Deadliest Catch </p>
+<p>Arctic Quest. The Skipper of the Northwestern becomes obsessive in his hunt for the fabled blue King crab. As a storm closes in, his crew start to doubt his sanity. Series 6, episode 5</p>
+</li>
+<li>
+<p class="programme">12:00PM: Mysteries of the Missing </p>
+<p>Lost Colony Of Roanoke. The Roanoke colony vanished without a trace, and centuries later, it remains one of history&#39;s greatest unsolved mysteries. Can new evidence reveal its fate? Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Expedition Unknown </p>
+<p>Code To Gold. Josh scours the Virginia backcountry in search of the legendary Thomas Beale treasure. With encrypted codes hiding its whereabouts, can he solve the mysterious puzzle? Series 1, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Expedition Unknown </p>
+<p>Viking Sunstone. Josh Gates travels to the UK and Norway to unlock the secrets of a mystical crystal used by the Vikings. Before testing it, he explores a crypt in a Nordic church. Series 1, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Alaska: Homestead Rescue </p>
+<p>No Place Like Dome. The Raneys help a struggling Idaho family in a cliffside geodesic dome home. Misty builds an innovative garden greenhouse, while Matt finds a dangerous predator. Series 4, episode 11</p>
+<p class="available">Audio description available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Outback Opal Hunters </p>
+<p>The Young Guns face an uncertain future when James gets injured. The Bushmen find opal on the boundary of their mine, and rain slows down the Cheals. Series 5, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Outback Opal Hunters </p>
+<p>The Blacklighters spot one of the deadliest snakes in the world. The Young Guns take on a dangerous new mine, and the Opal Whisperers hunt for cathedral pattern opal. Series 5, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Aussie Gold Hunters </p>
+<p>The Ferals lose a team member in the unforgiving outback. Plus, Shane gets an attractive offer that could break up his partnership with Russell. Series 8, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Aussie Gold Hunters </p>
+<p>Jacqui and Andrews&#39; big gold dreams are stalled by communication issues. And, the Poseidon Crew battle wet weather to unearth a monster pay day. Series 8, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Outback Opal Hunters </p>
+<p>Get Ready To Rumble. When the excavator breaks down, Mark comes up with a solution that ends up costing a small fortune. Lee and Roger&#39;s old dry rumbler refuses to start. Series 8, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Treasure Hunters Down Under </p>
+<p>Mining For Relics. Relic hunters Warren and Colleen detect the ruins of an old school. Michael and Max hunt for a lost wedding ring at Manly Cove. Series 1, episode 6</p>
+</li>
+<li>
+<p class="programme">11:00PM: Expedition X </p>
+<p>Terror Of The Bell Witch. The team investigates one of America&#39;s oldest witch stories. In the backwoods of Tennessee, locals report being attacked in a vast cave system. Series 2, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Naked And Afraid </p>
+<p>Melt Down Under. A Swedish adventure guide and a Texas military vet tackle Australia&#39;s Outback. Windstorms, freezing temperatures, lack of sleep and cultural differences flare. Series 2, episode 32</p>
+</li>
+<li>
+<p class="programme">1:00AM: Naked And Afraid </p>
+<p>Lost At Sea. A dive master and a Navy Seal are stranded at sea, where they face exposure to deadly sharks and heatstroke. Can they work together despite their differences? Series 3, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baggage Battles </p>
+<p>It&#39;s Not Easy Making Green. The buyers have travelled to Allentown in search of old money. Items up for grabs today include rare Civil War-era objects from Gettysburg. Series 4, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Baggage Battles </p>
+<p>Dino Mite. Vintage advertising pits the buyers against each other in Knoxville, where Sally spends big to win a dinosaur. Meanwhile, Billy&#39;s attempt at sabotage backfires. Series 4, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Gold Divers </p>
+<p>No Country For Cold Men. Vernon runs out of patience when one of his divers struggles with the freezing temperatures. Plus, Zeke is left frustrated by unexpected flooding. Series 10, episode 23</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Gold Divers </p>
+<p>Dive Till You Drop. Vernon tries to capitalise on clear weather by sending out two talented divers. Zeke attempts a marathon dive, while Kris has another nightmare day. Series 10, episode 24</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Aussie Gold Hunters: Mine SOS </p>
+<p>The Veterans. Paul Mackie&#39;s team have just six days to help a team of ex-servicemen become skilled mobile goldminers and reach their dream of funding a veteran&#39;s charity. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Building Off The Grid </p>
+<p>Alaska Range. Jacob and Ana White are building a remote home in Paxson Lake, Alaska. After planning for over a year, they&#39;re finally ready to complete the difficult build. Series 1, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Building Off The Grid </p>
+<p>Rocky Mountains. In the area of Colorado known for its unpredictability and wild animals, daring mountain bikers build their own self-sufficient retreat, featuring a bike park. Series 1, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Deadliest Catch </p>
+<p>False Pass. Time Bandit heads into False Pass to a crab offloading spot. But in the midst of storms and sand bars they&#39;re close to sinking. Can they make it through safely? Series 6, episode 6</p>
+</li>
+<li>
+<p class="programme">12:00PM: Mysteries of the Missing </p>
+<p>The Men Who Beat Alcatraz. In 1962, three convicts try to escape from Alcatraz prison. Officials believe the men drowned, but a scientific experiment suggests they made it to shore. Series 1, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Expedition Unknown </p>
+<p>Mayan Apocalypse. Josh Gates investigates the fall of the remarkable Mayan empire, unearthing human skulls and ancient sacrificial altars underneath the jungles and ruins of Mexico. Series 1, episode 9</p>
+</li>
+<li>
+<p class="programme">2:00PM: Expedition Unknown </p>
+<p>Secrets Of The Nazca. Investigating giant geoglyphs drawn into the earth by ancient Nazca tribes, Josh Gates flies to Peru to study newly-found lines and joins a psychedelic ritual. Series 1, episode 10</p>
+</li>
+<li>
+<p class="programme">3:00PM: Alaska: Homestead Rescue </p>
+<p>All The Pretty Horses. The Raneys help a family with dreams of a horse rescue. Misty builds a multi-tier garden and duck pond, and Marty constructs a horse barn. Series 4, episode 12</p>
+<p class="available">Audio description available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Alaska: Homestead Rescue </p>
+<p>Back In The Saddle. With a major setback in Misty&#39;s build, the Raneys race the clock in their rescue of a Texas homestead. Matt builds a hog trap for an additional food resource. Series 4, episode 13</p>
+<p class="available">Audio description available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Outback Opal Hunters </p>
+<p>Rory and Oscar are forced to operate their dad&#39;s drill rig for the first time. The Tarantos are struck down by sickness, and the Bushmen build a dangerous mine roof. Series 5, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Outback Opal Hunters </p>
+<p>The Tunnel Rats risk their lives to get a massive digger under the ground. Meanwhile, the Blacklighters are amazed to unearth their largest piece of opal. Series 5, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Aussie Gold Hunters </p>
+<p>An armed trespasser threatens the Gold Devils&#39; exploration mission. Plus, the Ferals uncover the biggest gold nugget of their mining careers. Series 8, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Aussie Gold Hunters </p>
+<p>New team, Alan and Salty, take the plunge in search of underwater nuggets. And, the Ferals hit a rich patch, but are forced to chase away thieves. Series 8, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Rock The Block </p>
+<p>Rock The Finale. Experts are brought in to appraise the houses and pick a winner. After six weeks of hard work and dedication, which team will be named the winner? Series 2, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Tiny House, Big Living </p>
+<p>Tiny Shoebox House. A couple hope to create an amazing three-level home. They plan to have vintage accessories, an upscale master bedroom and an outdoor movie theatre. Series 7, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Expedition X </p>
+<p>Devil In The Forest. The team head to the woods of southern New Jersey to hunt for the infamous Jersey Devil, reported to have terrorised locals for more than 300 years. Series 2, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Naked And Afraid </p>
+<p>Eye Of The Storm. A wild child and retired sergeant are stranded in the Belize jungle after a catastrophic hurricane that threatens their entire challenge. How will they get on? Series 3, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Naked And Afraid </p>
+<p>The Lost World. Two lucky fans are chosen to take on a special 14-day survival challenge. A single mum and an optimistic novice try to survive the wild coast of South Africa. Series 3, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baggage Battles </p>
+<p>Big Boy Bucks. The buyers take a gamble on vintage casino and advertising items, including a Bob&#39;s Big Boy statue in Vegas. Meanwhile, a rare Elvis recording could pay off big time. Series 4, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Baggage Battles </p>
+<p>Gunning for Dollars. A giant Gatling gun and a rare advertising piece from Nabisco Cookies are among the items that interest the buyers at a gambling auction in Las Vegas. Series 4, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Gold Divers </p>
+<p>Bust A Move. The Kellys must find gold to pay off their debts. Shawn moves his camp in search of the motherlode, and Vernon&#39;s diver tries to mine without a light. Series 10, episode 25</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Gold Divers </p>
+<p>Hustle And Overflow. Shawn is driven to desperate measures to solve his water overflow problems. Meanwhile, Vernon follows the gold trail despite dangerous ice conditions. Series 10, episode 26</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Aussie Gold Hunters: Mine SOS </p>
+<p>Jarrod Crosbie. Paul Mackie&#39;s mine makeover team deal with hardship and heartbreak as they help up-and-coming prospector Jarrod Crosbie overcome a barrage of setbacks. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Building Off The Grid </p>
+<p>Mud Men. Matteo Lundgren takes natural building to a new level. His custom-designed Cob houses, made solely from the earth&#39;s ingredients, blend with their surrounding environment. Series 1, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Building Off The Grid </p>
+<p>Alaskan Glacier. Alaskan adventurer, Don Lee, is building a survival cabin on top of a glacier. The area is only accessible by air and he battles the elements to complete the build. Series 1, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Deadliest Catch </p>
+<p>When Hell Freezes Over. On the Northwestern it&#39;s Edgar&#39;s birthday, and skipper Sig is worried about his advancing age. And, most of the fleet have to battle with deadly ice. Series 6, episode 7</p>
+</li>
+<li>
+<p class="programme">12:00PM: Mysteries of the Missing </p>
+<p>Flight Of Terror. In 2009, an Air France flight disappears, but could this tragedy happen again? After a huge area of Siberian forest is destroyed, it&#39;s a race to find the culprit. Series 1, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Expedition Unknown </p>
+<p>Samurai Sword Of Power. Josh Gates travels to ancient shrines hidden across Japan in search of the mystical Honjo Masamune sword. Along the way, Josh learns the ways of the samurai. Series 1, episode 11</p>
+</li>
+<li>
+<p class="programme">2:00PM: Expedition Unknown </p>
+<p>Curse Of The Golden Bell. Josh Gates joins local divers in the Asian country of Myanmar to search for the Great Bell of King Dhammazedi. His hunt takes him into treacherous waters. Series 1, episode 12</p>
+</li>
+<li>
+<p class="programme">3:00PM: Alaska: Homestead Rescue </p>
+<p>It Takes A Village. The Raneys find a Montana homestead struggling through food, predator and power problems. Marty and Matt enlist a community of firefighters to help. Series 4, episode 14</p>
+<p class="available">Audio description available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Outback Opal Hunters </p>
+<p>The Bushmen&#39;s new worker faces a dangerous first day on the job. The Tarantos&#39; overworked excavator grinds to a halt, and the Cheals are hit with more breakdowns. Series 5, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Outback Opal Hunters </p>
+<p>The Bishop invests in a massive new claim, but he has no money left over for equipment. Meanwhile, the Tunnel Rats risk electrocution as they hunt for crystal opal. Series 5, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Aussie Gold Hunters </p>
+<p>In the remote outback, Shane uses a clever bush fix to get himself out of a jam. Plus, the Gold Retrievers find a gold-rich quartz vein that could hold the motherlode. Series 8, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Aussie Gold Hunters </p>
+<p>The Poseidon Crew battle challenging terrain in the mountains of High Country Victoria. Plus, promising signs could lead the Gold Devils to a million dollar pay day. Series 8, episode 10</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Expedition X </p>
+<p>Secrets Of Mackinac. Jess and Phil are joined by The Ghost Brothers as they continue to investigate Mackinac Island&#39;s mysteries. They explore a lighthouse with a dark past. Series 4, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Expedition Unknown: Hunt for... </p>
+<p>The Monster And The Mountain. Josh ascends higher into the Himalayas to explore caves. Plus, he investigates the mystical ties the fabled beast has with the Nepalese people. Series 1, episode 2</p>
+</li>
+<li>
+<p class="programme">11:00PM: Expedition X </p>
+<p>America&#39;s Lake Monster. Phil and Jess investigate a 30-ft serpent that&#39;s been spotted in Lake Champlain for generations. A dangerous dive uncovers new evidence. Series 2, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Naked And Afraid </p>
+<p>Ashes To Ashes. A survival instructor and an armed forces retiree are on the volcanic island of Montserrat. Their differing survival styles work, but one accident causes an eruption. Series 3, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Naked And Afraid </p>
+<p>Worlds Collide. Former military man, Chance, is paired with naturalist, Melissa, in the Amazon jungle. Humidity, violent storms, caiman, and red-bellied piranha hit them hard. Series 3, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Baggage Battles </p>
+<p>The Wizard of Odd. A lost property auction in reveals an old-school boom box from the 1980s, while a buyer is over the rainbow about a rare &#39;Wizard of Oz&#39; piece in a sealed trunk. Series 4, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Baggage Battles </p>
+<p>Safari Sale. The buyers visit South Africa for a once-in-a-lifetime auction, and Billy appraises a ceremonial mask. Will profit still be made outside the specialist&#39;s comfort zone? Series 4, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Gold Divers </p>
+<p>Texas Cold &#39;Em. Shawn turns to an unusual method to track down a tricky paystreak. Vernon races against weakening ice on Claim 56. Zeke makes a late move to Tomcod. Series 10, episode 27</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Gold Divers </p>
+<p>Yo Brother, Where Art Thou? With Kris away, Andy is under pressure to bring in gold as captain of the Reaper. Zeke tries Shawn&#39;s coordinates to finally get on the gold trail. Series 10, episode 28</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Aussie Gold Hunters: Mine SOS </p>
+<p>Nathan And Steve. The team set out to install a full-scale hard rock mining operation and deliver a potentially life changing payday for rookies, Nathan Malatesta and Steve Ogilvie. Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Building Off The Grid </p>
+<p>Massive Mud Home. Summer and Jack moved from their hometown in New Jersey to build their dream mud home in a remote, woody area in Washington, in the Pacific Northwest. Series 1, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Building Off The Grid </p>
+<p>Tiny House On A Lake. Molly and pro-snowboarder Sean live in a yurt in Montana, but now they&#39;re building a tiny house in 12 weeks. They have $20,000 to complete the tricky project. Series 1, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Deadliest Catch </p>
+<p>We&#39;re Not In Kansas Anymore. On the Northwestern, the exhausted crew struggles to keep up with Captain Sig&#39;s maniacal pace - and deckhand, Jake Anderson, pays the price in blood. Series 6, episode 8</p>
+</li>
+<li>
+<p class="programme">12:00PM: Curse of the Bermuda Triangle </p>
+<p>Aliens In The Triangle. New evidence could explain a mysterious UFO encounter in the Bermuda Triangle. A team of experts investigate if aliens have visited this stretch of water. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Expedition Unknown </p>
+<p>The Quest For King Arthur. Josh Gates traverses England, Wales and Scotland, wading through history and legend to search for evidence of a real King Arthur. Series 2, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Expedition Unknown </p>
+<p>The Real Robin Hood. Josh Gates journeys across England to uncover the true story behind Robin Hood. He explores underground tunnels and finds what may be his final resting place. Series 2, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Alaska: Homestead Rescue </p>
+<p>Bone Dry In Big Sky. The Raneys rescue a single-father homesteader facing threats of rockslides and bears in a Montana box canyon. Marty and Misty face an uphill battle. Series 4, episode 15</p>
+<p class="available">Audio description available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Outback Opal Hunters </p>
+<p>The Misfits search for a new claim in Andamooka&#39;s dangerous opal fields. With no working machinery, the Opal Whisperers put their hopes into a bucket of Yowah Nuts. Series 5, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Outback Opal Hunters </p>
+<p>The Blacklighters are forced to move their 10-ton processing plant to a new claim. Plus, the Cheals try to use abandoned truck parts to fix their agitator machine. Series 5, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Aussie Gold Hunters </p>
+<p>A concerning weigh-in forces Paul on a 1400km trek for new mining equipment. In the remote Pilbara region, mechanical issues cause tensions for the Ferals. Series 8, episode 11</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Aussie Gold Hunters </p>
+<p>Alan and Salty look for remote gold in Western Australia&#39;s wild Kimberley region. But they are left stranded when they reach an impassable ridge line. Series 8, episode 12</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Portals To Hell </p>
+<p>The Alaskan Hotel. Jack Osbourne and Katrina Weidman travel to Juneau, Alaska. They&#39;re conducting the first-ever investigation of a hotel that is linked to demonic activity. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Jack Osbourne&#39;s Haunted Homecoming </p>
+<p>Welders House. Jack returns from LA to his childhood home in the UK. Can he unlock the secrets of terrifying, un-explained experiences he had there as a boy? Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Expedition X </p>
+<p>Canyon Of The Apes. Chasing Bigfoot&#39;s origin story, Phil and Jessica uncover a rash of recent sightings and bone-chilling new evidence in the Pacific Northwest. Series 2, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

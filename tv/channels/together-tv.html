@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Together TV listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Together TV listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="TogetherTV.uk" data-remove="Remove Together TV from favourites">Add Together TV to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="together-tv.docx">Word version</a></li>
+<li><a href="together-tv.txt">Plain text version</a></li>
+<li><a href="together-tv-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Adventures of a Taxi Driver </p>
+<p>Comedy. A London cabbie gets into a series of personal and professional misadventures and scrapes with various - often married - women. Contains sex scenes. (1976)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Honour Among Thieves </p>
+<p>Two former French Foreign Legion members plan to break into the vault of a French corporation. But are they being set up? Charles Bronson and Alain Delon star in this hit film. (1968)</p>
+</li>
+<li>
+<p class="programme">4:30AM: Love Your Garden </p>
+<p>Episode 6 of 12. Alan helps you tell your annuals from your perennials to create a blaze of colour and scent. Meanwhile Charlotte visits a beautiful butterfly garden.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping: Smart Air Boost </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping: SmartAir D Z... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping: Operation Smile </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping: Nutribullet Every... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping: eFoldi </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals! Call 0800 090 3393 or visit us at www.loveitbookit.com/tv</p>
+</li>
+<li>
+<p class="programme">11:00AM: Our Dream Farm </p>
+<p>Episode 7 of 8. The three hopefuls meet the other farm tenants to see what life&#39;s like on the estate, help the ranger team with an old footpath, and receive tough love from Giles and Sally.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Becoming Jazzy Whipps </p>
+<p>Jazzy Whipps is the UK&#39;s biggest deaf influencer - but success brings trolling. It takes courage and resilience to be Jazzy. Funded and supported by Together TV and BSLBT.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Sherlock Holmes &amp; The Leading Lady </p>
+<p>Part 1. Holmes and Watson are drawn into a plot involving a bomb detonator. When its inventor is murdered the duo travel to Vienna to find the culprits. Christopher Lee stars.</p>
+</li>
+<li>
+<p class="programme">2:15PM: Sherlock Holmes &amp; The Leading Lady </p>
+<p>Part 2. Holmes and Watson&#39;s investigation into the murder of an Austrian inventor concludes with the duo attempting to foil a royal assassination. Christopher Lee stars.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Dirty Heroes </p>
+<p>Holland. Spring 1945. Two armies face each other in the final confrontation of World War II. The Allied forces and the remains of the Third Reich. Frederick Stafford stars. (1967)</p>
+</li>
+<li>
+<p class="programme">6:30PM: Midnight In St. Petersburg </p>
+<p>Spy-turned-detective Harry Palmer is tasked with recovering a consignment of stolen plutonium in Saint Petersburg. Starring Michael Caine. (1996)</p>
+</li>
+<li>
+<p class="programme">8:15PM: The Magnificent Two </p>
+<p>Morecambe and Wise are toy salesmen caught up in a South American revolution. When Eric is mistaken for a dead rebel leader, the pair find themselves in the thick of the fighting. (1967)</p>
+</li>
+<li>
+<p class="programme">10:15PM: The Four Dimensions of Greta </p>
+<p>When a beautiful German girl disappears in swinging London, a journalist&#39;s investigation leads to kidnapping and attempted murder in this stylish, sexy, movie. Contains nudity. (1972)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Deadly Females </p>
+<p>An apparently respectable middle-class housewife controls a select group of attractive women who moonlight as hired assassins. Rula Lenska stars. Contains nudity. (1976)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Gloves Off </p>
+<p>British boxing comedy. Following his trainer&#39;s sudden death, Doug inherits a crumbling gym, packed full of crazy would-be fighters. Stars Brad Moore and Denise Van Outen. (2017)</p>
+</li>
+<li>
+<p class="programme">4:00AM: Case Sensitive </p>
+<p>Episode 1 of 2. A mother and daughter are found dead at home, apparently a case of murder-suicide. Yet detectives suspect the husband is not all he seems. Contains distressing scenes.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping: Drew&amp;Cole... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping: Smart Air Boost </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping: eFoldi </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping: Operation Smile </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping: Nutribullet Every... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals! Call 0800 090 3393 or visit us at www.loveitbookit.com/tv</p>
+</li>
+<li>
+<p class="programme">11:00AM: Our Dream Farm </p>
+<p>Episode 8 of 8. The finalists have one last chance to prove themselves and pitch their vision for the final time. Who&#39;ll get the keys to their dream farm? Last in series.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Real Thick Glasses </p>
+<p>Solomon Watkins&#39; quirky take as he interviews Michael, owner of the world&#39;s most unique collection of Really Thick Glasses. Funded and supported by Together TV and Cat Flap Media.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Bless This House </p>
+<p>Sid James and Diana Coupland star in this big-screen spin-off of the hit sitcom. Sid is up to no good with an illegal whisky still, while his son falls for the girl next door. (1972)</p>
+</li>
+<li>
+<p class="programme">2:00PM: Bang! Bang! You&#39;re Dead! </p>
+<p>Six travellers on a bus from Casablanca to Marrakesh. One of them is carrying $2m to fix a UN vote - but which of them is it? And who is a foreign agent? Comedy spy caper. (1966)</p>
+</li>
+<li>
+<p class="programme">3:45PM: Battle of the Commandos </p>
+<p>WWII war film. A British colonel recruits convicted criminals for a high-risk mission ahead of the D-Day landings. A gritty, fast-paced war adventure staring Jack Palance. (1968)</p>
+</li>
+<li>
+<p class="programme">5:45PM: Inside Out </p>
+<p>A team of former soldiers plan to retrieve hidden Nazi treasure in Soviet-controlled East Germany. Telly Savalas stars. (1975)</p>
+</li>
+<li>
+<p class="programme">7:45PM: Golden Years </p>
+<p>Comedy. After their pensions are cut, a group of pensioners hatch a wholesome plan to rob banks whilst going on a wholesome caravan tour of National Trust properties. (2016)</p>
+</li>
+<li>
+<p class="programme">9:30PM: Justine </p>
+<p>Cast out into 18th-century France, a young woman Justine faces one misfortune after another. Romina Power and Klaus Kinski star. Contains sex and distressing scenes. (1969)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Some Like It Sexy </p>
+<p>Swinging London, 1969. Zooming around London in his E-type Jaguar, Peter is an arrogant womaniser who picks up a variety of dolly birds. Contains sex scenes. (1969)</p>
+</li>
+<li>
+<p class="programme">1:45AM: The Magnificent Seven Deadly Sins </p>
+<p>Bawdy seventies sketch comedy film starring a bevy of British talent from Bruce Forsyth and Harry Secombe to Joan Simms and June Whitfield. (1972)</p>
+</li>
+<li>
+<p class="programme">4:00AM: Case Sensitive </p>
+<p>Episode 2 of 2. The detectives investigate the identity of the mother and child in the stolen photos - are they connected to the first mother and daughter? Contains distressing scenes.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping: Drew&amp;Cole... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping: Smart Air Boost </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping: Nutribullet Every... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping: eFoldi </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping: Operation Smile </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals! Call 0800 090 3393 or visit us at www.loveitbookit.com/tv</p>
+</li>
+<li>
+<p class="programme">11:00AM: Love Your Garden </p>
+<p>Episode 1 of 12. Alan demonstrates how to create a perfect traditional British garden including a dream summerhouse, fabulous flower beds and a way of producing your own honey.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Love Your Garden </p>
+<p>Episode 2 of 12. Alan visits a beautiful country garden to show us how to get the country look - from mosaic pathways to rustic flower beds and beautiful ironwork benches.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Clean It, Fix It </p>
+<p>Episode 1 of 20. The team help Kevin sort his cluttered flat. On a shoestring budget, they design a DJ unit, breathe new life into the gloomy bedroom and create storage in the bathroom.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Yorkshire By The Sea </p>
+<p>Episode 1 of 4. Fishing family the Robsons head to Whitby to repair their boat, we meet the volunteers at Yorkshire&#39;s &#39;seabird city&#39; - Bempton Cliffs - and we take a bracing dip in Scarborough&#39;s South Bay.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Garden Rescue </p>
+<p>Episode 1 of 35. Charlie and Chris are in Port Sunlight to transform Emma and Nathan&#39;s scruffy cottage garden into a Balinese paradise.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Build A New Life In The Country </p>
+<p>Episode 1 of 9. Michael and Lisa want to convert a derelict barn from the 1600s into a contemporary family home with eco features.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Clean It, Fix It </p>
+<p>Episode 1 of 20. The team help Kevin sort his cluttered flat. On a shoestring budget, they design a DJ unit, breathe new life into the gloomy bedroom and create storage in the bathroom.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Yorkshire By The Sea </p>
+<p>Episode 1 of 4. Fishing family the Robsons head to Whitby to repair their boat, we meet the volunteers at Yorkshire&#39;s &#39;seabird city&#39; - Bempton Cliffs - and we take a bracing dip in Scarborough&#39;s South Bay.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Garden Rescue </p>
+<p>Episode 1 of 35. Charlie and Chris are in Port Sunlight to transform Emma and Nathan&#39;s scruffy cottage garden into a Balinese paradise.</p>
+</li>
+<li>
+<p class="programme">7:00PM: BSL Zone: Deaf Yorkshiremen &amp; a... </p>
+<p>...Wedding. Comedy about four grumpy deaf Yorkshiremen. Angus&#39;s daughter announces she&#39;s getting married. But has she chosen the right man?</p>
+</li>
+<li>
+<p class="programme">7:30PM: Love Your Garden </p>
+<p>Episode 2 of 12. Alan visits a beautiful country garden to show us how to get the country look - from mosaic pathways to rustic flower beds and beautiful ironwork benches.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Buster </p>
+<p>Comedy. The story of Great Train Robber Buster Edwards, a small-timer who fell in with more ambitious thieves. Phil Collins and Julie Walters star. (1988)</p>
+</li>
+<li>
+<p class="programme">10:00PM: BSL Zone: Deaf Yorkshiremen &amp; a... </p>
+<p>...Wedding. Comedy about four grumpy deaf Yorkshiremen. Angus&#39;s daughter announces she&#39;s getting married. But has she chosen the right man?</p>
+</li>
+<li>
+<p class="programme">10:30PM: Love Your Garden </p>
+<p>Episode 1 of 12. Alan demonstrates how to create a perfect traditional British garden including a dream summerhouse, fabulous flower beds and a way of producing your own honey.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Girls Come First </p>
+<p>Portrait artist Alan Street is employed by the Soho Swingers Club to paint the hostesses. Whilst he relishes his new job his girlfriend is less than impressed. Contains nudity. (1975)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Adventures of a Private Eye </p>
+<p>Comedy. A private eye&#39;s assistant tries to prove himself whilst the boss is away - solving a case involving blackmail, a spooky house, and a mobster and a singer. Contains sex scenes. (1977)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Build A New Life In The Country </p>
+<p>Episode 1 of 9. Michael and Lisa want to convert a derelict barn from the 1600s into a contemporary family home with eco features.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Clean It, Fix It </p>
+<p>Episode 1 of 20. The team help Kevin sort his cluttered flat. On a shoestring budget, they design a DJ unit, breathe new life into the gloomy bedroom and create storage in the bathroom.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Love Your Garden </p>
+<p>Episode 1 of 12. Alan demonstrates how to create a perfect traditional British garden including a dream summerhouse, fabulous flower beds and a way of producing your own honey.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Love Your Garden </p>
+<p>Episode 2 of 12. Alan visits a beautiful country garden to show us how to get the country look - from mosaic pathways to rustic flower beds and beautiful ironwork benches.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping: SmartAir D Z... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping: SmartAir D Z... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping: Operation Smile </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping: Nutribullet Every... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping: eFoldi </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals! Call 0800 090 3393 or visit us at www.loveitbookit.com/tv</p>
+</li>
+<li>
+<p class="programme">11:00AM: Love Your Garden </p>
+<p>Episode 3 of 12. Alan turns a domestic garden into an elegant sophisticated formal garden. He travels to Swansea seeking inspiration and finds an impressive garden.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Love Your Garden </p>
+<p>Episode 4 of 12. Alan shows us how to make the most of urban spaces - from planting to seating areas, to feature sheds, you can have a chic urban garden even if your space is tiny.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Clean It, Fix It </p>
+<p>Episode 2 of 20. The team help a family turn their busy dining area into a practical space - they build a food-serving station, create clever shelving and tackle understairs storage chaos.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Yorkshire By The Sea </p>
+<p>Episode 2 of 4. Whitby distillers Jess and Luke create a tasty tipple from foraged seaside ingredients. And in Scarborough, pioneering sea-farmer Wave checks out his seaweed harvest of sugar kelp.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Garden Rescue </p>
+<p>Episode 2 of 35. Charlie and Lee are in Cwmbran to create a relaxed, free-flowing garden to celebrate Jane&#39;s all-clear from cancer.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Build A New Life In The Country </p>
+<p>Episode 2 of 9. David and Barbara plan to turn a lighthouse into a luxury B &amp; B. When the access road starts to fall into the sea and costs spiral, it looks like their dream may not happen</p>
+</li>
+<li>
+<p class="programme">4:00PM: Clean It, Fix It </p>
+<p>Episode 2 of 20. The team help a family turn their busy dining area into a practical space - they build a food-serving station, create clever shelving and tackle understairs storage chaos.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Yorkshire By The Sea </p>
+<p>Episode 2 of 4. Whitby distillers Jess and Luke create a tasty tipple from foraged seaside ingredients. And in Scarborough, pioneering sea-farmer Wave checks out his seaweed harvest of sugar kelp.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Garden Rescue </p>
+<p>Episode 2 of 35. Charlie and Lee are in Cwmbran to create a relaxed, free-flowing garden to celebrate Jane&#39;s all-clear from cancer.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Love Your Garden </p>
+<p>Episode 3 of 12. Alan turns a domestic garden into an elegant sophisticated formal garden. He travels to Swansea seeking inspiration and finds an impressive garden.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Love Your Garden </p>
+<p>Episode 4 of 12. Alan shows us how to make the most of urban spaces - from planting to seating areas, to feature sheds, you can have a chic urban garden even if your space is tiny.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Intelligence Men </p>
+<p>Morecambe and Wise are hapless spies in this comedy caper. When Eric stumbles on a plot to kill a ballerina, MI5 send him and Ernie undercover at a performance of Swan Lake. (1965)</p>
+</li>
+<li>
+<p class="programme">10:00PM: Intimate Games </p>
+<p>A psychology teacher instructs his university class to write down their sexual fantasies. The students then take their chance to make these desires a reality. Contains nudity. (1976)</p>
+</li>
+<li>
+<p class="programme">11:45PM: Real Thick Glasses </p>
+<p>Solomon Watkins&#39; quirky take as he interviews Michael, owner of the world&#39;s most unique collection of Really Thick Glasses. Funded and supported by Together TV and Cat Flap Media.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Candy Stripe Nurses </p>
+<p>Novice nurses volunteer as candy stripers at a busy hospital, where they find romance, run-ins with the rules and some lively adventures along the way. Contains nudity. (1974)</p>
+</li>
+<li>
+<p class="programme">1:45AM: The Musketeer </p>
+<p>Kevin McNally stars as Porthos, one of the Three Musketeers, in this award-winning short drama.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Build A New Life In The Country </p>
+<p>Episode 2 of 9. David and Barbara plan to turn a lighthouse into a luxury B &amp; B. When the access road starts to fall into the sea and costs spiral, it looks like their dream may not happen</p>
+</li>
+<li>
+<p class="programme">3:00AM: Clean It, Fix It </p>
+<p>Episode 2 of 20. The team help a family turn their busy dining area into a practical space - they build a food-serving station, create clever shelving and tackle understairs storage chaos.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Love Your Garden </p>
+<p>Episode 3 of 12. Alan turns a domestic garden into an elegant sophisticated formal garden. He travels to Swansea seeking inspiration and finds an impressive garden.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Love Your Garden </p>
+<p>Episode 4 of 12. Alan shows us how to make the most of urban spaces - from planting to seating areas, to feature sheds, you can have a chic urban garden even if your space is tiny.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping: Drew&amp;Cole... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping: Smart Air Boost </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping: Operation Smile </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping: Nutribullet Every... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping: eFoldi </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals! Call 0800 090 3393 or visit us at www.loveitbookit.com/tv</p>
+</li>
+<li>
+<p class="programme">11:00AM: Love Your Garden </p>
+<p>Episode 5 of 12. Alan puts some magic into your garden. He shows how to build winding enchanted pathways, place sculpture and dress elegant archways.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Love Your Garden </p>
+<p>Episode 6 of 12. Alan helps you tell your annuals from your perennials to create a blaze of colour and scent. Meanwhile Charlotte visits a beautiful butterfly garden.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Clean It, Fix It </p>
+<p>Episode 3 of 20. The team help a craft enthusiast turn her spare room into a teaching space. They build a clever sewing desk, create shelving in the fireplace and tackle the utility area.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Yorkshire By The Sea </p>
+<p>Episode 3 of 4. In Scarborough, we hit the waves with an accessible surfing group, and in Robin Hood&#39;s Bay, an ambitious couple launch their first wine from their vineyard</p>
+</li>
+<li>
+<p class="programme">2:00PM: Garden Rescue </p>
+<p>Episode 3 of 35. Charlie and Chris are in Yateley to create a Mediterranean dream garden for sisters Julia and Angela.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Build A New Life In The Country </p>
+<p>Episode 3 of 9. David and Hilary Body pursue their dream of renovating a Dutch barge and running cruises on the canals of Burgundy - will the renovation and madcap scheme succeed?</p>
+</li>
+<li>
+<p class="programme">4:00PM: Clean It, Fix It </p>
+<p>Episode 3 of 20. The team help a craft enthusiast turn her spare room into a teaching space. They build a clever sewing desk, create shelving in the fireplace and tackle the utility area.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Yorkshire By The Sea </p>
+<p>Episode 3 of 4. In Scarborough, we hit the waves with an accessible surfing group, and in Robin Hood&#39;s Bay, an ambitious couple launch their first wine from their vineyard</p>
+</li>
+<li>
+<p class="programme">6:00PM: Garden Rescue </p>
+<p>Episode 3 of 35. Charlie and Chris are in Yateley to create a Mediterranean dream garden for sisters Julia and Angela.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Love Your Garden </p>
+<p>Episode 5 of 12. Alan puts some magic into your garden. He shows how to build winding enchanted pathways, place sculpture and dress elegant archways.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Love Your Garden </p>
+<p>Episode 6 of 12. Alan helps you tell your annuals from your perennials to create a blaze of colour and scent. Meanwhile Charlotte visits a beautiful butterfly garden.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Magnificent Two </p>
+<p>Morecambe and Wise are toy salesmen caught up in a South American revolution. When Eric is mistaken for a dead rebel leader, the pair find themselves in the thick of the fighting. (1967)</p>
+</li>
+<li>
+<p class="programme">10:00PM: Split Second </p>
+<p>In a flooded, rat-infested London, a burnt-out cop hunts the monstrous serial killer who murdered his partner. Rutger Hauer and Kim Cattrall star. Contains violent scenes and nudity. (1992)</p>
+</li>
+<li>
+<p class="programme">11:45PM: The Musketeer </p>
+<p>Kevin McNally stars as Porthos, one of the Three Musketeers, in this award-winning short drama.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Adventures of a Plumber&#39;s Mate </p>
+<p>Comedy. Sid South is a plumber with gambling debts. So he hatches a plan to nab a Picasso. Will the plan work or will his womanising get in the way? Contains sex scenes. (1978)</p>
+</li>
+<li>
+<p class="programme">1:45AM: Real Thick Glasses </p>
+<p>Solomon Watkins&#39; quirky take as he interviews Michael, owner of the world&#39;s most unique collection of Really Thick Glasses. Funded and supported by Together TV and Cat Flap Media.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Build A New Life In The Country </p>
+<p>Episode 3 of 9. David and Hilary Body pursue their dream of renovating a Dutch barge and running cruises on the canals of Burgundy - will the renovation and madcap scheme succeed?</p>
+</li>
+<li>
+<p class="programme">3:00AM: Clean It, Fix It </p>
+<p>Episode 3 of 20. The team help a craft enthusiast turn her spare room into a teaching space. They build a clever sewing desk, create shelving in the fireplace and tackle the utility area.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Love Your Garden </p>
+<p>Episode 5 of 12. Alan puts some magic into your garden. He shows how to build winding enchanted pathways, place sculpture and dress elegant archways.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Love Your Garden </p>
+<p>Episode 6 of 12. Alan helps you tell your annuals from your perennials to create a blaze of colour and scent. Meanwhile Charlotte visits a beautiful butterfly garden.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping: Smart Air Boost </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping: SmartAir D Z... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping: eFoldi </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping: Operation Smile </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping: Nutribullet Every... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals! Call 0800 090 3393 or visit us at www.loveitbookit.com/tv</p>
+</li>
+<li>
+<p class="programme">11:00AM: Love Your Garden </p>
+<p>Episode 7 of 12. Alan shows you how to create a garden perfect for a party - how to build an elegant bridge, how to plant around your seating areas and how to use dramatic garden lighting.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Love Your Garden </p>
+<p>Episode 8 of 12. Alan and the team transform an unloved garden into an exotic sanctuary for a family dealing with life-changing injuries and children that need extra support.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Clean It, Fix It </p>
+<p>Episode 4 of 20. The team helps expectant parents turn their house into a baby-friendly home. In just 24 hours they turn an office into a nursery and make their kitchen baby-safe.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Yorkshire By The Sea </p>
+<p>Episode 4 of 4. In Burton Constable, we discover the remains of an ocean giant washed up on the Holderness shoreline. Glampsite owners build a tent with glorious views of Whitby&#39;s gothic abbey. Last in series.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Garden Rescue </p>
+<p>Episode 4 of 35. Charlie and Flo go head-to-head to create a Jamaican-inspired garden for Norline and Wendell to relax and socialise in.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Build A New Life In The Country </p>
+<p>Episode 4 of 9. Keith and Antoinette are converting an 1800&#39;s chateau-style house into a family home and B &amp; B. With a tight budget, Antoinette must juggle the build and her four kids solo.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Clean It, Fix It </p>
+<p>Episode 4 of 20. The team helps expectant parents turn their house into a baby-friendly home. In just 24 hours they turn an office into a nursery and make their kitchen baby-safe.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Yorkshire By The Sea </p>
+<p>Episode 4 of 4. In Burton Constable, we discover the remains of an ocean giant washed up on the Holderness shoreline. Glampsite owners build a tent with glorious views of Whitby&#39;s gothic abbey. Last in series.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Garden Rescue </p>
+<p>Episode 4 of 35. Charlie and Flo go head-to-head to create a Jamaican-inspired garden for Norline and Wendell to relax and socialise in.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Love Your Garden </p>
+<p>Episode 7 of 12. Alan shows you how to create a garden perfect for a party - how to build an elegant bridge, how to plant around your seating areas and how to use dramatic garden lighting.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Love Your Garden </p>
+<p>Episode 8 of 12. Alan and the team transform an unloved garden into an exotic sanctuary for a family dealing with life-changing injuries and children that need extra support.</p>
+</li>
+<li>
+<p class="programme">8:00PM: That Riviera Touch </p>
+<p>Morecambe and Wise are two traffic wardens on holiday on the French Riviera. They soon find themselves mixed up with a gang of jewel thieves and a glamorous lady (1966)</p>
+</li>
+<li>
+<p class="programme">10:00PM: Escort Girls </p>
+<p>It&#39;s Christmas Eve and six lonely people are looking to grab an elusive slice of enjoyment. Who better to contact than an escort agency. Contains sex scenes and distressing scenes. (1971)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Blood On Satan&#39;s Claw </p>
+<p>In 18th-century England, a farmer finds a deformed skull, sparking a sinister influence over the village&#39;s youth, who fall under the grip of a demonic force. Contains distressing scenes. (1971)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Build A New Life In The Country </p>
+<p>Episode 4 of 9. Keith and Antoinette are converting an 1800&#39;s chateau-style house into a family home and B &amp; B. With a tight budget, Antoinette must juggle the build and her four kids solo.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Clean It, Fix It </p>
+<p>Episode 4 of 20. The team helps expectant parents turn their house into a baby-friendly home. In just 24 hours they turn an office into a nursery and make their kitchen baby-safe.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Love Your Garden </p>
+<p>Episode 7 of 12. Alan shows you how to create a garden perfect for a party - how to build an elegant bridge, how to plant around your seating areas and how to use dramatic garden lighting.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Love Your Garden </p>
+<p>Episode 8 of 12. Alan and the team transform an unloved garden into an exotic sanctuary for a family dealing with life-changing injuries and children that need extra support.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping: Drew&amp;Cole... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping: Smart Air Boost </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping: Nutribullet Every... </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Teleshopping: eFoldi </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Teleshopping: Operation Smile </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teleshopping: Blue Jet Freedom </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Teleshopping: Halo </p>
+<p>Teleshopping programming bringing you a selection of innovative products.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cruise TV with LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals! Call 0800 090 3393 or visit us at www.loveitbookit.com/tv</p>
+</li>
+<li>
+<p class="programme">11:00AM: Love Your Garden </p>
+<p>Episode 9 of 12. In this episode, Alan visits a garden by the sea in East Wittering that works in harmony with the coastal elements.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Love Your Garden </p>
+<p>Episode 10 of 12. Alan demonstrates how to build a rose garden and suggests stunning ways to display roses - from rustic pergolas to pavilions from paradise.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Clean It, Fix It </p>
+<p>Episode 5 of 20. The team helps a family of six clean and fix their home. They repair old decor, zone the family dining and work areas, and increase the storage in the bathroom.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Futtock&#39;s End </p>
+<p>Ronnie Barker stars as General Futtock, who has a motley group of guests stay at his country estate - and chaos ensues. Contains 70s social attitudes. (1970)</p>
+</li>
+<li>
+<p class="programme">2:00PM: Garden Rescue </p>
+<p>Episode 5 of 35. Charlie and Flo will have their work cut out if they are to turn a blank canvas into a magical haven of family fun and wildlife discovery.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Build A New Life In The Country </p>
+<p>Episode 5 of 9. Dawn and Marcus plan to build an open plan home and pool on land they inherited. When building costs spiral and the hurricane season approaches the regret kicks in.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Clean It, Fix It </p>
+<p>Episode 5 of 20. The team helps a family of six clean and fix their home. They repair old decor, zone the family dining and work areas, and increase the storage in the bathroom.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Futtock&#39;s End </p>
+<p>Ronnie Barker stars as General Futtock, who has a motley group of guests stay at his country estate - and chaos ensues. Contains 70s social attitudes. (1970)</p>
+</li>
+<li>
+<p class="programme">6:00PM: Garden Rescue </p>
+<p>Episode 5 of 35. Charlie and Flo will have their work cut out if they are to turn a blank canvas into a magical haven of family fun and wildlife discovery.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Love Your Garden </p>
+<p>Episode 9 of 12. In this episode, Alan visits a garden by the sea in East Wittering that works in harmony with the coastal elements.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Love Your Garden </p>
+<p>Episode 10 of 12. Alan demonstrates how to build a rose garden and suggests stunning ways to display roses - from rustic pergolas to pavilions from paradise.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Boys In Blue </p>
+<p>Cannon and Ball are a bumbling pair of village bobbies whose station faces closure. To save it, they need a big arrest - and they stumble onto a gang of art thieves. (1983)</p>
+</li>
+<li>
+<p class="programme">9:45PM: Fanny Hill </p>
+<p>Raucous period romp following a poor country girl who goes to London in pursuit of wealth, happiness and a bit of the other. Stars Ollie Reed and Lisa Forster. Contains sex scenes. (1983)</p>
+</li>
+<li>
+<p class="programme">11:45PM: The Musketeer </p>
+<p>Kevin McNally stars as Porthos, one of the Three Musketeers, in this award-winning short drama.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

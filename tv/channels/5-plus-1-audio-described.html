@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5+1 audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>5+1 audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="5Plus1.uk" data-remove="Remove 5+1 from favourites">Add 5+1 to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="5-plus-1-audio-described.docx">Word version</a></li>
+<li><a href="5-plus-1-audio-described.txt">Plain text version</a></li>
+<li><a href="5-plus-1.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">6:35AM: Visually signed: Mixmups </p>
+<p>When the Mixmups spy a rainbow in the Sky, they go on an adventure to find out what lies at the end of it. (Episode 32)</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Visually signed: Mixmups </p>
+<p>The Mixmups mix up a Bug Adventure to find out what it&#39;s like to be teeny weeny.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>Spring: Grandpa Pig organises a chocolate egg hunt for Peppa and her friends, and Grandpa and Granny Pig show them some chicks in the garden that are smaller even than them.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>Miss Rabbit&#39;s Helicopter: Miss Rabbit takes Peppa and her family for a ride in her rescue helicopter.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Baby Alexander: Baby Alexander is too young to talk, until Peppa teaches him his first word.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Tim Rex in Space </p>
+<p>Tim and Dad have to catch a troublesome mole.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10PM: New: The Good Ship Murder </p>
+<p>A murder rocks Gibraltar, but the body cannot be found. As Jack and his father are forced to team up, Jack questions whether he still gets a buzz from crime-solving without Kate.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">6:40AM: Visually signed: Mixmups </p>
+<p>When Pockets and Spin find little toys that look just like them, the Mixmups decide to mix up a Toy Shop Adventure to find a toy Giggle.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Visually signed: Mixmups </p>
+<p>The Mixmups go on an adventure, entering a talent show and see who is the most talented.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>Grandpa Pig takes Peppa, George and Danny Dog to visit Grampy Rabbit&#39;s lighthouse.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>Miss Rabbit has hurt her ankle, so her sister and her friends offer to fill in for her at the ice cream stand.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Santa&#39;s Grotto: Peppa and George pay a visit to Father Christmas. Peppa asks for a very special doll as a present, but will Santa be able to deliver it to her?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Tim Rex in Space </p>
+<p>Join Tim Rex as he tackles kid-shaped problems with dino-sized solutions... in space! Tim explores Rumbleton to find somewhere he can have fun alone.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">6:25AM: Visually signed: Mixmups </p>
+<p>The Mixmups go on an Upside Down Adventure but, when the Lucky Loover Bird gets stuck on the ceiling, they need to find another way to get her down.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Visually signed: Mixmups </p>
+<p>Pockets has drawn a plan of a perfect Christmas Tree so the Mixmups mix up a Christmas Tree Adventure to try and find one.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Visually signed: Mixmups </p>
+<p>The Mixmups mix up an adventure to see who is best at hiding.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>Windy Castle: Peppa and her family go on a day trip to Windy Castle, but Daddy Pig gets grumpy when he loses his way.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>Peppa&#39;s older cousin Chloe comes to visit, and Peppa must play games by somebody else&#39;s rules for a change.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Mummy Pig is making pancakes and Daddy Pig flips his so high that it sticks to the ceiling! Can the family get it down?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Peppa Pig </p>
+<p>Daddy Pig is left behind when everyone takes Grampy Rabbit&#39;s little boat to the riverside picnic spot.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Tim Rex in Space </p>
+<p>Join Tim Rex as he tackles kid-shaped problems with dino-sized solutions... in space! Tia&#39;s new balloon gets stuck in a tree, so Tim tries to get it down.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Peppa Pig </p>
+<p>Suzy and Peppa start a secret club, but soon everyone wants to join!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Bargain-Loving Brits in the Sun </p>
+<p>John Thomson narrates as we follow the life in the sun for expats. Dancing queen Bambi decides to hang up her crown. Baker Martin gets in a sticky situation.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">4:50AM: Visually signed: Cruising with Susan Calman </p>
+<p>Susan sets sail on a cruise to the sunny Canary Islands aboard the Regal Princess. First stop is the island of Gran Canaria.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Visually signed: Mixmups </p>
+<p>The Mixmups mix up a fish adventure to try and find a real Clown Fish.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Visually signed: Mixmups </p>
+<p>When the Mixmups mix up a baby adventure, how will they cope looking after real wingle babies?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>Mummy Pig is making pancakes and Daddy Pig flips his so high that it sticks to the ceiling! Can the family get it down?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>Mummy and Daddy Pig go out for the evening, leaving Granny and Grandpa Pig to babysit an excitable Peppa and George.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Peppa attends her very first ballet lesson, later deciding to teach Mummy Pig and Daddy Pig to dance, until she discovers they have some moves of their own.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40AM: Peppa Pig </p>
+<p>The Sandpit: Peppa and her friends are busy building a desert island in a sandpit. They are all very proud of it, with its forest, lake, houses and shops.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Tim Rex in Space </p>
+<p>Join Tim Rex as he tackles kid-shaped problems with dino-sized solutions... in space! Tim and Kai go crater surfing and attempt a cool new trick.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Peppa Pig </p>
+<p>Grandpa Pig goes to Grampy Rabbit&#39;s Boatyard to have his boat fixed.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Bargain-Loving Brits in the Sun </p>
+<p>Tony, who&#39;s in a high demand renting out mobility scooters, finds his wedding anniversary plans with Tina at risk. Paula and Peter&#39;s new business venture short circuits.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Dogs Behaving (Very) Badly </p>
+<p>Graeme helps a couple whose collie has serious beef with their small herd of alpacas. And at Graeme&#39;s puppy school there&#39;s some big lessons on how to meet strangers.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">6:50AM: Visually signed: Mixmups </p>
+<p>The Mixmups wonder what it would be like to be superheroes, so they mix up an adventure to be real superheroes with real powers.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>Daddy Pig is taking everyone for a drive in the country, but the car is very muddy and Mummy insists they wash it first.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>When the family goes to Granny and Grandpa Pig&#39;s house for dinner, George is reluctant to eat his salad.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Peppa and family go camping, but soon realise that their tent is too small for everyone to fit in.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40AM: Peppa Pig </p>
+<p>Night Animals: It&#39;s night time at Grandpa and Granny Pig&#39;s house, and Peppa and George have stayed up late to help hunt for slugs and snails.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Tim Rex in Space </p>
+<p>Join Tim Rex as he tackles kid-shaped problems with dino-sized solutions... in space! Tim and Kai attempt to rebuild Dad&#39;s childhood spaceship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Peppa Pig </p>
+<p>Madame Gazelle brings lots of musical instruments into playgroup for the children.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Bargain-Loving Brits in the Sun </p>
+<p>New homeowners Wayne and Des have a truckload of problems. Estate agent Darren has big and ambitious marketing ideas. John Thomson narrates.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">4:00AM: Visually signed: Cruising with Susan Calman </p>
+<p>As her cruise ship leaves the Canaries behind, Susan enjoys sailing north across the Atlantic Ocean to the beautiful island of Madeira.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: Visually signed: Cruising with Susan Calman </p>
+<p>For her second cruise, Susan sets sail from the bustling city of Barcelona, boarding one of the biggest cruise ships in the world: Harmony of the Seas.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Visually signed: Mixmups </p>
+<p>When Pockets builds a den, Spin and Giggle want one too. The Mixmups mix up a Den Building adventure to build their own Dens.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Visually signed: Mixmups </p>
+<p>The Mixmups go on an adventure to pick some spoon biscuits. But when they come across a rickety bridge, and Yapette is too scared to cross, can they find another way?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>It&#39;s bedtime but Peppa is not sleepy, so Daddy Pig tells Peppa and George a story about a pretty princess and a dinosaur!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>The Tree House: Grandpa Pig has a surprise for Peppa and George - a beautiful tree house in his garden.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Fancy Dress Party: Peppa and George have a fancy-dress party and all their friends are invited. Peppa dresses as a fairy princess and George as a scary dinosaur.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Peppa Pig </p>
+<p>Flying on Holiday: The Pig family are going on holiday. Peppa and George pack their favourite toys and Granny and Grandpa are left to look after Goldie the Fish.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:50AM: Tim Rex in Space </p>
+<p>Tim tries to rid the house of a troublesome spider.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Peppa Pig </p>
+<p>Champion Daddy Pig: Daddy Pig loses his title as champion puddle jumper.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Bargain-Loving Brits in the Sun </p>
+<p>Mobility scooter boss Ben turns detective when a scooter goes missing, and Colin &#39;Coco&#39; Brown returns to Scotland to raise the remaining funds for his animal rescue centre.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">4:00AM: Visually signed: Cruising with Susan Calman </p>
+<p>Susan&#39;s next stop is the port of Civitavecchia, where she signs up for an excursion to Rome and embarks on a guided walking tour around the city.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Visually signed: Cruising with Susan Calman </p>
+<p>For her final cruise of the series, Susan starts in the cruising capital of Fort Lauderdale. After boarding her ship she sails south to the Caribbean.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Visually signed: Mixmups </p>
+<p>The Mixmups are pretending to fly so mix up a Flying Adventure to learn how to really fly. But when Spin can&#39;t do it, will he find another way to join his friends in the sky?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Visually signed: Mixmups </p>
+<p>The Mixmups find lots of their old things so mix up a Shop Adventure to sell them all. But they start to feel nostalgic. Will they find another way to let go of what they love?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>Fancy Dress Party: Peppa and George have a fancy-dress party and all their friends are invited. Peppa dresses as a fairy princess and George as a scary dinosaur.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>The Museum: Peppa and her family visit the museum. Peppa likes the Kings and Queens room, whereas George&#39;s favourite is the dinosaur room.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Very Hot Day: Today is a very hot day. Peppa and George want to jump in muddy puddles.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Peppa Pig </p>
+<p>The Holiday House: Peppa and her family arrive in Italy. Everyone is talking in a different language and Daddy Pig finds driving on the right a little difficult.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Tim Rex in Space </p>
+<p>Tim, Tommy and Tia can&#39;t decide on the best gift for Grandma.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Bargain-Loving Brits in the Sun </p>
+<p>Six hundred animals kick up a stink for dog rescuer Elise. Andy gears up for a matinee performance as Rod Stewart. And the Armstrong family move a massive motorhome.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

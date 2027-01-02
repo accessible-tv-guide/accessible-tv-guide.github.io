@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBC Three HD listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>BBC Three HD listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="BBCThreeHD.uk" data-remove="Remove BBC Three HD from favourites">Add BBC Three HD to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="bbc-three-hd.docx">Word version</a></li>
+<li><a href="bbc-three-hd.txt">Plain text version</a></li>
+<li><a href="bbc-three-hd-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:35PM the day before: Roald Dahl&#39;s Matilda the Musical </p>
+<p>Musical based on Roald Dahl&#39;s classic book. Matilda Wormwood is a little girl with a sharp mind, a vivid imagination and the worst parents in the world. [2022]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25AM: Horrible Histories: The Movie </p>
+<p>A Roman boy and a Celtic girl get caught up in Boudicca&#39;s revolt against Nero&#39;s army. [2019]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: Doctor Who: The Church on Ruby Road </p>
+<p>Episode 1 of 8. Long ago, on Christmas Eve, a baby was abandoned in the snow. Today, Ruby Sunday meets the Doctor, goblins, stolen babies and, perhaps, the secret of her birth.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:55AM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Wallace &amp; Gromit: The Curse of the Were-Rabbit </p>
+<p>Wallace and Gromit&#39;s pest control business is called into action against a giant rabbit. [2005]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15PM: Wallace &amp; Gromit: Vengeance Most Fowl </p>
+<p>Wallace invents a &#39;smart gnome&#39; that has a mind of its own - or does it? [2024]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Chicken Run </p>
+<p>Award-winning animation about a band of hens desperate to escape a life of egg-laying on a chicken farm. With the voices of Mel Gibson, Julia Sawalha and Miranda Richardson. [2000]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: Bill&#39;s Included </p>
+<p>Episode 1 of 6. When Bill&#39;s wife walks out on him for the gardener, he&#39;s left lonely and broke. In the hope of turning his life around, he lets out his spare rooms to four students.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20PM: Bill&#39;s Included </p>
+<p>Episode 2 of 6. When Bill finds out the lodgers have given themselves nicknames but left him out, he embarks on an ill-advised quest to attract one of his own.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45PM: Bill&#39;s Included </p>
+<p>Episode 3 of 6. Bill worries the lodgers are taking advantage of him, so he starts saying no. But when they meet a PhD student who&#39;s only too happy to help, he finds himself in battle with a rival.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:45PM the day before: Bill&#39;s Included </p>
+<p>Episode 3 of 6. Bill worries the lodgers are taking advantage of him, so he starts saying no. But when they meet a PhD student who&#39;s only too happy to help, he finds himself in battle with a rival.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Bill&#39;s Included </p>
+<p>Episode 4 of 6. Bill joins dating apps and presents a heavily idealised version of himself, but it backfires when his date takes an interest in his &#39;intellectualism&#39;.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45AM: Bill&#39;s Included </p>
+<p>Episode 5 of 6. Bill tries to cheer up his lodgers. But when he finds out Zahra is the mystery girl who snogged Hettie&#39;s boyfriend, his woeful inability to keep a secret makes everything worse.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: Bill&#39;s Included </p>
+<p>Episode 6 of 6. Bill splurges on a sports car to cope with Siobhan leaving. But when Hettie moves into halls with Nathan, the loss of rental income leaves him scrambling to find a new lodger.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35AM: This Country </p>
+<p>Episode 1 of 6. Bafta-winning mockumentary exploring young people in modern rural Britain. Kurtan is focusing his attentions on the annual village scarecrow festival. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: This Country </p>
+<p>Episode 2 of 6. Kurtan fixates on trying to track down a long-lost school friend. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: This Country </p>
+<p>Episode 3 of 6. Kerry and Kurtan await the release of their uncle from prison. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: This Country </p>
+<p>Episode 4 of 6. Mockumentary exploring the lives of young people in modern rural Britain. Kerry is inspired to start a career as a door-to-door saleswoman. Contains some strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10AM: This Country </p>
+<p>Episode 5 of 6. Mockumentary exploring the lives of young people in modern rural Britain. Kerry&#39;s father, Martin, is accused of being a peeping Tom. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: This Country </p>
+<p>Episode 6 of 6. Mockumentary exploring the lives of young people in modern rural Britain. Kerry and Kurtan explore the possibility of moving away from their village. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Call the Midwife </p>
+<p>Episode 1 of 8. Demolition work in Poplar uncovers a long-buried secret that leads to a testing and emotional case for the team. Sister Julienne takes on a sensitive delivery.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Traitors </p>
+<p>Episode 1 of 12. Claudia Winkleman greets 23 players as they arrive at a beautiful castle in the Scottish Highlands to take on the ultimate game of detection, backstabbing and trust.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05PM: The Traitors </p>
+<p>Episode 2 of 12. The players arrive at breakfast, but has everyone survived the night? In the first dramatic banishment, will the Faithful catch a Traitor?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15PM: You&#39;re Cordially Invited </p>
+<p>When a wedding venue is double-booked, a battle of wills erupts between two families. Contains very strong language. [2025]</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: The Young Offenders </p>
+<p>Episode 3 of 6. A day trip in memory of Conor&#39;s dad and some mysterious cash cause chaos. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: The Young Offenders </p>
+<p>Episode 3 of 6. A day trip in memory of Conor&#39;s dad and some mysterious cash cause chaos. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: The Young Offenders </p>
+<p>Episode 4 of 6. A wild money-making idea sees Conor, Jock and Mairéad buy a chip van. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Young Offenders </p>
+<p>Episode 5 of 6. Billy Murphy enlists the help of Conor, Jock and eventually Mairead to avoid getting killed by a former cellmate who has just been released from prison. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Young Offenders </p>
+<p>Episode 6 of 6. With the baby due, the families go on a weekend break to try to calm tensions. Contains strong language and some scenes of a sexual nature.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: The Young Offenders </p>
+<p>Episode 1 of 6. Conor and Jock get roped into an amateur heist masterminded by Billy Murphy, but drafting in baby Star causes chaos. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35AM: The Young Offenders </p>
+<p>Episode 2 of 6. Sgt Healy finally corners the lads, so they enlist the help of exasperated Mairead. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05AM: Doctor Who: Joy to the World </p>
+<p>When Joy opens a secret doorway to the Time Hotel, she discovers danger, dinosaurs and the Doctor. But a deadly plan is unfolding across the earth, just in time for Christmas.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Catch Up </p>
+<p>A round-up of the day&#39;s news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05PM: Doctor Who: The Star Beast </p>
+<p>The Doctor is caught in a fight to the death as a spaceship crash-lands in London. But as the battle wreaks havoc, destiny is heading for the Doctor&#39;s old friend, Donna.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Top Gear: Winter Olympics Special </p>
+<p>7/7. The team hit Norway for a Winter Olympics special in which they attempt Olympic events, but with cars. The team fire a rocket-powered Mini off a ski jump.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Darkest Hour </p>
+<p>Churchill must decide whether to negotiate with Hitler or fight for the greater good. [2017]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Film Club </p>
+<p>Episode 1 of 6. Best friends Evie and Noa have watched films together since they first met. But now Noa has news which is set to change everything. Contains some strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Film Club </p>
+<p>Episode 2 of 6. While Noa attends a taster day for his new job in Bristol, Evie pulls out all the stops for Film Club - there&#39;s a lot riding on tonight. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Film Club </p>
+<p>Episode 3 of 6. When Evie and Noa are left alone together, something extraordinary happens between them. Contains strong language and some upsetting scenes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Film Club </p>
+<p>Episode 4 of 6. While Evie throws herself headlong at life, Suz and Josh worry it&#39;s too much, too soon. Meanwhile, Noa realises he has to face up to his feelings... Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Film Club </p>
+<p>Episode 5 of 6. Evie retreats to the garage, so a worried Suz and Izzie create a film club of their own. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35AM: Film Club </p>
+<p>Episode 6 of 6. The day&#39;s finally come for Noa to leave, and Evie has some big decisions to make. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: Two Pints of Lager and a Packet of Crisps </p>
+<p>Episode 5 of 6. Tim uses a phone app to find a boyfriend, Cassie tries to impress Billy by dressing as a WAG, and Gaz decides he must walk again. Contains adult humour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35AM: Two Pints of Lager and a Packet of Crisps </p>
+<p>Episode 6 of 6. After Donna&#39;s revelation that she may be pregnant, she and Gaz have big decisions ahead. Tim lands a date with Leonard. Contains some strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05AM: Doctor Who: The Star Beast </p>
+<p>The Doctor is caught in a fight to the death as a spaceship crash-lands in London. But as the battle wreaks havoc, destiny is heading for the Doctor&#39;s old friend, Donna.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Catch Up </p>
+<p>A round-up of the day&#39;s news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05PM: Doctor Who: Wild Blue Yonder </p>
+<p>The Tardis takes the Doctor and Donna to the furthest edge of adventure. To escape, they must face the most desperate fight of their lives, with the fate of the universe at stake.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Shaun the Sheep Movie </p>
+<p>Animation. The rebellious sheep Shaun, who always seems to get in trouble, decides to take a trip to the big city. [2015]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20PM: Shaun the Sheep: Farmageddon </p>
+<p>When an alien crash-lands near the farm, Shaun has to help her return home before the Ministry of Alien Detection discovers her. [2019]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40PM: Top Gear </p>
+<p>Episode 1 of 6. Motoring show. Jeremy Clarkson celebrates the 50th birthday of the Jaguar E-type by driving a modern half-a-million pound interpretation of this classic sports car.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45PM: Top Gear </p>
+<p>Episode 2 of 6. Motoring show. Jeremy Clarkson, Richard Hammond and James May are in Italy to take part in a series of tricky challenges as they attempt to find the world&#39;s best hot hatchback.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:45PM the day before: Top Gear </p>
+<p>Episode 2 of 6. Motoring show. Jeremy Clarkson, Richard Hammond and James May are in Italy to take part in a series of tricky challenges as they attempt to find the world&#39;s best hot hatchback.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40AM: Funboys </p>
+<p>Episode 1 of 4. Callum finds work as a peasant under a tyrannical land steward. Contains strong language and adult humour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: Funboys </p>
+<p>Episode 2 of 4. Strange things are afoot in Ballymac when Callum gets his first match on a dating app. Contains strong language and adult humour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35AM: Funboys </p>
+<p>Episode 3 of 4. Callum catches Gemma and Lorcan in bed. Jordan faces his receding hairline. Contains strong language and adult humour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: Funboys </p>
+<p>Episode 4 of 4. Funboys enter a robot wars competition, putting their friendship to the ultimate test. Contains very strong language and adult humour</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20AM: The Young Offenders </p>
+<p>Episode 3 of 6. Mairead books the lads a behaviour therapy session in Dublin, so a road trip is arranged. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: Long Story Short: True Love and Wormholes </p>
+<p>Maggie&#39;s from the West Country, Craig&#39;s from the future - and together, they might just save the planet.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10AM: Doctor Who: Wild Blue Yonder </p>
+<p>The Tardis takes the Doctor and Donna to the furthest edge of adventure. To escape, they must face the most desperate fight of their lives, with the fate of the universe at stake.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:05AM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Catch Up </p>
+<p>A round-up of the day&#39;s news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05PM: Doctor Who: The Giggle </p>
+<p>The giggle of a mysterious puppet is driving the human race insane. When the Doctor discovers the return of the terrifying Toymaker, he faces a fight he can never win.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05PM: Dungeons &amp; Dragons: Honour Among Thieves </p>
+<p>To rescue his family and foil an evil plot, thief Edgin and his ragbag team need a hero. Contains language which some may find offensive. [2023]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10PM: Robin Hood (2010) </p>
+<p>Period film action adventure. A dying knight&#39;s request takes crusader Robin Longstride from France to the village of Nottingham, via the royal court, and fresh conflicts. [2010]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:10PM the day before: Robin Hood (2010) </p>
+<p>Period film action adventure. A dying knight&#39;s request takes crusader Robin Longstride from France to the village of Nottingham, via the royal court, and fresh conflicts. [2010]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20AM: Man Like Mobeen </p>
+<p>Episode 1 of 4. Comedy. Mobeen receives a surprise visit from armed police, who arrest Eight on suspicion of supplying drugs to schoolkids in Small Heath. Contains very strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45AM: Man Like Mobeen </p>
+<p>Episode 2 of 4. Mobeen realises that he might not be the best role model for his little sister. Contains some strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Man Like Mobeen </p>
+<p>Episode 3 of 4. When the boys visit Eight&#39;s Dadha on his deathbed, they are disturbed to hear he has been keeping a dark secret and needs help. Contains adult humour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Man Like Mobeen </p>
+<p>Episode 4 of 4. Mobeen and his crew see the far right in their truest form at an anti-Islam demonstration. Contains very strong language and adult humour</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: Man Like Mobeen </p>
+<p>Episode 1 of 4. It&#39;s Aks&#39;s prom night, but will Mobeen let her go? Contains very strong language and adult humour</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15AM: Man Like Mobeen </p>
+<p>Episode 2 of 4. Aks breaks her shoulder and the authorities get suspicious about how she may have done it. Contains very strong language and adult humour</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40AM: Man Like Mobeen </p>
+<p>Episode 3 of 4. An old friend returns, and the gang are concerned about what this means for Mobeen. Contains some strong language and adult humour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05AM: Man Like Mobeen </p>
+<p>Episode 4 of 4. A clip involving Mobeen and a dog goes viral, and Aks is drawn in by the prospect of internet fame. Contains some strong language and adult humour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Bill&#39;s Included </p>
+<p>Episode 1 of 6. When Bill&#39;s wife walks out on him for the gardener, he&#39;s left lonely and broke. In the hope of turning his life around, he lets out his spare rooms to four students.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:55AM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Catch Up </p>
+<p>A round-up of the day&#39;s news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05PM: Jobless </p>
+<p>Sixteen-year-old twins Tai and Kenny are desperate to make their mark on the world. That&#39;s hard when you live with your parents, and even harder when you live in Milton Keynes...</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15PM: UEFA Women&#39;s Champions League Review </p>
+<p>A review of the UEFA Women&#39;s Champions League following completion of the group stage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45PM: Top Gear: Botswana Special </p>
+<p>Episode 4 of 10. Motoring magazine. Jeremy, Richard and James are challenged to each drive a second-hand car across the wilds of Botswana, facing obstacles such as salt pans, rivers and animals.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45PM: Top Gear: Vietnam Special </p>
+<p>Episode 8 of 8. Jeremy Clarkson, Richard Hammond and James May go to Vietnam and are told to travel the length of the country in eight days - a task the US military failed to do in ten years.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The McBee Dynasty: Real American Cowboys </p>
+<p>Episode 1 of 10. McBee Farm is about to be worth a billion dollars. Steve must entrust its future to one of four sons. Contains language which some may find offensive.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40PM: The McBee Dynasty: Real American Cowboys </p>
+<p>Episode 2 of 10. Steve&#39;s love triangle threatens the future of the farm. Contains language which some may find offensive.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25PM: The McBee Dynasty: Real American Cowboys </p>
+<p>Episode 3 of 10. When Galyna discovers that Steve is having an affair with Brooke, it could mean the end of the farm. Contains language which some may find offensive.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:25PM the day before: The McBee Dynasty: Real American Cowboys </p>
+<p>Episode 3 of 10. When Galyna discovers that Steve is having an affair with Brooke, it could mean the end of the farm. Contains language which some may find offensive.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10AM: The Young Offenders </p>
+<p>Episode 4 of 6. Conor and Jock are hoping to make the school debs a special night for the girls, but they&#39;re destined to create chaos despite themselves. Contains very strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40AM: The Young Offenders </p>
+<p>Episode 5 of 6. Jock gets caught up in a row with a local tearaway, leading to a challenge to a boxing match, which Jock reluctantly agrees to. Contains very strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: The Young Offenders </p>
+<p>Episode 6 of 6. Conor and Jock decide it&#39;s time to move out of home to Spain, to Mairead&#39;s amusement. But an incident with Billy Murphy distracts them from their plan. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45AM: The Young Offenders </p>
+<p>Episode 1 of 6. Conor and Jock have grown older, but not necessarily any wiser. Contains strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15AM: The Young Offenders </p>
+<p>Episode 2 of 6. Conor decides to do his Leaving Cert exam, placing a bet with his arch-enemy Gavin. Contains strong language and adult humour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: Long Story Short: Privileged </p>
+<p>Raw Belfast comedian Tony has been cancelled by his uni&#39;s most powerful influencers. Contains strong language and adult humour.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Doctor Who: The Giggle </p>
+<p>The giggle of a mysterious puppet is driving the human race insane. When the Doctor discovers the return of the terrifying Toymaker, he faces a fight he can never win.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">5:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: ..programmes start at 7.00pm </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">6:58PM: This is BBC Three </p>
+<p>Programmes start at 7.00pm.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Catch Up </p>
+<p>A round-up of the day&#39;s news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05PM: They </p>
+<p>As townsfolk rage in their fog of negativity, our hero and his dog aim to encourage a return to better days! The opposite effect leads to an unexpected calamity which galvanizes the masses.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10PM: Bumblebee </p>
+<p>A young robot crash-lands on Earth in 1987 and forms an unlikely friendship with a teenage girl while evading malign forces and a secret government agency. Transformers spin-off. [2018]</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Death in Paradise </p>
+<p>Episode 1 of 8. The team is rocked when commissioner Selwyn Patterson is shot at the yacht club as he celebrates 50 years of police service.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Small Prophets </p>
+<p>Episode 1 of 6. A mystical recipe promises answers to the whereabouts of Michael&#39;s missing girlfriend. Contains language which some may find offensive.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Small Prophets </p>
+<p>Episode 2 of 6. Michael&#39;s neighbour Clive is suspicious about the mysterious goings-on in Michael&#39;s shed. Contains some strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Mrs Brown&#39;s Boys </p>
+<p>Episode 1 of 6. Agnes attempts to mend the rift between her son and his long-term girlfriend. Contains strong language and adult humour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Mrs Brown&#39;s Boys </p>
+<p>Episode 2 of 6. Agnes becomes concerned that her family are keeping too many secrets. Contains strong language and adult humour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

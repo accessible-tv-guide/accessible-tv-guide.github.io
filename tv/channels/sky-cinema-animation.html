@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Cinema Animation listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Cinema Animation listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkyCinemaAnimation.uk" data-remove="Remove Sky Cinema Animation from favourites">Add Sky Cinema Animation to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-cinema-animation.docx">Word version</a></li>
+<li><a href="sky-cinema-animation.txt">Plain text version</a></li>
+<li><a href="sky-cinema-animation-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:50PM the day before: Penguins Of Madagascar </p>
+<p>A group of wisecracking penguins join forces with an undercover organisation to stop a dastardly villain. Animated adventure with the voice of Benedict Cumberbatch. (2014)(88 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: The Spongebob Squarepants Movie </p>
+<p>When Neptune&#39;s crown is stolen, SpongeBob and Patrick set out to clear Mr Krabs&#39; name. Absorbingly offbeat cartoon caper with a cameo from David Hasselhoff. Flashing images. (2004)(84mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: The SpongeBob Movie: Search for </p>
+<p>SpongeBob journeys to the ocean&#39;s depths to face the Flying Dutchman&#39;s ghost, encountering challenges and uncovering marine mysteries. (2025)(96 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Sky Cinema Preview - Jan 2027 1 </p>
+<p>Previews of the great films now playing on Sky Cinema, plus other highlights showing on Sky.</p>
+</li>
+<li>
+<p class="programme">4:20AM: GOAT (2026) </p>
+<p>A goat with big dreams gets a shot to join the pros and play roarball, a high-intensity sport dominated by the fiercest animals. (2026)(100mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: David (2025) </p>
+<p>David&#39;s journey from humble shepherd to anointed king is tested by faith, courage and love as he faces Goliath and fights for his kingdom. (2025)(115 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Shrek </p>
+<p>Classic animated adventure with grumpy ogre Mike Myers setting out to rescue feisty princess Cameron Diaz. (2001)(89 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Shrek 2 </p>
+<p>It&#39;s time for odorous ogre Mike Myers to meet the new in-laws with his princess bride Cameron Diaz. Animated antics with the voices of Antonio Banderas and Eddie Murphy. (2004)(89mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55PM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25PM: Shrek The Third </p>
+<p>The grumpy ogre returns as Shrek deals with impending fatherhood and the call to be King of Far Far Away. Star-studded animated sequel. (2007)(89 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Shrek Forever After </p>
+<p>A dodgy deal with Rumpelstiltskin leaves the grumpy ogre in a bizarre parallel version of the land of Far Far Away. (2010)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35PM: How To Train Your Dragon </p>
+<p>As his father wages a war against dragons, a viking teen secretly befriends one of the fire-breathing fiends. Sublime DreamWorks animation. Contains flashing images. (2010)(94 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15PM: How To Train Your Dragon 2 </p>
+<p>Viking Hiccup and his fire-breathing friend Toothless battle to stop a vengeful dragon master upsetting the peace between dragons and humans. Ace animation. Flashing images. (2014)(98 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: How To Train Your Dragon: The Hidden World </p>
+<p>Hiccup and Toothless venture out into a hidden world to protect their village from the darkest threat yet. (2019)(110 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45PM: David (2025) </p>
+<p>David&#39;s journey from humble shepherd to anointed king is tested by faith, courage and love as he faces Goliath and fights for his kingdom. (2025)(115 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:45PM the day before: David (2025) </p>
+<p>David&#39;s journey from humble shepherd to anointed king is tested by faith, courage and love as he faces Goliath and fights for his kingdom. (2025)(115 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40AM: The Croods </p>
+<p>When a caveman&#39;s home is destroyed, he and his family have their eyes opened to an amazing new world. Contains flashing images. (2012)(98 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20AM: Madagascar </p>
+<p>Alex the lion, Marty the zebra and hypochondriac giraffe Melman swap Manhattan zoo for madcap Madagascar. Fun-filled cartoon antics from the makers of Shrek. (2005)(83 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Madagascar: Escape 2 Africa </p>
+<p>Further fish-out-of-water antics as the zoo-reared pals crash-land on the mother continent. Family animation with Ben Stiller. (2008)(86 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: The Cinema List: Family Favourites </p>
+<p>Discover some of the very best Sky Originals to watch with the whole family, from Monster Family to The Amazing Maurice.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: David (2025) </p>
+<p>David&#39;s journey from humble shepherd to anointed king is tested by faith, courage and love as he faces Goliath and fights for his kingdom. (2025)(115 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Shrek </p>
+<p>Classic animated adventure with grumpy ogre Mike Myers setting out to rescue feisty princess Cameron Diaz. (2001)(89 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:40AM: Shrek 2 </p>
+<p>It&#39;s time for odorous ogre Mike Myers to meet the new in-laws with his princess bride Cameron Diaz. Animated antics with the voices of Antonio Banderas and Eddie Murphy. (2004)(89mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Shrek The Third </p>
+<p>The grumpy ogre returns as Shrek deals with impending fatherhood and the call to be King of Far Far Away. Star-studded animated sequel. (2007)(89 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Shrek Forever After </p>
+<p>A dodgy deal with Rumpelstiltskin leaves the grumpy ogre in a bizarre parallel version of the land of Far Far Away. (2010)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Croods </p>
+<p>When a caveman&#39;s home is destroyed, he and his family have their eyes opened to an amazing new world. Contains flashing images. (2012)(98 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15PM: David (2025) </p>
+<p>David&#39;s journey from humble shepherd to anointed king is tested by faith, courage and love as he faces Goliath and fights for his kingdom. (2025)(115 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15PM: Bee Movie </p>
+<p>Everybee Jerry Seinfeld escapes the hive and falls for human florist Renée Zellweger. Together, can they stop humans stealing bees&#39; honey? Fantastically funny animation. (2007)(91 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: Hotel Transylvania </p>
+<p>Hotel Transylvania is the perfect place for monsters to escape the human world, until an unwitting hitchhiker tries to check in. Animated fun with the voice of Adam Sandler. (2012)(87 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:50PM the day before: Hotel Transylvania </p>
+<p>Hotel Transylvania is the perfect place for monsters to escape the human world, until an unwitting hitchhiker tries to check in. Animated fun with the voice of Adam Sandler. (2012)(87 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: Hotel Transylvania 2 </p>
+<p>Dracula recruits his friends to help bring out the monster in his half human, half vampire grandson. Animated sequel with the voices of Adam Sandler and Andy Samberg. (2015)(85 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: Hotel Transylvania 3: A Monster... </p>
+<p>...Vacation: A stressed-out Dracula is whisked away on a luxury summer cruise. Animated fun with the voice of Adam Sandler. (2018)(94 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: The Pirates! In An Adventure... </p>
+<p>Pirate Captain has dreams of rising up the pirate ranks. Can he beat his rivals to be crowned Pirate of the Year? With Hugh Grant, Martin Freeman and Salma Hayek. (2012)(88 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Sky Cinema Preview - Jan 2027 1 </p>
+<p>Previews of the great films now playing on Sky Cinema, plus other highlights showing on Sky.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Cats &amp; Dogs </p>
+<p>Fur flies as the kung fu cats of power-hungry Mr Tinkles battle for world domination against a pack of canine commandos. Animal antics. Mild violence/flashing images. (2001)(84 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Cats &amp; Dogs: The Revenge Of... </p>
+<p>...Kitty Galore: With a feline superspy plotting world domination, cats and dogs must put their rivalries aside to defeat her. Family fun. Mild violence/flashing images. (2010)(79 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50AM: The Secret Life of Pets </p>
+<p>When their rivalry leaves them cast adrift on the streets of New York, two squabbling mutts must put their differences aside. Animated adventure. (2016)(83 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: The Secret Life Of Pets 2 </p>
+<p>Sequel to the hit film about the adventures of our pets that we don&#39;t see when we leave home. With the voices of Kevin Hart and Harrison Ford. (2019)(90 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Smurfs </p>
+<p>The little blue critters find themselves hiding out in New York when evil wizard Gargamel chases them out of their village. Family fun. Flashing images. (2011)(99 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45PM: The Smurfs 2 </p>
+<p>Evil wizard Gargamel kidnaps Smurfette so she can turn his mischievous Smurf-like creatures into real Smurfs. Contains flashing images. (2013)(100 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: Smurfs: The Lost Village </p>
+<p>A mysterious map sends Smurfette, Brainy, Clumsy and Hefty on a thrilling adventure into the Forbidden Forest. Animated fun with the voices of Demi Lovato and Julia Roberts. (2017)(86 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: Smurfs (2025) </p>
+<p>When Papa Smurf is taken by evil wizards Razamel and Gargamel, Smurfette leads the Smurfs on a mission to the real world to save him. (2025)(89 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Stuart Little </p>
+<p>Charming tale following the adventures of a spirited young mouse adopted by humans Geena Davis and Hugh Laurie. Fun family adventure featuring the voice of Michael J Fox. (1999)(81 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Stuart Little 2 </p>
+<p>The little mouse with the big heart is back for action and adventure, rescuing his dream chick with Snowbell the cat. Fantastic family fun with Hugh Laurie and Geena Davis. (2002)(78 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Secret Life of Pets </p>
+<p>When their rivalry leaves them cast adrift on the streets of New York, two squabbling mutts must put their differences aside. Animated adventure. (2016)(83 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: The Secret Life of Pets </p>
+<p>When their rivalry leaves them cast adrift on the streets of New York, two squabbling mutts must put their differences aside. Animated adventure. (2016)(83 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40AM: The Secret Life Of Pets 2 </p>
+<p>Sequel to the hit film about the adventures of our pets that we don&#39;t see when we leave home. With the voices of Kevin Hart and Harrison Ford. (2019)(90 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20AM: Johnny English </p>
+<p>Rowan Atkinson stars as the bumbling secret agent, who causes havoc as he tries to save the country from French tyrant John Malkovich. Spy spoof. Contains violence. (2003)(84 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Johnny English Reborn </p>
+<p>Rowan Atkinson returns as the silly spy, on a mission to save the Chinese premier from assassination. Comedy sequel with Rosamund Pike. Violence/flashing images. (2011)(101 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35AM: Johnny English Strikes Again </p>
+<p>Rowan Atkinson returns for a third time as secret service agent Johnny English. This time, a sinister cyber attack sees him sent on an adventure in the South of France. (2018)(88 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: The Smurfs </p>
+<p>The little blue critters find themselves hiding out in New York when evil wizard Gargamel chases them out of their village. Family fun. Flashing images. (2011)(99 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Smurfs 2 </p>
+<p>Evil wizard Gargamel kidnaps Smurfette so she can turn his mischievous Smurf-like creatures into real Smurfs. Contains flashing images. (2013)(100 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50AM: Smurfs: The Lost Village </p>
+<p>A mysterious map sends Smurfette, Brainy, Clumsy and Hefty on a thrilling adventure into the Forbidden Forest. Animated fun with the voices of Demi Lovato and Julia Roberts. (2017)(86 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25PM: Smurfs (2025) </p>
+<p>When Papa Smurf is taken by evil wizards Razamel and Gargamel, Smurfette leads the Smurfs on a mission to the real world to save him. (2025)(89 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Stuart Little </p>
+<p>Charming tale following the adventures of a spirited young mouse adopted by humans Geena Davis and Hugh Laurie. Fun family adventure featuring the voice of Michael J Fox. (1999)(81 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Stuart Little 2 </p>
+<p>The little mouse with the big heart is back for action and adventure, rescuing his dream chick with Snowbell the cat. Fantastic family fun with Hugh Laurie and Geena Davis. (2002)(78 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Hotel Transylvania </p>
+<p>Hotel Transylvania is the perfect place for monsters to escape the human world, until an unwitting hitchhiker tries to check in. Animated fun with the voice of Adam Sandler. (2012)(87 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Hotel Transylvania 2 </p>
+<p>Dracula recruits his friends to help bring out the monster in his half human, half vampire grandson. Animated sequel with the voices of Adam Sandler and Andy Samberg. (2015)(85 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Hotel Transylvania 3: A Monster... </p>
+<p>...Vacation: A stressed-out Dracula is whisked away on a luxury summer cruise. Animated fun with the voice of Adam Sandler. (2018)(94 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:40PM: Johnny English </p>
+<p>Rowan Atkinson stars as the bumbling secret agent, who causes havoc as he tries to save the country from French tyrant John Malkovich. Spy spoof. Contains violence. (2003)(84 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10PM: Johnny English Reborn </p>
+<p>Rowan Atkinson returns as the silly spy, on a mission to save the Chinese premier from assassination. Comedy sequel with Rosamund Pike. Violence/flashing images. (2011)(101 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:10PM the day before: Johnny English Reborn </p>
+<p>Rowan Atkinson returns as the silly spy, on a mission to save the Chinese premier from assassination. Comedy sequel with Rosamund Pike. Violence/flashing images. (2011)(101 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Johnny English Strikes Again </p>
+<p>Rowan Atkinson returns for a third time as secret service agent Johnny English. This time, a sinister cyber attack sees him sent on an adventure in the South of France. (2018)(88 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: Shaun The Sheep The Movie </p>
+<p>Shaun the Sheep has to head into the big city and rescue the Farmer when a mischievous plan gets out of control. Delightful Aardman animation. (2014)(82 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55AM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20AM: A Shaun The Sheep Movie:... </p>
+<p>...Farmageddon. Shaun makes a new friend when an alien touches down, but a dangerous group set out to find him first. Fun animation. (2019)(86 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Shaun The Sheep The Movie </p>
+<p>Shaun the Sheep has to head into the big city and rescue the Farmer when a mischievous plan gets out of control. Delightful Aardman animation. (2014)(82 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: A Shaun The Sheep Movie:... </p>
+<p>...Farmageddon. Shaun makes a new friend when an alien touches down, but a dangerous group set out to find him first. Fun animation. (2019)(86 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Shaun the Sheep: The Beast of... </p>
+<p>When the Farmer ruins the pumpkin patch, Shaun&#39;s science experiments unleash a wild beast in the woods. (2026)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Cloudy With A Chance Of Meatballs </p>
+<p>An inventor builds a machine that turns rain showers into food showers, but greed soon sends it spinning out of control. Delectable animation with the voice of Anna Faris. (2009)(87 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Cloudy With A Chance Of... </p>
+<p>...Meatballs 2: Chaos ensues when a scientist discovers his invention, which turns water into meals, is creating animals made of food. Flashing images. (2013)(91 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hotel Transylvania </p>
+<p>Hotel Transylvania is the perfect place for monsters to escape the human world, until an unwitting hitchhiker tries to check in. Animated fun with the voice of Adam Sandler. (2012)(87 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Hotel Transylvania 2 </p>
+<p>Dracula recruits his friends to help bring out the monster in his half human, half vampire grandson. Animated sequel with the voices of Adam Sandler and Andy Samberg. (2015)(85 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Hotel Transylvania 3: A Monster... </p>
+<p>...Vacation: A stressed-out Dracula is whisked away on a luxury summer cruise. Animated fun with the voice of Adam Sandler. (2018)(94 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Secret Life of Pets </p>
+<p>When their rivalry leaves them cast adrift on the streets of New York, two squabbling mutts must put their differences aside. Animated adventure. (2016)(83 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35PM: The Secret Life Of Pets 2 </p>
+<p>Sequel to the hit film about the adventures of our pets that we don&#39;t see when we leave home. With the voices of Kevin Hart and Harrison Ford. (2019)(90 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15PM: The Addams Family </p>
+<p>When a stranger claims to be their long lost uncle, the Addams Family attempt to uncover the truth. Comedy with Christina Ricci. With comic violence and flashing images. (1991)(95 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: The Addams Family </p>
+<p>When a stranger claims to be their long lost uncle, the Addams Family attempt to uncover the truth. Comedy with Christina Ricci. With comic violence and flashing images. (1991)(95 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Addams Family Values </p>
+<p>Sinister sequel fun as Uncle Fester falls for the fiendish family&#39;s suspicious new babysitter. Comedy with Anjelica Huston, with comic violence and flashing images. (1993)(90 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: Goosebumps </p>
+<p>All hell breaks loose when the monsters from RL Stine&#39;s bestselling books come to life. Horror-comedy with Jack Black. Contains flashing images. (2015)(100 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35AM: Goosebumps 2 </p>
+<p>Halloween lurches into life when a group of youngsters unwittingly unleash all manner of monsters from an RL Stine book. Creepy comedy sequel. (2018)(90 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Cloudy With A Chance Of Meatballs </p>
+<p>An inventor builds a machine that turns rain showers into food showers, but greed soon sends it spinning out of control. Delectable animation with the voice of Anna Faris. (2009)(87 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: The Secret Life of Pets </p>
+<p>When their rivalry leaves them cast adrift on the streets of New York, two squabbling mutts must put their differences aside. Animated adventure. (2016)(83 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: The Secret Life Of Pets 2 </p>
+<p>Sequel to the hit film about the adventures of our pets that we don&#39;t see when we leave home. With the voices of Kevin Hart and Harrison Ford. (2019)(90 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Goosebumps </p>
+<p>All hell breaks loose when the monsters from RL Stine&#39;s bestselling books come to life. Horror-comedy with Jack Black. Contains flashing images. (2015)(100 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Goosebumps 2 </p>
+<p>Halloween lurches into life when a group of youngsters unwittingly unleash all manner of monsters from an RL Stine book. Creepy comedy sequel. (2018)(90 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: The Addams Family </p>
+<p>When a stranger claims to be their long lost uncle, the Addams Family attempt to uncover the truth. Comedy with Christina Ricci. With comic violence and flashing images. (1991)(95 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Addams Family Values </p>
+<p>Sinister sequel fun as Uncle Fester falls for the fiendish family&#39;s suspicious new babysitter. Comedy with Anjelica Huston, with comic violence and flashing images. (1993)(90 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: How To Train Your Dragon </p>
+<p>As his father wages a war against dragons, a viking teen secretly befriends one of the fire-breathing fiends. Sublime DreamWorks animation. Contains flashing images. (2010)(94 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: How To Train Your Dragon 2 </p>
+<p>Viking Hiccup and his fire-breathing friend Toothless battle to stop a vengeful dragon master upsetting the peace between dragons and humans. Ace animation. Flashing images. (2014)(98 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50PM: How To Train Your Dragon: The Hidden World </p>
+<p>Hiccup and Toothless venture out into a hidden world to protect their village from the darkest threat yet. (2019)(110 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40PM: How To Train Your Dragon (2025) </p>
+<p>An unlikely friendship holds the key to Vikings and dragons forging a new future together as an ancient threat rears its head. (2025)(125 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:40PM the day before: How To Train Your Dragon (2025) </p>
+<p>An unlikely friendship holds the key to Vikings and dragons forging a new future together as an ancient threat rears its head. (2025)(125 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: Cats &amp; Dogs </p>
+<p>Fur flies as the kung fu cats of power-hungry Mr Tinkles battle for world domination against a pack of canine commandos. Animal antics. Mild violence/flashing images. (2001)(84 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: Cats &amp; Dogs: The Revenge Of... </p>
+<p>...Kitty Galore: With a feline superspy plotting world domination, cats and dogs must put their rivalries aside to defeat her. Family fun. Mild violence/flashing images. (2010)(79 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10AM: Sky Cinema Preview - Jan 2027 1 </p>
+<p>Previews of the great films now playing on Sky Cinema, plus other highlights showing on Sky.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Jurassic Park </p>
+<p>When genetically-engineered dinosaurs break loose on a remote island, a group of experts are on the menu. Classic from Steven Spielberg. Violence/flashing images. (1993)(122 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: The Lost World: Jurassic Park </p>
+<p>In this hit sequel to Jurassic Park, scientists discover a second dinosaur island which has been untouched - until now... Violence/flashing images. (1997)(134 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: Jurassic Park III </p>
+<p>Dino expert Sam Neill is hired by warring couple William H Macy and Tea Leoni to rescue their son from raptors. Steven Spielberg produces. Violence. (2001)(93 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25PM: How To Train Your Dragon </p>
+<p>As his father wages a war against dragons, a viking teen secretly befriends one of the fire-breathing fiends. Sublime DreamWorks animation. Contains flashing images. (2010)(94 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: How To Train Your Dragon 2 </p>
+<p>Viking Hiccup and his fire-breathing friend Toothless battle to stop a vengeful dragon master upsetting the peace between dragons and humans. Ace animation. Flashing images. (2014)(98 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: How To Train Your Dragon: The Hidden World </p>
+<p>Hiccup and Toothless venture out into a hidden world to protect their village from the darkest threat yet. (2019)(110 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: How To Train Your Dragon (2025) </p>
+<p>An unlikely friendship holds the key to Vikings and dragons forging a new future together as an ancient threat rears its head. (2025)(125 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Jurassic Park </p>
+<p>When genetically-engineered dinosaurs break loose on a remote island, a group of experts are on the menu. Classic from Steven Spielberg. Violence/flashing images. (1993)(122 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10PM: The Lost World: Jurassic Park </p>
+<p>In this hit sequel to Jurassic Park, scientists discover a second dinosaur island which has been untouched - until now... Violence/flashing images. (1997)(134 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

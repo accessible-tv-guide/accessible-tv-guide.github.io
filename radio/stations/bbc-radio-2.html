@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBC Radio 2 listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to Radio listings by station</a></li>
+</ul>
+</nav>
+<main>
+<h1>BBC Radio 2 listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="BBCR2.uk" data-remove="Remove BBC Radio 2 from favourites">Add BBC Radio 2 to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="bbc-radio-2.docx">Word version</a></li>
+<li><a href="bbc-radio-2.txt">Plain text version</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Romesh Ranganathan: For the Love of Hip-Hop </p>
+<p>Comedian, broadcaster and self-confessed hip-hop nerd Romesh Ranganathan brings his love, knowledge and passion of hip-hop to BBC Radio 2.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Tony Blackburn&#39;s Sounds of Soul </p>
+<p>Tony kicks off the New Year with a show packed full of soul gems from years ending in &#39;7&#39;! Including music from Rose Royce, Sam Cooke, Will Smith, Beyonce, Tavares and Commodores.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Pick of the Pops </p>
+<p>Mark Goodier counts down the chart from this day in 1988.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Pick of the Pops </p>
+<p>Mark Goodier counts down the chart from this day in 1992.</p>
+</li>
+<li>
+<p class="programme">4:00AM: The Unwinds Mix with Angela Griffin </p>
+<p>Angela Griffin invites you to embrace winter and hunker down with Al Green, Aretha Franklin and Amy Winehouse.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Tracks of My Years </p>
+<p>Peter Gabriel joins Vernon Kay for an in-depth conversation about his life via ten of his favourite songs, as he releases his new album o/i.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Sounds of the 60s with Tony Blackburn </p>
+<p>Tony brings you two hours of music from the best decade ever. This week it&#39;s all about 1967, with hits from Engelbert Humperdinck, Anita Harris and The Hollies.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Richie Anderson </p>
+<p>Rob Rinder joins Richie to talk about his Greek Odyssey with Rylan. Plus, some classic vinyl, a wedding call and The Mystery Voice.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Romesh Ranganathan </p>
+<p>Actor Russell Tovey (Gavin and Stacey, The War Between the Land and the Sea) joins Romesh live in the studio to chat about his role in &#39;The Guilty&#39;.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Melvin Odoom </p>
+<p>Spend Saturday lunchtime with Melvin Odoom. Whether you&#39;re out and about or chilling at home, he is is standing by to speak to you and hit shuffle on all your favourite music.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Rylan on Saturday </p>
+<p>Joel sits in and chats to Michael and Hilary Whitehall about new show Recollections May Very, not knowing who George Michael was and holidaying with Hugh Grant and Nigel Havers.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Sounds of the 80s with Gary Davies </p>
+<p>Gary rewinds 40 years - I KNOW! - on a special Sounds of the 80s celebrating the Sounds Of 1987.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Sounds of the 90s with Fearne Cotton </p>
+<p>Fearne&#39;s looking back at the year that gave us a certain Union Jack dress, Titanic, a new prime minister, Tamagotchis, The Full Monty, and Teletubbies!</p>
+</li>
+<li>
+<p class="programme">10:00PM: Dance Sounds of the 90s with Vernon Kay </p>
+<p>1997 was an incredible year for dance music. Daft Punk released Around the World, Sash! had three top 10 Trance hits, Gala and Ultra Naté released iconic anthems and UK Garage emerged!</p>
+</li>
+<li>
+<p class="programme">11:00PM: Alternative Sounds of the 90s with Dermot O&#39;Leary </p>
+<p>1997 was a stellar year for alternative music: Oasis, Blur, The Charlatans, Radiohead, Mansun, Reef, Ocean Colour Scene all had No 1 albums.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Beverley&#39;s Gospel Revue </p>
+<p>Beverley Knight, West End star and Britain&#39;s soulful sweetheart, hosts an upbeat celebration of gospel music.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Tony Blackburn&#39;s Sounds of Soul </p>
+<p>Tony celebrates another hour of his favourite soul gems from across the decades! Including classics from Anita Baker, Sam Cooke, Bill Withers, Alicia Keys and Jamie Miller.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Rod Stewart at the BBC </p>
+<p>Radio 2 celebrates one of our greatest ever music stars, who is never afraid to comment on his varied past or have a laugh at himself.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Cerys Matthews: Elvis, My King </p>
+<p>Cerys plays her favourite Elvis songs and memories of growing up as a superfan of The King.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Radio 2 Unwinds Mix with Angela Griffin </p>
+<p>Your soundtrack to a peaceful rest, featuring Sade, Stevie Wonder, Lionel Richie and more.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Tracks of My Years </p>
+<p>Radio 2&#39;s newest daytime presenter, Angela Scanlon, joins Vernon Kay for an in-depth conversation about her life via ten of her favourite songs.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Good Morning Sunday </p>
+<p>The Reverend Kate Bottley and Jason Mohammad spread hope and joy, with uplifting stories about life, love and modern spirituality, alongside a great soundtrack for Sunday morning.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Love Songs with Michael Ball </p>
+<p>Your true stories and favourite love songs with Michael... easy like Sunday morning.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Paddy McGuinness </p>
+<p>Paddy&#39;s live from Salford with his first show of 2027 with The Weekest Link quiz and Timewarp.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Elaine Paige on Sunday </p>
+<p>Two hours of show tunes and movie songs that are Dame Elaine&#39;s &#39;Roman Empire&#39; songs - that is to say, the ones she plays and sings along to at home, all the time!</p>
+</li>
+<li>
+<p class="programme">3:00PM: Sounds of the 70s with Shaun Keaveny </p>
+<p>Shaun celebrates the dawn of a New Year with a playlist full to the brim of classic tracks, chart hits and pioneering sounds from the year that was 1977. With guest Tom Robinson.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Pick of the Pops </p>
+<p>Mark Goodier counts down the chart from this day in 1978.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Pick of the Pops </p>
+<p>Mark Goodier counts down the chart from this day in 1982.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Tony Blackburn&#39;s Golden Hour </p>
+<p>Tony Blackburn spins his personal pick of the hits from across the decades. To listen on most smart speakers just &#39;ask BBC Sounds to play Tony Blackburn&#39;s Golden Hour&#39;.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Paul Gambaccini Collection </p>
+<p>It was the year John met Paul, Russia won the Space Race and rock n roll broke through. We have Elvis, Sam Cooke, Nat King Cole, Fats Domino, Alma Cogan, Chuck Berry and Buddy Holly.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Radio 2 Unwinds with Angela Griffin </p>
+<p>Angela Griffin has New Year Unwinding with Rose Royce, Anita Baker and Simply Red.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Radio 2 Unwinds Mix with Angela Griffin </p>
+<p>Angela Griffin has an All The 7s Unwinds Mix, with music from across six decades, including U2, Janet Jackson, Madonna, All Saints and many more!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Richie Anderson </p>
+<p>Richie Anderson is live from Salford with your Monday Motivation to kick-start a brand new week, plus Secret Star and This Week in Songs.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Alternative Sounds of the 90s with Dermot O&#39;Leary </p>
+<p>Classic 90s party tracks from James, The Bluetones, Catatonia, Terrorvision and Black Grape.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Owain Wyn Evans </p>
+<p>Welcome! It&#39;s Early Breakfast with Owain Wyn Evans, featuring Airdrum Anthems. Owain wants to hear your anti-New Year&#39;s resolutions.</p>
+</li>
+<li>
+<p class="programme">6:30AM: The Sara Cox Breakfast Show </p>
+<p>Sara&#39;s back for 2027 with Surprise and Shine, Let&#39;s Hear It For The Noise, Heigh Ho and Signed, Sealed, Delivered!</p>
+</li>
+<li>
+<p class="programme">9:30AM: Vernon Kay </p>
+<p>Vernon is back for 2027 with Radio 2&#39;s newest daytime presenter Angela Scanlon choosing songs from her life in this week&#39;s Tracks Of My Years and a new round of Ten To The Top.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Jeremy Vine </p>
+<p>Jeremy and guests discuss the news headlines and talk to the people making them.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Trevor Nelson </p>
+<p>Trevor brings you some of the best music from across the decades to get you through the afternoon.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Angela Scanlon </p>
+<p>The official end of the day is here! If you&#39;re on the way home, wrangling the kids or working out what to have for tea... Angela&#39;s got the soundtrack and wants to hear about your day.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Jo Whiley&#39;s Shiny Happy Playlist </p>
+<p>Edith Bowman brings her Shiny Happy Playlist, 30 minutes of feel-good music from 7-7.30pm to soundtrack listeners&#39; weekday evening.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Edith Bowman </p>
+<p>Edith Bowman sits in, hand-picking her favourite new music from all genres of the musical spectrum and quality vintage songs too.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Blues Show with Cerys Matthews </p>
+<p>Cerys&#39;s weekly round-up of the blues you need to hear, from all around the world and in all shapes and sizes!</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Good Groove with DJ Spoony </p>
+<p>Feelgood tunes to groove and soothe your soul. Dr Beat is also on hand to prescribe a perfect tune for a listener whose week hasn&#39;t got off to the best start!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: OJ Borg </p>
+<p>OJ is live through the night from the Salford Riviera with Midnight Mastermind, Wish You Were There and the first Midnight Caller of the week.</p>
+</li>
+<li>
+<p class="programme">2:30AM: One Hit Wonders with OJ Borg </p>
+<p>OJ&#39;s taking you back to 1987 for the first episode in his All The Sevens series when the Rugby World Cup was instituted and 21 Jump Street came out as a TV series.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Dance Sounds of the 90s with Vernon Kay </p>
+<p>Another year passing takes us further from the best decade of dance music! But fear not, Vernon&#39;s here to turn back the clock with a selection of time-themed 90s dance classics.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Owain Wyn Evans </p>
+<p>Welcome! It&#39;s Early Breakfast with Owain Wyn Evans, featuring Airdrum Anthems. Owain&#39;s playing the Emoji Game - tell him what you&#39;re looking forward to this year.</p>
+</li>
+<li>
+<p class="programme">6:30AM: The Sara Cox Breakfast Show </p>
+<p>Ruth Jones and Steve Speirs tell Sara all about their new series Better Later.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Vernon Kay </p>
+<p>Two listeners take on Vernon&#39;s mid-morning music quiz, Ten to The Top and Angela Scanlon chooses her next two songs in Tracks of My Years.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Jeremy Vine </p>
+<p>Jeremy and guests discuss the news headlines and talk to the people making them.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Trevor Nelson </p>
+<p>Trevor is bringing you some of the best music from across the decades to get you through the afternoon.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Angela Scanlon </p>
+<p>The official end of the day is here! If you&#39;re on the way home, wrangling the kids or working out what to have for tea... Angela&#39;s got the soundtrack and wants to hear about your day.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Jo Whiley&#39;s Shiny Happy Playlist </p>
+<p>Edith Bowman brings her Shiny Happy Playlist, 30 minutes of feel-good music from 7-7.30pm to soundtrack listeners&#39; weekday evening.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Edith Bowman </p>
+<p>Edith Bowman sits in, hand-picking her favourite new music from all genres of the musical spectrum and quality vintage songs too. Plus, Emma Bullimore reviews the latest TV.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Jazz Show with Jamie Cullum </p>
+<p>Jamie covers a century of jazz from 1917-2017 in an All The 7s special. Music from Billie Holiday to Nubya Garcia and Louis Jordan to The Jazz Warriors.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Good Groove with DJ Spoony </p>
+<p>Feelgood tunes to groove and soothe your soul. Plus, a musician, celebrity or listener chooses the tracks that take them back to the dance floors of their youth in Rewind Selector.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: OJ Borg </p>
+<p>OJ is live through the night live from the Salford Riviera and he needs your celebrity puns to build a new team. Plus, Midnight Mastermind, Wish You Were There and Shiftfaced.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Sounds of the 90s with Fearne Cotton </p>
+<p>Fearne&#39;s all about the good vibes, with some uplifting 90s tunes from Fatboy Slim, Take That and M People.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Owain Wyn Evans </p>
+<p>Welcome! It&#39;s Early Breakfast with Owain Wyn Evans, featuring Airdrum Anthems. How do you brighten up your January?</p>
+</li>
+<li>
+<p class="programme">6:30AM: The Sara Cox Breakfast Show </p>
+<p>They&#39;re one of our favourite double acts - Ant and Dec are on the show. Plus, another round of Let&#39;s Hear It For The Noise!</p>
+</li>
+<li>
+<p class="programme">9:30AM: Vernon Kay </p>
+<p>Vernon hears about what&#39;s making you smile on Good News Wednesday and Angela Scanlon chooses her next two Tracks of My Years.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Jeremy Vine </p>
+<p>Jeremy and guests discuss the news headlines and talk to the people making them.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Trevor Nelson </p>
+<p>Trevor brings you some of the best music from across the decades to get you through the afternoon.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Angela Scanlon </p>
+<p>The official end of the day is here! If you&#39;re on the way home, wrangling the kids or working out what to have for tea... Angela&#39;s got the soundtrack and wants to hear about your day.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Jo Whiley&#39;s Shiny Happy Playlist </p>
+<p>Edith Bowman brings her Shiny Happy Playlist, 30 minutes of feel-good music from 7-7.30pm to soundtrack listeners&#39; weekday evening.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Edith Bowman </p>
+<p>Bleech 9:3 perform a live Sofa Session for Edith.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Folk Show with Mark Radcliffe </p>
+<p>Songs and chat about the legendary Sandy Denny.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Good Groove with DJ Spoony </p>
+<p>Feelgood tunes to groove and soothe your soul. Join in with addictive guessing game Music Is the Answer.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: OJ Borg </p>
+<p>OJ is live through the night live from the Salford Riviera with Midnight Mastermind, Wish You Were There and another dial of the Midnight Caller phone.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Alternative Sounds of the 90s with Dermot O&#39;Leary </p>
+<p>Utah Saints, Matt Lucas, Jo Whiley, Rick Witter, Jude Law, Guy Garvey and Sophie Ellis-Bextor pick their favourite 90s bands, including Suede, The Stone Roses and Bjork.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Owain Wyn Evans </p>
+<p>Welcome! It&#39;s Early Breakfast with Owain Wyn Evans, featuring Airdrum Anthems. What are the top three things keeping you happy this week?</p>
+</li>
+<li>
+<p class="programme">6:30AM: The Sara Cox Breakfast Show </p>
+<p>Our week of double acts continues with Daisy May Cooper and Selin Hizli chatting all things &#39;Am I Being Unreasonable?&#39;.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Vernon Kay </p>
+<p>Vernon&#39;s mid-morning fun includes delving into the BBC archive in Vernon&#39;s Vault and Radio 2&#39;s very own Angela Scanlon continues her Tracks of My Years with two more song choices.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Jeremy Vine </p>
+<p>Jeremy and guests discuss the news headlines and talk to the people making them.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Trevor Nelson </p>
+<p>Trevor brings you some of the best music from across the decades to get you through the afternoon.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Angela Scanlon </p>
+<p>The official end of the day is here! If you&#39;re on the way home, wrangling the kids or working out what to have for tea... Angela&#39;s got the soundtrack and wants to hear about your day.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Jo Whiley&#39;s Shiny Happy Playlist </p>
+<p>Edith Bowman brings her Shiny Happy Playlist, 30 minutes of feel-good music from 7-7.30pm to soundtrack listeners&#39; weekday evening.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Edith Bowman </p>
+<p>Edith chats to Damon Albarn about his new project with Luca Guadagnino.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Country Show with Ben Earle </p>
+<p>Ben brings you the best in country music!</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Good Groove with DJ Spoony </p>
+<p>Feelgood tunes to groove and soothe your soul. Plus, Spoony hits the decks, live in the studio, for The Good Groove Mix!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: OJ Borg </p>
+<p>OJ is live through the night live from the Salford Riviera with Midnight Mastermind, Wish You Were There, Midnight Caller and a huge Ravio 2 to end the week.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Dance Sounds of the 90s with Vernon Kay </p>
+<p>Utah Saints bring their 90s selections, and Vernon mixes up an hour of winter warmers to soundtrack chilly winter nights. Expect music from Grace, Dominica, Danny Tenaglia and more!</p>
+</li>
+<li>
+<p class="programme">4:00AM: Jason Mohammad </p>
+<p>Welcome! It&#39;s Early Breakfast with Jason Mohammad sitting in, featuring the Rewinder. What are you looking forward to this weekend?</p>
+</li>
+<li>
+<p class="programme">6:30AM: The Sara Cox Breakfast Show </p>
+<p>Doctor Foster is back, and Suranne Jones and Bertie Carvel are here with all the details for Fri-YAY! Also, after 9, it&#39;s the All Request Half Wower!</p>
+</li>
+<li>
+<p class="programme">9:30AM: Vernon Kay </p>
+<p>Vernon finishes the week with Angela Scanlon&#39;s final two selections in Tracks of My Years and a round of our music quiz, Ten To The Top.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Jeremy Vine </p>
+<p>Jeremy and guests discuss the news headlines and talk to the people making them.</p>
+</li>
+<li>
+<p class="programme">2:00PM: DJ Spoony </p>
+<p>DJ Spoony brings you some of the best music from across the decades to get you through the afternoon.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Angela Scanlon </p>
+<p>The official end of the day is here! If you&#39;re on the way home, wrangling the kids or working out what to have for tea... Angela&#39;s got the soundtrack and wants to hear about your day.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Michelle Visage </p>
+<p>A hand-picked playlist of her favourite disco, dance, pop and R&amp;B bangers.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Michelle Visage&#39;s Handbag Hits </p>
+<p>Feelgood party classics handpicked my Michelle guaranteed to make your Friday fabulous.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Sophie Ellis-Bextor&#39;s Kitchen Disco </p>
+<p>Two hours of the best uplifting disco tunes to dance and sing along to, hand-picked by the Disco Queen herself.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Rock Show with Shaun Keaveny </p>
+<p>Shaun curates an hour of the best rock ever heard on Radio 2.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quest HD listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Quest HD listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="QuestHD.uk" data-remove="Remove Quest HD from favourites">Add Quest HD to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="quest-hd.docx">Word version</a></li>
+<li><a href="quest-hd.txt">Plain text version</a></li>
+<li><a href="quest-hd-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: How Do They Do It? </p>
+<p>How do they make the amplifier used by rock legends, the famous Marshall amp? Plus, how do they turn wet clay into frost-proof garden pots?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: How Do They Do It? </p>
+<p>How do they clean the world&#39;s tallest twin towers? How do they make a jigsaw where every piece is unique? How do they craft Olympic level hockey sticks?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Salvage Hunters </p>
+<p>Preston Court. Drew haggles with a dealer at an Elizabethan manor house. He spots a jet engine in a Welsh museum, and meets an old friend in Sheffield - finding a modern treasure.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Salvage Hunters </p>
+<p>Vintage Retro. In Tyne and Wear Drew tries to satisfy a customer with a taste for mid-century chic. Plus, he is enchanted by a former friary where a rare mirror catches his eye.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Chasing Classic Cars </p>
+<p>Need for Speed. Wayne races his stunning 1958 Tojeiro Climax in the Hershey Grand Ascent and the VSCCA Vintage Fall Finale at Lime Rock Park. How will he do?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Chasing Classic Cars </p>
+<p>Hidden Treasures. Wayne takes a &#39;41 custom-made Lincoln, a &#39;29 Pierce-Arrow, and a Panhard to Bonhams; what will they achieve at auction? Plus, Wayne bids on a Rolls Royce Phantom 3.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: How It&#39;s Made </p>
+<p>Ever wondered how everyday items such as salsa, water-pumping windmills and dragsters are made? More common items are put under the microscope to find out.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: How It&#39;s Made </p>
+<p>Ever wondered how everyday items such as cap guns and regenerative medicine are made? Find out how these familiar objects are formed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Ant Anstead: Born Mechanic </p>
+<p>Honda Civic: Project K20. Ant heads to Devon for a 1995 Honda Civic with a legendary K20 engine. But it doesn&#39;t start or stop, and the interior is crammed with random parts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Ant Anstead: Born Mechanic </p>
+<p>Alfa Guilia: No Turning Back. Ant buys a 1968 Alfa Romeo Giulia with no steering. Duncan is not impressed as clutch trouble and a hole in the floor will add to the repair bill.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Ant Anstead: Born Mechanic </p>
+<p>Rover P5B: Rusty Royalty. Ant is in Essex to see a car that was fit for the Queen, a 1970 Rover P5B. The V8 wins him over, but rust, oil leaks and heavy steering spell trouble.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Ant Anstead: Born Mechanic </p>
+<p>Morgan 4/4: Chasing A Dream. Ant heads to Hartlepool to view his dream car: a 1976 Morgan 4/4. But bad bodywork, oil leaks and worn bearings could spell disaster.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Ant Anstead: Born Mechanic </p>
+<p>Massey 165: Earning Its Keep. Ant buys a Massey Ferguson 165, but a breakdown, poor steering and dodgy electrics threaten his plan. Can this old tractor still earn its keep?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Ant Anstead: Born Mechanic </p>
+<p>Fiat X1/9: A Project In Pieces. Ant takes on an engine-out, partly dismantled 1987 Fiat X1/9, despite Duncan&#39;s doubts. And a drastic farmhouse repair is needed to shore up the house.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Shed And Buried: Classic Cars </p>
+<p>1982 Rolls-Royce Silver Spirit. In Gloucestershire, Henry and Fuzz uncover a Rolls-Royce Silver Spirit. Can they fix its tricky suspension and restore that famous luxury ride?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Shed And Buried: Classic Cars </p>
+<p>1940s Renault Juvaquatre. In Rotherham, a shed rammed with cars includes a rare Renault Juvaquatre van - can Henry and Fuzz revive this quirky classic and make it pay?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Shed And Buried: Classic Cars </p>
+<p>1950s Armstrong Siddeley Hurricane. In a dusty warehouse, Henry and Fuzz uncover a rare Armstrong Siddeley Hurricane convertible. Can they revive this British classic?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Shed And Buried: Classic Cars </p>
+<p>1983 Vauxhall Nova. In a shed, Henry and Fuzz stumble upon a long forgotten 1983 Vauxhall Nova. Can they help get this once iconic vehicle back on the road?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Shed And Buried: Classic Cars </p>
+<p>Green Goddess Fire Engine. While visiting Joe&#39;s shed, Henry and Fuzz find an impressive 1950s Green Goddess Fire Engine. But have they bitten off more than they can chew?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Shed And Buried </p>
+<p>Will Ralph. Henry and Fuzz visit a farm near Colchester with vintage tractors galore. The boys come away with a classic Fordson and some old traffic lights.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Shed And Buried </p>
+<p>Robin Burford. The boys visit Rob, who has an impressive collection of vintage British bikes. They find a BSA Bantam and a classic 1930&#39;s Austin Ten automobile.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Shed And Buried </p>
+<p>Paul Webb. Henry and Fuzz visit Paul in the Malvern Hills, a man with a perfectly maintained collection of Japanese motorbikes including a Honda 750 Four.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Shed And Buried </p>
+<p>Frank. Henry and Fuzz are in Moretonhampstead at Frank&#39;s motoring museum - home to hundreds of cars, bikes and rare pieces of motoring memorabilia.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Shed And Buried </p>
+<p>Stuart. Henry and Fuzz find a Triumph Terrier in Oxfordshire. Can they breathe life into this little legend and get it back on the road?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Shed And Buried </p>
+<p>Chris. In Cambridgeshire, Henry and Fuzz uncover a Suzuki GSXR Slingshot. Can they tame this superbike and bring it roaring back to life?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Shed And Buried </p>
+<p>Rob. Henry and Fuzz visit Rob in Cambridgeshire and find vintage agricultural gems. Can they get some old workhorses running and make a profit?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Shed And Buried </p>
+<p>Angie &amp; Jon. Henry and Fuzz visit Angie and Jon in Bucks and uncover a Francis Barnett and vintage Raleighs. Can they revive them and turn a profit?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Repair Shop </p>
+<p>The team work on a family painting that belonged to Bermuda&#39;s first black premier. They also restore a special cold weather thermometer.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Hotel Inspector </p>
+<p>LG Thai Derm Spa &amp; Guest House. Alex Polizzi is at the LG Thai Derm Spa and Guest House in Loughborough, run by first-time hoteliers husband and wife, Hasmeeta and Bharat.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Vinnie Jones In The Country </p>
+<p>Paying For It. Vinnie&#39;s LA agent visits, lobbying a return to Hollywood but Wobbly is way behind. Plus, an ambitious Land Rover restoration leads to further spiralling costs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Vinnie Jones In The Country </p>
+<p>Sober Times. The build picks up, but Wobbly goes on holiday, leaving his boss to carry the can. Vinnie gets distracted by badgers. Emma and Vinnie open up about their sobriety.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Mysteries Of The Deep </p>
+<p>Secrets Of The MS Estonia. Jeremy Wade explores the tragic sinking of the cruise ferry MS Estonia. He investigates new footage that casts doubt on the official version of events.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Mysteries Of The Deep </p>
+<p>Debris Of Amelia Earhart. Jeremy explores aircraft debris that may be linked to the disappearance of Amelia Earhart. Plus, he examines an ancient anchor in the Mediterranean.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Curse of the Bermuda Triangle </p>
+<p>Mystery Of The Teleporting Shipwreck. A witness claims to have discovered a long-lost ship. Experts launch an investigation to try and positively identify the missing vessel.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: How It&#39;s Made </p>
+<p>Ever wondered how everyday items like silver jewellery and traditional Mexican chairs are made? Find out how these familiar objects are formed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: How It&#39;s Made </p>
+<p>Ever wondered how everyday items like traditional razor blades and butterfly safety razors are made? Find out how these familiar objects are formed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Salvage Hunters </p>
+<p>Modern day treasure hunter Drew Pritchard travels the length and breadth of the UK in search of weird and wonderful objects. The bigger the hoard, the happier he is.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Salvage Hunters </p>
+<p>Modern day treasure hunter Drew Pritchard travels the length and breadth of the UK in search of weird and wonderful objects. The bigger the hoard, the happier he is.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Salvage Hunters </p>
+<p>Modern day treasure hunter Drew Pritchard travels the length and breadth of the UK in search of weird and wonderful objects. The bigger the hoard, the happier he is.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Yorkshire Auction House </p>
+<p>Yorkshires Greatest Showman. Angus discovers fairground items and a 1920s Ford Model T. Then, he helps a man clear the once-treasured possessions of his late parents.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Yorkshire Auction House </p>
+<p>Brotherly Love And Kitsch Cats. Angus helps a man sell his sibling&#39;s rare books and toys. Plus, a cruise ship singer wants to downsize her kitsch collection of mid-century ornaments.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Yorkshire Auction House </p>
+<p>Tools And Treasures From Asia. The home of Alison&#39;s late parents is a fruitful hunting ground for auction-worthy items. Plus, Mark wants to shift his collection of Asian ornaments.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Yorkshire Auction House </p>
+<p>The Animals Sold Two By Two. Angus helps clear a menagerie of animal-themed heirlooms. Plus, a couple wants to raise money to take their disabled son on a holiday of a lifetime.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Repair Shop </p>
+<p>The team of experts restore a miniature silver kettle crafted from a shilling, a cherished violin and a 1950s toy rocket that has lost its spark.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Repair Shop </p>
+<p>The team of experts restore a scientist&#39;s notebook, an unfinished wooden model of a ship and a treasured silver locket.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Repair Shop </p>
+<p>Hatter Jayesh is tasked with restoring a Royal Australian Air Force hat. Plus, mechanical expert David fixes a cherished but delicate giraffe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Repair Shop </p>
+<p>Toy restorers Amanda and Julie fix up Lulu the doll. Plus, Dean the Cobbler is tasked with restoring a pair of mess dress wellies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Yorkshire Auction House </p>
+<p>Cambodia Or Bust. Angus sells a woman&#39;s possessions to fund her retirement in Cambodia. And he helps a widower part with the treasures he shared with his late wife.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Yorkshire Auction House </p>
+<p>Selling Dad&#39;s Army. Angus helps two siblings clear their dad&#39;s collection of model soldiers, then helps a woman clear a collection of ornaments that threaten her health.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Yorkshire Auction House </p>
+<p>Wheels Of Fortune. Angus travels to Scotland to meet Norma, a widow struggling to let go of her late husband&#39;s much-loved possessions as she prepares to downsize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Repair Shop </p>
+<p>The team of experts restore a miniature silver kettle crafted from a shilling, a cherished violin and a 1950s toy rocket that has lost its spark.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Repair Shop On The Road </p>
+<p>The team of restorers are off on a road trip! Working inside local workshops, they&#39;re repairing broken but beloved items all over the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Repair Shop </p>
+<p>The team of experts restore a scientist&#39;s notebook, an unfinished wooden model of a ship and a treasured silver locket.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Repair Shop </p>
+<p>Hatter Jayesh is tasked with restoring a Royal Australian Air Force hat. Plus, mechanical expert David fixes a cherished but delicate giraffe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Repair Shop </p>
+<p>Toy restorers Amanda and Julie fix up Lulu the doll. Plus, Dean the Cobbler is tasked with restoring a pair of mess dress wellies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Richard Hammond&#39;s Workshop </p>
+<p>Super-Charging The Cog. Richard wants to take the business to a new level by using social media and his role as Cog brand ambassador, resulting in a trip to the Middle East.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Richard Hammond&#39;s Workshop </p>
+<p>Tickled Pink. The Cog respray an Aston Martin Lagonda a shocking pink for Europe&#39;s biggest car collector. Richard&#39;s daughter Izzy discovers a passion for racing.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Vintage Voltage </p>
+<p>MC Midget. When a 60s MG Midget arrives at the workshop mid-restoration, the team realise they have a big job to do - and that&#39;s before they start on the electric conversion.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: How It&#39;s Made </p>
+<p>Ever wondered how everyday items like bush planes and aluminium bike wheels are made? Find out how these familiar objects are formed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: How It&#39;s Made </p>
+<p>Ever wondered how everyday items such as garbage trucks and ceramic composite brake discs are made? Find out how these familiar objects are formed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Salvage Hunters: The Restorers </p>
+<p>Pulling The Strings. Michael and Maria Start work on a 19th century Pinocchio puppet. Plus, neon light designer, Julia Bickerstaff, restores a period advertising sign for Riley Cars.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Salvage Hunters </p>
+<p>Yorkshire Special. In Sheffield, Drew finds a stunning collection of antique cutler&#39;s stools. Later, he heads to Leeds where he finds some rare streetlights at a heritage railway and museum.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Salvage Hunters </p>
+<p>Drew is in Cheshire to scour a barn packed with items, from traditional antique furniture to taxidermy. And in Sheffield, he uncovers a collection of early 20th century glass eyes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Aussie Gold Hunters </p>
+<p>The Ferals lose a team member in the unforgiving outback. Plus, Shane gets an attractive offer that could break up his partnership with Russell.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Aussie Gold Hunters </p>
+<p>Jacqui and Andrews&#39; big gold dreams are stalled by communication issues. And, the Poseidon Crew battle wet weather to unearth a monster pay day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Outback Opal Hunters </p>
+<p>Light And Shadow. A vicious storm threatens to end the Misfits season early. Plus, Issy attempts a new black-lighting technique to impress Opal Joe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Outback Opal Hunters </p>
+<p>Honestly Shared. The Misfits discover they&#39;re losing precious opal, so they attempt a dangerous night dig with an excavator and ultraviolet blacklights.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Salvage Hunters </p>
+<p>Modern day treasure hunter Drew Pritchard travels the length and breadth of the UK in search of weird and wonderful objects. The bigger the hoard, the happier he is.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Shed And Buried </p>
+<p>The Need For Speed. Henry and Sam are in Lancashire, visiting a petrol head with a collection of vintage bikes and rare British and American four-wheelers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Shed And Buried </p>
+<p>Bicycles And Stationary Engines. In Oxfordshire, Henry and Sam find a shed full of different items. Sam has his eye on some model trains while Henry finds a vintage bike.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Shed And Buried: Classic Cars </p>
+<p>Jaguar E-Type. Henry and Fuzz head up to Yorkshire, hoping to revisit &#39;the one that got away&#39;. It&#39;s a rare E-type Jaguar Rat Rod with a huge surprise under the bonnet.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Find It, Fix It, Flog It </p>
+<p>In Surrey, Max and Simon look around a former geologist&#39;s collection of old cars and motorcycles. Max finds a worn-out sidecar that he wants to turn into a boat.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Yorkshire Auction House </p>
+<p>The Animals Sold Two By Two. Angus helps clear a menagerie of animal-themed heirlooms. Plus, a couple wants to raise money to take their disabled son on a holiday of a lifetime.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Yorkshire Auction House </p>
+<p>Who Dares Wins At Auction. A collectable Piggy Bank called Wesley goes under Angus&#39;s gavel. Plus, a family wants to sell a war hero relative&#39;s rare SAS badges.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Antiques Road Trip </p>
+<p>Auctioneers Thomas Plant and Mark Stacey begin their road trip in Kent. Thomas has his head turned by a collection of Charles Horner hat pins.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Shed And Buried: Classic Cars </p>
+<p>1950s Armstrong Siddeley Hurricane. In a dusty warehouse, Henry and Fuzz uncover a rare Armstrong Siddeley Hurricane convertible. Can they revive this British classic?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Shed And Buried: Big Stuff </p>
+<p>Tiger Moth. It&#39;s a first for Henry and Fuzz as they unearth a Tiger Moth once owned by aviation legend Sheila Scott. But where will they fly it?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Repair Shop </p>
+<p>Lucia revives a painting with a touching history. Plus, Maria hopes stain glass expert Matt can fix her guilty conscious as well as her broken window.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: How Do They Do It? </p>
+<p>How do they fit all the features of a luxury apartment into a motorhome? And, how do they make a ballet shoe that can take the weight of a dancer on tiptoes?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: How Do They Do It? </p>
+<p>How do they grow nearly 200,000 tonnes of mushrooms a year in the mushroom capital of the world? And, how do they make billions of life-saving gloves?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: How Do They Do It? </p>
+<p>How do they mine a million tonnes of fertiliser from below the sea? How do they hand print millions of colourful clothes using the art of batik?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: How Do They Do It? </p>
+<p>How do they turn thousands of tonnes of basmati rice into millions of microwaveable meals? How do they craft beautiful mechanical singing birds?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Wheeler Dealers </p>
+<p>Jensen Interceptor. Mike wants a classic Jensen Interceptor. New, the car costs as much as a house, so if he does find one for his £5000, Ed might struggle to make it roadworthy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Wheeler Dealers </p>
+<p>Ford Cosworth. Mike&#39;s after a Ford Sierra Cosworth, which looks like a family vehicle and runs like a race car. But with only £5000 to spend, is his plan about to stall?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Chasing Classic Cars </p>
+<p>Kings of the Road. Wayne takes his client&#39;s 1908 Simplex Speedcar roadster, recognised as the oldest Simplex in existence, to the Mecum auction. What will this rare classic achieve?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Chasing Classic Cars </p>
+<p>Happy Birthday! Joe Bojalad thinks he&#39;s being interviewed about his &#39;55 Put in bay race, but his son has bought back his A.C. Ace and Wayne&#39;s restored it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: How It&#39;s Made </p>
+<p>Ever wondered how everyday items such as class and championship rings are made? Find out how these familiar objects are formed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: How It&#39;s Made </p>
+<p>Ever wondered how everyday items such as cocoa beans and bulk chocolate are made? Find out how these familiar objects are formed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Salvage Hunters: The Restorers </p>
+<p>A Stag Triumph. Sculptor Nick Elphick works on a life-sized stag statue that&#39;s missing its head. Plus, metalsmith Ted Edley restores an alien-themed shooting game.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Salvage Hunters </p>
+<p>In Dorset, Drew visits a showroom full of mid-20th century items, including a pair of 1960s Danish leather chairs. And, he visits an Austin Healey and Porsche classic car restorer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Salvage Hunters </p>
+<p>Drew is in Monmouthshire at the UK&#39;s largest stockist of antique railwayana, where he spots some amazing wagon signage. In Gloucestershire he finds a stunning Victorian card table.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Aussie Gold Hunters </p>
+<p>An armed trespasser threatens the Gold Devils&#39; exploration mission. Plus, the Ferals uncover the biggest gold nugget of their mining careers.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Aussie Gold Hunters </p>
+<p>New team, Alan and Salty, take the plunge in search of underwater nuggets. And, the Ferals hit a rich patch, but are forced to chase away thieves.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Outback Opal Hunters </p>
+<p>Hard On The Edge. The Bushmen&#39;s home-made hoist and bucket fails. The Opal Whisperers, Sofia and Isaac, get trapped at the bottom of their open cut mine in sweltering temperatures.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Outback Opal Hunters </p>
+<p>The Foreign Claim. Isaac from the Opal Whisperers works an abandoned, dangerous mine. The Mooka Boys are confronted by an irate miner as they peg a claim too close to his mine.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Salvage Hunters </p>
+<p>Modern day treasure hunter Drew Pritchard travels the length and breadth of the UK in search of weird and wonderful objects. The bigger the hoard, the happier he is.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Shed And Buried </p>
+<p>Ploughman&#39;s. Henry and Sam rummage through a tractor enthusiasts heaven, sheds and fields full of old machines. Their attention is caught by an old vintage plough.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Shed And Buried </p>
+<p>Army Trailers And Trinkets. Henry and Sam find themselves down in the South West rummaging around another belting shed. There are so many things on offer they find it hard to choose.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Shed And Buried: Classic Cars </p>
+<p>Morris Minor. The boys visit Fuzz&#39;s friend Alex and his Rover collection, but they&#39;re sidetracked by a slightly troubled British icon: the Morris Minor Splittie.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Find It, Fix It, Flog It </p>
+<p>Max and Simon are in Surrey to rummage through a huge collection of furniture. Simon discovers a marble slab that he plans to transform into a wine rack.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Yorkshire Auction House </p>
+<p>A Hoard Of Hidden Coins. Childhood toys and a coin collection need to be sold to pay for a widow&#39;s home costs. A downsize means some risqué art needs to go under the hammer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Yorkshire Auction House </p>
+<p>A Rootin&#39;-Tootin&#39; Auction. Angus needs to sell some wild west costumes. And a widower&#39;s unfashionable furniture needs to make big money so he can be reunited with his family.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Antiques Road Trip </p>
+<p>Thomas Plant and Mark Stacey travel through the Kent countryside in their 1978 MG MGB. Mark tries two buy a book slide and a compote dish for just £20.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Shed And Buried: Big Stuff </p>
+<p>Tiger Moth. It&#39;s a first for Henry and Fuzz as they unearth a Tiger Moth once owned by aviation legend Sheila Scott. But where will they fly it?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Shed And Buried: Classic Cars </p>
+<p>1983 Vauxhall Nova. In a shed, Henry and Fuzz stumble upon a long forgotten 1983 Vauxhall Nova. Can they help get this once iconic vehicle back on the road?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Repair Shop </p>
+<p>Eloise brings in what could be the trickiest restoration yet for ceramics expert Kirsten. Meanwhile, a beloved vintage piano stool gets a new lease of life.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: How Do They Do It? </p>
+<p>How do they make an almost invisible hearing aid that connects wirelessly to a phone? How do they build the carriages for London&#39;s new underground railway?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: How Do They Do It? </p>
+<p>How do they build remote-controlled underwater robots to do jobs too dangerous for human divers? How do they make the world&#39;s most cuddly teddy bears?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: How Do They Do It? </p>
+<p>How do pilots perform jaw-dropping aerobatic stunts at supersonic speeds without crashing? How can a ski slope in the desert be kept cool? And how is sushi made?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: How Do They Do It? </p>
+<p>How do they turn the trash from the world&#39;s biggest St Patrick&#39;s Day parade into power, transform a luxury limo into a racing car and craft the ultimate supersteel sword?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Wheeler Dealers </p>
+<p>VW T2 Panel Van. Mike hunts out a classic camper but impossibly high prices force him to settle for a less popular panel model. Can Edd realise the ambitious plans for its upgrade?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Wheeler Dealers </p>
+<p>BMW 840. It sounds like the ultimate 90s supercar bargain and Mike couldn&#39;t be more pleased with his V8, but when he sees the state of it, Edd doesn&#39;t feel as enthusiastic.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Chasing Classic Cars </p>
+<p>Hudson Hornet. Wayne chased a Hudson Italia for 38 years before he acquired one from a kindly angel called Hazel, but does she have any other surprises left up her sleeve?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Chasing Classic Cars </p>
+<p>Amelia Island. Wayne heads to The Amelia Island Concours and auctions to sell a 1955 Mercedes-Benz 190sl and 280se Cabriolet, one of which sells for a potential world record price.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: How It&#39;s Made </p>
+<p>Ever wondered how everyday items such as apple pies and household radiators are made? Find out how these familiar objects are formed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: How It&#39;s Made </p>
+<p>Ever wondered how everyday items such as incense cones and model jet engines are made? Find out how these familiar objects are formed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Salvage Hunters: The Restorers </p>
+<p>A Slice Of Americana. Metalworker Ted takes on a piece of pure Americana in the form of a porch glider seat. Michael and Maria restore an automata by a legendary Parisian maker.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Salvage Hunters </p>
+<p>Cornwall. Drew and Tee head to Cornwall to visit a brewery in St Austell. Plus, they stop in Penzance and go for a surf in the sea during their South West adventure.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Salvage Hunters </p>
+<p>In the Cotswolds, Drew looks around an impressive manor house. Then, he visits a converted chapel in Burnley filled with incredible antiques and a car show room in Jersey.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Aussie Gold Hunters </p>
+<p>In the remote outback, Shane uses a clever bush fix to get himself out of a jam. Plus, the Gold Retrievers find a gold-rich quartz vein that could hold the motherlode.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Aussie Gold Hunters </p>
+<p>The Poseidon Crew battle challenging terrain in the mountains of High Country Victoria. Plus, promising signs could lead the Gold Devils to a million dollar pay day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Outback Opal Hunters </p>
+<p>A Barrel Full Of Nuts. The Bushmen&#39;s drill rig loses a vital pin, forcing 74-year-old Les to undertake repairs four meters in the air. The Digi Diggers flooded mine wall collapses.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Outback Opal Hunters </p>
+<p>High Goals. The Bushmen struggle to locate the source of water flooding their mine. The Misfits are forced to work Issy&#39;s mine Honey Hole as they wait for bulldozer repairs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Salvage Hunters </p>
+<p>Modern day treasure hunter Drew Pritchard travels the length and breadth of the UK in search of weird and wonderful objects. The bigger the hoard, the happier he is.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Shed And Buried </p>
+<p>Steam, Bicycles And Metal Rolling. In Cornwall, Henry and Sam find some very rare early-1900s steam-powered cars. If they&#39;re very lucky, the duo might even get to ride in one!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Shed And Buried </p>
+<p>Signs And Wonders. In Somerset, Henry and Sam visit a man with an amazing collection of motorbikes. He has some rare finds, but are they too expensive for the guys?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Shed And Buried: Classic Cars </p>
+<p>Hot Rod. Henry and Fuzz snap up a vintage Oldsmobile hot rod with a legendary V8. Can they get it race-ready for a showdown at Turweston?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Find It, Fix It, Flog It </p>
+<p>In Redhill, Simon finds some valuable chairs and a cast iron fireplace. Meanwhile, Max has an ambitious plan to turn a Danish metal roller into a lamp.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Yorkshire Auction House </p>
+<p>A High Spirits Hoard. A cancer survivor wants to sell his beloved whisky collection for a good cause. And a huge decorative pot is the surprise draw on auction day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Yorkshire Auction House </p>
+<p>Norwegian Silver. Angus helps a lady part with her late husband&#39;s cherished medals. And a well-travelled woman sells her quirky items to fund a trip of a lifetime.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Antiques Road Trip </p>
+<p>Antiques experts Thomas Plant and Mark Stacey hunt for bargain items in Essex and Suffolk. Along the way, Mark takes a tour around Hedingham Castle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Yorkshire Auction House </p>
+<p>The Vast Auction Hero. Angus helps a woman turn her collection into a mind-boggling sum at auction, and he has an opportunity to score with some rare football memorabilia.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Yorkshire Auction House </p>
+<p>Viva Las Auction. Angus strikes gold in Cheltenham, finding coins and a life-sized Elvis statue. In Kirkcaldy, a dazzling jewellery collection has bidders all shook up.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Repair Shop </p>
+<p>Susan hopes restoration expert Steve can bring her once beautiful trinket back to life. Plus, Dominic revives a beloved wedding present, a Georgian peat bucket.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: How Do They Do It? </p>
+<p>How do they make the world&#39;s most famous hat, and does it really hold ten gallons? Plus, how do they repair cables on the sea floor and feed 100,000 aeroplane passengers a day?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: How Do They Do It? </p>
+<p>How do they stop planes from icing up; how is clay used to keep glossy magazines looking sharp; and how do they build an electric car that can reach 200kmph?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: How Do They Do It? </p>
+<p>How do they provide services in one of the world&#39;s largest casino hotels, cut through metal with a beam of light, and build a golf course in the desert?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: How Do They Do It? </p>
+<p>How do they drill through a kilometre of solid rock, pick 20,000 oranges a minute for juice, and get glass to curve without cracking?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Wheeler Dealers </p>
+<p>Triumph Stag. Mike tries to find a rust-free classic Stag, but it&#39;s harder than he thinks. Ed will have to keep costs super low for any chance of a profit on this one.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Wheeler Dealers </p>
+<p>Lotus Elan. The boys are challenged to find a Lotus Elan that hasn&#39;t been snapped up by restorers. Once they&#39;ve tracked one down, Mike falls in love after minutes behind the wheel.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Chasing Classic Cars </p>
+<p>Micro Cars. Cute sells and the Bruce Weiner Microcar Museum sale is no exception. With his eye out for a BMW Isetta for his newly married daughter, Wayne is in the right place.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Chasing Classic Cars </p>
+<p>Packards. Wayne heads to an auction of unusual cars, where a 1937 Packard Convertible catches his eye. But how far will he be willing to go to secure a deal?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: How It&#39;s Made </p>
+<p>Ever wondered how everyday items such as beet sugar and electric roadsters are made? Find out how these familiar objects are formed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: How It&#39;s Made </p>
+<p>Ever wondered how everyday items such as band saws, ski and trekking poles are made? Find out how these familiar objects are formed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Salvage Hunters: The Restorers </p>
+<p>Pinball Wizard. Arcade games specialist Mark Squires rescues a 1960s pinball machine. Meanwhile, upholsterer Craig uses his creative magic to revive a mid-century G-plan sofa.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Salvage Hunters </p>
+<p>Take A Chance. Drew visits a shop in Lincolnshire that is filled with a plethora of valuable treasures. Plus, he stops by at an impressive house in Yorkshire, but is anything for sale?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Salvage Hunters </p>
+<p>Drew and Tee scour the British coastline for treasure. On their 280-mile trek from North Wales to the Essex coast, they uncover a terrific triple sink and a bank of pine drawers.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Aussie Gold Hunters </p>
+<p>A concerning weigh-in forces Paul on a 1400km trek for new mining equipment. In the remote Pilbara region, mechanical issues cause tensions for the Ferals.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Aussie Gold Hunters </p>
+<p>Alan and Salty look for remote gold in Western Australia&#39;s wild Kimberley region. But they are left stranded when they reach an impassable ridge line.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Outback Opal Hunters </p>
+<p>From The Last Hole. The Bushmen bring in a master opal cutter, hoping to transform rough stones into a $100,000 haul. Sofia and Isaac are threatened by a mine roof collapse.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Outback Opal Hunters </p>
+<p>The Lucky Day. Sweltering temperatures and a waterlogged mine threaten to unravel The Digi Diggers&#39; season-long dream. The Cheals&#39; starter motor fails on their wash plant.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Salvage Hunters </p>
+<p>Modern day treasure hunter Drew Pritchard travels the length and breadth of the UK in search of weird and wonderful objects. The bigger the hoard, the happier he is.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Shed And Buried </p>
+<p>Riding Shotgun. Henry and Sam are in Suffolk, checking out a collection of vintage bikes. Henry has his eye on petrol pumps, but Sam has other ideas after seeing the sidecars.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Shed And Buried </p>
+<p>Spoilt For Choice. In Lowestoft, Henry and Sam can&#39;t believe their luck when they check out Charlie&#39;s wares. He has everything from cars and bikes to stationary engines.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Shed And Buried: Classic Cars </p>
+<p>Trabant. Henry and Fuzz head to Kent to visit Martin&#39;s eclectic collection. There&#39;s a classic Jaguar XJ, but a Cold War-era VEB Trabant steals their attention.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Find It, Fix It, Flog It </p>
+<p>Simon and Max rummage through some old barns in Worcestershire. Max wants to put wheels on two air tanks, while Simon sees potential in some wooden crates.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Yorkshire Auction House </p>
+<p>Angus Pulls A Cracker. Angus uncovers an unopened bottle of 1940s whisky and some Victorian Christmas crackers. At auction it&#39;s chocks away for an old cabin crew uniform.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Yorkshire Auction House </p>
+<p>Selling Up Before Baby Comes. With just a month before her due date, Gem and Tom ask Angus to visit their 16th century Suffolk home. Plus, a retired couple needs help with a downsize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Antiques Road Trip </p>
+<p>Antiques experts Mark Stacey and Thomas Plant search for bargain items in East Anglia. Thomas is interested in a fancy watch stand from the 1920s.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Shed And Buried </p>
+<p>Paul Webb. Henry and Fuzz visit Paul in the Malvern Hills, a man with a perfectly maintained collection of Japanese motorbikes including a Honda 750 Four.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Shed And Buried </p>
+<p>Frank. Henry and Fuzz are in Moretonhampstead at Frank&#39;s motoring museum - home to hundreds of cars, bikes and rare pieces of motoring memorabilia.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Outback Opal Hunters </p>
+<p>Uncharted Waters. The Blacklighters want to help their old fishing mates, Slim Pickings chase up pub rumours, and the Cheals must find opal or risk going home hungry.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Repair Shop </p>
+<p>Ceramicist Kirsten repairs a set of clay sculptures. Metal expert Dominic rejuvenates a vintage lawnmower and leather expert Suzie revives a toy horse.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: How Do They Do It? </p>
+<p>How do they service the A380, the world&#39;s largest plane? Plus, how do they generate 500,000 kWh from 1oz of uranium, and build and tune a piano to concert standard?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: How Do They Do It? </p>
+<p>How do they make the magic suits that stop jet pilots blacking out when they are flying, and how can a robo-cop stop a stolen car without a high-speed chase?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: How Do They Do It? </p>
+<p>How do they program robots to build cars, how are wine bottles sealed, and how can sea water be transformed into fresh drinking water?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: How Do They Do It? </p>
+<p>Find out how they blast 10,000 tonnes of rock, how the earth is mapped from space, and how fresh flowers are provided all year round.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Wheeler Dealers </p>
+<p>Bond Bug. Who said three-wheeled cars can&#39;t be desirable? Mike goes on the hunt for a truly iconic car - the 1970s Bond Bug. It&#39;s orange, has no doors and only three wheels.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Wheeler Dealers </p>
+<p>Land Rover Defender. Mike tries to find a V8-powered Land Rover Defender that Edd can turn into a cool urban cruiser. With just £5,000 can he find a decent car and spec it up?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Chasing Classic Cars </p>
+<p>Utah Collection. Wayne&#39;s on the trail of some high end classics. While his contact tells him the cars are in good condition, he won&#39;t send Wayne photos. What is he trying to hide?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Chasing Classic Cars </p>
+<p>275 Ferrari. Wayne is selling a 275 Ferrari, but a car this special requires the right buyer. Meanwhile, he flies to Chicago to help a woman put a price on her late husband&#39;s Jaguar.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: How It&#39;s Made </p>
+<p>Ever wondered how more everyday items such as wood boring augers are made? Find out how these familiar objects are formed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: How It&#39;s Made </p>
+<p>Ever wondered how everyday items such as watches are made? Find out how these familiar objects are formed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Salvage Hunters: The Restorers </p>
+<p>Clowning Around. Ruth&#39;s nightmares materialise in the form of woodworm-infested candlesticks. Plus, leather expert Martin rescues a pair of 100-year-old clown shoes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Salvage Hunters </p>
+<p>Drew and Tee head to a salvage yard in Clacton-on-Sea and unearth a quirky enamel advertising sign. And, Drew nabs the deal of the century on a work of art in London.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Salvage Hunters </p>
+<p>Drew is thrilled to look through an oddball collection of military antiques in Nantes, France. Plus, he takes an interest in a de Sede sofa bed in the Netherlands.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Aussie Gold Hunters </p>
+<p>A series of setbacks threaten to ruin the Gold Devils&#39; recovery plants. Plus, the Ferals suffer a serious gold drought on Kim North&#39;s Mount Shovel lease.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Aussie Gold Hunters </p>
+<p>The Gold Devils leave their main base to return to an old lease. In Western Australia&#39;s tropical north, Alan and Salty push their off-road adventure to the limit.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Outback Opal Hunters </p>
+<p>New Terra. The Bushmen put their lives on the line in the most dangerous mine they have ever worked. Plus, the Cheal&#39;s first dig of the season grinds to a halt.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Outback Opal Hunters </p>
+<p>Between A Rod And A Hard Place. A rookie miner gets trapped down a mine shaft. A dust storm forces the Blacklights to reluctantly return to the failed Land of Promise money pit.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Salvage Hunters </p>
+<p>Modern day treasure hunter Drew Pritchard travels the length and breadth of the UK in search of weird and wonderful objects. The bigger the hoard, the happier he is.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Shed And Buried </p>
+<p>Trials And Tribulations. At a large house in Devon&#39;s countryside, Henry and Sam find piles of cars and bikes everywhere they look. With so much to choose from, what will they bid on?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Shed And Buried </p>
+<p>The Morris Man. Henry and Sam are in East Anglia, checking out a collection of Morris Minors and motorbikes. The duo spot a few bikes they like, including a nice fixer-upper.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Shed And Buried: Classic Cars </p>
+<p>Firebird. Henry and Fuzz visit Danny in Basingstoke to check out his massive collection. They&#39;re tempted by a 2CV van but are stunned by an impressive Pontiac.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Find It, Fix It, Flog It </p>
+<p>In Herefordshire, Simon finds an old workbench that he plans to turn into a chic dining table. Max thinks he can make a big profit on some motor oil bottles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Yorkshire Auction House </p>
+<p>The UK&#39;s Biggest Collection. A couple with a collection of dishes asks Angus to sell them to fund a trip to Australia. Plus, Angus finds a huge fire engine part in a living room.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Yorkshire Auction House </p>
+<p>Yorkshire Mice And Russian Dolls. Cancer survivor, Claire wants to downsize to free up some cash and have fun. Plus, Clive needs funding for his mum&#39;s care home costs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Antiques Road Trip </p>
+<p>It&#39;s neck and neck as Mark Stacey and Thomas Plant embark on the last leg of their road trip. Who will win at the final auction in Oakham, Rutland?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Yorkshire Auction House </p>
+<p>Viva Las Auction. Angus strikes gold in Cheltenham, finding coins and a life-sized Elvis statue. In Kirkcaldy, a dazzling jewellery collection has bidders all shook up.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Repair Shop </p>
+<p>The restorers take on treasured wedding ring that was lost and found, a folding music stand, and a coconut scraper used to make Indian treats.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Repair Shop </p>
+<p>Toy restorers Julie and Amanda give a stuffed toy monkey a makeover. Metal expert Dominic frees a metal vice, and wood expert Will repairs a Scandinavian folk figurine.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: How Do They Do It? </p>
+<p>How do they fashion cool clothing that can withstand the heat of a furnace, and how do they turn sea into land to create artificial islands? Plus, putting the fizz in champagne.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: How Do They Do It? </p>
+<p>How have they designed a car that can call the emergency services? How is metal turned into magnets? And how are the biggest ships propelled?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

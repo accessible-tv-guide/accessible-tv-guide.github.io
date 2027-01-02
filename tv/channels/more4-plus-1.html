@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More4+1 listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>More4+1 listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="More4Plus1.uk" data-remove="Remove More4+1 from favourites">Add More4+1 to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="more4-plus-1.docx">Word version</a></li>
+<li><a href="more4-plus-1.txt">Plain text version</a></li>
+<li><a href="more4-plus-1-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: 24 Hours in A&amp;E </p>
+<p>This shocking episode follows three women who are rushed to St George&#39;s after being stabbed in broad daylight in a random attack in a Surrey supermarket car park.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: 24 Hours in A&amp;E </p>
+<p>Psychiatric nurse Christie has severe burns after being attacked by a patient. Joe&#39;s cousin accidentally stabbed him in the thigh. Freddie, who&#39;s two, has pain in his eye.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20AM: 24 Hours in Police Custody </p>
+<p>Burying Horror: The investigation into one of the country&#39;s worst serial paedophiles takes detectives to even darker places when several large bones are found in the offender&#39;s old garden.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: 24 Hours in A&amp;E </p>
+<p>This shocking episode follows three women who are rushed to St George&#39;s after being stabbed in broad daylight in a random attack in a Surrey supermarket car park.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: 24 Hours in A&amp;E </p>
+<p>Psychiatric nurse Christie has severe burns after being attacked by a patient. Joe&#39;s cousin accidentally stabbed him in the thigh. Freddie, who&#39;s two, has pain in his eye.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: The Perfect Pitch </p>
+<p>The campers go wild at Mynydd Derwydd near Clocaenog Forest with a bushcraft skills workshop. But with next to no facilities, will 250 acres of stunning scenery win them over?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">9:55AM: Four in a Bed </p>
+<p>The first host, Mrs Tee, charms her guests with her eccentric ways, at the four-star Gorse Meadow in the New Forest. But not everyone&#39;s room is up to scratch.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Four in a Bed </p>
+<p>Alistair and Emma host at their four-star Castle Hill Guesthouse in sleepy Lynton, north Devon. The group activity requires a head for heights, and Mrs Tee proves hard to please.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Four in a Bed </p>
+<p>The competition heads north to the three-star Vidella in Blackpool, run by fun-loving pranksters John and Neil, who have hatched a plan to pay back Alistair for hating their home town.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Four in a Bed </p>
+<p>The group check in to the boutique Urban Beach B&amp;B in Bournemouth, with its mod cons and deluxe bathrooms. And host Mark treats his guests to a speedboat ride along the Jurassic Coast.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Four in a Bed </p>
+<p>The B&amp;Bers meet for one last time to find out how much they&#39;ve been paid and to thrash out their differences. There&#39;s trouble as Mrs Tee and Alistair and Emma clash over their scores.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: A Place in the Sun </p>
+<p>Sisters Ros and Elizabeth look for a magnifique place in Bergerac for £350k. Will a grand country home, picture-perfection or a place ticking boxes by the minute have the je ne sais quoi?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: A Place in the Sun </p>
+<p>Lee Juggurnauth helps Robert and Thomas look for a holiday home near La Mata in south east Spain - a stepping stone to making a permanent move there. Can they find their dream pad for £82k?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35PM: A Place in the Sun </p>
+<p>Sisters Pamela and Sheila dream of owning a holiday home in Oliva on Spain&#39;s Costa de Valencia. Can Danni Menzies find the perfect place with traditional Spanish features for their £70,000?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:40PM: A Place in the Sun </p>
+<p>Laura Hamilton helps Zoe and Neil, who&#39;ve left London and dream of permanently relocating to the beautiful countryside of Lot et Garonne in France.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Come Dine with Me </p>
+<p>Winchester. Live wire Ptol is convinced that high-quality food and fine wine will win him the prize. But his guests find his menu underwhelming and his hosting style over the top. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Come Dine with Me </p>
+<p>Winchester. DJ Francis Leigh serves a Thai meal with a twist, on a weird and wonderful night featuring dead flowers on the table and a song about spring rolls. (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Come Dine with Me </p>
+<p>Winchester. Patricia plans a Latin party with Peruvian food, on a night of singing and dancing. But Ptol mistakenly thinks he&#39;s eating llama instead of lamb... (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Come Dine with Me </p>
+<p>Winchester. Care home worker Georgia hosts a black-tie affair, complete with red carpet, posh frocks... and a spray tan booth. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Come Dine with Me </p>
+<p>Winchester. Estate agent William serves up a vegetarian menu and a blind-tasting food game. But one guest ends up spitting wine over another... (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25PM: Four in a Bed </p>
+<p>The B&amp;B battle begins at Fountain Cottage in Northumberland. The B&amp;Bers have a barrel of laughs on a trip to a brewery. But pro chef Michael&#39;s breakfast leaves one guest with a bellyache.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Four in a Bed </p>
+<p>On the week&#39;s second visit, the B&amp;Bers go barmy for Georgia and Paul&#39;s converted barns at The Shuckburgh Arms in Northamptonshire. But one guest isn&#39;t buzzing about a broken fridge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25PM: Four in a Bed </p>
+<p>On day three, hosts Stu and Lou take some flack for the lack of a welcome pack at Beachside Holidays in Great Yarmouth. At least the sea views are stunning.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55PM: Four in a Bed </p>
+<p>The B&amp;Bers are down the rabbit hole at Dee and Gary&#39;s Alice in Wonderland-themed Hatter&#39;s Hotel in Skegness. But will they be grinning like Cheshire cats at feedback time?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25PM: Four in a Bed </p>
+<p>It&#39;s payment day, and the B&amp;Bers have more axes to grind than an... axe grinding shop? Anyway, after some dramatic discoveries, the payments are revealed and the winners announced.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: 24 Hours in A&amp;E </p>
+<p>Billy, who&#39;s 25, is brought to St George&#39;s by helicopter after a van ran over his chest in a motorcycle accident. Two-year-old Freddie has jammed his thumb in a door.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 24 Hours in A&amp;E </p>
+<p>This episode meets patients whose visions of the world are rocked by life-changing events. Sergio, who&#39;s 44, and Alan, who&#39;s 71, have both been badly injured in cycling accidents.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: 24 Hours in A&amp;E </p>
+<p>This episode meets patients whose visions of the world are rocked by life-changing events. Sergio, who&#39;s 44, and Alan, who&#39;s 71, have both been badly injured in cycling accidents.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: 999: On the Front Line </p>
+<p>Paramedics are called to a patient with hypoglycaemia, a young woman who is in agony with severe stomach cramps, a feverish toddler and a man with chest pains.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: 999: On the Front Line </p>
+<p>Paramedics treat a man who&#39;s been stabbed in the chest, a young man who may have life-threatening sepsis and a diabetic woman with high blood sugar readings.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10AM: 24 Hours in A&amp;E </p>
+<p>Billy, who&#39;s 25, is brought to St George&#39;s by helicopter after a van ran over his chest in a motorcycle accident. Two-year-old Freddie has jammed his thumb in a door.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: 24 Hours in A&amp;E </p>
+<p>This episode meets patients whose visions of the world are rocked by life-changing events. Sergio, who&#39;s 44, and Alan, who&#39;s 71, have both been badly injured in cycling accidents.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20AM: The Perfect Pitch </p>
+<p>The campers end their tour of North Wales at The Oyster Farm Caravan Site on Ynys Môn with oyster gin and an aquatic tour of Puffin Island, before they pick their perfect pitch.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">9:55AM: A Place in the Sun </p>
+<p>David and Megan love the Axarquía area of southern Spain, with its rich Moorish history and beautiful countryside. Can Laura Hamilton find their perfect property on a budget of £100,000?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: A Place in the Sun </p>
+<p>Diane and Nigel dream of owning their own place in France&#39;s Dordogne region, now that their kids have flown the nest. Can Lee Juggurnauth find their perfect holiday home for their £180k?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: A Place in the Sun </p>
+<p>Clare and Paul have £450k to spend on a new home on the northern Costa Blanca. Will a villa that includes a car get them revved up? Can Dénia deliver? Or will they adore a place in Ador?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25PM: A Place in the Sun </p>
+<p>Laura Hamilton helps Keith find the perfect two-bedroom holiday home with rental potential, in the Tarn-et-Garonne region of southwest France, for his budget of £180,000.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: A Place in the Sun </p>
+<p>Ben Hillman helps Shirley and Martyn look for a holiday home with traditional French features in their favourite village of Monpazier. Can they find their perfect place for £285k?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: George Clarke&#39;s Amazing Spaces </p>
+<p>George transforms a rusty lift into a cabin in the sky, and heads to Denmark to visit a modern Viking longhouse. Plus: the pinkest thing to ever appear on the show!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35PM: Come Dine with Me </p>
+<p>North Kent. Clairvoyant and medium Yvette hosts the first night, which gets off to a spooky start when two of her guests find a ghostbusting machine. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Come Dine with Me </p>
+<p>North Kent. Data analyst John has a passion for military re-enactment and barks orders at the dinner table. But not everyone likes his Filipino pork stew and psychedelic dessert. (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Come Dine with Me </p>
+<p>North Kent. Competitive project manager Yemi adds some heat to the competition with a Nigerian-inspired menu. But is her main too spicy for her guests? (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Come Dine with Me </p>
+<p>North Kent. Account manager Jono hosts with a wholesome and hearty menu. But some of his guests aren&#39;t convinced by his cooking. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Come Dine with Me </p>
+<p>North Kent. Party-loving Lisa hosts the final night with a mysterious menu of French fancies and innovative human roulette entertainment. (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Four in a Bed </p>
+<p>In Lancashire, Steve and Georgia whet their guests&#39; appetites with water skiing and a boozy breakfast. But the price of a pint causes some confusion.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Four in a Bed </p>
+<p>Sarah and Sarah host at their North Yorkshire glampsite, Lahtle Wood Glamping. After a visit to an air raid shelter, one B&amp;Ber drops some truth bombs about what he really thinks.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20PM: Four in a Bed </p>
+<p>The week&#39;s third visit is to Joe&#39;s Grade II listed Cley Hall Hotel in Lincolnshire. A noisy night drives one guest to distraction, while others get a little too hot under the collar.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Four in a Bed </p>
+<p>At Paul and Debbie&#39;s Bumble Barn Luxury B&amp;B in Norfolk, pro chef Paul is determined to impress with his breakfast. But feedback from one guest sets him on the warpath.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25PM: Four in a Bed </p>
+<p>It&#39;s payment day. Time for backstabbing, blazing barneys, explosive confrontations and... little pink envelopes with cash in them. Who&#39;ll win the week?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55PM: 24 Hours in A&amp;E </p>
+<p>Paul, who&#39;s 66, is brought in with a dangerously high heart rate. Nicky has a swelling in her throat. Seven-year-old Kit has injured his chest in a golf buggy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: 999: On the Front Line </p>
+<p>Paramedics treat a gardener who&#39;s hurt his leg after slipping off a wall and is now stuck in a tight space. And a woman living with dementia is found unresponsive by her husband.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: New: Paramedics </p>
+<p>Brand new series: Cameras follow Australia&#39;s ambulance crews. Mike and Eamon treat the victim of an assault. The air ambulance crew help an unlucky gardener with a bizarre injury.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Paramedics </p>
+<p>Australia&#39;s ambulance crews race against time to save lives. Taz and Amanda treat a swimmer who&#39;s collapsed after leaving a sauna. And a two-year-old girl is found unconscious.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: 24 Hours in A&amp;E </p>
+<p>Paul, who&#39;s 66, is brought in with a dangerously high heart rate. Nicky has a swelling in her throat. Seven-year-old Kit has injured his chest in a golf buggy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: 999: On the Front Line </p>
+<p>Paramedics treat a gardener who&#39;s hurt his leg after slipping off a wall and is now stuck in a tight space. And a woman living with dementia is found unresponsive by her husband.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10AM: 24 Hours in A&amp;E </p>
+<p>Milly, who&#39;s four, has fallen on her face. Ten-year-old Ryan has badly damaged his spleen. And Maureen, who has multiple system atrophy, is struggling to breathe.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: A Place in the Sun </p>
+<p>Jane and Jilly from Brighton want to buy a holiday home in the picturesque Dordogne region of south west France, on a budget of £100,000. Laura Hamilton shows them five great places.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">9:55AM: Find It, Fix It, Flog It </p>
+<p>Max McMurdo and Henry Cole visit a motorbike fan. Henry makes table lamps from motorbike engines, while Max turns a pallet and iron wheels into a stylish, modern coffee table.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Four in a Bed </p>
+<p>The competition kicks off at the Brighton Surf Hotel, where Jeremy and his Russian wife Elena hope that their hands-off hosting style will win the day, despite the lack of breakfast.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Four in a Bed </p>
+<p>Actor and antiques dealer Robert hosts at Number 16, in Greenwich, London. He charms his guests with his hosting, but Jan and Les find the dusty decor off-putting.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Four in a Bed </p>
+<p>At the Fleur de Lis in Sandwich, Kent, hosts Jan and Les are convinced that their traditional style will impress their guests. But Robert is out for revenge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Four in a Bed </p>
+<p>Sarah hosts the last visit, at The Barn at Dale End House, near Matlock in the Peak District. Sarah&#39;s dreading Robert&#39;s arrival, but all of her guests are bowled over by her B&amp;B.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Four in a Bed </p>
+<p>There&#39;s harsh criticism, accusations of play-acting and tears on the last day of the competition, as the B&amp;Bers meet for the last time, to find out how much they&#39;ve been paid and who&#39;s won.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Come Dine with Me </p>
+<p>Merseyside. Fun-loving oil and gas co-ordinator Danielle hopes to impress her guests with her down-to-earth menu and warm and welcoming style of hosting. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Come Dine with Me </p>
+<p>Merseyside. Pastoral care manager Steven names each of his courses after songs by his favourite singer, Tina Turner. But tensions rise when one guest puts her foot in it. (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Come Dine with Me </p>
+<p>Merseyside. Glamorous PR professional Jade places her bets on a casino-themed evening featuring a high-class menu, lashings of champagne and a game of roulette. (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Come Dine with Me </p>
+<p>Merseyside. Primary school teacher Anna plans a fairy-tale evening, featuring a Mad Hatter&#39;s soup and a special pork dish cooked three ways. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Come Dine with Me </p>
+<p>Merseyside. Michael Bublé impersonator Jamie hosts the final night. Can Jamie and Jade overcome their differences? (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Four in a Bed </p>
+<p>The competition kicks off with the B&amp;Bers heading to Keith&#39;s Northlands Farm in Chichester, where the host makes a splash with paddleboarding. But some guests have décor doubts...</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Four in a Bed </p>
+<p>The B&amp;Bers are in &#39;wonderland&#39; at Claire&#39;s Mad Hatters Campsite, where she hopes that her eco-friendly approach will impress. But the lack of an ensuite gets two guests bogged down.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Four in a Bed </p>
+<p>Lisa and Martha host at The Redan Inn in Somerset, where the quirky interiors and breakfast go down a treat for everyone, except Italians Giovanni and Enzo, who get picky about the plates.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Four in a Bed </p>
+<p>Giovanni and Enzo host at The Limes in Maldon, Essex, where they hope to rock the boat with a trip to a famous pirate radio station. But will breakfast tantalise everyone&#39;s tastebuds?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Four in a Bed </p>
+<p>It&#39;s payment day, and the B&amp;Bers get to the bottom of fussy feedback - and have a good old-fashioned barney while doing it. When the dust finally settles, who&#39;ll win the week?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Car S.O.S </p>
+<p>Mazda MX-5 Mk2: Katie&#39;s car has huge sentimental value, but it&#39;s drowning in rust. Can Tim Shaw and Fuzz Townshend save this rotten roadster from the scrapyard?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Car S.O.S </p>
+<p>Toyota Celica GT-Four: Tim Shaw and Fuzz Townshend take on Michael&#39;s rare road-going version of the 90s World Rally Championship-winning car driven by Carlos Sainz Senior.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Car S.O.S </p>
+<p>Brand new series: Austin-Healey Frogeye Sprite: When 50 years of neglect leaves a Frogeye Sprite rust-rotted and garage-bound, Tim and Fuzz restore it to its former glory.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Patience </p>
+<p>A Monk&#39;s Tale: Crime drama set in York. Unholy secrets surface when a monk is found dead in a chapel. Patience rethinks her decision about Elliot, and finds herself centre stage.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 24 Hours in A&amp;E </p>
+<p>Katrina, who&#39;s 26, has injured her knee. Mark, who&#39;s 35, is struggling to breathe. Three-year-old Thomas, who was born with a rare blood condition, has a high temperature.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: 24 Hours in A&amp;E </p>
+<p>Katrina, who&#39;s 26, has injured her knee. Mark, who&#39;s 35, is struggling to breathe. Three-year-old Thomas, who was born with a rare blood condition, has a high temperature.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: 24 Hours in A&amp;E </p>
+<p>Richard has come to A&amp;E with sore joints, Max has a severely damaged knee, and Stanlie is airlifted by helicopter paramedics after being impaled on a metal rod.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: 999: On the Front Line </p>
+<p>The paramedics are called out to a man who has overdosed on drugs, a woman who&#39;s losing blood fast, and another man who may have had a stroke.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10AM: 24 Hours in A&amp;E </p>
+<p>Katrina, who&#39;s 26, has injured her knee. Mark, who&#39;s 35, is struggling to breathe. Three-year-old Thomas, who was born with a rare blood condition, has a high temperature.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: 24 Hours in A&amp;E </p>
+<p>Richard has come to A&amp;E with sore joints, Max has a severely damaged knee, and Stanlie is airlifted by helicopter paramedics after being impaled on a metal rod.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20AM: A Place in the Sun </p>
+<p>Danni Menzies helps Cheshire couple Alison and Stephen find a holiday home in the charming town of Marseillan in the south of France. With a budget of £115,000, they are spoilt for choice.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">9:55AM: Find It, Fix It, Flog It </p>
+<p>In Newark, Simon O&#39;Brien finds an antique European threshing board, which he turns into a coffee table, and Henry Cole&#39;s all at sea with a ship&#39;s porthole.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Four in a Bed </p>
+<p>No-nonsense bikers Wayne and Tracy host first, at Llwyn Onn Guest House in Betws-y-Coed, north Wales, where they challenge their guests to design their own bike leathers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Four in a Bed </p>
+<p>Newly-weds Jon and Chelli host at the pooch-friendly Parkwood Hotel in Stockton-on-Tees. But after a noisy night and some tough scores, can they come out as top dog of the competition?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Four in a Bed </p>
+<p>Nicola and Mackenzie hope to dazzle their guests with their super-stylish rooms at The Pug &amp; Greyhound in Great Glen, Leicestershire. But one couple make some dusty discoveries.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Four in a Bed </p>
+<p>The final visit is to The Solar Strand Hotel in Crosskeys, Wales, where former IT consultant Gary and his daughter Naomi hope that their high-tech B&amp;B will power them to victory.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Four in a Bed </p>
+<p>It&#39;s the final day of the competition and the B&amp;Bers meet for the last time. The atmosphere turns sour and there&#39;s tough talk, before the winner is announced.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Come Dine with Me </p>
+<p>Cardiff. The first host, dog-loving shop manager Nicola, serves up prawn cocktail, meat-free lasagne, doggy surprises and unusual entertainment. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Come Dine with Me </p>
+<p>Cardiff. King of the name-droppers Jerry hosts at his cousin&#39;s mansion, where he serves up dollops of food and a side order of celebrity. (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Come Dine with Me </p>
+<p>Cardiff. Extremely competitive army wife Rachael hosts the third night. She isn&#39;t used to losing, and things might get ugly if she doesn&#39;t win the prize! (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Come Dine with Me </p>
+<p>Cardiff. Flamboyant costume designer Sam hosts a Mexican night full of sizzle and spice. But a game makes everyone cry... are they tears of joy, sorrow or pain? (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Come Dine with Me </p>
+<p>Cardiff. Childminder Andrea plans a warm welcome, a traditional Welsh menu and some fun and games on the last night. (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Four in a Bed </p>
+<p>The competition kicks off at Rosaire Guest House in Llandudno, where host Jo and her mum Pat end up with some illuminating feedback about their guests&#39; lack of sleep.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Four in a Bed </p>
+<p>At The Queens Hotel in Harlech, Rachel and professional impersonator Liam are keen to make a good impression. But an issue in the bathroom gives one B&amp;Ber that sinking feeling.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Four in a Bed </p>
+<p>For the third visit of the week, the B&amp;Bers head to Mat and Helen&#39;s B&amp;B, The Mill at Glynhir in Llandybie, Carmarthenshire, where things get prickly during a visit to a botanical garden.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Four in a Bed </p>
+<p>The final visit is to Lesley and Sarah&#39;s Hideaway Escapes in Pembrokeshire, where one set of guests&#39; decision to sleep in their car rather than their room leaves the hosts all revved up.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Four in a Bed </p>
+<p>On a feisty payment day, the B&amp;Bers tackle everything from bathroom blues to one set of guests completely refusing to try out one of their rivals&#39; rooms. But who&#39;ll win the week?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Car S.O.S </p>
+<p>VW Dune Buggy: Can Tim Shaw and Fuzz Townshend transform devoted dad Paul&#39;s shipwreck of a VW Dune Buggy into the car of his dreams?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Car S.O.S </p>
+<p>Ford Escort XR3i: It&#39;s convertible versus hardtop, as Tim Shaw and Fuzz Townshend set out to return an 80s relic to a hot hatch icon in time for Jake&#39;s 21st birthday surprise.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55PM: Grand Designs </p>
+<p>In West Yorkshire&#39;s rolling hills, Kara and Jonny build a striking stone and zinc home. The challenges come in thick and fast, but can they pull it off and redefine accessible design?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Patience </p>
+<p>Hostage: Crime drama. In a tense finale, Patience and Frankie are held at gunpoint as Frankie&#39;s past emerges. And Patience follows her heart and learns life-changing news.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 24 Hours in A&amp;E </p>
+<p>This episode examines the paths people take when they reach a crossroads in their lives. Dave, who&#39;s 56, has fallen from a ladder. Three-year-old Alf has been hit by a car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: 24 Hours in A&amp;E </p>
+<p>This episode examines the paths people take when they reach a crossroads in their lives. Dave, who&#39;s 56, has fallen from a ladder. Three-year-old Alf has been hit by a car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: 24 Hours in A&amp;E </p>
+<p>Paul, who&#39;s 60, has been in a collision with a van. Four-year-old Jeremy, who has a series of chronic conditions including microcephaly and epilepsy, is struggling to breathe.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: 999: On the Front Line </p>
+<p>The paramedics are called out to a woman who&#39;s had a seizure on a bus, a man who&#39;s too weak to reach his oxygen supply, and a young woman with terminal cancer who&#39;s collapsed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10AM: 24 Hours in A&amp;E </p>
+<p>This episode examines the paths people take when they reach a crossroads in their lives. Dave, who&#39;s 56, has fallen from a ladder. Three-year-old Alf has been hit by a car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: 24 Hours in A&amp;E </p>
+<p>Paul, who&#39;s 60, has been in a collision with a van. Four-year-old Jeremy, who has a series of chronic conditions including microcephaly and epilepsy, is struggling to breathe.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20AM: A Place in the Sun </p>
+<p>Joe and Emma have decided to sell up in the UK and move to the Mar Menor. With a budget of £90,000, can Ben Hillman find them their perfect home in this glorious part of Spain?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">9:55AM: Find It, Fix It, Flog It </p>
+<p>Simon O&#39;Brien converts tank parts into garden furniture, and Henry Cole takes his life in his hands with a motorised skateboard. Plus: a model Hurricane and a retro petrol pump.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Four in a Bed </p>
+<p>Billy and Debbie hope that their footwear-themed pub B&amp;B, The Shoes in Durham, is the right fit for their guests. But for one couple, The Shoes don&#39;t fit!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Four in a Bed </p>
+<p>James and Annie hope that their guests will fall for the rural charm of their 17th-century farmhouse, Biggin Hall Hotel in Derbyshire. But some of their guests think it&#39;s a decor disaster.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Four in a Bed </p>
+<p>Charles and Lisa host at their woodland yurt glampsite, Forest Garden Shovelstrode, in East Sussex. Annie and James are in their element, but one guest isn&#39;t a happy camper...</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Four in a Bed </p>
+<p>Fiona and her son James roll out the red carpet for their rivals, at The Derby Manor Hotel and Restaurant. Will over 6000 hand-glued diamante studs on the walls dazzle their guests?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Four in a Bed </p>
+<p>It&#39;s the final day of the competition and the B&amp;Bers meet for the last time to find out how much they&#39;ve been paid and to settle some scores, before the winner is announced.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Come Dine with Me </p>
+<p>Rochdale. Glamorous fitness instructor Tanya serves up a Mediterranean feast. But is this host more style than substance? (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Come Dine with Me </p>
+<p>Rochdale. Business coach and passionate foodie Rod is determined to impress. But he&#39;s already offended Tanya - and HR manager Claire predicts fireworks... (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Come Dine with Me </p>
+<p>Rochdale. HR manager Claire hopes that her hosting skills will compensate for her &#39;imperfect&#39; cooking. But tension rises when Tanya barely touches her food. (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Come Dine with Me </p>
+<p>Rochdale. Psychic medium Dean plans to put his supernatural skills to good use on his night. The main goes down well - even with Tanya - but his boozy berry cheesecake bombs. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Come Dine with Me </p>
+<p>Rochdale. Will the tension between Sadiya and Tanya finally explode as Sadiya hosts the final night? And Dean&#39;s clairvoyant powers are put to the test. (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Four in a Bed </p>
+<p>The competition begins in Carmarthenshire, at Louise and Rob&#39;s health-conscious Golden Grove Retreat, where a gut-healthy breakfast leaves some B&amp;Bers yearning for a fry-up.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Four in a Bed </p>
+<p>The B&amp;Bers head to Rosita Guest House in Weston-super-Mare, where Sheila and Phil hope to soar to victory with a visit to a helicopter museum. But a brekkie delay crash-lands their chances.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Four in a Bed </p>
+<p>Pam and Mya host the week&#39;s third visit, at their self-catering King Square Apartments in Somerset, where some dented cookware leaves the hosts bent out of shape.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Four in a Bed </p>
+<p>The final visit is to Anton and Emma&#39;s luxury glampsite, Hartridge Springs in Upottery, in Devon, where the B&amp;Bers find out that it&#39;s quite hard to cook a fry-up without a frying pan...</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Four in a Bed </p>
+<p>It&#39;s payment day, and two B&amp;Bers sharpen their knives ready to give some cutting feedback about knives that aren&#39;t sharp enough. After everyone&#39;s had their say, who will reign supreme?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Car S.O.S </p>
+<p>Ferrari 308 GTS: Tim Shaw and Fuzz Townshend are on the case of a neglected 1984 Ferrari 308 GTS - the car made famous by Magnum, P.I. Can they save the day for owner John?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Car S.O.S </p>
+<p>Land Rover Discovery: Tim Shaw and Fuzz Townshend resurrect James&#39;s rotting Discovery Series 1, unpack Mike Sampson&#39;s legendary design, and line up a celeb for the big reveal!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55PM: Grand Designs </p>
+<p>In Lincolnshire, high-flyers Zara and Giuliano set out to build a 400-square-metre malthouse-inspired home, but run into problems from the get-go. Can they get the project off the ground?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Britain&#39;s Favourite Railway... </p>
+<p>...Stations with Si King: Si King uncovers the history of our railway stations, from York and Huddersfield&#39;s Victorian grandeur to Lowestoft&#39;s wartime tragedies. (Episode 1 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 999: On the Front Line </p>
+<p>The paramedics help a man who&#39;s collapsed and may be having a heart attack and an elderly woman who has climbed on a chair to reach a daddy long-legs, with painful consequences.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: 999: On the Front Line </p>
+<p>The paramedics help a man who&#39;s collapsed and may be having a heart attack and an elderly woman who has climbed on a chair to reach a daddy long-legs, with painful consequences.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: 999: On the Front Line </p>
+<p>The paramedics help a child who&#39;s having an asthma attack, a young woman who has multiple sclerosis and is in severe pain, and a man with bowel cancer who&#39;s struggling to breathe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: 24 Hours in A&amp;E </p>
+<p>On Harry and Meghan&#39;s royal wedding day, patients including David, who&#39;s fallen from a ladder, and John, who&#39;s also had a fall, and their relatives reflect on love and commitment.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15AM: Britain&#39;s Favourite Railway... </p>
+<p>...Stations with Si King: Si King uncovers the history of our railway stations, from York and Huddersfield&#39;s Victorian grandeur to Lowestoft&#39;s wartime tragedies. (Episode 1 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: 999: On the Front Line </p>
+<p>The paramedics help a man who&#39;s collapsed and may be having a heart attack and an elderly woman who has climbed on a chair to reach a daddy long-legs, with painful consequences.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25AM: A Place in the Sun </p>
+<p>Jeanette and Ian have dreamed for years about owning a holiday home by Spain&#39;s popular Mar Menor. Scarlette Douglas impresses them with fantastic properties for their budget of £75,000.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">9:55AM: Find It, Fix It, Flog It </p>
+<p>Henry Cole and Simon O&#39;Brien visit a private railway, where Simon transforms a lantern into a stylish table, and Henry converts a fire extinguisher into a steampunk lamp.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Four in a Bed </p>
+<p>The competition kicks off at Rob and Jo&#39;s dog-friendly B&amp;B in Hope Mountain in North Wales. But tough feedback leaves them ready to fight back.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Four in a Bed </p>
+<p>Self-confessed &#39;queens of clean&#39; Steffi and Sarah welcome their rivals to the Beaumont Hotel in Louth, near Lincoln. Jo and Rob inspect their room with a fine-tooth comb.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Four in a Bed </p>
+<p>Identical twins Emilio and Fernando host at Rock House Hotel in Devon. But Sarah and Steffi make a hairy discovery on their floor, and breakfast is a catalogue of errors.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Four in a Bed </p>
+<p>The final visit is to Troy House in Painswick, Gloucestershire, where Alan and Denise hope that their guests will love their rooms. But tensions are revealed and battle lines drawn.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Four in a Bed </p>
+<p>It&#39;s the final day of the competition and the B&amp;Bers meet for the last time. Tensions run high as home truths are delivered, before the payments are revealed and the winner is announced.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Come Dine with Me </p>
+<p>Northamptonshire. Make-up artist Jules hopes that her Indian/Moroccan fusion menu and laid-back attitude will be the winning combination. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Come Dine with Me </p>
+<p>Northamptonshire. Funeral service manager Peter throws a 1920s dinner party. But his guests are put off by his bread and butter pudding, and there&#39;s a shock revelation from Jules. (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Come Dine with Me </p>
+<p>Northamptonshire. Stephanie plans a menu of classics with a twist and a glamorous &#39;swishing&#39; session. But will her nerves get the better of her? (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Come Dine with Me </p>
+<p>Northamptonshire. Super-organised business planning manager Lauren runs her kitchen like a military operation and brings a few surprise guests to the table. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Come Dine with Me </p>
+<p>Northamptonshire. Chilled-out northerner Carl takes a relaxed approach to hosting on a night featuring a picture-perfect poser and a dessert disaster that has everyone in hysterics. (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Four in a Bed </p>
+<p>The competition begins in Northumberland at Louise and Kerry&#39;s community-owned B&amp;B, The Gun at Ridsdale, where a feathery hat gets some special attention at a birds of prey centre.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Four in a Bed </p>
+<p>Mike and Pam hope that their guests will embrace the off-grid experience at their Marthrown of Mabie glampsite in Dumfries. But will a trek to the toilet poo-poo their chances?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Four in a Bed </p>
+<p>The third visit takes the B&amp;Bers to Jo and Craig&#39;s Dale View B&amp;B in Cumbria, where they all marvel at the local scenery aboard a steam train and bond over bevvies in the boozer.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Four in a Bed </p>
+<p>A giant sloth serves gin to the B&amp;Bers as Gig and Lyndsey host the final visit at their West Yorkshire B&amp;B, The Cross Inn. But is it all just for show, or do they always go all-out?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Four in a Bed </p>
+<p>With sore feelings festering from foul feedback throughout the week, it&#39;s certain to be a dramatic payment day. After a healthy dollop of debate, who&#39;ll win the week?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Car S.O.S </p>
+<p>BMW M3 E46: Can Tim Shaw and Fuzz Townshend overcome major mechanical challenges to get Rick&#39;s prized BMW back on the road after a decade? Johnny Vegas revs up for the reveal.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Car S.O.S </p>
+<p>Wolseley Hornet: Fuzz is buzzing to restore John&#39;s rare 1934 Hornet, but there&#39;s no driver&#39;s manual and parts are scarce. Can Fuzz win Tim over to pre-war cars?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55PM: Grand Designs </p>
+<p>Four years after Leigh and Richard set out to turn a derelict Cornish flour mill into their home, it was still unfinished. Has the grind finally paid off?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Bettany Hughes&#39; Lost Worlds:... </p>
+<p>...The Nabataeans: With special access to astonishing new research, historian Bettany Hughes unravels the enigma of the Nabataeans, the influential ancient people who history forgot. (Episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 24 Hours in A&amp;E </p>
+<p>Tania, who&#39;s 40, is in resus after being knocked over by a car. Edwin, who&#39;s 77, is rushed to A&amp;E bleeding from a tumour. And footballer Lilli has damaged her eye socket.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: 24 Hours in A&amp;E </p>
+<p>Tania, who&#39;s 40, is in resus after being knocked over by a car. Edwin, who&#39;s 77, is rushed to A&amp;E bleeding from a tumour. And footballer Lilli has damaged her eye socket.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: 24 Hours in A&amp;E </p>
+<p>Xintong, who&#39;s 28, has been flung from a go-kart at speed. Doctors are concerned there may be damage to her spine. Gary, who&#39;s 58, has trapped his finger in two shopping trolleys.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: 999: On the Front Line </p>
+<p>The paramedics help an intoxicated woman found by the side of a road, an amateur boxer with a possible concussion, a woman in premature labour, and a woman who is unresponsive.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15AM: 24 Hours in A&amp;E </p>
+<p>Tania, who&#39;s 40, is in resus after being knocked over by a car. Edwin, who&#39;s 77, is rushed to A&amp;E bleeding from a tumour. And footballer Lilli has damaged her eye socket.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: 24 Hours in A&amp;E </p>
+<p>Xintong, who&#39;s 28, has been flung from a go-kart at speed. Doctors are concerned there may be damage to her spine. Gary, who&#39;s 58, has trapped his finger in two shopping trolleys.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25AM: A Place in the Sun </p>
+<p>Mandy and Peter dream of swapping their island life in Jersey for the warmer climate of the Canaries. Jasmine Harman shows them five fantastic properties in Fuerteventura for their £127k.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping</p>
+</li>
+<li>
+<p class="programme">9:55AM: Find It, Fix It, Flog It </p>
+<p>Max McMurdo restores a pair of iconic designer chairs, while Henry Cole transforms a decrepit garden table into a colourful and valuable new one.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Four in a Bed </p>
+<p>The competition starts at Chimneys B&amp;B in Suffolk, where Carolyn hopes that her guests will like her uptempo personality. But Andrea and John aren&#39;t keen on being in self-catering.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Four in a Bed </p>
+<p>Neale and Julie welcome their rivals to their vegetarian B&amp;B, Copperfields Guest House in Broadstairs, Kent. But parking causes concern for guests Andrea and John.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Four in a Bed </p>
+<p>The third visit is to Andrea and John&#39;s The George and Abbotsford in Melrose. Carolyn and Delia have toilet troubles, and Massimo and Raf find the facilities basic.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Four in a Bed </p>
+<p>Italian chef Massimo and his cousin Raf welcome their guests to Massimo&#39;s in Seaham, County Durham. Carolyn and Delia are missing a bath, and Andrea and John have an axe to grind.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Four in a Bed </p>
+<p>It&#39;s the final day of the competition and the B&amp;Bers meet for the last time. There&#39;s fighting talk and some low blows, as the payments are revealed and the winner is announced.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Come Dine with Me </p>
+<p>Exeter. New Zealander and royalist Steve goes to town with a menu inspired by his homeland and regales his guests with patriotic tales. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Come Dine with Me </p>
+<p>Exeter. Music-mad foodie Richard is confident that he can impress his guests with his culinary know-how. And he hopes to dazzle one guest in particular... (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Come Dine with Me </p>
+<p>Exeter. Self-assured PR bod Glen King aims to be the &#39;hostess with the mostest&#39; and goes all out to impress, even co-ordinating her dishes with her surname! (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Come Dine with Me </p>
+<p>Exeter. Sarah has been holding back all week, but now she&#39;s ready to come out of her shell, on a lively night featuring a terrifying welcome and some very unusual cocktails. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Come Dine with Me </p>
+<p>Exeter. Free spirit Estelle hopes to spook her guests with a ghoulish theme featuring ghostly grub and scary surprises. (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Four in a Bed </p>
+<p>Claire welcomes her guests to Robertsbrook Guesthouse in Swanage, where a dust hunt yields some undesired results, and talk of star ratings causes tension.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Four in a Bed </p>
+<p>Quirky Cornish couple Lynn and Ziggy hope to impress with their two-star paradise, Eden Lodge. But their guests find fault from the get-go, from peeling wallpaper to a dirty toilet brush.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Four in a Bed </p>
+<p>Singer Charlotte Church&#39;s parents James and Maria host at Dexby Townhouse in Cardiff, with a day of white-water rafting and magic tricks. But some guests are kept waiting at breakfast.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Four in a Bed </p>
+<p>Newly-weds Pip and Nicky welcome their rivals to Muddifords Court Country House in Devon, where a trip to a glass-blowing factory doesn&#39;t impress everyone and tensions simmer at dinner.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Four in a Bed </p>
+<p>There are tears, outrage and arguments as the group meet for one last time to find out how much they&#39;ve been paid and to air their grievances face to face, before the winner is announced.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Car S.O.S </p>
+<p>VW Polo G40: Tim Shaw and Fuzz Townshend celebrate the VW Polo&#39;s 50th birthday by fixing up Anthony&#39;s rare 1991 G40. And from Germany, the story behind this supercharged spec.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Car S.O.S </p>
+<p>Suzuki Jimny: Former nurse Joanna&#39;s Jimny has huge sentimental value. But a gearbox fault that even Suzuki can&#39;t solve sent the compact offroader off the road.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55PM: Grand Designs </p>
+<p>Kevin McCloud revisits Graeme and Melanie, whose hugely ambitious Hackney haven was hampered by a basement bombshell. Have they finally got out of the red and into their modernist home?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: 24 Hours in A&amp;E </p>
+<p>Jeremy, who&#39;s 71, arrives at St George&#39;s in an air ambulance after crashing his bicycle at speed, and café worker Amy comes to the rescue of complete stranger James.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: New: Paramedics </p>
+<p>Brand new series: A motorcycle accident leaves a man in critical condition. While he fights for his life, the crew perform emergency surgery on him in the back of an ambulance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

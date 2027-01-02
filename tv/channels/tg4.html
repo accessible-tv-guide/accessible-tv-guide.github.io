@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TG4 listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>TG4 listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="TG4.ie" data-remove="Remove TG4 from favourites">Add TG4 to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="tg4.docx">Word version</a></li>
+<li><a href="tg4.txt">Plain text version</a></li>
+<li><a href="tg4-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Cúlstáitse in Halla Cholmáin </p>
+<p>Clár faisnéise ina mbeidh grúpa aisteoirí ag fáil faoi réir chun dráma a chur ar stáitse. (A behind the scenes documentary following a group of actors as they stage a new play.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Sting: Live in Berlin </p>
+<p>Súil siar ar cheolchoirm Sting i dteannta an Royal Philharmonic Concert Orchestra in 2010. (Sting performing alongside The Royal Philharmonic Concert Orchestra in 2010.)</p>
+</li>
+<li>
+<p class="programme">2:50AM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">3:05AM: Corn Uí Riada 2026 </p>
+<p>Súil siar ar Chorn Uí Riada ag Oireachtas na Samhna 2026. (A look back at the Corn Uí Riada competition from Oireachtas na Samhna 2026.)</p>
+</li>
+<li>
+<p class="programme">4:00AM: Ó Lámh an tSaoir </p>
+<p>Pléann saoir bád na dúshláin atá le sárú acu chun oidhreacht na mbád mór a choinneáil beo. (In this documentary we look at the future of the local boat building craft.)</p>
+</li>
+<li>
+<p class="programme">4:55AM: France 24 </p>
+<p>Cainéal nuachta 24 uair an chloig na Fraince atá i France 24. (FRANCE 24 is France&#39;s 24 hour international news channel.)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">6:02AM: Seal le Sailí </p>
+<p>Is ar rudaí atá geal agus dorcha a bheidh faoi chaibidil inniu. (A sensory show based on objects that are light and dark.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:13AM: Garáiste Gecko </p>
+<p>Téann Gecko agus Mamó ar thuras gluaisrothair inniu. (Gecko and Mamó go for a motorcycle ride today.)</p>
+</li>
+<li>
+<p class="programme">6:20AM: Lyla ins an Loop </p>
+<p>Tá muintir Loop ag fáil faoi réir d&#39;Oíche Chinn Bliana. (It&#39;s New Year&#39;s Eve and preparations are well underway in the Loop household.)</p>
+</li>
+<li>
+<p class="programme">6:45AM: Gailearaí Scú Scú </p>
+<p>Clár ealaíne ina ndéanann Máire Treasa ceardaíocht agus ealaín lena cara Scú Scú Scuab. (An exciting art series where Máire Treasa does arts and crafts with Scú Scú Scuab.)</p>
+</li>
+<li>
+<p class="programme">7:08AM: Daisy &amp; Ollie </p>
+<p>Tá Daisy agus Ollie ag ceiliúradh Oíche Chinn Bliana. (Daisy and Ollie find out how to throw a New Year&#39;s Eve party.)</p>
+</li>
+<li>
+<p class="programme">7:15AM: Banainmhithe </p>
+<p>Níl Síle iontach ag an obair tí ach caithfidh gach uile dhuine a chuid féin a dhéanamh. (Cecelia isn&#39;t the most helpful hen when it comes to the house work.)</p>
+</li>
+<li>
+<p class="programme">7:22AM: Banainmhithe </p>
+<p>Níl fonn ar bith ar Ailfí a admháil go bhfuil bearradh gruaige ag teastáil uaidh. (Alfie needs a haircut. But he doesn&#39;t want to admit it.)</p>
+</li>
+<li>
+<p class="programme">7:30AM: Zoonicorn </p>
+<p>Níl Odessa in ann cuairt a thabhairt ar a seanmháthair. (Odessa is unable to visit her grandmother.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:38AM: Zoonicorn </p>
+<p>Itheann Pancake an iomarca bolgáin bhlasta rud a fhágann go mbíonn sé féin ag preabadh thart chuile áit. (After binging on flavoured bubbles Pancake becomes super bouncy.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:46AM: Zoonicorn </p>
+<p>Tuigeann Pancake gur cheart cloí le rialacha nuair a osclaíonn sé bosca polcaphoncanna. (Pancake understands the importance of following rules after he opens a box of polka dots.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:53AM: Rita </p>
+<p>Ceardlann idirghníomhach do pháistí bunaithe ar &#39;Rita agus an Dragún&#39;, á chur i láthair ag Máire Zepf. (A fun interactive workshop based on &#39;Rita agus an Dragún&#39;.)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Blocuimhreacha Speisialta </p>
+<p>Caithfidh na Blocuimhreacha dul sa tóir ar thaisce an Chaptaen Heicsea-Fhéasóg! (The Numberblocks must seek Captain Hexabeard&#39;s treasure.)</p>
+</li>
+<li>
+<p class="programme">8:20AM: Rialacha Rosie </p>
+<p>Tá Rosie réidh le dul isteach sa Teach Iontas ag an gcarnabhal ach níl a dóthain ticéid aici. (Rosie is ready to go into the Fun House but she doesn&#39;t have enough tickets.)</p>
+</li>
+<li>
+<p class="programme">8:33AM: Rialacha Rosie </p>
+<p>Cineann sé ar Rosie a fháil amach céard a bhíonn ó choinín nua Crystal. (Rosie struggles to figure out what Crystal&#39;s new bunny wants.)</p>
+</li>
+<li>
+<p class="programme">8:46AM: Rialacha Rosie </p>
+<p>Deir Rosie go gcuitfidh sí Iggy a chodladh chun cabhrú le Mama. (Rosie volunteers to put Iggy to bed to help Mom.)</p>
+</li>
+<li>
+<p class="programme">8:58AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Spongebob Squarepants </p>
+<p>Níl a bhille sa Krusty Krab íoctha ag Bubble Bass agus téann Spongebob agus Squidward chun an t-airgead a fháil uaidh. (Bubble Bass avoids paying his bill at the Krusty Krab.)</p>
+</li>
+<li>
+<p class="programme">9:12AM: Spongebob Squarepants </p>
+<p>Cuireann an tUasal Krabs iallach ar SpongeBob agus Squidward béile speisialta a dhéanamh do Mrs. Puff. (Mr. Krabs makes SpongeBob and Squidward cook a fancy meal for Mrs. Puff.)</p>
+</li>
+<li>
+<p class="programme">9:23AM: Go Tóin Poill </p>
+<p>Tá Meg, Máirtín agus Seoirse meáite dialann Arnold a léamh. (Meg, Máirtín, and Seoirse are desperate to read Arnold&#39;s secret diary.)</p>
+</li>
+<li>
+<p class="programme">9:30AM: Dar le Daideo </p>
+<p>Dar le Daideo tagann roc i gcraiceann duine nuair a dhéanann siad rud éigin ar mhaithe le duine éigin eile.(According to Daideo wrinkles are a reward for doing something Selfless.)</p>
+</li>
+<li>
+<p class="programme">9:45AM: Adventure Time </p>
+<p>Tagann Finn agus Jake ar fhísdialann Rí an Oighir. (Finn and Jake find the Ice King&#39;s video diary and have a chance to unearth his secrets.)</p>
+</li>
+<li>
+<p class="programme">9:57AM: Pat an Madra </p>
+<p>Titeann an fáinne nua a fuair athair Lola dá máthair síos sa doirteal! (Lola&#39;s Dad is going to give her mother a ring, but Lola drops it in the sink!)</p>
+</li>
+<li>
+<p class="programme">10:05AM: Scannán: The Ladykillers </p>
+<p>Tógann cúigear coirpeach atá ar tí banc a robáil seomraí ar cíos ó bhaintreach. (Five criminals planning a bank robbery rent rooms from a widow.)</p>
+</li>
+<li>
+<p class="programme">11:45AM: GAA Cúil na Bliana 2026 </p>
+<p>Súil siar ar an 30 cúl is fearr, de réir vóta an phobail, a aimsíodh i gcluichí peile agus iomána in 2026. (The 30 best hurling and football goals of 2026 as voted by the public.)</p>
+</li>
+<li>
+<p class="programme">12:15PM: Cluichí na Bliana 2026 </p>
+<p>Súil siar ar Chluiche Ceannais Iomána na hÉireann 2026: Gaillimh v Luimneach. (A look back at the 2026 All-Ireland Hurling Final: Galway v Limerick.)</p>
+</li>
+<li>
+<p class="programme">1:15PM: Scannán: Ice Age: Continental Drift </p>
+<p>Leagan Gaeilge: Téann Manny, Diego agus Sid ar eachtra eile nuair a thosaíonn an mór-roinn ag bogadh. (Irish Language Version: Manny, Diego and Sid embark on another adventure.)</p>
+</li>
+<li>
+<p class="programme">2:52PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">2:55PM: Rugbaí Beo </p>
+<p>Craoladh beo ar an gcluiche idir Sharks agus Lions sa gCraobh Rugbaí Aontaithe. (Live coverage of Sharks v Lions in the United Rugby Championship. Kick-off is at 15:00.)</p>
+</li>
+<li>
+<p class="programme">5:00PM: Rugbaí Beo </p>
+<p>Craoladh beo ar an gcluiche idir Cúige Chonnacht agus Cúige Mumhan sa gCraobh Rugbaí Aontaithe. (Live coverage of Connacht v Munster in the United Rugby Championship.)</p>
+</li>
+<li>
+<p class="programme">7:27PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">7:30PM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">7:45PM: Ollchlár Ros na Rún </p>
+<p>Tá imní ar Penny go bhfuil Cam ag faire ar bhean éigin eile. (Penny is worried that Cam&#39;s head may be turning and that he has his eyes on someone else.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45PM: Scannán Cine4: Fidil Ghorm </p>
+<p>Scannán faoi chailín a cheapann go dtiocfaidh a hathair as cóma má chasann sí an fhidil dó. (A girl who believes that she can wake her dad from a coma by playing the fiddle.)</p>
+</li>
+<li>
+<p class="programme">10:23PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">10:25PM: Cill Stuifín </p>
+<p>Clár faisnéise faoi chathair a deirtear atá faoin bhfarraige amach ó chósta an Chláir. (An investigation into the story of a submerged city off the coast of Clare.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25PM: Dord - Scannán faoi Pheadar Ó Riada </p>
+<p>Clár faisnéise faoin gcumadóir, craoltóir, treoraí cóir agus ceannaire pobail Peadar Ó Riada. (A portrait of composer, choir director and community leader, Peadar Ó Riada.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:25PM the day before: Dord - Scannán faoi Pheadar Ó Riada </p>
+<p>Clár faisnéise faoin gcumadóir, craoltóir, treoraí cóir agus ceannaire pobail Peadar Ó Riada. (A portrait of composer, choir director and community leader, Peadar Ó Riada.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45AM: Carole King &amp; James Taylor Live at the T </p>
+<p>Ceolchoirm le James Taylor, Carole King agus The Section sa Troubadour i mí na Samhna 2007. (James Taylor and Carole King reunite to celebrate the 50th anniversary of the Troubadour.)</p>
+</li>
+<li>
+<p class="programme">2:10AM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">2:25AM: Ollchlár Ros na Rún </p>
+<p>Tá imní ar Penny go bhfuil Cam ag faire ar bhean éigin eile. (Penny is worried that Cam&#39;s head may be turning and that he has his eyes on someone else.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: GAA Cúil na Bliana 2026 </p>
+<p>Súil siar ar an 30 cúl is fearr, de réir vóta an phobail, a aimsíodh i gcluichí peile agus iomána in 2026. (The 30 best hurling and football goals of 2026 as voted by the public.)</p>
+</li>
+<li>
+<p class="programme">3:50AM: Cill Stuifín </p>
+<p>Clár faisnéise faoi chathair a deirtear atá faoin bhfarraige amach ó chósta an Chláir. (An investigation into the story of a submerged city off the coast of Clare.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: France 24 </p>
+<p>Cainéal nuachta 24 uair an chloig na Fraince atá i France 24. (FRANCE 24 is France&#39;s 24 hour international news channel.)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">6:02AM: Blocuimhreacha Speisialta </p>
+<p>Caithfidh na Blocuimhreacha dul sa tóir ar thaisce an Chaptaen Heicsea-Fhéasóg! (The Numberblocks must seek Captain Hexabeard&#39;s treasure.)</p>
+</li>
+<li>
+<p class="programme">6:13AM: Garáiste Gecko </p>
+<p>Beidh ár gcairde ag tabhairt uachtar reoite chuig an trá inniu. (Our friends will be bringing ice cream to the beach today.)</p>
+</li>
+<li>
+<p class="programme">6:20AM: Lyla ins an Loop </p>
+<p>Tá Lyla ag iarraidh beocht a chur i bpuimcíní. (Lyla wants to give pumpkins a new life.)</p>
+</li>
+<li>
+<p class="programme">6:45AM: Gailearaí Scú Scú </p>
+<p>Clár ealaíne ina ndéanann Máire Treasa ceardaíocht agus ealaín lena cara Scú Scú Scuab. (An exciting art series where Máire Treasa does arts and crafts with Scú Scú Scuab.)</p>
+</li>
+<li>
+<p class="programme">7:05AM: Daisy &amp; Ollie </p>
+<p>Faigheann Daisy agus Ollie amach céard a bhíonn i gceist le gasúr a uchtú. (Daisy and Ollie learn what it means to adopt a child and give them a loving home.)</p>
+</li>
+<li>
+<p class="programme">7:12AM: Finny an Siorc </p>
+<p>Tá cara nua ag teacht ar scoil inniu, bó darb ainm Moolissa. (Finny&#39;s class has a new special friend coming for a visit, a cow named Moolissa!)</p>
+</li>
+<li>
+<p class="programme">7:24AM: Igam Ogam </p>
+<p>Féachann Igam Ogam le Madra a thraenáil. (Igam Ogam is determined to train Doggy.)</p>
+</li>
+<li>
+<p class="programme">7:34AM: Baile Beag Draíochtúil Pinocchio </p>
+<p>Tá Buaiceasaín ag iarraidh a bheith ina ghruagach ceart, cosúil le Krog. (Buaiceasaín wants to be a real ogre, just like Krog.)</p>
+</li>
+<li>
+<p class="programme">7:46AM: Seo linn, a Bhananaí! </p>
+<p>Faigheann na páistí bréagáin nua ar a dtugtar Pu7achán. (The kids are each given an adorable new bunny tech toy called Whisk3rs.)</p>
+</li>
+<li>
+<p class="programme">7:58AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Charlie agus Lola </p>
+<p>Tá Charlie agus Lola chun an deireadh seachtaine a chaitheamh tigh Mhamó agus Daideo. (Charlie and Lola are going to visit their grandparents&#39; house by the sea for the weekend.)</p>
+</li>
+<li>
+<p class="programme">8:12AM: Charlie agus Lola </p>
+<p>Tá fiacail ar bogadh ag Lola ach níl sí ag iarraidh go dtitfidh sí amach. (Lola has a loose tooth, but does not want it to fall out.)</p>
+</li>
+<li>
+<p class="programme">8:23AM: Charlie agus Lola </p>
+<p>Tógfar grianghraf den rang inniu, agus caithfidh Lola í féin a choinneáil glan ar feadh an lae. (Today is picture day at class and Lola must keep clean for a whole school day.)</p>
+</li>
+<li>
+<p class="programme">8:35AM: Charlie agus Lola </p>
+<p>Feiceann Lola damhán alla scanrúil sa mbáisín fad a bhíonn sí ag ní a cuid fiacla. (Lola finds a terrifying spider in the sink while brushing her teeth.)</p>
+</li>
+<li>
+<p class="programme">8:47AM: Charlie agus Lola </p>
+<p>Bíonn an-spórt ag Charlie, Lola, Marv agus Lotta ag spraoi sa sneachta. (Charlie, Lola, Marv, and Lotta all have a wonderful time playing in the snow.)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Zak Jinks </p>
+<p>Tá Zak cinnte go bhfuil cumhacht speisialta aige féin ó bhreathnaigh sé ar an gclár &#39;An Saol Rúnda&#39;. (Zak is convinced that his mind has special powers.)</p>
+</li>
+<li>
+<p class="programme">9:13AM: Zak Jinks </p>
+<p>Tá a fhios ag Zak go díreach céard atá uaidh dá bhreithlá - an róbó is déanaí; An Scriosúnach Damanta. (Zak knows exactly what he wants as a birthday present.)</p>
+</li>
+<li>
+<p class="programme">9:30AM: Garfield - Réabhlóid na gCreimirí </p>
+<p>Bíonn Garfield i dtrioblóid nuair a thagann Jon ar lucha sa teach. (Garfield is in trouble because Jon sees mice in the house.)</p>
+</li>
+<li>
+<p class="programme">10:15AM: Scannán: The Lavender Hill Mob </p>
+<p>Téann cléireach bainc i bpáirt lena chomharsa chun ór a ghoid agus a smugláil amach as an tír. (A bank clerk helps a neighbour to steal gold and smuggle it out of the country.)</p>
+</li>
+<li>
+<p class="programme">11:45AM: Cluichí na Bliana 2026 </p>
+<p>Súil siar ar Chluiche Ceannais Iomána na Mumhan F20 2026 idir an Clár agus Tiobraid Árann. (A look back at the 2026 Munster U20 Hurling Final between Clare and Tipperary.)</p>
+</li>
+<li>
+<p class="programme">12:57PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">1:00PM: GAA Beo </p>
+<p>Craoladh beo ar Chluiche Leathcheannais Peile na hÉireann AIB. Á chur i láthair ag Máire Ní Bhraonáin. 9Live coverage of the AIB Club Championship All-Ireland Football Semi-final.)</p>
+</li>
+<li>
+<p class="programme">3:15PM: GAA Beo </p>
+<p>Craoladh beo ar Chluiche Leathcheannais Peile na hÉireann AIB. Á chur i láthair ag Máire Ní Bhraonáin. 9Live coverage of the AIB Club Championship All-Ireland Football Semi-final.)</p>
+</li>
+<li>
+<p class="programme">5:30PM: GAA 2026 Na Scéalta </p>
+<p>Súil siar ar scéalta móra na bliana i gcúrsaí CLG, Pheil na mBan agus Camógaíochta. (A look back at the biggest stories and drama of the 2026 GAA, LGFA and Camogie season.)</p>
+</li>
+<li>
+<p class="programme">6:00PM: GAA - Ré Nua Peile </p>
+<p>Clár faisnéise ina gcaitheann Dara Ó Cinnéide súil ar na hathruithe atá tagtha ar an bpeil Ghaelach. (Dara Ó Cinnéide looks at the radical transformation of Gaelic football.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:57PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">7:00PM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">7:15PM: An Deis - Clár Speisialta </p>
+<p>Tugann trí fhoireann aghaidh ar a chéile chun an pota óir a bhuachan. Seó cluichí á chur i láthair ag Eibhlín Ní Chonghaile. (Gameshow in which 3 teams compete to win the jackpot.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Scúp na hAoise&#39;, Tom &#39;Cork&#39; Kenny </p>
+<p>Clár faisnéise faoin gcéad eagarthóir a bhí ag an gCuradh Connachtach Tom &#39;Cork&#39; Kenny. (A documentary about the founding editor of the Connacht Tribune in 1909, Tom &#39;Cork&#39; Kenny.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Fleadh Cheoil 2026 - Na Bannaí Céilí </p>
+<p>Súil siar ar bhuaicphointí Chomórtas na mBannaí Céilí ag Fleadh Cheoil na hÉireann 2026. (Highlights of the Céilí Bands Competition at Fleadh Cheoil na hÉireann 2026.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Scannán: Bohemian Rhapsody </p>
+<p>Scéal Freddie Mercury agus a bhanna ceoil Queen a bhain cáil as cuimse amach. (The story of Freddie Mercury and his rock band, Queen, who achieve superstardom.)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00PM the day before: Scannán: Bohemian Rhapsody </p>
+<p>Scéal Freddie Mercury agus a bhanna ceoil Queen a bhain cáil as cuimse amach. (The story of Freddie Mercury and his rock band, Queen, who achieve superstardom.)</p>
+</li>
+<li>
+<p class="programme">12:28AM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">12:30AM: The Killers: </p>
+<p>Ceolchoirm den scoth ó na Killers san Royal Albert Hall i Londain. (A spectacular Killers concert from the Royal Albert Hall, London.)</p>
+</li>
+<li>
+<p class="programme">2:15AM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">2:30AM: Fleadh Cheoil 2026 - Na Bannaí Céilí </p>
+<p>Súil siar ar bhuaicphointí Chomórtas na mBannaí Céilí ag Fleadh Cheoil na hÉireann 2026. (Highlights of the Céilí Bands Competition at Fleadh Cheoil na hÉireann 2026.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Cluichí na Bliana 2026 </p>
+<p>Súil siar ar Chluiche Ceannais Iomána na hÉireann 2026: Gaillimh v Luimneach. (A look back at the 2026 All-Ireland Hurling Final: Galway v Limerick.)</p>
+</li>
+<li>
+<p class="programme">4:25AM: GAA 2026 Na Scéalta </p>
+<p>Súil siar ar scéalta móra na bliana i gcúrsaí CLG, Pheil na mBan agus Camógaíochta. (A look back at the biggest stories and drama of the 2026 GAA, LGFA and Camogie season.)</p>
+</li>
+<li>
+<p class="programme">4:55AM: France 24 </p>
+<p>Cainéal nuachta 24 uair an chloig na Fraince atá i France 24. (FRANCE 24 is France&#39;s 24 hour international news channel.)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">6:02AM: Bréidín &amp; Clúmh </p>
+<p>Tá braon anuas sa díon! Cuireann Clúmh an-suim san uisce. (Drops of water are falling from the ceiling! Fluff is fascinated by water.)</p>
+</li>
+<li>
+<p class="programme">6:08AM: CoComelon It&#39;s Cody Time </p>
+<p>Tá sé in am folcadh a thógáil! (It&#39;s bath time! Time to get clean!)</p>
+</li>
+<li>
+<p class="programme">6:11AM: CoComelon JJ&#39;s Animal </p>
+<p>Is í an Nollaig í! Maisíonn Mimi crann Nollag beag bídeach sa gcoill. (It&#39;s Christmas time in the forest, and right under a pine tree, Mimi decorates a tiny little Christmas tree.)</p>
+</li>
+<li>
+<p class="programme">6:15AM: Tiny Wonders </p>
+<p>Tagann na hEitleoirí ar iontaise. (The Nogglins discover a fossil.)</p>
+</li>
+<li>
+<p class="programme">6:20AM: Banainmhithe </p>
+<p>Níor chaill fear an mhisnigh riamh é mar a fhaigheann Ambroise amach inniu. (Ambroise must learn to face challenges. Even those that scare him.)</p>
+</li>
+<li>
+<p class="programme">6:28AM: Pramsáil </p>
+<p>Tá Roy dubh dóite ach cuireann Caitríona spionnadh ann lena cuid damhsa. (Roy is bored, but Caitríona is here to cheer him up with a fun and energetic dance.)</p>
+</li>
+<li>
+<p class="programme">6:31AM: Elmo Anseo </p>
+<p>Ag foghlaim faoi eolaithe a bheidh Elmo inniu. (Elmo is learning all about scientists today.)</p>
+</li>
+<li>
+<p class="programme">6:37AM: Elmo Anseo </p>
+<p>Ag foghlaim faoi bheith ag tarraingt pictiúr a bheidh Elmo inniu. (Elmo learns all about drawing today.)</p>
+</li>
+<li>
+<p class="programme">6:44AM: Pip &amp; Posy </p>
+<p>Cuireann Pip agus Posy slám biolar ag fás. (Pip and Posy grow cress heads on a couple of eggs.)</p>
+</li>
+<li>
+<p class="programme">6:51AM: Zoonicorn </p>
+<p>Tagann lagmhisneach agus cantal ar Pancake nuair a fhaigheann Odessa an ceann is fearr air. (Pancake becomes disheartened and frustrated when Odessa beats him in a competition.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Béiríní is a Leabhair </p>
+<p>Faigheann Bromaire amach nach gach duine ar maith leo a chluiche. (Bromaire learns to respect how his playful actions may not seem fun for everyone.)</p>
+</li>
+<li>
+<p class="programme">7:12AM: Wussywat </p>
+<p>Maisíonn Wussywat crann Nín le sreang snasta. (Wussywat decorates Ird&#39;s tree with some glossy string.)</p>
+</li>
+<li>
+<p class="programme">7:17AM: Clifford </p>
+<p>Ligeann ár gcairde orthu féin gur bleachtairí iad chun babhla atá ar iarraidh a aimsiú. (Our friends pretend to be detectives to find the missing bowl.)</p>
+</li>
+<li>
+<p class="programme">7:30AM: Dinocity </p>
+<p>Bíonn ag eirí go maith le Tyra agus a cuid físeáin go dtí go gcuireann a lucht leanúna suim i nduine éigin eile. (Tyra is doing really well with her online videos.)</p>
+</li>
+<li>
+<p class="programme">7:35AM: Vegesaurs </p>
+<p>Buaileann cara Ginger, an Brocailísár óg, cic ar an liathróid i dtreo na Fatadóin. (Ginger&#39;s baby Broccolisaurus friend kicks their ball into Potatodon territory.)</p>
+</li>
+<li>
+<p class="programme">7:40AM: Dot </p>
+<p>Tá Dot agus Hal ag iarraidh aire mhaith a thabhairt do Scratch. (Dot and Hal want to take good care of Scratch.)</p>
+</li>
+<li>
+<p class="programme">7:52AM: Ella Bella Bingo </p>
+<p>Caithfidh an tUasal Jackson rothar Henry a dheisiú, ach is cosúil go bhfuil a chuid uirlisí ar iarraidh. (Mr Jackson needs to fix Henry&#39;s bike.)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">8:02AM: Charlie agus Lola </p>
+<p>Tá Lola ag iarraidh bronntanas iontach a fháil do Lotta dá breithlá. (Lola wants to choose the best present in the world for Lotta&#39;s birthday.)</p>
+</li>
+<li>
+<p class="programme">8:15AM: Petronix Defenders </p>
+<p>Goideann MacTrapp síota dá zú nua. An mbeidh na Petronix in ann rudaí a chur ina gceart? (MacTrapp uses &#39;badland booster&#39; to steal a speedy cheetah for his super-speedy Zoo.)</p>
+</li>
+<li>
+<p class="programme">8:27AM: Pat an Madra </p>
+<p>Cuireann na Guanos ceapaire gránna in áit cheapaire blasta Lola. (Lola thinks Victor has played a prank on her, but it&#39;s up to Pat to prove that the Guanos are to blame.)</p>
+</li>
+<li>
+<p class="programme">8:35AM: Dennis &amp; Gnasher </p>
+<p>Geallann Dennis don Sáirsint nach n-íosfaidh Gnasher &#39;an tIspín is Mó ar Domhan&#39;. (Dennis has promised Sgt. Slipper that Gnasher won&#39;t eat &#34;The World&#39;s Largest Sausage&#34;)</p>
+</li>
+<li>
+<p class="programme">8:46AM: Dónall Dána </p>
+<p>Déanfaidh Dónall Dána rud ar bith lena cheacht snámha a sheachaint. (Horrid Henry would do anything to avoid his swimming lesson.)</p>
+</li>
+<li>
+<p class="programme">8:58AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Super Simple Amhráin </p>
+<p>Amhrán spraíúil faoi bheith sásta a bheidh againn inniu. (A fun song about being happy!)</p>
+</li>
+<li>
+<p class="programme">9:03AM: Blocuimhreacha </p>
+<p>Fiche a hAon, Fiche a Dó agus Fiche a Trí a bheidh ar chlár an lae inniu. (We meet Twenty One, Twenty Two and Twenty Three.)</p>
+</li>
+<li>
+<p class="programme">9:08AM: Blocuimhreacha </p>
+<p>Faigheann an Club Cearnach amach go bhfuil uimhir chearnach ann atá níos mó ná 16. (The Square Club find out there is a square number bigger than 16.)</p>
+</li>
+<li>
+<p class="programme">9:13AM: Rita </p>
+<p>Nuair a bhuaileann cantal Rita samhlaíonn sí go bhfuil dragún fíochmhar aici a chroithfeadh an domhan féin. (When Rita becomes cross, she imagines she has a ferocious dragon.)</p>
+</li>
+<li>
+<p class="programme">9:18AM: Na Blociontais </p>
+<p>Faigheann Gabh agus Stop pónairí draíochta agus fásann siad plandaí iontacha. (Go and Stop are given some magic beans and make amazingly shaped plants.)</p>
+</li>
+<li>
+<p class="programme">9:24AM: Scéal an Lae </p>
+<p>Is é Ruarc Ó Confhaola a bheidh ag léamh scéal an lae inniu. (Today&#39;s story of the day is read by Ruarc Ó Confhaola.)</p>
+</li>
+<li>
+<p class="programme">9:30AM: Pip &amp; Posy </p>
+<p>Cuireann Pip agus Posy ina luí ar Jamila go bhfuil ainmhí ag fágáil lorg sa sneachta. (Pip and Posy lead Jamila to believe there is a creature making footprints in the snow.)</p>
+</li>
+<li>
+<p class="programme">9:37AM: Lyla ins an Loop </p>
+<p>Téann Lyla ag babhláil den chéad uair agus tagann sé léi go héasca. (Lyla goes bowling for the first time and she thinks it&#39;s easy.)</p>
+</li>
+<li>
+<p class="programme">10:00AM: True agus Ríocht an Bhogha Ceatha </p>
+<p>Tabharfaidh Beartla faoi dhianchúrsa traenála le bheith ina chat ninja. (Beartla undergoes strict training in an attempt to become a ninja cat.)</p>
+</li>
+<li>
+<p class="programme">10:23AM: Nuair a Bheidh Mé Mór </p>
+<p>Samhlaíonn Ruarc a shaol ina thiománaí trucaile nuair a bheidh sé mór. (Ruarc imagines his life as a truck driver when he grows up, with the help of the Job Fairy.)</p>
+</li>
+<li>
+<p class="programme">10:35AM: Cat a&#39; Hata </p>
+<p>Tá Nic agus Sailí le seó a chur ar siúl dá gcuid máithreacha ach níl siad in ann an seó a chríochnú gan titim! (Nick and Sally are planning to put on a show for their moms.)</p>
+</li>
+<li>
+<p class="programme">10:48AM: Dee Dee </p>
+<p>Fuadaíonn slaitín draíochta Deedee. Céard a dhéanfaidh sí dá huireasa? (Deedee&#39;s magic wand gets swept away in a whirlwind, what on earth will she do without it?)</p>
+</li>
+<li>
+<p class="programme">11:00AM: An Siopa Ealaíne </p>
+<p>Tugann Neasa leabhar gearrthóg dá cairde le pictiúir a chur ann óna gcuid laethanta saoire. (Neasa gives her friends a scrapbook to fill in with pictures from their holidays.)</p>
+</li>
+<li>
+<p class="programme">11:11AM: Daisy &amp; Ollie </p>
+<p>Tá Daisy agus Ollie ag iarraidh cabhrú le Daidí aire a thabhairt do Libby don tráthnóna. (Daisy and Ollie are looking forward to helping Daddy babysit Libby for the afternoon.)</p>
+</li>
+<li>
+<p class="programme">11:18AM: Dinosaur Train </p>
+<p>Tá an Stiúrthóir tinn agus caithfidh Gilbert a áit a thógáil. (When the Conductor gets sick Gilbert has to take over.)</p>
+</li>
+<li>
+<p class="programme">11:35AM: Naíonáin an Zú </p>
+<p>Sraith faoin saol mar a chaitheann ainmhithe nuabheirthe é i zú nua-aimseartha i mBeirlín na Gearmáine. (This series discovers what it takes to be a zoo baby in a modern zoo.)</p>
+</li>
+<li>
+<p class="programme">12:05PM: Malcolm in the Middle </p>
+<p>Déanann Malcolm agus a dheartháireacha brabús ar obair charthanachta. (Malcolm and his brothers mine personal profit from some church charity work.)</p>
+</li>
+<li>
+<p class="programme">12:35PM: Cheers </p>
+<p>Tá cúrsaí ciúin in Cheers ó tharla go bhfuil oibreacha poiblí ar bun os comhair an bheáir. (Public works at the top of the bar stairwell is causing a slow-down in business.)</p>
+</li>
+<li>
+<p class="programme">1:05PM: Apples in Winter </p>
+<p>Is óid é an clár seo don nádúr agus d&#39;úll dúchasach na hÉireann. (Apples in Winter is an ode to nature more especially the native Irish Apple.)</p>
+</li>
+<li>
+<p class="programme">2:00PM: Scannán: Darby O&#39;Gill... </p>
+<p>Bíonn sé in sháraíocht idir sheanbhoc glic agus Rí na Leipreachán. (A wily old codger matches wits with the King of the Leprechauns.)</p>
+</li>
+<li>
+<p class="programme">3:45PM: Opry le Daniel ar Thuras </p>
+<p>Súil siar ar chuid de na hamhránaithe is fearr a bhí le feiceáil sa tsraith. (We look back at the stars celebrating country music!)</p>
+</li>
+<li>
+<p class="programme">4:45PM: The Foster &amp; Allen Show </p>
+<p>Casfaidh iar-bhuaiteoir an X Factor, Shayne Ward, an t-amhrán The Galway Girl. (X Factor winner Shayne Ward sings Galway Girl.)</p>
+</li>
+<li>
+<p class="programme">5:17PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">5:20PM: Scannán: Ice Age... </p>
+<p>Nuair a shíleann Sid trí ubh dineasáir a uchtú, fuadaítear é. (When Sid&#39;s attempt to adopt three dinosaur eggs gets him abducted, his friends attempt to rescue him.)</p>
+</li>
+<li>
+<p class="programme">6:57PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">7:00PM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">7:30PM: Cluichí na Bliana 2026 </p>
+<p>Súil siar ar Chluiche Leathcheannais Iomána na hÉireann 2026 idir an Clár agus Luimneach. (A look back at the 2026 All-Ireland Hurling Semi-Final between Clare and Limerick.)</p>
+</li>
+<li>
+<p class="programme">8:30PM: Beo ón EP 2026: Buaicphointí </p>
+<p>Buaicphointí ó Electric Picnic 2026 á chur i láthair ag Síomha Ní Ruairc agus John Sharpson. (Highlights from Electric Picnic 2026 presented by Síomha Ní Ruairc and John Sharpson.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Beo Faoin bhFód </p>
+<p>Scéal Mick Meaney, fear a chuirtí agus é fós beo chun clú agus saibhreas a bhaint amach. (The bizarre chronicle of Michael Meaney, who chased fame and fortune by burying himself alive.)</p>
+</li>
+<li>
+<p class="programme">10:00PM: Scannán: The Italian Job </p>
+<p>Scannán ceáfair faoi dhream atá ag iarraidh lastas óir a ghoid ar shráideanna Turin. (A comic caper movie about a plan to steal a gold shipment from the streets of Turin.)</p>
+</li>
+<li>
+<p class="programme">11:48PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">11:50PM: Queen: Live at Wembley Stadium </p>
+<p>An chéad cheolchoirm ag Queen i staid Wembley sa bhliain 1986. (Filmed in 1986, this was Queen&#39;s first ever Wembley Stadium performance.)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:50PM the day before: Queen: Live at Wembley Stadium </p>
+<p>An chéad cheolchoirm ag Queen i staid Wembley sa bhliain 1986. (Filmed in 1986, this was Queen&#39;s first ever Wembley Stadium performance.)</p>
+</li>
+<li>
+<p class="programme">1:00AM: Capercaillie @ Celtic Connections </p>
+<p>Ceolchoirm le Capercaillie i gcomhar le Ceolfhoireann Shiansach BBC na hAlban. (A landmark collaboration fusing giants of Scottish music with icons of the classical music world.)</p>
+</li>
+<li>
+<p class="programme">1:55AM: Cheers </p>
+<p>Tá cúrsaí ciúin in Cheers ó tharla go bhfuil oibreacha poiblí ar bun os comhair an bheáir. (Public works at the top of the bar stairwell is causing a slow-down in business.)</p>
+</li>
+<li>
+<p class="programme">2:20AM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">2:50AM: Cluichí na Bliana 2026 </p>
+<p>Súil siar ar Chluiche Leathcheannais Iomána na hÉireann 2026 idir an Clár agus Luimneach. (A look back at the 2026 All-Ireland Hurling Semi-Final between Clare and Limerick.)</p>
+</li>
+<li>
+<p class="programme">3:50AM: Beo Faoin bhFód </p>
+<p>Scéal Mick Meaney, fear a chuirtí agus é fós beo chun clú agus saibhreas a bhaint amach. (The bizarre chronicle of Michael Meaney, who chased fame and fortune by burying himself alive.)</p>
+</li>
+<li>
+<p class="programme">4:45AM: Beo ón EP 2026: Buaicphointí </p>
+<p>Buaicphointí ó Electric Picnic 2026 á chur i láthair ag Síomha Ní Ruairc agus John Sharpson. (Highlights from Electric Picnic 2026 presented by Síomha Ní Ruairc and John Sharpson.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: France 24 </p>
+<p>Cainéal nuachta 24 uair an chloig na Fraince atá i France 24. (FRANCE 24 is France&#39;s 24 hour international news channel.)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">6:02AM: Bréidín &amp; Clúmh </p>
+<p>Tagann Bréidín agus Clúmh ar shleamhnán! (Tweedy and Fluff find a slide!)</p>
+</li>
+<li>
+<p class="programme">6:07AM: Na Singalings </p>
+<p>Beidh na Singalings ag breathnú ar an hainmhithe agus na plandaí a bhíonn le fáil sa bhfásach. (The Singalings name all the animals that live in the desert.)</p>
+</li>
+<li>
+<p class="programme">6:15AM: Tiny Wonders </p>
+<p>Tagann na hEitleoirí ar bhundún leice. (The Nogglins discover an anemone.)</p>
+</li>
+<li>
+<p class="programme">6:20AM: Blocuimhreacha </p>
+<p>Tugann na Blocuimhreacha aghaidh ar Oileán na gCodán. (The Numberblocks are exploring Fraction Island.)</p>
+</li>
+<li>
+<p class="programme">6:28AM: Garáiste Gecko </p>
+<p>Tá gach duine gléasta don charnabhal agus cliseann ar an gcumhacht tigh Kat an Phíolóta. (Everyone is dressed for the carnival and there is a power cut at Kat the Pilot&#39;s house.)</p>
+</li>
+<li>
+<p class="programme">6:35AM: Abby&#39;s Amazing Adventure </p>
+<p>Beidh Abby agus Rudy ina ndearthóirí grafaice inniu. (Abby and Rudy are going to be graphic designers today.)</p>
+</li>
+<li>
+<p class="programme">6:42AM: Pip &amp; Posy </p>
+<p>Tá fear sneachta déanta ag Pip agus Posy ach tá báisteach air! (Pip and Posy build Snowy Joey but it starts to rain.)</p>
+</li>
+<li>
+<p class="programme">6:52AM: Kazoops </p>
+<p>Tá sé ag cinneadh ar na Kazoops bord leadóige boird a dhéanamh. (The Kazoops struggle to work as a team when building their new ping-pong table.)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Béiríní is a Leabhair </p>
+<p>Faigheann cairde Ghobnatan amach go gcaithfidh siad meas a bheith acu uirthi. (Gobnait&#39;s friends learn to respect her right to do things the way she wants.)</p>
+</li>
+<li>
+<p class="programme">7:12AM: Wussywat </p>
+<p>Tá Wussywat ag cuardach áite a mbeidh gach duine te teolaí sa gheimhreadh. (Wussywat&#39;s looking for shelter so that everyone will be warm and cosy during winter.)</p>
+</li>
+<li>
+<p class="programme">7:17AM: Clifford </p>
+<p>Bíonn brionglóid ag Clifford gur gadhar beag dearg é. (Clifford has a dream about being a little red dog.)</p>
+</li>
+<li>
+<p class="programme">7:30AM: Dinocity </p>
+<p>Tá peata nua faighte ag Ricky agus Tyra. (Today, Ricky and Tyra find a new pet in the park.)</p>
+</li>
+<li>
+<p class="programme">7:35AM: Vegesaurs </p>
+<p>Bíonn Ginger agus na Piseanna-Rex ag imirt folach bíog nuair a théann Ginger amú! (Ginger gets lost while playing hide and seek with the Pea-Rexes.)</p>
+</li>
+<li>
+<p class="programme">7:40AM: Dot </p>
+<p>Tá Dot ag súil go mór le dul ag spraoi sa loch in éineacht le Hal. (Dot is looking forward to playing in the lake with Hal.)</p>
+</li>
+<li>
+<p class="programme">7:52AM: Ella Bella Bingo </p>
+<p>Socraíonn Ella agus a cairde dráma a chur ar stáitse ó tharla go bhfuil Bean Berg ag fáil réidh le seanchultacha. (Ella and her friends decide to stage a play.)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">8:02AM: Charlie agus Lola </p>
+<p>Tá Lola chun an oíche a chaitheamh tigh Lotta. (Lola is going to stay at Lotta&#39;s house for the night.)</p>
+</li>
+<li>
+<p class="programme">8:15AM: Baile Beag Draíochtúil Pinocchio </p>
+<p>Ba bhreá le Buaiceasaín a bheith ina ridire ar nós Siúánella. (Buaiceasaín would love to be a knight, just like Siúánella.)</p>
+</li>
+<li>
+<p class="programme">8:27AM: Pat an Madra </p>
+<p>Titeann na Guanos i ngrá le Juliet, seanbhábóg le Lola, agus goideann siad ó Pat í. (The Guanos fall in love with Lola&#39;s old doll, Juliet, and steal it from Pat.)</p>
+</li>
+<li>
+<p class="programme">8:35AM: Dennis &amp; Gnasher </p>
+<p>Caithfidh Dennis a chuid éadaí a choinneáil glan do ghrianghraf na scoile. (Dennis must stay clean for the big school photos.)</p>
+</li>
+<li>
+<p class="programme">8:46AM: Dónall Dána </p>
+<p>Tá Dónall ag obair in éineacht lena athair ach má tá féin is beag nach dtarraingíonn sé trioblóid air. Henry narrowly avoids disaster when he goes to work with his Dad for the day.</p>
+</li>
+<li>
+<p class="programme">8:58AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Super Simple Amhráin </p>
+<p>Amhrán géimiúil faoi bheith ag siúl taobh amuigh a bheidh againn inniu. (A fun song about going for a walk outside.)</p>
+</li>
+<li>
+<p class="programme">9:03AM: Blocuimhreacha </p>
+<p>Casfar Tríocha, Ceathracha agus Caoga orainn ag an Sorcas. (We meet Thirty, Forty and Fifty at the circus.)</p>
+</li>
+<li>
+<p class="programme">9:08AM: Rita </p>
+<p>Tá seomra Rita ina chiseach, nár dheas dá mbeadh róbat aici a bheadh in ann an áit a ghlanadh. (Rita&#39;s bedroom is a mess. If only she had a super-sorting robot to tidy up for her.)</p>
+</li>
+<li>
+<p class="programme">9:14AM: Na Blociontais </p>
+<p>Tugann na Trí Bhéar faoin stáitse nuair a bhíonn an banna ceoil tinn. (The Three Bears step in to help when the band are too ill to play in the show.)</p>
+</li>
+<li>
+<p class="programme">9:19AM: Fíricí Fíochmhara </p>
+<p>Beidh an John an coimeádaí zú ag beathú na léamar bandearrach inniu! (In today&#39;s episode, zookeeper John is on his way to give some tasty snacks to the ring-tailed lemurs!)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Pip &amp; Posy </p>
+<p>Tá Pip ag iarraidh cárta a dhéanamh do Posy ó tharla go bhfuil sí tinn. (Pip becomes obsessed with his &#39;get well soon&#39; card for Posy.)</p>
+</li>
+<li>
+<p class="programme">9:37AM: Saol Faoi Shráid </p>
+<p>Ba mhaith le Glibín a bheith ina shárlaoch. (Glibín wants to be a superhero.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:49AM: Bígí ag Ceol </p>
+<p>Amhrán faoi éadaí a níochán a bheidh le cumadh ag na páistí inniu. (On this episode we write a song about washing clothes.)</p>
+</li>
+<li>
+<p class="programme">10:00AM: Curious George </p>
+<p>Tá burgair nua Chef Pisghetti caillte ag George. (George accidently loses a batch of Chef Pisghetti&#39;s newest creation.)</p>
+</li>
+<li>
+<p class="programme">10:23AM: Nuair a Bheidh Mé Mór </p>
+<p>Samhlaíonn Sonaí a shaol ina dhéantóir trealamh spóirt nuair a bheidh sé mór, le cúnamh ó Shióg na bPost. (Sonaí imagines his life as a sports equipment maker when he grows up.)</p>
+</li>
+<li>
+<p class="programme">10:35AM: Cat a&#39; Hata </p>
+<p>Tá Sailí agus Nic ag spraoi ach tá púicíní orthu agus níl siad in ann a chéile a aimsiú! (Sally and Nick are playing a game of blindfolded tag.)</p>
+</li>
+<li>
+<p class="programme">10:48AM: Dee Dee </p>
+<p>An bhfuil ortha ag Deedee chun an fhail atá ar Mewmew a leigheas? (Does Deedee have some sort of spell to rid Mewmew of his hiccups?)</p>
+</li>
+<li>
+<p class="programme">11:00AM: Is Mise </p>
+<p>Beidh Cian ag foghlaim faoi tharracóirí agus an tábhacht atá leo ar an bhfeirm. (Today, Cian will learn about tractors and just how important they are on the farm.)</p>
+</li>
+<li>
+<p class="programme">11:11AM: Daisy &amp; Ollie </p>
+<p>Caitheann Daisy agus Ollie an lá ina gcúiréirí. (Daisy and Ollie become couriers for the day.)</p>
+</li>
+<li>
+<p class="programme">11:20AM: Naíonáin an Zú </p>
+<p>Sraith faoin saol mar atá sé ag ainmhithe nuabheirthe i zú nua-aimseartha i mBeirlín na Gearmáine. (Every day provides new treats when you&#39;re a zoo junior.)</p>
+</li>
+<li>
+<p class="programme">11:50AM: Seal le Dáithí </p>
+<p>Is é Michael Harding a bheidh i dteannta Dháithí Uí Shé an tseachtain seo. (Michael Harding is this week&#39;s guest in the new series with Dáithí Ó Sé.)</p>
+</li>
+<li>
+<p class="programme">12:20PM: Malcolm in the Middle </p>
+<p>Tagann dochtúir Hal ar mheall le linn scrúdú sláinte. (Hal&#39;s doctor finds a suspicious lump during a routine medical checkup.)</p>
+</li>
+<li>
+<p class="programme">12:45PM: Cheers </p>
+<p>Bíonn imní ar Rebecca faoi Robin ó tharla go bhfuil sé ag obair ag piocadh suas bruscair. (Rebecca is concerned for Robin&#39;s welfare as he is on a works crew picking up garbage.)</p>
+</li>
+<li>
+<p class="programme">1:10PM: Gene Kelly - Réalt an Rince </p>
+<p>Tugtar léargas ar shaol Gene Kelly sa gclár faisnéise seo. (This documentary explores the fascinating life and career of Gene Kelly, one of Hollywood&#39;s greatest icons.)</p>
+</li>
+<li>
+<p class="programme">2:10PM: Scannán: The Man Who Knew Too Much </p>
+<p>Feiceann dochtúir as Meiriceá agus a bhean duine á mharú agus iad ar saoire in Maracó. (An American doctor and his wife witness a murder while vacationing in Morocco.)</p>
+</li>
+<li>
+<p class="programme">4:20PM: The Foster &amp; Allen Show </p>
+<p>Seó le Foster &amp; Allen ina mbeidh físeán de &#39;The Green Hills Of Sligo&#39;. (This week&#39;s show sees Mick and Tony travelling around &#39;The Green Hills Of Sligo&#39;.)</p>
+</li>
+<li>
+<p class="programme">4:52PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">4:55PM: Scannán: The Mitchells vs... </p>
+<p>Leagan Gaeilge: Is faoi mhuintir Mitchell a bhíonn sé an cine daonna a shábháil ó róbait! (Irish language version: The Mitchells find themselves in a robot apocalypse.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:57PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">7:00PM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">7:30PM: Comhrá </p>
+<p>Is é Michealín Sonaí Choilm Learaí Ó Conghaile a bheidh ag comhrá le Máirtín Tom Sheáinín ar an gclár. (Máirtín Tom Sheáinín will be chatting with Micheál Ó Conghaile on the show.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: TV Mar a Bhí </p>
+<p>Clár ina gcaitear súil siar ar na fógraí, ar an bhfaisean agus ar na giuirléidí ó na 80idí. (We revisit the ads, gadgets and fashions of the 80s.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Ros na Rún </p>
+<p>Ní shásóidh tada Bobbi Lee go mbeidh caidreamh ceart aici. (Bobbi Lee finds herself desperate for a real relationship.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: An Deis </p>
+<p>Tugann trí fhoireann aghaidh ar a chéile chun an pota óir a bhuachan. Seó cluichí á chur i láthair ag Eibhlín Ní Chonghaile. (Gameshow in which 3 teams compete to win the jackpot.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Éalú Ó Antarctica </p>
+<p>Clár taistil ina bhféachfaidh dreapadóirí &amp; mairnéalaigh an turas céanna a dhéanamh a rinne Shackleton. (Climbers &amp; sailors follow in the footsteps of two great Irish explorers.)</p>
+</li>
+<li>
+<p class="programme">10:35PM: Scannán Cine4: Róise &amp; Frank </p>
+<p>Dhá bhliain tar éis bhás a fir chéile, tá Róise cinnte go bhfuil sé tagtha ar ais arís - ina mhadra. (Róise is convinced that a stray dog is the reincarnation of her husband.)</p>
+<p class="available">Audio description available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:35PM the day before: Scannán Cine4: Róise &amp; Frank </p>
+<p>Dhá bhliain tar éis bhás a fir chéile, tá Róise cinnte go bhfuil sé tagtha ar ais arís - ina mhadra. (Róise is convinced that a stray dog is the reincarnation of her husband.)</p>
+<p class="available">Audio description available.</p>
+</li>
+<li>
+<p class="programme">12:08AM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">12:10AM: Ros na Rún </p>
+<p>Ní shásóidh tada Bobbi Lee go mbeidh caidreamh ceart aici. (Bobbi Lee finds herself desperate for a real relationship.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40AM: Fíorscéal </p>
+<p>Tugtar léargas ar an eipidéim ópóideach sa gclár faisnéise seo. (This documentary looks at the opioid epidemic in the USA and all over the world.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45AM: Cheers </p>
+<p>Bíonn imní ar Rebecca faoi Robin ó tharla go bhfuil sé ag obair ag piocadh suas bruscair. (Rebecca is concerned for Robin&#39;s welfare as he is on a works crew picking up garbage.)</p>
+</li>
+<li>
+<p class="programme">2:10AM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">2:40AM: Éalú Ó Antarctica </p>
+<p>Clár taistil ina bhféachfaidh dreapadóirí &amp; mairnéalaigh an turas céanna a dhéanamh a rinne Shackleton. (Climbers &amp; sailors follow in the footsteps of two great Irish explorers.)</p>
+</li>
+<li>
+<p class="programme">3:40AM: Comhrá </p>
+<p>Is é Michealín Sonaí Choilm Learaí Ó Conghaile a bheidh ag comhrá le Máirtín Tom Sheáinín ar an gclár. (Máirtín Tom Sheáinín will be chatting with Micheál Ó Conghaile on the show.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05AM: An Deis </p>
+<p>Tugann trí fhoireann aghaidh ar a chéile chun an pota óir a bhuachan. Seó cluichí á chur i láthair ag Eibhlín Ní Chonghaile. (Gameshow in which 3 teams compete to win the jackpot.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: TV Mar a Bhí </p>
+<p>Clár ina gcaitear súil siar ar na fógraí, ar an bhfaisean agus ar na giuirléidí ó na 80idí. (We revisit the ads, gadgets and fashions of the 80s.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: France 24 </p>
+<p>Cainéal nuachta 24 uair an chloig na Fraince atá i France 24. (FRANCE 24 is France&#39;s 24 hour international news channel.)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">6:02AM: Scéal an Lae </p>
+<p>Is é Ruarc Ó Confhaola a bheidh ag léamh scéal an lae inniu. (Today&#39;s story of the day is read by Ruarc Ó Confhaola.)</p>
+</li>
+<li>
+<p class="programme">6:08AM: CoComelon It&#39;s Cody Time </p>
+<p>Téann JJ, YoYo agus TomTom ag siopadóireacht le Deaide. (Dad takes JJ, YoYo and TomTom on an exciting visit to the grocery store.)</p>
+</li>
+<li>
+<p class="programme">6:11AM: CoComelon JJ&#39;s Animal </p>
+<p>Beidh cóisir ag JJ agus a chairde. (JJ and his animal friends have a dance party.)</p>
+</li>
+<li>
+<p class="programme">6:15AM: Tiny Wonders </p>
+<p>Tagann na hEitleoirí ar bhiolar. (The Nogglins discover cress.)</p>
+</li>
+<li>
+<p class="programme">6:20AM: Blocuimhreacha </p>
+<p>Casann a hAon amhrán lena cairde ag an gcóisir ar Oiléan na gCodán! (At a party on Fraction Island, One joins the Fraction Friends in a song about fractions!)</p>
+</li>
+<li>
+<p class="programme">6:27AM: Garáiste Gecko </p>
+<p>Dúisíonn Gecko gach a bhfuil sa ngaráiste ag siúl thart agus é ina chodladh. (Everyone is sleeping, but they are suddenly woken up by a sleepwalking Gecko!)</p>
+</li>
+<li>
+<p class="programme">6:34AM: Elmo Anseo </p>
+<p>Ag foghlaim faoi chluichí a bheidh Elmo inniu. (Elmo is learning all about games today.)</p>
+</li>
+<li>
+<p class="programme">6:41AM: Pip &amp; Posy </p>
+<p>Is geall le síogaí iad Pip agus Posy ag cabhrú lena gcairde. (Pip and Posy are the Wishing Fairies, making all their friends&#39; wishes come true.)</p>
+</li>
+<li>
+<p class="programme">6:51AM: Zoonicorn </p>
+<p>Ní aontaíonn Odessa le Pancake maidir leis an gcaoi a réitigh sé slám bréagáin. (Odessa has a disagreement with Pancake regarding the way he sorted out some toys.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Béiríní is a Leabhair </p>
+<p>Caithfidh Gobnait aird a thabhairt ar a cara más mian léi cabhrú leis. (Gobnait learns that to help her friend she needs to pay attention to what he needs.)</p>
+</li>
+<li>
+<p class="programme">7:12AM: Wussywat </p>
+<p>Tá Wussywat ag iarraidh bealach a fháil le fanacht tirim sa bháisteach. (Wussywat wants to know how to stay dry now the rain has started.)</p>
+</li>
+<li>
+<p class="programme">7:17AM: Clifford </p>
+<p>Eagraíonn Bn. Uí Chiaráin cóisir le fáilte a chur roimh an bhfear poist nua. (Mrs. Clayton has a party to welcome the new postman.)</p>
+</li>
+<li>
+<p class="programme">7:30AM: Dinocity </p>
+<p>Cén chaoi a n-éireoidh le Ricky agus é ag iarraidh a bheith ina theireadachtalach inniu? (Ricky must be a pterodactyl today, but how will he get on?)</p>
+</li>
+<li>
+<p class="programme">7:35AM: Vegesaurs </p>
+<p>Tosaíonn Ginger agus na Piseanna-Rex óga ag búireach agus ní fada go mbíonn gach neach beo ag búireach freisin. (Ginger and the baby Pea-Rexes start a massive roar off.)</p>
+</li>
+<li>
+<p class="programme">7:40AM: Dot </p>
+<p>Tá Dot tinn agus níl sí in ann dul chuig cóisir Ruby. (Dot is sick and she can&#39;t go to Ruby&#39;s party.)</p>
+</li>
+<li>
+<p class="programme">7:52AM: Ella Bella Bingo </p>
+<p>Tá smaoineamh iontach ag Ella ar lá te. Déanann sí líomanáid dá cuid cairde go léir. (Ella has a great idea on a hot day. She makes lemonade for her friends.)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">8:02AM: Charlie agus Lola </p>
+<p>Beidh Charlie agus Marv ag glacadh páirte i gceolchoirm ag an scoil. (Charlie and Marv are to appear in a musical performance about outer space at school. Lola wants to join in.)</p>
+</li>
+<li>
+<p class="programme">8:15AM: Petronix Defenders </p>
+<p>Tá cangarú rua gafa ag MacTrapp le haghaidh an zú. (MacTrapp captures a red kangaroo for his zoo with a super-powered magnetic boomerang!)</p>
+</li>
+<li>
+<p class="programme">8:27AM: Pat an Madra </p>
+<p>Buann Lola bonn i gcomórtas scipeála ach goideann na Guanos é. (Lola wins a medal that grabs the attention of the Guanos, who steal it.)</p>
+</li>
+<li>
+<p class="programme">8:35AM: Dennis &amp; Gnasher </p>
+<p>Caithfidh Dennis dul ag obair leis an sáirsint ar feadh an lae. (The school is having a &#39;take a kid to work day¿ and Dennis is working with sergeant Slipper.)</p>
+</li>
+<li>
+<p class="programme">8:46AM: Dónall Dána </p>
+<p>Inniu breithlá Dhónaill agus tá a mhuintir ag iarraidh cóisir a eagrú dó nach dtarraingeoidh an iomarca trioblóide. (It&#39;s Henry&#39;s birthday and his parents try to organise a party.)</p>
+</li>
+<li>
+<p class="programme">8:58AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Super Simple Amhráin </p>
+<p>Amhrán spraíúil faoin zú. (A fun song about let&#39;s go to the zoo.)</p>
+</li>
+<li>
+<p class="programme">9:03AM: Blocuimhreacha </p>
+<p>Tugtar na huimhreacha chuig áit aisteach nuair a mhéadaítear faoi deich iad. (The numbers find themselves in a strange land when they are multiplied by ten.)</p>
+</li>
+<li>
+<p class="programme">9:08AM: Blocuimhreacha </p>
+<p>Cuirtear Caoga in aithne dúinn le seó iontach. (Fifty is introduced to us with a great show.)</p>
+</li>
+<li>
+<p class="programme">9:13AM: Rita </p>
+<p>Samhlaíonn Rita go dtugann sióg mhaith cúnamh di nuair nach mbíonn fonn uirthi í féin a ghléasadh. (When Rita doesn&#39;t feel like getting dressed she dreams up a fairy godmother.)</p>
+</li>
+<li>
+<p class="programme">9:18AM: Na Blociontais </p>
+<p>Tá Gabh agus Stop ag iarraidh cóisir mhór a eagrú do Bhó. (How can Go and Stop organise a huge party for Cow?)</p>
+</li>
+<li>
+<p class="programme">9:24AM: Ó a Sheáin </p>
+<p>Tá Seán ar a bhealach go dtí an leabharlann agus raicéad leadóige faoina ascaill aige. (Seán is on his way to the library today with a tennis racket under his arm.)</p>
+</li>
+<li>
+<p class="programme">9:30AM: Pip &amp; Posy </p>
+<p>Tagann Pip agus Posy ar ghrianghraf de lá breá samhraidh. (Pip and Posy find a photograph from a perfect summer&#39;s day.)</p>
+</li>
+<li>
+<p class="programme">9:37AM: Gailearaí Scú Scú </p>
+<p>Clár ealaíne ina ndéanann Máire Treasa ceardaíocht agus ealaín lena cara Scú Scú Scuab. (An exciting art series where Máire Treasa does arts and crafts with Scú Scú Scuab.)</p>
+</li>
+<li>
+<p class="programme">10:00AM: Béiríní is a Leabhair </p>
+<p>Tá liathróid sneachta déanta ag Bromaire ach tá sí i lapaí na mBéiríní. (Bromaire tries to keep a snowball he has made but it keeps getting smaller as it melts.)</p>
+</li>
+<li>
+<p class="programme">10:11AM: Béiríní is a Leabhair </p>
+<p>Tá na Béiríní ag dreapadh cnoc mór sa tóir ar leabhar speisialta. (The Bears climb a big hill to reach a book.)</p>
+</li>
+<li>
+<p class="programme">10:23AM: Nuair a Bheidh Mé Mór </p>
+<p>Samhlaíonn Muireann a saol ina láithreoir raidió nuair a bheidh sí mór. (Muireann imagines her life as a radio presenter with the help of the Job Fairy.)</p>
+</li>
+<li>
+<p class="programme">10:35AM: Cat a&#39; Hata </p>
+<p>Tá Nic agus Sailí ag ligean orthu féin gur foghlaithe mara iad. (Nick and Sally are pretending to be pirates.)</p>
+</li>
+<li>
+<p class="programme">10:48AM: Dee Dee </p>
+<p>Tugann uncail Charlie carranna beaga do Sandy agus Boris dá mbreithlá. (Sandy and Boris get pedal cars from their uncle Charlie for their birthday.)</p>
+</li>
+<li>
+<p class="programme">11:00AM: Is Mise </p>
+<p>Beidh Síofra ag dul ar thuras báid go hÁrainn inniu. (Today, Síofra will go on a boat trip out to Árainn.)</p>
+</li>
+<li>
+<p class="programme">11:10AM: Naíonáin an Zú </p>
+<p>Sraith faoin saol mar atá sé ag ainmhithe nuabheirthe i zú nua-aimseartha i mBeirlín na Gearmáine. (Zoo life has lots of advantages.)</p>
+</li>
+<li>
+<p class="programme">11:40AM: Seal le Dáithí </p>
+<p>An tseachtain seo beidh Dáithí Ó Sé ag caint leis an Ollamh le Nua-Gaeilge, Fionntán de Brún. (This week Dáithí Ó Sé will be talking to Professor of Modern Irish, Fionntán de Brún.)</p>
+</li>
+<li>
+<p class="programme">12:10PM: Malcolm in the Middle </p>
+<p>Coinníonn Lois bronntanais na Nollag óna clann mhac chun smacht a choinneáil orthu. (Lois tries to get the boys to behave until Christmas by holding their presents hostage.)</p>
+</li>
+<li>
+<p class="programme">12:35PM: Cheers </p>
+<p>Tá drochscéala faighte ag muintir Crane, níl a maicín chomh cliste is a shíl siad a bheadh sé.(The Cranes have received some devastating news: their son is intellectually average.)</p>
+</li>
+<li>
+<p class="programme">1:05PM: Geantraí </p>
+<p>Scoth an cheoil as teach tábhairne Crockets i mBéal an Átha, co. Mhaigh Eo. (This programme, first broadcast in 2004, comes to you from Crockets Pub in Ballina.)</p>
+</li>
+<li>
+<p class="programme">1:35PM: Murder, She Wrote </p>
+<p>Scaoiltear saor Jessica ón ndoinsiún, agus tá sí cinnte go bhfaighidh sí greim ar an té atá ciontach. (Jessica is determined to find the people behind the supernatural hoax.)</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Irish RM </p>
+<p>Cuireann Sasanach, an Major Sinclair Yeates, faoi i gceantar tuaithe in Éirinn. (Major Sinclair Yeates, an Englishman, arrives in a rural area of Victorian Ireland.)</p>
+</li>
+<li>
+<p class="programme">3:30PM: Taste of Australia with Hayden Quinn </p>
+<p>Is in Eveleigh a bheidh Hayden an tseachtain seo agus tugann sé cuairt ar cheárta Matt Mewburn. (Hayden is in Eveleigh this week and he&#39;s going to making his own knife.)</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Foster &amp; Allen Show </p>
+<p>Bí i dteannta Mick Foster agus Tony Allen do chlár breá ceoil agus siamsaíochta. (Join Mick Foster &amp; Tony Allen for another show filled with music and entertainment.)</p>
+</li>
+<li>
+<p class="programme">4:30PM: Shark Tank </p>
+<p>Is as Texas an chéad fhiontraí agus tá mála cosmaidí aici a osclaíonn amach. (First into the Tank is an entrepreneur from Texas, who introduces her lay-flat cosmetic bag design.)</p>
+</li>
+<li>
+<p class="programme">5:22PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">5:25PM: Cheers </p>
+<p>Tá drochscéala faighte ag muintir Crane, níl a maicín chomh cliste is a shíl siad a bheadh sé.(The Cranes have received some devastating news: their son is intellectually average.)</p>
+</li>
+<li>
+<p class="programme">5:55PM: Domhan an Dúlra </p>
+<p>Leantar iora rua baineann feadh bliain amháin sa gclár seo. (Throughout the seasons, we follow the daily life of a female red squirrel.)</p>
+</li>
+<li>
+<p class="programme">6:57PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">7:00PM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">7:30PM: LGFA 2026 - Making It Happen </p>
+<p>Tabharfar léargas sa gclár faisnéise seo ar Chraobhacha Pheil na mBan TG4 2026. (Behind-the-scenes documentary of the 2026 TG4 LGFA Championships.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Fuascail </p>
+<p>Is machnamh cruthaitheach leis an ealaíontóir, ceoltóir agus cumadóir Barry Kerr é Fuascail. (Fuascail is a creative contemplation by visual artist, musician and composer Barry Kerr.)</p>
+</li>
+<li>
+<p class="programme">9:00PM: Rothaí an tSaoil </p>
+<p>Buaileann Áine Ní Bhreisleáin leis gcócaire Hugh Corcoran as Béal Feirste sa gclár seo. (Chef Hugh Corcoran gives Áine Ní Bhreisleáin an insight into his life in London.)</p>
+</li>
+<li>
+<p class="programme">9:30PM: Áras Éanna - Ealaín ar an Imeall </p>
+<p>Is ionad ealaíon é Áras Éanna atá lonnaithe ar Inis Oírr. (On Inis Oírr Áras Éanna has become a centre for creativity and connection.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:28PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">10:30PM: Airneán Nollag na mBan </p>
+<p>Ceolchoirm mhór agus craic le Mná na hÉireann. (A one-hour special of music and craic from &#39;Mná na hÉireann&#39;.)</p>
+</li>
+<li>
+<p class="programme">11:30PM: Dude Perfect: A Very Long Shot </p>
+<p>Clár faisnéise faoi Dude Perfect, grúpa a bhain cáil amach ar an idirlíon lena gcleasbhuillí. (This documentary looks at Dude Perfect, a group specializing in trick shots.)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:30PM the day before: Dude Perfect: A Very Long Shot </p>
+<p>Clár faisnéise faoi Dude Perfect, grúpa a bhain cáil amach ar an idirlíon lena gcleasbhuillí. (This documentary looks at Dude Perfect, a group specializing in trick shots.)</p>
+</li>
+<li>
+<p class="programme">1:05AM: Malcolm in the Middle </p>
+<p>Tagann dochtúir Hal ar mheall le linn scrúdú sláinte. (Hal&#39;s doctor finds a suspicious lump during a routine medical checkup.)</p>
+</li>
+<li>
+<p class="programme">1:30AM: Abair Amhrán </p>
+<p>Ceiliúradh ar amhráin a bhíodh againn ag éirí aníos. (Series which celebrates and takes a fresh look at the songs of our schooldays.)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">2:30AM: Fuascail </p>
+<p>Is machnamh cruthaitheach leis an ealaíontóir, ceoltóir agus cumadóir Barry Kerr é Fuascail. (Fuascail is a creative contemplation by visual artist, musician and composer Barry Kerr.)</p>
+</li>
+<li>
+<p class="programme">3:00AM: Airneán Nollag na mBan </p>
+<p>Ceolchoirm mhór agus craic le Mná na hÉireann. (A one-hour special of music and craic from &#39;Mná na hÉireann&#39;.)</p>
+</li>
+<li>
+<p class="programme">4:00AM: Ciotóg </p>
+<p>Scrúdaítear sa gclár faisnéise seo saol an dornálaí ó Bhéal Feirste Sean McComb. (This observational documentary explores the life of local Belfast boxer Sean McComb.)</p>
+</li>
+<li>
+<p class="programme">5:00AM: France 24 </p>
+<p>Cainéal nuachta 24 uair an chloig na Fraince atá i France 24. (FRANCE 24 is France&#39;s 24 hour international news channel.)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">6:02AM: Bréidín &amp; Clúmh </p>
+<p>Téann Clúmh isteach i mbuatais chun a Chnaipe Eitilte a fháil ach cinneann sé air teacht amach as! (Fluff climbs into a wellington boot looking for his beloved Whizzy Button!)</p>
+</li>
+<li>
+<p class="programme">6:08AM: Na Singalings </p>
+<p>Tuigeann na Singalings gur maith an rud é a bheith ag athchúrsáil agus go bhfuil píosa spraoi ann freisin! (The Singalings know that recycling is good to do and fun too!)</p>
+</li>
+<li>
+<p class="programme">6:14AM: Na Wúhús </p>
+<p>Faigheann na Wúhús amach cé atá ag carnadh puitigh. (The Woohoos discover who is making the mud mountains.)</p>
+</li>
+<li>
+<p class="programme">6:22AM: Na Wúhús </p>
+<p>Meas tú cá ndeachaigh na cuileoga ar fad? (The Woohoos wonder where the flies have all gone.)</p>
+</li>
+<li>
+<p class="programme">6:29AM: Na Wúhús </p>
+<p>Tá na Wúhús i bponc agus téann Hiéana sa tóir orthu. (The Woohoos try help Hyena find the Woohoo in trouble.)</p>
+</li>
+<li>
+<p class="programme">6:36AM: Abby&#39;s Amazing Adventure </p>
+<p>Ag déanamh staidéar ar dhamháin alla a bheidh Abby agus Rudy inniu. (Abby and Rudy are studying spiders today.)</p>
+</li>
+<li>
+<p class="programme">6:42AM: Pip &amp; Posy </p>
+<p>Téann Jamila ag rothaíocht gan cobhsaitheoirí den chéad uair. (Jamila is riding her bike without stabilisers for the first time.)</p>
+</li>
+<li>
+<p class="programme">6:52AM: Kazoops </p>
+<p>Féachann Monty le gáire a bhaint as Stan nuair a théann dealg ina mhéar. (When Stan gets a splinter in his finger, Monty ponders if laughter really can be the best medicine.)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Béiríní is a Leabhair </p>
+<p>Déanann na Béiríní aithris ar ainmhithe eile agus iad ag spraoi. (Lasairín learns that she can express her imagination through movement.)</p>
+</li>
+<li>
+<p class="programme">7:12AM: Wussywat </p>
+<p>Milleann Wussywat na héadaí a bhí nite ag Nín. Cén chaoi a nífidh sí arís iad? (Wussywat manages to muddy up Ird&#39;s washing. How will she get it clean again?)</p>
+</li>
+<li>
+<p class="programme">7:17AM: Clifford </p>
+<p>Tá údar an ghreannáin is fearr leis na páistí ag teacht ar cuairt agus tá siad ar bís. (The author of the kids&#39; favourite comic is visiting and they are so excited.)</p>
+</li>
+<li>
+<p class="programme">7:30AM: Dinocity </p>
+<p>Bíonn an-spraoi ag Ricky ag ligean air féin gur ridire é. (Today, Ricky has lots of fun as a knight.)</p>
+</li>
+<li>
+<p class="programme">7:35AM: Vegesaurs </p>
+<p>Tá na Piseanna-Rex óga in ann cluiche iontach a imirt ó tharla go bhfuil an bolcán beo. (The volcano is active which means the baby Pea-Rexes get to play Pea Shooter.)</p>
+</li>
+<li>
+<p class="programme">7:40AM: Dot </p>
+<p>Beartaíonn muintir Dot gan aon leictreachas a úsáid inniu. (Dot&#39;s parents deicide to have a day without electricity.)</p>
+</li>
+<li>
+<p class="programme">7:52AM: Ella Bella Bingo </p>
+<p>Tá Henry ag iarraidh a bheith ina shárlaoch ach níl aon duine i nGairdín na Gréine i dtrioblóid. (Henry wants to be a superhero, but nobody in Sunshine Gardens is in trouble.)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">8:02AM: Charlie agus Lola </p>
+<p>Tá Lola ag ligean uirthi féin gur freastalaí, fiaclóir nó leabharlannaí í. (Lola is playing secretary, waitress, dentist and librarian.)</p>
+</li>
+<li>
+<p class="programme">8:15AM: Baile Beag Draíochtúil Pinocchio </p>
+<p>Tá Pinocchio agus Buaiceasaín ag ceapadh gur damhán alla é Sionnán anois. (Pinocchio and Buaiceasaín believe that Sionnán has been transformed into a spider.)</p>
+</li>
+<li>
+<p class="programme">8:27AM: Pat an Madra </p>
+<p>Tosaíonn Lola ag siúl ina codladh tar éis lá ag cleachtadh gleacaíochta. (Lola starts sleepwalking after a day of practicing her gymnastics.)</p>
+</li>
+<li>
+<p class="programme">8:35AM: Dennis &amp; Gnasher </p>
+<p>Féachann an tArd-Mháistir De Testa le cúrsaí a chur ina gceart idir Walter agus Dennis. (Dennis and Walter aren&#39;t getting along at all.)</p>
+</li>
+<li>
+<p class="programme">8:46AM: Dónall Dána </p>
+<p>Milleann Dónall an béile ar gach duine nuair a théann siad chuig bialann ghalánta. (Henry makes sure to ruin the meal for everyone when they go to a fancy restaurant.)</p>
+</li>
+<li>
+<p class="programme">8:58AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Super Simple Amhráin </p>
+<p>Amhrán spraíúil faoi sheasamh i ndiaidh a chéile i líne a bheidh againn inniu. (A fun song about lining up!)</p>
+</li>
+<li>
+<p class="programme">9:03AM: Blocuimhreacha </p>
+<p>Méadaíonn Sé, Seacht, Ocht agus Naoi iad féin fá Deich. (Six, Seven, Eight and Nine multiply themselves by Ten.)</p>
+</li>
+<li>
+<p class="programme">9:08AM: Rita </p>
+<p>Tá Rita lán le diabhlaíocht agus samhlaíonn sí go bhfuil cailleach in éineacht léi. (Rita wants a witch for some madly magical mayhem. But how will it end?)</p>
+</li>
+<li>
+<p class="programme">9:13AM: Na Blociontais </p>
+<p>Tá Gabh agus Stop ag iarraidh cró folaigh na Circa a aimsiú. (Go and Stop go on a mission to find Secret Agent Chicken&#39;s holiday hideout.)</p>
+</li>
+<li>
+<p class="programme">9:19AM: Fíricí Fíochmhara </p>
+<p>Tagann John chuig an zú inniu agus péire lapaí air! (John the zookeeper arrives at the zoo wearing flippers!)</p>
+</li>
+<li>
+<p class="programme">9:30AM: Pip &amp; Posy </p>
+<p>Scriosann Pip agus Posy clúid Zac trí thimpiste. (Pip and Posy accidentally destroy Zac&#39;s den.)</p>
+</li>
+<li>
+<p class="programme">9:37AM: Saol Faoi Shráid </p>
+<p>Tá rudaí nua de dhíth ar gach ceann dár gcairde thíos faoin tsráid ach níl aon phingin acu. (Each of the friends below ground need something but they don&#39;t have any money.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:49AM: Bígí ag Ceol </p>
+<p>Amhrán faoi bheith ar an traein a bheidh le cumadh ag Gaelscoil Cholmcille sa Chúlóg. (On this episode Gaelscoil Cholmcille in Coolock write a song about being on the train.)</p>
+</li>
+<li>
+<p class="programme">10:00AM: Curious George </p>
+<p>Tá George ag iarraidh an hata buí atá glanta ag na glantóirí a thaispeáint do Chompás an colúr. (George want to show the clean yellow hat to Compass the pigeon!)</p>
+</li>
+<li>
+<p class="programme">10:23AM: Nuair a Bheidh Mé Mór </p>
+<p>Samhlaíonn Isabelle a saol ina hamhránaí ceoldrámaíochta nuair a bheidh sí mór, le cúnamh ó Shióg na bPost. (Isabelle imagines her life as an opera singer when she grows up.)</p>
+</li>
+<li>
+<p class="programme">10:35AM: Cat a&#39; Hata </p>
+<p>Ní fhanfaidh an túr atá déanta ag Sailí agus Nic ina sheasamh. (Sally and Nick just can&#39;t seem to keep their block tower from toppling over.)</p>
+</li>
+<li>
+<p class="programme">10:48AM: Dee Dee </p>
+<p>Tá beart ag Charlie do Tiggy agus tá práinn leis. (Charlie has a parcel for Tiggy and has to deliver it quickly as it&#39;s urgent.)</p>
+</li>
+<li>
+<p class="programme">11:00AM: Is Mise </p>
+<p>Tógann Seoirse caisleán gainimh ar an trá. (Seoirse goes to the beach and makes a sandcastle.)</p>
+</li>
+<li>
+<p class="programme">11:10AM: Naíonáin an Zú </p>
+<p>Sraith faoin saol mar a chaitheann ainmhithe nuabheirthe é i zú nua-aimseartha i mBeirlín na Gearmáine. (Every zoo junior is precious.)</p>
+</li>
+<li>
+<p class="programme">11:40AM: Seal le Dáithí </p>
+<p>Is í Emma Ní Chearúil a bheidh i dteannta Dháithí an tseachtain seo. (Emma Ní Chearúil is the next guest in the new series Seal le Dáithí.)</p>
+</li>
+<li>
+<p class="programme">12:10PM: Malcolm in the Middle </p>
+<p>Cuireann Hal i leith Abe go raibh sé ag caimiléireacht ag an gcluiche pócair. (Hal accuses Abe of cheating at poker.)</p>
+</li>
+<li>
+<p class="programme">12:35PM: Cheers </p>
+<p>Cuireann John McLaughlin clár speisialta Cheers i láthair d&#39;eagrán 200 den chlár. (John McLaughlin moderates a 200th-episode retrospective.)</p>
+</li>
+<li>
+<p class="programme">1:05PM: Geantraí </p>
+<p>Scoth an cheoil as teach tábhairne Hanley&#39;s i gCnoc an Doire, Luimneach. (This programme, first broadcast in 2004, comes to you from Hanleys Pub in Knocknaderry, Co. Limerick.)</p>
+</li>
+<li>
+<p class="programme">1:35PM: Murder, She Wrote </p>
+<p>Chun na Róimhe a théann Jessica chun cabhrú le script a athscríobh do scannán atá bunaithe ar a leabhar féin. (Jessica travels to Rome to help rewrite a script.)</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Irish RM </p>
+<p>Leantar de scéal an Major Sinclair Yeates in Éirinn. (Continuing the story of Major Sinclair Yeates&#39;s experiences in Ireland.)</p>
+</li>
+<li>
+<p class="programme">3:30PM: Taste of Australia with Hayden Quinn </p>
+<p>Tugann Hayden aghaidh ar iarthar Sydney agus téann sé amach ag iomramh ar Lake Parramatta. (Hayden explores Western Sydney starting with row boats on Lake Parramatta.)</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Foster &amp; Allen Show </p>
+<p>Casfaidh Mick Foster agus Tony Allen &#39;Part Of Me Will Always Be In Love With You&#39;. (Featuring their hit single &#39;Part Of Me Will Always Be In Love With You&#39;.)</p>
+</li>
+<li>
+<p class="programme">4:30PM: Shark Tank </p>
+<p>Taispeánann deartháireacha as Utah a gcluiche tóraíocht taisce do na siorcanna. (First into the tank are brothers from Utah, who introduce their treasure hunt game.)</p>
+</li>
+<li>
+<p class="programme">5:22PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">5:25PM: Cheers </p>
+<p>Cuireann John McLaughlin clár speisialta Cheers i láthair d&#39;eagrán 200 den chlár. (John McLaughlin moderates a 200th-episode retrospective.)</p>
+</li>
+<li>
+<p class="programme">5:50PM: Nuacht Cúla4 </p>
+<p>Clár nuachta do dhaoine óga ina gclúdaítear scéalta áitiúla, náisiúnta agus idirnáisiúnta. (News programme for young people covering local, national and international news.)</p>
+</li>
+<li>
+<p class="programme">5:55PM: Club Airéine </p>
+<p>Is iad na páistí ó Chumann Liathróid Láimhe Inis Oírr a bheidh linn an tseachtain seo. (Welcome to the Arena! This week, we&#39;re with the kids from Inis Oírr Handball Club.)</p>
+</li>
+<li>
+<p class="programme">6:25PM: An Deis </p>
+<p>Tugann trí fhoireann aghaidh ar a chéile chun an pota óir a bhuachan. Seó cluichí á chur i láthair ag Eibhlín Ní Chonghaile. (Gameshow in which 3 teams compete to win the jackpot.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:57PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">7:00PM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">7:30PM: Fíorscéal </p>
+<p>Clár faisnéise a thugann léargas iontach ar ghrinneall na farraige. (This documentary illuminates the secrets of the deep ocean.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Ros na Rún </p>
+<p>Spréachann Réailtín nuair a chuireann Micheál brú uirthi insint do Cillian faoin bpáiste. (Réailtín snaps when Micheál pressures her to tell Cillian about the baby.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: TV Mar a Bhí </p>
+<p>Clár ina gcaitear súil siar ar na fógraí agus ar na buaicphointí teilifíse ó na 90idí. (We revisit the ads and television moments of the 90s.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Murdair Mhám Trasna </p>
+<p>Fadscannán faisnéise/drámaíochta faoi dhúnmharaithe i Mám Trasna, i gCo. Mhaigh Eo in 1882. A docu-drama recounting the brutal slaying of a family in Mám Trasna, Mayo in 1882.</p>
+</li>
+<li>
+<p class="programme">11:35PM: Opry le Daniel ar Thuras </p>
+<p>Filleann Daniel O&#39;Donnell ar an INEC chun réaltaí móra an cheoil tíre a chur i láthair. (Daniel O&#39;Donnell returns to the INEC to take a look at back some amazing performances.)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:35PM the day before: Opry le Daniel ar Thuras </p>
+<p>Filleann Daniel O&#39;Donnell ar an INEC chun réaltaí móra an cheoil tíre a chur i láthair. (Daniel O&#39;Donnell returns to the INEC to take a look at back some amazing performances.)</p>
+</li>
+<li>
+<p class="programme">12:33AM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">12:35AM: Ros na Rún </p>
+<p>Spréachann Réailtín nuair a chuireann Micheál brú uirthi insint do Cillian faoin bpáiste. (Réailtín snaps when Micheál pressures her to tell Cillian about the baby.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Dark City: The Cleaner </p>
+<p>Is dúnmharfóir srathach é Joe a bhíonn ag obair mar ghlantóir i stáisiún póilíní. (Meet Joe: overlooked cleaner at a police station by day, serial killer by night.)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">2:30AM: Beo ón EP 2026: Buaicphointí </p>
+<p>Buaicphointí ó Electric Picnic 2026 á chur i láthair ag Síomha Ní Ruairc agus John Sharpson. (Highlights from Electric Picnic 2026 presented by Síomha Ní Ruairc and John Sharpson.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Murdair Mhám Trasna </p>
+<p>Fadscannán faisnéise/drámaíochta faoi dhúnmharaithe i Mám Trasna, i gCo. Mhaigh Eo in 1882. A docu-drama recounting the brutal slaying of a family in Mám Trasna, Mayo in 1882.</p>
+</li>
+<li>
+<p class="programme">5:00AM: France 24 </p>
+<p>Cainéal nuachta 24 uair an chloig na Fraince atá i France 24. (FRANCE 24 is France&#39;s 24 hour international news channel.)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">6:02AM: Bréidín &amp; Clúmh </p>
+<p>Bíonn leathán seacláide go cluasa ar Chlúmh. (Fluff gets covered in chocolate spread.)</p>
+</li>
+<li>
+<p class="programme">6:08AM: CoComelon It&#39;s Cody Time </p>
+<p>Is ag foghlaim faoi uirlisí na hAfraice a bheidh Cody agus JJ inniu. (Cody and JJ learn all about African instruments.)</p>
+</li>
+<li>
+<p class="programme">6:11AM: CoComelon JJ&#39;s Animal </p>
+<p>Réiltín thuas sa spéir ag lonrú anuas orainn go léir. (Twinkle twinkle little star how I wonder what you are?)</p>
+</li>
+<li>
+<p class="programme">6:14AM: Pikwik Pack </p>
+<p>Cén fáth a gceapfadh duine ar bith gur bruscar iad na heitleáin pháipéir a dhéanann Hazel? (Hazel doesn&#39;t understand how anyone could think her paper airplanes are litter.)</p>
+</li>
+<li>
+<p class="programme">6:38AM: Elmo Anseo </p>
+<p>Ag foghlaim le rudaí a thógáil a bheidh Elmo inniu. (Elmo is learning all about building things today.)</p>
+</li>
+<li>
+<p class="programme">6:44AM: Pip &amp; Posy </p>
+<p>Téann Posy ar eachtra léi féin sa dufair. (Pip leaves Posy alone to have a jungle adventure.)</p>
+</li>
+<li>
+<p class="programme">6:51AM: Zoonicorn </p>
+<p>Faigheann Pancake amach nach gá eagla a bheith air roimh an dorchadas. (Pancake learns to overcome fear of the dark.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Béiríní is a Leabhair </p>
+<p>Ábhar mín agus garbh a bheidh faoi chaibidil ag na Béiríní inniu. (The bears explore texture.)</p>
+</li>
+<li>
+<p class="programme">7:12AM: Wussywat </p>
+<p>Níl Wussywat in ann léim anonn chomh fada lena cuid cairde. Cruthóidh sí cluiche nua. (Wussywat can&#39;t jump as far as Oggy and Duckadile.)</p>
+</li>
+<li>
+<p class="programme">7:17AM: Clifford </p>
+<p>Tá Turloch ag traenáil le bheith ina ghadhar dóiteáin. (Tucker is training to be a fire dog.)</p>
+</li>
+<li>
+<p class="programme">7:30AM: Dinocity </p>
+<p>Tá Ricky ar thóir eachtraíochta inniu. (Today, Ricky is in search of an adventure, but will he find one?)</p>
+</li>
+<li>
+<p class="programme">7:35AM: Vegesaurs </p>
+<p>Tá béile blasta faighte na Piseanna-Rex agus Ginger ach an mbeidh siad in ann é a ithe? (Ginger and the Pea-rexes must use all their clever thinking to open their prized meal.)</p>
+</li>
+<li>
+<p class="programme">7:40AM: Dialann Alice </p>
+<p>Ba bhreá le Piongain a bheith in ann eitilt. (Penguin wants to fly.)</p>
+</li>
+<li>
+<p class="programme">7:44AM: Dialann Alice </p>
+<p>Samhlaíonn Alice dul chuig an scoil ar aonbheannach nuair a bhíonn an trácht go dona. When the traffic is heavy Alice imagines going to school on a unicorn.)</p>
+</li>
+<li>
+<p class="programme">7:48AM: Dialann Alice </p>
+<p>Tá faitíos ar Alice roimh an dorchadas. (Alice is afraid of the dark.)</p>
+</li>
+<li>
+<p class="programme">7:52AM: Scoil na Sceire </p>
+<p>Tá deirfiúr Ray ag iarraidh a bheith ina taiscéalaí ar nós é fhéin. (Ray&#39;s little sister wants to be a great explorer, just like him.)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">8:02AM: Charlie agus Lola </p>
+<p>Is mian le Lola a bheith níos airde. (Lola wishes she was taller.)</p>
+</li>
+<li>
+<p class="programme">8:15AM: Petronix Defenders </p>
+<p>Tá peileacán dalmátach gafa ag an gCró-mháistreas. (The Ringmaster uses a canon to capture a Dalmatian pelican.)</p>
+</li>
+<li>
+<p class="programme">8:27AM: Pat an Madra </p>
+<p>Féachann na Guanos bábóg vúdú a bhfuil cosúlacht aige le Pat a úsáid le Caipín a ghabháil. (The Guanos try to use a voodoo doll to capture Caipín.)</p>
+</li>
+<li>
+<p class="programme">8:35AM: Dennis &amp; Gnasher </p>
+<p>Tá comórtas ar bun chun an planda is mó a chur ag fás. (It¿s competition time in Beanotown for the largest plant.)</p>
+</li>
+<li>
+<p class="programme">8:46AM: Dónall Dána </p>
+<p>Imríonn Dónall cleas ar Learaí. Cuireann sé ina luí air gur thaistil sé chun cinn san am. (Henry plays a trick on Peter, convincing him he has travelled through time.)</p>
+</li>
+<li>
+<p class="programme">8:58AM: Cúla4 </p>
+<p>Níl aon easpa cláracha do dhaoine óga ar Cúla4 - bí ag spraoi agus ag foghlaim in éineacht linn. (Younger audiences will be spoilt for choice with Cúla4 - watch, play and learn.)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Super Simple Amhráin </p>
+<p>Amhrán spraíúil faoi Mary agus a cangarú a bheidh againn inniu. (A fun song about Mary who had a Kangaroo.)</p>
+</li>
+<li>
+<p class="programme">9:03AM: Blocuimhreacha </p>
+<p>Cuirfear Céad in aithne dúinn agus canfaidh sí amhrán. (We meet One Hundred and she sings us a song.)</p>
+</li>
+<li>
+<p class="programme">9:08AM: Rita </p>
+<p>Is breá le Rita dul i bhfolach, samhlaíonn sí go bhfuil ninja in éineacht léi. (Rita loves to hide, she wants her very own ninja who will help train her body and mind.)</p>
+</li>
+<li>
+<p class="programme">9:13AM: Na Blociontais </p>
+<p>Déanann Gabh agus Stop bleachtairí dóibh féin chun fáil amach cé a di leite an Bhéir Bhig. (Detectives Go and Stop are on a mission to discover who ate Little Bear&#39;s porridge.)</p>
+</li>
+<li>
+<p class="programme">9:18AM: Tiny Wonders </p>
+<p>Tagann na hEitleoirí ar sméar dhubh. (The Nogglins discover a blackberry.)</p>
+</li>
+<li>
+<p class="programme">9:23AM: Lá Le Mamó nó Daideo </p>
+<p>Tá Dara leis an lá a chaitheamh ar an trá in éineacht lena Dhaideo Johnny. (Dara spends the day on the beach with his Daideo Johnny.)</p>
+</li>
+<li>
+<p class="programme">9:30AM: Pip &amp; Posy </p>
+<p>Tá Pip, Posy agus Jamila ag tóraíocht taisce. (Pip and Posy are playing their favourite game of treasure hunts with Jamila.)</p>
+</li>
+<li>
+<p class="programme">9:37AM: Lyla ins an Loop </p>
+<p>Tá eitleán bréige na bpáistí bailithe isteach i lochán uisce. (The kids&#39; toy plane needs rescuing from a big puddle.)</p>
+</li>
+<li>
+<p class="programme">10:00AM: True agus Ríocht an Bhogha Ceatha </p>
+<p>Tá fadhb ollmhór i gCathair an Bhogha Ceatha mar go bhfuil na Cúntóirí Beaga ag dul thar fóir. (Rainbow city has a huge problem when all the little helpers try helping.)</p>
+</li>
+<li>
+<p class="programme">10:23AM: Nuair a Bheidh Mé Mór </p>
+<p>Samhlaíonn Ruarc a shaol ina shurfálaí nuair a bheidh sé mór, le cúnamh ó Shióg na bPost. (Ruarc imagines his life as a surfer when he grows up, with the help of the Job Fairy.)</p>
+</li>
+<li>
+<p class="programme">10:35AM: Cat a&#39; Hata </p>
+<p>Tá na gasúir chun an teachín a mhaisiú don chóisir. Tá aithne ag an gCat ar an maisitheoir is fearr ar domhan. (The kids are decorating the tree house for a party.)</p>
+</li>
+<li>
+<p class="programme">10:48AM: Dee Dee </p>
+<p>Tá an dealbh nua de Abra-Dabra le nochtadh tráthnóna ach an mbeidh dealbh Mewmew críochnaithe in am? (The grand unveiling of the new Abra-Dabra statue is happening this evening.)</p>
+</li>
+<li>
+<p class="programme">11:00AM: Is Mise </p>
+<p>Beidh Sibéal agus a cara Molly ag díol líomanáide inniu. (Today, Sibéal and her friend Molly will sell lemonade at a market!)</p>
+</li>
+<li>
+<p class="programme">11:10AM: Naíonáin an Zú </p>
+<p>Sraith faoin saol mar a chaitheann ainmhithe nuabheirthe é i zú nua-aimseartha i mBeirlín na Gearmáine. Today in Berlin, baby giraffe Jule is giving her keeper the run around.</p>
+</li>
+<li>
+<p class="programme">11:40AM: Seal le Dáithí </p>
+<p>Is é MacDara Ó Conaola a bheidh i dteannta Dháithí an tseachtain seo. (MacDara Ó Conaola is the next guest on Seal le Dáithí.)</p>
+</li>
+<li>
+<p class="programme">12:10PM: The Golden Girls </p>
+<p>Tá Blanche agus a hiníon mór le chéile arís i ndiaidh ceithre bliana. (Blanche is reunited with her daughter after a four-year estrangement.)</p>
+</li>
+<li>
+<p class="programme">12:35PM: The Golden Girls </p>
+<p>Ní maith le Blanche ná le Rose cara Dorothy, an scríbhneoir postúil Barbara Thorndyke. (Blanche and Rose despise Dorothy&#39;s pompous friend, novelist Barbara Thorndyke.)</p>
+</li>
+<li>
+<p class="programme">1:05PM: Geantraí </p>
+<p>Scoth an cheoil as teach tábhairne Dillon&#39;s Whistlin&#39; Jig in Stockport, Sasana. (This programme, first broadcast in 2004, comes to you from Dillon&#39;s Whistlin&#39; Jig Pub in Stockport.)</p>
+</li>
+<li>
+<p class="programme">1:35PM: Murder, She Wrote </p>
+<p>Bíonn amhras ar Jessica nuair a dhéanann Charlie Garrett airgead mór a thairiscint ar phíosa ealaíne ag ceant. (Charlie Garrett&#39;s bid at an art auction arouses suspicions.)</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Irish RM </p>
+<p>Téann Yeates &amp; Philippa chuig aonach capall ar thóir capaill a bheadh oiriúnach d&#39;ócáid seilge. (Yeates and Philippa visit a horse fair in search of a suitable mount.)</p>
+</li>
+<li>
+<p class="programme">3:30PM: Taste of Australia with Hayden Quinn </p>
+<p>Filleann Hayden ar chroílár Sydney sa gclár seo agus buaileann sé le Aunty Margret Campbell. (Hayden is back in the heart of Sydney to spend some time with Aunty Margret Campbell.)</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Foster &amp; Allen Show </p>
+<p>Bí i dteannta Mick Foster &amp; Tony Allen do chlár breá ceoil agus siamsaíochta. (Mick &amp; Tony continue with their easy listening treatment of Folk, Country and Irish songs.)</p>
+</li>
+<li>
+<p class="programme">4:30PM: Shark Tank </p>
+<p>Tá fiontraithe as Texas agus Idaho ar na chéad daoine isteach sa tanc. (First into the Tank are entrepreneurs from Austin, Texas, and Cour d&#39;Alene, Idaho.)</p>
+</li>
+<li>
+<p class="programme">5:22PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">5:25PM: The Golden Girls </p>
+<p>Tá Blanche agus a hiníon mór le chéile arís i ndiaidh ceithre bliana. (Blanche is reunited with her daughter after a four-year estrangement.)</p>
+</li>
+<li>
+<p class="programme">5:50PM: Nuacht Cúla4 </p>
+<p>Clár nuachta do dhaoine óga ina gclúdaítear scéalta áitiúla, náisiúnta agus idirnáisiúnta. (News programme for young people covering local, national and international news.)</p>
+</li>
+<li>
+<p class="programme">6:00PM: Bláth na hÓige An turas go Lorient </p>
+<p>Clar fáisnéis faoi Bhláth na hÓige agus iad ag triall ar Fhéile Idircheilteach Lorient. (A documentary on Bláth na hÓige on their way to the Festival Interceltique de Lorient.)</p>
+</li>
+<li>
+<p class="programme">6:57PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">7:00PM: Nuacht TG4 </p>
+<p>Mórimeachtaí an lae ó Aonad Nuachta TG4. (The day&#39;s main news stories from a regional, national and international perspective.)</p>
+</li>
+<li>
+<p class="programme">7:30PM: Domhan an Dúlra </p>
+<p>Beidh scéalta iontacha faoi fhiadhúlra na hAlban sa gclár seo. (These are the extraordinary stories of Scotland&#39;s secret wild places and the animals that live there.)</p>
+</li>
+<li>
+<p class="programme">8:30PM: Réalt na Mara FC </p>
+<p>Clár faisnéise faoi Star of the Sea FC, foireann sacair a d&#39;fhulaing de dheasca na dTrioblóidí. (The remarkable story of Star of the Sea FC, a youth football team.)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55PM: An Western: Rio Conchos </p>
+<p>Féachann beirt fhear stop a chur le coirnéal de chuid na Cónaidhme raidhfilí atá goidte a dhíol. Two men try to prevent a former Confederate colonel from selling stolen rifles.</p>
+</li>
+<li>
+<p class="programme">11:53PM: An Aimsir Láithreach </p>
+<p>Aimsir réigiúnach agus náisiúnta. (National and regional weather.)</p>
+</li>
+<li>
+<p class="programme">11:55PM: Beo Faoin bhFód </p>
+<p>Scéal Mick Meaney, fear a chuirtí agus é fós beo chun clú agus saibhreas a bhaint amach. (The bizarre chronicle of Michael Meaney, who chased fame and fortune by burying himself alive.)</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

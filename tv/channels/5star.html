@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5STAR listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>5STAR listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="5Star.uk" data-remove="Remove 5STAR from favourites">Add 5STAR to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="5star.docx">Word version</a></li>
+<li><a href="5star.txt">Plain text version</a></li>
+<li><a href="5star-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:35PM the day before: Alan Carr: My Best Bits &amp; &amp; More </p>
+<p>A joyful celebration of comedian Alan Carr, Britain&#39;s favourite new national treasure, told through candid interviews and autobiographical testimony given across his 25-year career.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Ghostwatch: The Night That Terrified Britain </p>
+<p>On Halloween 1992, millions tuned in for a live ghost hunt. Viewers had no idea it was fake. This is the story of the most terrifying night in British television.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35AM: ABBA: Legends of Pop </p>
+<p>A profile of the phenomenal and influential Swedish pop group, with global sales of 400 million. Alongside classic clips, contributors look back at ABBA&#39;s story and assess their legacy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: Car Pound Cops </p>
+<p>In Surrey, Sergeant Ayrton is called out to a crash involving a Ferrari on the A3. (Episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Oakhouse Foods - delicious meals delivered to your door, making mealtimes easy.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Dri Buddi Compact </p>
+<p>JML Present the Dri-Buddi The compact, portable, freestanding indoor clothes-dryer.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Power through grime with Power Glide Plus, the cordless scrubbing solution!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Halo - Vacuum Cleaners. Buy online and get our latest TV offers at www.capsuleclean.com.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Dri Buddi Compact </p>
+<p>JML Present the Dri-Buddi The compact, portable, freestanding indoor clothes-dryer.</p>
+</li>
+<li>
+<p class="programme">7:00AM: LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals! Call 0800 090 3393 or visit us at www.loveitbookit.com/tv.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Car Pound Cops </p>
+<p>In Northamptonshire, Colin deals with a car that has ran out of petrol near Watford services, and in Skye, recovery driver Cara is out to collect a car with a punctured tyre. (Episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Call the Bailiffs: Time to Pay Up! </p>
+<p>Enforcement Agent Alex aims to collect a huge £35k debt, while Mark and Sam trail a woman who owes more than a year&#39;s worth of rent - a sizable £25k - to a previous landlord.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Call the Bailiffs: Time to... </p>
+<p>...Pay Up! From early-morning stakeouts to high-value commercial debts, agents track a debtor who owes service charges and help a hotel guest claim compensation for lost luggage.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: Call the Bailiffs: Time to... </p>
+<p>...Pay Up! Specialist Enforcement Agent Lewis must contend with the friends of a debtor when he pursues thousands of pounds in unpaid commercial rent.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: The Count of Monte Cristo </p>
+<p>Classic tale of injustice starring Guy Pearce and Jim Caviezel. A sailor, wrongfully imprisoned for 13 years, is determined to escape and exact revenge upon his persecutors. (2002)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40PM: The Count of Monte Cristo </p>
+<p>Classic tale of injustice starring Guy Pearce and Jim Caviezel. A sailor, wrongfully imprisoned for 13 years, is determined to escape and exact revenge upon his persecutors. (2002)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Jackie Chan&#39;s The Medallion </p>
+<p>Action comedy about a cop who is transformed into a warrior with super powers after an accident involving a strange amulet. Stars Jackie Chan, Lee Evans and Claire Forlani. (2003)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Jackie Chan&#39;s The Medallion </p>
+<p>Action comedy about a cop who is transformed into a warrior with super powers after an accident involving a strange amulet. Stars Jackie Chan, Lee Evans and Claire Forlani. (2003)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Jupiter Ascending </p>
+<p>Sci-fi thriller starring Mila Kunis. A woman discovers her destiny as an heiress of intergalactic nobility and must fight to protect the Earth from an ancient, destructive industry. (2015)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05PM: Jupiter Ascending </p>
+<p>Sci-fi thriller starring Mila Kunis. A woman discovers her destiny as an heiress of intergalactic nobility and must fight to protect the Earth from an ancient, destructive industry. (2015)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Hulk </p>
+<p>Superhero film starring Eric Bana as genetics researcher Bruce Banner. After gamma radiation exposure, Bruce becomes the Hulk when angered, making him a target for forces seeking control. (2003)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25PM: Hulk </p>
+<p>Superhero film starring Eric Bana as genetics researcher Bruce Banner. After gamma radiation exposure, Bruce becomes the Hulk when angered, making him a target for forces seeking control. (2003)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Cold Pursuit </p>
+<p>Action thriller with Liam Neeson. A family man&#39;s life is turned upside down after the mysterious death of his son, as he goes from upstanding citizen to vigilante in pursuit of justice. (2019)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: Cold Pursuit </p>
+<p>Action thriller with Liam Neeson. A family man&#39;s life is turned upside down after the mysterious death of his son, as he goes from upstanding citizen to vigilante in pursuit of justice. (2019)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15PM: Britain&#39;s Worst Weather Disasters </p>
+<p>Featuring the whiteout chaos of the 2018 &#39;Beast from the East&#39;, the ferocious 2013 storm surge that battered the east coast, and terrifying 2004 flash floods of Boscastle. (Episode 1 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: Britain&#39;s Worst Weather Disasters </p>
+<p>Featuring the whiteout chaos of the 2018 &#39;Beast from the East&#39;, the ferocious 2013 storm surge that battered the east coast, and terrifying 2004 flash floods of Boscastle. (Episode 1 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: When Parties Go Horribly Wrong </p>
+<p>A hilarious - occasionally jaw-dropping - celebration of gatherings gone awry, including party game gaffes, disco disasters, pole-dancing parents, and buffet brawls!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: Alan Carr: My Best Bits &amp; &amp; More </p>
+<p>A joyful celebration of comedian Alan Carr, Britain&#39;s favourite new national treasure, told through candid interviews and autobiographical testimony given across his 25-year career.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Power through grime with Power Glide Plus, the cordless scrubbing solution!</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Oakhouse Foods - delicious meals delivered to your door, making mealtimes easy.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron!</p>
+</li>
+<li>
+<p class="programme">5:30AM: Dri Buddi Compact </p>
+<p>JML Present the Dri-Buddi The compact, portable, freestanding indoor clothes-dryer.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Dri Buddi Compact </p>
+<p>JML Present the Dri-Buddi The compact, portable, freestanding indoor clothes-dryer.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping </p>
+<p>Halo - Vacuum Cleaners. Buy online and get our latest TV offers at www.capsuleclean.com.</p>
+</li>
+<li>
+<p class="programme">7:00AM: LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals! Call 0800 090 3393 or visit us at www.loveitbookit.com/tv.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fare Dodgers: At War with the Law </p>
+<p>Behind the scenes with specialist revenue protection teams at some of the UK&#39;s biggest rail operators as we follow their battles with suspected fare evaders on the network.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Fare Dodgers: At War with the Law </p>
+<p>The hunt is on for a suspect thought to have evaded close to £20k of fares in one of South Western Railway&#39;s biggest ever fraud cases. Harry has a run in with a barrier basher.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Fare Dodgers: At War with the Law </p>
+<p>Investigators seek a fare dodger thought to be scamming Transport for London with over £5,000 in unpaid fares. And a man caught without a valid ticket proves uncooperative.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Fare Dodgers: At War with the Law </p>
+<p>Revenue Protection officer Sam from South Western Railway is cornered and verbally abused on a train to Feltham when a man without a ticket insists on confronting her on his journey.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Fare Dodgers: At War with the Law </p>
+<p>At Vauxhall station, one the capital&#39;s fare-dodging ultra-hot spots, revenue protection officers set a trap to block rush hour fare dodgers -but their first catch is unrepentant.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Traffic Cops </p>
+<p>In this episode - car thieves out of control and on the run, a young driver has a brush with death, and a drunk woman causes a disturbance at a local pub.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Traffic Cops </p>
+<p>Derbyshire&#39;s officers take part in Operation Fuego, a week-long campaign targeting road crime gangs transporting drugs, cash and stolen vehicles across the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Traffic Cops </p>
+<p>Following a tip-off about a suspected disqualified driver, officers search for and arrest the driver of a van who, when questioned, says he has no recollection of being disqualified.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Traffic Cops </p>
+<p>Derbyshire&#39;s Road Crime Team hunt down organised crime gangs stealing cars. Following a spike in car thefts, officers are on the lookout for cross-border gangs stealing high end cars.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Police Interceptors </p>
+<p>Jacko leads the firearms squad against a man believed to own numerous weapons, and a suspected car thief gives Dicko the slip before running straight into Paul.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Police Interceptors </p>
+<p>Kev and Pete are in high-speed pursuit of our fine feathered friends, while Jimmy and his dog Boas have their hands and paws full.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Police Interceptors </p>
+<p>Paul Jackson has his work cut out stopping a runaway van driver who is causing havoc, and a street disturbance leads Paul Faulker and Lee Wilson to stare down the barrels of a gun.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Police Interceptors </p>
+<p>Ian &#39;Stappers&#39; Stapley pursues a trail of sparks left by a car thief with a burst front tyre, plus Kev Salter deals with a heroin user with a well-hidden stash.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Lip-Reading the Celebs:... </p>
+<p>...What Are They Really Saying? The lip-readers are back - turning their attention to the world of celebrity, including the Beckham family, Simon Cowell and the Wagatha Christie saga.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35PM: Raising the Royals: The... </p>
+<p>...Nannies Who Changed the Monarchy. This revealing documentary discovers the influence and hidden force behind the monarchy of the nannies who help raise future kings and queens.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Andrew &amp; Fergie: The Duke </p>
+<p>... &amp; Duchess of Excess. A scandalous royal tale of love, luxury, and downfall, this documentary chronicles the whirlwind marriage of Prince Andrew and Sarah Ferguson.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35AM: Ambulance: Code Red </p>
+<p>Twelve-year-old Lewis is seizing and vomiting due to a severe form of epilepsy. An elderly man is stranded on his bedroom floor after collapsing and breaking his ankle.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: GPs: Behind Closed Doors </p>
+<p>Documentary series. The GPs have a bout of baffling cases on their hands including one man with smelly sneezes, and a man who injured himself in a bizarre stepladder incident.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: Police Interceptors </p>
+<p>Action-packed observational documentary series. Andy has a high-speed chase through a housing estate and Kev pays an early-morning visit to a drug dealer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Dri Buddi Compact </p>
+<p>JML Present the Dri-Buddi The compact, portable, freestanding indoor clothes-dryer.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Power through grime with Power Glide Plus, the cordless scrubbing solution!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Oakhouse Foods - delicious meals delivered to your door, making mealtimes easy.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Halo - Vacuum Cleaners. Buy online and get our latest TV offers at www.capsuleclean.com.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Dri Buddi Compact </p>
+<p>JML Present the Dri-Buddi The compact, portable, freestanding indoor clothes-dryer.</p>
+</li>
+<li>
+<p class="programme">7:00AM: LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals! Call 0800 090 3393 or visit us at www.loveitbookit.com/tv.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Reuben Owen: Life in the Dales </p>
+<p>Reuben Owen from Our Yorkshire Farm returns with his heavy plant machinery business and a contract to restore life to a fishing pond alongside friends Tommy and Sarah. (Episode 1 of 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Ben Fogle: New Lives in the Wild </p>
+<p>Australia: Documentary series in which Ben Fogle meets people who have begun new lives in remote locations. Ben lives with a former businessman on his inaccessible Australian island.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Fare Dodgers: At War with the Law </p>
+<p>Transport for London investigators Rich and Greg are on the trail of a man they believe has run up over £1500 in unpaid fares in east London on the Elizabeth Line.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Traffic Cops </p>
+<p>It&#39;s estimated that 1,000 vans are stolen in the UK every month. In this episode Derbyshire cops target criminals stealing vans, banned drivers in vans and thieves in vans on the run.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Traffic Cops </p>
+<p>Officers pursue a speeding car - the driver fails to stop, before heading the wrong way down a dual carriageway. And the race is on to save a driver whose car careered into a swamp.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Traffic Cops </p>
+<p>Derbyshire&#39;s police and other emergency services are called to over 1600 crashes each year. In this episode, cops deal with crashes and distracted drivers putting lives on the line.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police Interceptors </p>
+<p>Jacko leads the firearms squad against a man believed to own numerous weapons, and a suspected car thief gives Dicko the slip before running straight into Paul.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Police Interceptors </p>
+<p>Kev and Pete are in high-speed pursuit of our fine feathered friends, while Jimmy and his dog Boas have their hands and paws full.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Police Interceptors </p>
+<p>Paul Jackson has his work cut out stopping a runaway van driver who is causing havoc, and a street disturbance leads Paul Faulker and Lee Wilson to stare down the barrels of a gun.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Shoplifters: Caught Red Handed </p>
+<p>The fight against the rise of shoplifting. In London&#39;s West End undercover officers pursue a known &#34;dipper&#34;, and in Birmingham a stolen bank card scam becomes threatening. (Episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Home and Away </p>
+<p>Eden&#39;s good news is soured. Alf won&#39;t give up on finding his daughter. Mackenzie and Levi keep their engagement a secret.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: New: Home and Away </p>
+<p>David questions a witness to Roo&#39;s last sighting. Alf&#39;s hope is waning. Will Eden be given a lifeline?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: GPs: Behind Closed Doors </p>
+<p>Documentary series. Two teenagers, one who has survived cancer and one with a parent who has the disease, discuss their fears and concerns with the GPs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Casualty 24/7: Every Second Counts </p>
+<p>It&#39;s only the start of her shift but Sister Jane Hawksworth has lost count of the number of times the emergency red phone has rung and it&#39;s having a knock-on effect (Series 6, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Ambulance: Code Red </p>
+<p>Heart-stopping emergencies on the M4 and Berkshire roads, as paramedics battle to save a collapsed pensioner and a critically injured crash victim at the roadside.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: A&amp;E After Dark </p>
+<p>Compelling documentary series lifting the lid on the night shift as experienced by A&amp;E workers. A homeless man has his injured hand attended to, even after being abusive to staff.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: A&amp;E: Crash Scene Emergency </p>
+<p>Shocking new series following medics battling to save the lives of people injured on Britain&#39;s deadly roads. In this episode, Martin suffers a catastrophic heart attack at the wheel... (Episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: 999: Emergency Call Out </p>
+<p>A team treats a man found injured in the street. Initially it appears he has been assualted, but further investiagtion suggests he might be a drug user who tried to break into a car.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: 999: Killer on the Line </p>
+<p>After pub landlord Steven French murdered a customer at the Wisbech Arms, Cambridgeshire, he and his partner invented an elaborate cover story to avoid justice.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Casualty 24/7: Every Second Counts </p>
+<p>It&#39;s another busy day for the casualty team with patient numbers unusually high. Sister Rachel is running the shift, and she&#39;s under pressure with a shortage of cubicles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: GPs: Behind Closed Doors </p>
+<p>Documentary series. It&#39;s Eating Disorders Awareness Week, and Michelle has come in to see Dr Pelly about her bulimia.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: Car Pound Cops </p>
+<p>In Northampton, Ricardo is distraught at the prospect of losing his Romanian registered car. As it&#39;s no longer legal to drive on UK roads he must take it back to Romania to sell. (Episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron!</p>
+</li>
+<li>
+<p class="programme">4:30AM: Dri Buddi Compact </p>
+<p>JML Present the Dri-Buddi The compact, portable, freestanding indoor clothes-dryer.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Power through grime with Power Glide Plus, the cordless scrubbing solution!</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Oakhouse Foods - delicious meals delivered to your door, making mealtimes easy.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Shop: Must Have Ideas </p>
+<p>Discover the very latest must-haves for your home and garden with Must Have Ideas.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: eFOLDi Mobility Scooters </p>
+<p>Award winning eFOLDi lightweight electric folding mobility scooters.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Reuben: Life in the Dales </p>
+<p>Reuben Owen plans to expand his business by training up his work force, so 17-year-old Sarah is challenged to manoeuvre fully-loaded heavy plant machinery around the bog - in reverse. (Episode 2)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Ben Fogle: New Lives in the Wild </p>
+<p>Ben Fogle travels to Alaska to stay with Bretwood Higman, Erin McCittrick and their two children, who live in a Mongolian-style yurt on the mountainside.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Fare Dodgers: At War with the Law </p>
+<p>At Clapham there&#39;s a major operation to clamp down on fare evasion. Nathan and Dan tackle an epidemic of ticketless travel between unstaffed stations and challenge a young fare dodger.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Traffic Cops </p>
+<p>Around 3000 people a year are killed or seriously injured because of drink driving. In this episode, officers launch a drink and drug driving crackdown and make about 200 arrests.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Traffic Cops </p>
+<p>A look at how solo officers are more likely to suffer an injury than when working in pairs. A routine stop on a car suspected of having no MOT attracts the interest of an armed man.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Traffic Cops </p>
+<p>With the theft of goods from lorries thought to cost the UK more than £250m a year, officers crack down on a surge in attacks on HGVs - and one suspect is bitten by a police dog.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police Interceptors </p>
+<p>Ian &#39;Stappers&#39; Stapley pursues a trail of sparks left by a car thief with a burst front tyre, plus Kev Salter deals with a heroin user with a well-hidden stash.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Police Interceptors </p>
+<p>A training exercise primes the interceptors for the real thing, leading to a bumper drug haul. A quad biker evades Jacko, before having a change of heart.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Police Interceptors </p>
+<p>Kev Salter takes drastic action to stop a vehicle the cops suspect has class A drugs on board, and a nasty street fight leads to a taser being drawn.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Shoplifters: Caught Red Handed </p>
+<p>In Coventry, a prolific shoplifter is caught, and claims he steals out of necessity. At a QD store someone thinks they can get away with not paying for their Christmas shopping. (Episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Home and Away </p>
+<p>David questions a witness to Roo&#39;s last sighting. Alf&#39;s hope is waning. Will Eden be given a lifeline?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: New: Home and Away </p>
+<p>The community comes together to support Alf. Mali gets some life changing news. Lacey and Dylan&#39;s relationship deepens.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: GPs: Behind Closed Doors </p>
+<p>Documentary series. A couple arrive for a post-natal check up. A patient is showing symptoms of sepsis and a fit young man has an itchy annoying rash.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Casualty 24/7: Every Second Counts </p>
+<p>It&#39;s an emotional last day for nurse Bryony: after two years, she&#39;s moving to pastures new, but not before a good old Barnsley send-off from all her casualty colleagues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Most Shocking Emergency Calls </p>
+<p>A 911 call reveals one woman&#39;s desperate bid to escape her abductor while he lays asleep next to her. A little boy falls into the gorilla enclosure at Cincinnati Zoo.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Forensics: Crash Scene Investigators </p>
+<p>Two separate cases: the tragic deaths of a father killed by an unhitched 20-tonne trailer, and a mother hit head-on by an out-of-control driver on a country road.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 101 Near Misses </p>
+<p>Counting up from 1 to 101, this clip show reveals near misses everywhere! Witness everyday people who came close to coming a cropper by being in the wrong place at the wrong time.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Do You Have OCD? </p>
+<p>With expert insight and moving personal stories, this insightful documentary follows four people as they reveal the reality of obsessive-compulsive disorder, from terrifying thoughts to rituals.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: 999: Killer on the Line </p>
+<p>The story of Alan Jermey, a martial arts expert from Surrey who murdered his partner after she told him she had fallen in love with her boss.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Casualty 24/7: Every Second Counts </p>
+<p>It&#39;s only the start of her shift but Sister Jane Hawksworth has lost count of the number of times the emergency red phone has rung and it&#39;s having a knock-on effect (Series 6, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: GPs: Behind Closed Doors </p>
+<p>Documentary series. Cases include a man with back pain caused by lifting a TV, a Muslim whose dizzy spells are caused by the way that he prays and a blind man with whiplash.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: Car Pound Cops </p>
+<p>Officers spot a vehicle that hasn&#39;t been taxed for over three months. After pulling over the driver the officers uncover that the driver has also yet to pass his test... (Episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Shop: Must Have Ideas </p>
+<p>Discover the very latest must-haves for your home and garden with Must Have Ideas.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: eFOLDi Mobility Scooters </p>
+<p>Award winning eFOLDi lightweight electric folding mobility scooters.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Reuben: Life in the Dales </p>
+<p>When weather causes havoc in the Dales, Reuben and Sarah help their community to repair damaged caused by the force of the rainfall. Plus, Reuben plans to flip three very vintage machines. (Episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Ben Fogle: New Lives in the Wild </p>
+<p>Ben Fogle travels to New Zealand, where he meets the Long family, who live as hunter-gatherers in the Gorge River area of National Park.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Fare Dodgers: At War with the Law </p>
+<p>Investigators go undercover in Ilford to catch a suspected fare dodger they believe has racked up more than £3k in unpaid fares on nearly 500 journeys by misusing a contactless card.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Traffic Cops </p>
+<p>Extreme weather conditions play a role in the death or serious injury of four people a day on UK&#39;s roads. In this edition, cops deal with dangerous drivers who put lives at risk.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Traffic Cops </p>
+<p>An estimated £10 billion worth of illegal drugs are sold in the UK every year. In this episode, cops crack down on drug gangs ruling through fear and dealers cashing in on victims.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Traffic Cops </p>
+<p>With Derbyshire bordered by seven counties, policing its roads for criminals on the move is hard. In this edition cops investigate a possible cloned vehicle and seek a stolen caravan.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police Interceptors </p>
+<p>Hoppsy goes after a disqualified driver who legs it over two fences, Damo gets his stinger out to stop a drunk driver and Kev solves the mystery of a car abandoned in a field.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Police Interceptors </p>
+<p>High-octane pursuits, including a car thief intent on causing carnage, an unlicensed driver through a housing estate and a stolen JCB.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Police Interceptors </p>
+<p>Ortis Deley rides with Kevin Salter&#39;s team for a night of non-stop action, as they seize over 500,000 of illegal drugs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Shoplifters: Caught Red Handed </p>
+<p>Undercover detective Steve tails two suspects who previously evaded capture, and later deals with a woman suspected of stealing thousands of pounds&#39; worth of perfume. (Episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Home and Away </p>
+<p>The community comes together to support Alf. Mali gets some life changing news. Lacey and Dylan&#39;s relationship deepens.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: New: Home and Away </p>
+<p>Richie doubles down on a lie. Mali is daunted by the responsibility of fatherhood. Dylan goes above and beyond for Lacey.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: GPs: Behind Closed Doors </p>
+<p>Documentary series. Four patients tell their stories. Carrie has Body Dysmorphic Disorder. Alan and partner-carer John recall life when homosexuality was illegal.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Casualty 24/7: Every Second Counts </p>
+<p>Junior Doctor Jake Mullen assesses 44-year old Kay who arrives at the hospital with flu-like symptoms. He runs the risk of contracting a highly contagious strain of flu.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Second Best Exotic Marigold Hotel </p>
+<p>Starring Judi Dench, Dev Patel and Maggie Smith. As the Best Exotic Marigold Hotel only has one remaining vacancy, Sonny pursues his expansionist dream of opening another hotel. (2015)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10PM: The Second Best Exotic Marigold Hotel </p>
+<p>Starring Judi Dench, Dev Patel and Maggie Smith. As the Best Exotic Marigold Hotel only has one remaining vacancy, Sonny pursues his expansionist dream of opening another hotel. (2015)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25PM: Britain&#39;s Worst Weather Disasters </p>
+<p>Powerful documentary exploring some of our most dangerous weather events, from devastating floods and ferocious storms to deep-freeze blizzards and record-breaking heat. (Episode 2 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:25PM the day before: Britain&#39;s Worst Weather Disasters </p>
+<p>Powerful documentary exploring some of our most dangerous weather events, from devastating floods and ferocious storms to deep-freeze blizzards and record-breaking heat. (Episode 2 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Car Pound Cops </p>
+<p>In Northamptonshire, Matt collects an untaxed vehicle with four punctured tyres from a residential area, and officers stop a car whose driver and passengers are not wearing seatbelts. (Episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35AM: 999: Killer on the Line </p>
+<p>The story of Paul Crymble, who was killed by his wife and her lover, who then lied to police about the chain of events, in the hope of escaping prosecution.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: Police Interceptors </p>
+<p>Action-packed observational documentary series. Interceptor Stu Chaney deals with an alleged assault and a missing crossbow, and Amanda Stokes discovers crack on the A19.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10AM: Police Interceptors </p>
+<p>Jacko leads the firearms squad against a man believed to own numerous weapons, and a suspected car thief gives Dicko the slip before running straight into Paul.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Shop: Must Have Ideas </p>
+<p>Discover the very latest must-haves for your home and garden with Must Have Ideas.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: eFOLDi Mobility Scooters </p>
+<p>Award winning eFOLDi lightweight electric folding mobility scooters.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Reuben: Life in the Dales </p>
+<p>The friends join Reuben&#39;s first-ever holiday abroad on a road trip through north France, taking in vineyards, camping, driving a French vintage tractor and go-karting at Le Mans racetrack! (Episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Ben Fogle: New Lives in the Wild </p>
+<p>Ben heads to a remote part of Texas to visit an ex-city slicker who swapped downtown for the desert.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Fare Dodgers: At War with the Law </p>
+<p>At Vauxhall, revenue protection officers are involved in a major sting operation. At Southampton, Spencer is on alert after claims that two women pushed through barriers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Traffic Cops: Over the Limit </p>
+<p>Cops clamp down on young drivers and repeat offenders losing control while drink driving, putting lives in danger, including a suspected drink driver speeding at 100mph.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Traffic Cops </p>
+<p>An inexperienced rider loses control on a notorious country lane in the Peak District, careering into a grass verge. And a collision between two cars turns into a case of road rage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Traffic Cops </p>
+<p>With reoffending rates on the rise in the UK, we follow the Traffic Cops as they are increasingly faced with seasoned criminals, experienced at evading the law.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police Interceptors </p>
+<p>Tom tries to pull over a suspected petrol thief, Mike corners a criminal in a text-book manoeuvre and Jim deals with someone who can&#39;t control his tongue or his bladder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Police Interceptors </p>
+<p>Gordo and Dan unleash their tasers to help arrest a knife-wielding teenager, and Jim leads five units to box in a car suspected of carrying drugs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Police Interceptors </p>
+<p>Cases include a raid on a suspected drug user whose door won&#39;t budge, a chase after a souped-up hot hatch and a late-night reveller in Nantwich town centre.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Shoplifters: Caught Red Handed </p>
+<p>Undercover detectives Steve and Adam overhear two people discussing what they have just shoplifted. The team go in pursuit but the suspected stolen goods are nowhere to be seen. (Episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Home and Away </p>
+<p>Richie doubles down on a lie. Mali is daunted by the responsibility of fatherhood. Dylan goes above and beyond for Lacey.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: New: Home and Away </p>
+<p>Justin and Abigail celebrate Richie&#39;s news. Levi goes against Mackenzie&#39;s wishes. Alf is resigned to Roo&#39;s fate.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: GPs: Behind Closed Doors </p>
+<p>Documentary series. The pitfalls of exercise are exposed, with the doctors attending to a bodybuilder who has sustained a barbell injury, and a bowls fiend with severe wrist pain.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Casualty 24/7: Every Second Counts </p>
+<p>After a quiet start to the day, the staff at Barnsley casualty treat John who has hit is head falling at home and seven month old Elisa is treated in paediatrics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: A&amp;E After Dark </p>
+<p>Compelling documentary series lifting the lid on the night shift as experienced by A&amp;E workers. A patient is escorted by four police officers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Ambulance: Code Red </p>
+<p>Heart-stopping emergencies on the M4 and Berkshire roads, as paramedics battle to save a collapsed pensioner and a critically injured crash victim at the roadside.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Hospital: Life on the Line </p>
+<p>Dedicated staff at the NHS Golden Jubilee Hospital near Glasgow provide a lifeline to patients, including a 54-year-old who had a heart attack and now awaits a transplant. (Episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Don&#39;t Tell the Doctor </p>
+<p>Reality series. Lucy suffers from explosive bowels which send her running for the nearest loo with little warning. Charlotte was hospitalized after too much exercise and dieting.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: 999: Killer on the Line </p>
+<p>The story of Jennifer Pan, who was found guilty of staging a home invasion with the intention of killing her parents.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Casualty 24/7: Every Second Counts </p>
+<p>It&#39;s an emotional last day for nurse Bryony: after two years, she&#39;s moving to pastures new, but not before a good old Barnsley send-off from all her casualty colleagues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: GPs: Behind Closed Doors </p>
+<p>Documentary series. Two teenagers, one who has survived cancer and one with a parent who has the disease, discuss their fears and concerns with the GPs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: Car Pound Cops </p>
+<p>In Surrey, Police Traffic Officers, John and Sean seize an untaxed car with Bulgarian plates, and discovers that both the driver and vehicle have a complicated past. (Episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Shop by phone from the comfort of your home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Shop: Must Have Ideas </p>
+<p>Discover the very latest must-haves for your home and garden with Must Have Ideas.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: eFOLDi Mobility Scooters </p>
+<p>Award winning eFOLDi lightweight electric folding mobility scooters.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Reuben: Life in the Dales </p>
+<p>Reuben plans to sell old machinery at a local auction, but his vintage tractor refuses to start. Sarah upcycles an old plough, and Reuben and Tommy weld together a cow scraper. (Episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Ben Fogle: New Lives in the Wild </p>
+<p>Documentary series. Ben journeys to the swamplands of Georgia USA to live with a former high-flying financier who has turned into Tarzan.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Fare Dodgers: At War with the Law </p>
+<p>Investigators trail a man they believe has racked up nearly £2,500 in unpaid fares by fraudulently making contactless payments with his bank card.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Traffic Cops </p>
+<p>With over 1000 people killed or seriously injured by uninsured, unlicensed or disqualified drivers each year, Derbyshire&#39;s traffic cops set out to tackle illegal and dangerous drivers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Traffic Cops </p>
+<p>With over 120,000 cars stolen in the UK every year, Traffic Cops are cracking down on car crime. In this episode, officers are stretched to the limit with three pursuits in 30 minutes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Traffic Cops </p>
+<p>With almost a fifth of fatal injuries on UK&#39;s roads caused by drink driving, cops face pressure to stop drivers under the influence. A biker is knocked off his bike by a drink driver.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police Interceptors </p>
+<p>The Interceptors come under attack from a gang of violent, armed robbers, and the boys in the &#39;Big Blue Van&#39; respond to reports of bottles raining down on the streets.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Police Interceptors </p>
+<p>Interceptor Jim heads up a raid for a suspected drug dealer, and Dan and &#39;Gordy&#39; respond to reports of an alleyway attack.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Police Interceptors </p>
+<p>Tim and Tom team up with Merseyside police to raid a house, and taser-packing interceptors respond to an alleged assault with a meat cleaver.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Shoplifters: Caught Red Handed </p>
+<p>TM Eye&#39;s teams are making an impact in Ealing - if stolen goods are valued at over £2000, the team will push for a prosecution. And in Newton Abbott a toy store is targeted. (Episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Home and Away </p>
+<p>Justin and Abigail celebrate Richie&#39;s news. Levi goes against Mackenzie&#39;s wishes. Alf is resigned to Roo&#39;s fate.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: New: Home and Away </p>
+<p>Levi doubles down. Mali and Courtney get acquainted. The search for Roo begins.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: GPs: Behind Closed Doors </p>
+<p>Documentary series. Dr Pelly sees a patient suffering withdrawal symptoms from tramadol. A child&#39;s nighttime water requests are diagnosed as a behavioural issue.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Casualty 24/7: Every Second Counts </p>
+<p>A new matron takes charge on a busy day in which patients include a woman with severe burns on her feet, and an abattoir worker injured when a pig&#39;s head fell on him.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: 999: Critical Condition </p>
+<p>The award-winning series returns, following the medical teams at the Royal Stoke University Hospital as they work to save lives. Tino (26) is rushed into hospital after a car crash.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Trauma Room One </p>
+<p>After collapsing at the wheel of his car, a stroke victim&#39;s brain is swelling and scans reveal a tumour which needs removing. Plus a delicate spinal operator to alleviate lower back pain. (Episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 999: Emergency Call Out </p>
+<p>A team treats a man found injured in the street. Initially it appears he has been assualted, but further investiagtion suggests he might be a drug user who tried to break into a car.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

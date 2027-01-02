@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTÉ2 HD listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>RTÉ2 HD listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="RTE2.ie" data-remove="Remove RTÉ2 HD from favourites">Add RTÉ2 HD to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="rte2-hd.docx">Word version</a></li>
+<li><a href="rte2-hd.txt">Plain text version</a></li>
+<li><a href="rte2-hd-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: Live At The Apollo </p>
+<p>Angela Barnes hosts, introducing comedians Sarah Keyworth and Tim Renkow to the stage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10AM: Yanks </p>
+<p>Romance flourishes between British women and smooth-talking American soldiers stationed in Lancashire during the Second World War. Drama, starring Richard Gere and Lisa Eichhorn.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40AM: EuroNews </p>
+<p>The latest international news headlines.</p>
+</li>
+<li>
+<p class="programme">6:00AM: EuroNews </p>
+<p>The latest international news headlines.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Unstoppable Yellow Yeti </p>
+<p>Winterton is Coming: Osmo&#39;s arrival gets stranger when he befriends a yellow yeti called Gustav.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: The Unstoppable Yellow Yeti </p>
+<p>The First Supper: Osmo and Rita&#39;s first family dinner goes badly, jeopardising Osmo&#39;s stay in Winterton. Gustav must save the day in a clever chef disguise, right under Mayor Chrome&#39;s nose.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Pablo Next Level </p>
+<p>Friendship Enquiry: Pablo hears Clio saying Anne is her best friend and gets into a panic that he is supposed to have a best friend too, an idea that Wren finds appalling.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40AM: Pablo Next Level </p>
+<p>Jellyballs Rule: Pablo finds making eye contact extremely uncomfortable, so he tries to work out a way to get Mr Bird to change his rule about looking at him when he&#39;s speaking.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Will Sliney&#39;s Storytellers </p>
+<p>Will and Ogham teach you how to draw our hero Elite - a classic superhero plucked from the Golden Age of comic books. Will&#39;s Top Tips: How to Draw Eyes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Pickle Storm </p>
+<p>A Very Stormy Christmas: It&#39;s Christmas and Pickle&#39;s magic turns Mr Ludcomb into an evil, present-stealing pixie.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Pickle Storm </p>
+<p>Pickles Birthday: It&#39;s Pickle&#39;s birthday but the stress causes her to open the portal back to Kleftania.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Home Sweet Rome </p>
+<p>Coconut Dog Day: Despite the distance between them, Lucy and Kyla do everything they possibly can to celebrate their favourite holiday of the year together - Coconut Dog Day!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Louise Lives Large </p>
+<p>The class attends an anti-bullying workshop and Faith is upset when a roleplay appears to target her. In retaliation Faith frames Jess as a bully. Louise must clear Jess&#39;s name.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Louise Lives Large </p>
+<p>Louise is excited for her first school dance. And her dream comes true when Oisín asks her to go with him. But it&#39;s a nightmare for Rob, who now realises his feelings for her.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Get Even </p>
+<p>A new year at an elite private school begins with an assembly - with a twist thanks to D.G.M. As justice is served, the teens face personal problems.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Get Even </p>
+<p>D.G.M get to work on a new mission - bringing down Ronny Kent. Olivia&#39;s relationship with Donte is put at risk.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: MasterChef Australia </p>
+<p>Andy Allen welcomes three new judges plus guest judge Jamie Oliver.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: MasterChef Australia </p>
+<p>It&#39;s Day Two in the MasterChef Kitchen and the contestants are thrown into their first big Service Challenge, with Jamie Oliver running the pass.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25PM: Amazing Hotels: Beyond the Lobby </p>
+<p>London - The Lanesborough: Giles Coren and Monica Galetti work in the Lanesborough in Knightsbridge, where suites costing up to £27,000 a night are often rented for months at a time.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Grand Designs </p>
+<p>In 2013, Jon and Noreen started building a giant tree house in Gloucestershire. By 2016, the money ran out. Are they finally living up in the trees?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:25PM: Amanda and Alan&#39;s Spanish Job </p>
+<p>The Dining Room: Amanda Holden and Alan Carr consider the dining room and foyer, seeking design inspiration at a boutique hotel filled with local salvaged treasures.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: D-Day: 100 Days for Freedom </p>
+<p>Battle of the Beaches: During the night of June 5th to 6th, thousands of troops are airdropped behind enemy lines to secure key strategic positions (artillery and bridges).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: James May: The Human Machine </p>
+<p>James May explores the biomechanics of walking, running, balancing, and adapting - from muscles and bones to joints and advanced prosthetics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Wild Senses </p>
+<p>Feel the Difference: From whiskery whispers to electric fields, we explore the surprising ways animals use touch to sense their world, find food, and stay out of danger.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Jack Reacher: Never Go Back </p>
+<p>The vigilante tries to save an army major who has been framed for murder by a sinister conspiracy. Action thriller sequel, starring Tom Cruise and Cobie Smulders.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: The Gold </p>
+<p>The police chase the other half of the stolen Brink&#39;s-Mat gold when it resurfaces. In Tenerife, John Palmer&#39;s successful timeshare business starts to attract unwanted attention.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: The Gold </p>
+<p>The police chase the other half of the stolen Brink&#39;s-Mat gold when it resurfaces. In Tenerife, John Palmer&#39;s successful timeshare business starts to attract unwanted attention.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Wild Cherry </p>
+<p>I Don&#39;t Put Anything Past Teenage Girls: The net closes in on Grace and Allegra, while Juliet and Lorna make a shocking discovery that forces them to protect their daughters at all costs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: Traces </p>
+<p>Sarah works with McKinven to prevent another explosion before making decisions about their future. Kathy realises change is essential, personally and professionally.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15AM: EuroNews </p>
+<p>The latest international news headlines.</p>
+</li>
+<li>
+<p class="programme">6:00AM: EuroNews </p>
+<p>The latest international news headlines.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Unstoppable Yellow Yeti </p>
+<p>Long Time No Ski: When Osmo has to get a skiing license or be banished, becomes his clueless ski instructor and Rita pits him Mayor Chrome in a downhill race to stay in Winterton.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Pablo Next Level </p>
+<p>To Throw, Or Not To Throw: As Pablo anticipates his turn to throw a ball in PE, his inner world is thrown into a turmoil of overthinking, impulse control and anxiety.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Pablo Next Level </p>
+<p>Mr Bird&#39;s Lipstick: Pablo is sent on an errand and discovers the quiet peace of the empty hallway, until Tang turns the outing into a search for a mysterious bear on a skateboard.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Shaun The Sheep </p>
+<p>Out of Order: When the farmer gets stuck in the toilet, Bitzer has to get vital supplies to him as a matter of urgency. His initial efforts fail and he drafts in Shaun and the gang to help out.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Pickle Storm </p>
+<p>Splatoween: Halloween gets messy when Pickle unleashes two mischievous ghosts on the school.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Home Sweet Rome </p>
+<p>The Bats Own The Apartment Now: Lucy spends the night at home alone while Dad is the rock star at an archaeology conference.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50AM: New Wave </p>
+<p>The Euros: Six days at the European Championships test Ireland&#39;s surfers physically and mentally. Brutal heat, fog delays, and elimination rounds reveal who can handle the pressure.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20AM: New Wave </p>
+<p>The Swell Season: Back in Ireland, summer ends and winter swells arrive. The national championships crown Ireland&#39;s best, and someone catches the wave of the year as the season concludes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50AM: The Unreal </p>
+<p>While staying at a spooky old hotel, Kevin catches sight of a ghostly boy. And when he and his family go on a ghost-hunt, they make a startling discovery.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: The Unreal </p>
+<p>Kevin comes face-to-face with the ghostly boy, but he&#39;s not at all what Kevin was expecting. Meanwhile, romance brews between Katie and Leo.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:50AM: Get Even </p>
+<p>Shocking news shakes the students of Bannerman to their core. Could D.G.M be in the frame for a terrible crime they didn&#39;t commit?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20PM: Get Even </p>
+<p>Margot&#39;s past comes back to haunt her. D.G.M set to work investigating their number one suspect.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50PM: MasterChef Australia </p>
+<p>Before our contestants can cook for immunity, they must get through Sofia&#39;s &#39;wrap your hands around this&#39; challenge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55PM: MasterChef Australia </p>
+<p>It&#39;s the first immunity challenge of the series and five contestants will face a battle of Time Vs Ingredients.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: The Americas </p>
+<p>The Amazon: Army ants marching, harpy eagles battling storms, otters hunting, and turtles hatching.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Big Cats 24/7 </p>
+<p>The lion pride males are injured and the mothers with cubs are left vulnerable after an attack; Xudum, the female leopard, takes risks to find a mate.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Serengeti </p>
+<p>Power: Duma is growing up fast, but when he tries to take on the vultures he ends up alone and lost. With Kali roaming nearby, it is a dangerous time to be without his mother</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Rat City </p>
+<p>Inside the secret world of one of humankind&#39;s most reviled and least understood antagonists, the Norway rat.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Nature&#39;s Ultimate Survivors </p>
+<p>Smart &amp; Skilful: From apes that craft tools to birds that solve puzzles, we reveal the brilliant minds behind survival in the wild.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50PM: Evolution </p>
+<p>The Elephant: From a tiny cell over four billion years ago to a giant mammal.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: About A Boy </p>
+<p>A womaniser who poses as a father to meet single women changes his ways after befriending a lonely youngster. Romantic comedy, with Hugh Grant, Toni Collette and Nicholas Hoult.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: Free at Last: The Secrets of Apartheid </p>
+<p>The history of Apartheid in South Africa, and how its legacy still affects the country today. To move forward, the country must address its dark past.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: The Outlaws </p>
+<p>As a manhunt is launched and the Dean closes in, will the outlaws run out of time?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: The Outlaws </p>
+<p>As a manhunt is launched and the Dean closes in, will the outlaws run out of time?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: John Wayne Gacy: The True Story </p>
+<p>It Never Ends: Questions about the Gacy case linger 40 years later, as does the fallout from his terrible crimes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10AM: EuroNews </p>
+<p>The latest international news headlines.</p>
+</li>
+<li>
+<p class="programme">6:00AM: EuroNews </p>
+<p>The latest international news headlines.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Total Football </p>
+<p>All Things Sports Science: In Donegal, we visit St. Catherine&#39;s F.C., Seamus Coleman&#39;s club, explore the science of ball speed, and shadow Ireland&#39;s senior team analyst.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Millie Inbetween </p>
+<p>Surprise Party: Lauren tells her sister Millie all she wants for her birthday is for their parents to get back together.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tír na nÓg </p>
+<p>A live show will be taking place in Tír na nÓg where everyone will have the chance to show off their talents. Oisín is figuring out what his talent is.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Breacaí </p>
+<p>An Sean-Iarthar: Agus í ar cuairt ar leathanach an tSean-Iarthair, feiceann Breacaí póstaeir ar fud na háite lena samhail féin. Tá bulaí an bhaile, Micí Mór Mac Bia, sa tóir uirthi!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:40AM: Puffin Rock (As Gaeilge) </p>
+<p>Leaba Chleiteach: Téann Oona agus Baba sa tóir ar easair bhog don pholl.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Puffin Rock (As Gaeilge) </p>
+<p>Tarrtháil ar an Trá: Téann babaí faoileán i bhfostú i ndorú iascaireachta ar an trá. Tarrthálann Baba agus Oona an faoileán beag agus faigheann siad cuidiú ó Bernie agus na portáin dhearga.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Tomás agus a Chairde </p>
+<p>Blame it on Beresford: Thomas and Diesel compete to deliver the most impressive tree for Plant-a-Tree Day on Sodor.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Dizzy Deliveries </p>
+<p>Joe and Ozzy meet Billy and his Grandad on the way to the Farmer&#39;s Market where Joe makes deliveries to the stall holders and picks up a bracelet for Aisling.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20AM: Farmer Mo </p>
+<p>The To Do List: Farmer Mo is always caring for others, but forgets herself. Too tired to prepare for the Big Barn Dance, the animals help and surprise her with a magical celebration.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: Farmer Mo </p>
+<p>Mo&#39;s Cold: Farmer Mo catches a cold, and the animals take over the farm. After mishaps, they learn how hard it is to care for Mo, and unite to prepare vegetables for the big vegetarian feast.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Daniel Tiger&#39;s Neighbourhood </p>
+<p>Grandpere is visiting Daniel and they are baking raisin bread together. Daniel learns that sometimes it&#39;s good to take your time, and it can be worth the wait.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Daniel Tiger&#39;s Neighbourhood </p>
+<p>Daniel&#39;s class is going on a nature walk. The group learns that sometimes it&#39;s good to go slow: seeing, hearing, and smelling the environment around you.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Let&#39;s Find Out </p>
+<p>Zoom finds out about new kinds of cars fuelled by electricity and hydrogen. Then they follow a bus that cycles to school!</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Playtime Towers </p>
+<p>Pillow: Bella and Lift wake up from a lovely nap and visit Hettie in the Ice Disco. Hettie and the Playtimers do a superstretch dance to help wake everybody up!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Hey Fuzzy Yellow </p>
+<p>Sunflower Sky Pillow: Fuzzy Yellow and Patoto wish for a different kind of rain that isn&#39;t wet. Wisp the cloud tries various surprising ways to fulfill that wish.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Go Jetters </p>
+<p>Grandmaster Glitch has taken his teddy, Cuddles, to Ilulissat in Greenland to show him the sights, but Cuddles falls out of Grim HQ and gets stuck in the snow.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Pablo Next Level </p>
+<p>Friendship Enquiry: Pablo hears Clio saying Anne is her best friend and gets into a panic that he is supposed to have a best friend too, an idea that Wren finds appalling.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Flix </p>
+<p>At school, some of the cats aren&#39;t all that impressed that Flix is a dog, so he emBARKS on a mission to find his true super power by turning himself into Super Flix!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Flix </p>
+<p>At school, Flix is ready to live it up while the teachers are on an away day at Rulestock (a convention about boring school rules). But a substitute teacher arrives.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Storybud </p>
+<p>&#39;The Princess and the Bean&#39; written and narrated by comedian Sinead Quinlan of Zig &amp; Zag fame. Beans, mattresses and a broken down bike... just some of the things you&#39;ll see.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55PM: Jamie Johnson </p>
+<p>Liam&#39;s first day of training with the Seagate Lions produces some surprises. The Phoenix players plot their revenge, but it all comes down to Freddie.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25PM: Open Season: Call of Nature </p>
+<p>More Bang for your Bucks: When Norm, a vulture, shows up at Camp Wild, the Campers must choose between their prejudices or their better nature.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Open Season: Call of Nature </p>
+<p>Escape from Pet Palace Pt. 1: The campers create a decoy camp when they discover the Mole rats are planning to come over and have a blow-out party.</p>
+</li>
+<li>
+<p class="programme">1:55PM: Hardball </p>
+<p>Salwa goes on a quest to prove the Volkovs are cheats and uncovers a clue that could give Team Mahaki an edge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Hardball </p>
+<p>Mikey moves to Western Sydney, and finds himself in the thick of the ultra-competitive, schoolyard game of handball. Comedy-drama, starring Semisi Cheekam.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Silverpoint </p>
+<p>Four kids at Silverpoint adventure camp stumble upon something strange buried in the woods.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Millie Inbetween </p>
+<p>Surprise Party: Lauren tells her sister Millie all she wants for her birthday is for their parents to get back together.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Total Football </p>
+<p>All Things Sports Science: In Donegal, we visit St. Catherine&#39;s F.C., Seamus Coleman&#39;s club, explore the science of ball speed, and shadow Ireland&#39;s senior team analyst.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: news2day </p>
+<p>Bringing young people all the biggest stories from Ireland and around the world into homes and classrooms.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Simpsons </p>
+<p>Homer&#39;s hammock produces Homer clones, zombie cowboys threaten Springfield, and a trip to an island inhabited by &#39;manimals&#39;.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Big Bang Theory </p>
+<p>Pilot: Leonard and Sheldon meet their pretty new neighbour, Penny.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Young Sheldon </p>
+<p>Sheldon and Missy learn about Georgie&#39;s pregnancy, and the whole family promises to keep it a secret.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Shortland Street </p>
+<p>Long-running hospital drama set in a New Zealand accident and emergency ward, following the private and professional lives of the staff who work there.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Home and Away </p>
+<p>Mackenzie and Levi celebrate their engagement with champagne. Levi surprised himself with his spontaneous proposal and Mackenzie asks what spurred it on?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Great House Revival </p>
+<p>Hugh Wallace meets Mary-Claire and Sully who fell in love with The Parson&#39;s House, a four bedroom Georgian cut stone building in Churchtown in north Co Cork, as soon as they saw it</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Legacy </p>
+<p>An exploration of four properties, each a centre of power in Dublin. Dublin Castle, Oldbridge House, Derrynane House and Pearse Museum.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Funboys </p>
+<p>Blight at the Museum: The gang belatedly get involved in the Great Famine, the one thing they didn&#39;t need to get involved in.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Scout Master </p>
+<p>An investigation into murders that shook a small Arkansas town in 1997, unravelling secrets and lies at the heart of one of the largest sex abuse scandals in American history.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: Shortscreen: Inside, The Valley Sings </p>
+<p>Animated short that follows three US prisoners.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25PM: Pam &amp; Tommy </p>
+<p>The Master Beta: Pam and Tommy resort to increasingly desperate measures to get their property back.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:25PM the day before: Pam &amp; Tommy </p>
+<p>The Master Beta: Pam and Tommy resort to increasingly desperate measures to get their property back.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Little Disasters </p>
+<p>A mother rushes her baby to A&amp;E, where her close friend, the doctor, calls social services on her.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: Simon Schama: The Road to Auschwitz </p>
+<p>In the most personal and unflinching film of his career, historian Simon Schama confronts the Holocaust as not just a Nazi obsession but as a European-wide crime of complicity.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20AM: EuroNews </p>
+<p>The latest international news headlines.</p>
+</li>
+<li>
+<p class="programme">6:00AM: EuroNews </p>
+<p>The latest international news headlines.</p>
+</li>
+<li>
+<p class="programme">7:45AM: news2day </p>
+<p>Bringing young people all the biggest stories from Ireland and around the world into homes and classrooms.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: Total Football </p>
+<p>Nothing but Skillz: Liam Scales&#39; former club, Arklow Town A.F.C, hosts us as we travel to Wales.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Millie Inbetween </p>
+<p>Double Date: Lauren and Millie try to coax a reluctant dad back onto the dating scene, while mum tries too hard to impress her new boyfriend.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tír na nÓg </p>
+<p>Síofra is feeling under the weather today, so Oisín decides to helps her by undertaking her tasks for the day.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Breacaí </p>
+<p>Ceol Ceathrair: Castar banna buachaillí brónacha ar Bhreacaí, Ceathrar Le Chéile. Tá ceolchoirm le bheith acu gan mhoill agus níl stáitse acu! Tá réiteach na faidhbe ag Breacaí.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Puffin Rock (As Gaeilge) </p>
+<p>Fraocháin Ghorma: Tá Mossy gnóthach ag bailiú caor don fhéasta atá na dallóga fraoigh a eagrú.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Puffin Rock (As Gaeilge) </p>
+<p>Soilse Oíche: Déanann Oona a céad turas oíche chun na farraige léi féin. Tagann eagla uirthi nuair a chlúdaíonn scamall solas na gealaí agus a bhíonn uirthi foinse eile solais a aimsiú.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Tomás agus a Chairde </p>
+<p>What&#39;s in a Name: When Cranky accidentally gets Riff and Jiff&#39;s names confused and sends them on silly deliveries, leading to chaos in Sodor.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Dizzy Deliveries </p>
+<p>Joe leaves the depot with a sore tooth but luckily his deliveries today are at the dentist.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20AM: Farmer Mo </p>
+<p>Farmer Mo&#39;s Market: Farmer Mo&#39;s market stall tumbles downhill thanks to Milo. Turning the mishap into jam, Mo discovers that mistakes can lead to wonderful surprises.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: Farmer Mo </p>
+<p>The Recipe Book: When Farmer Mo can&#39;t find ingredients for Claudine&#39;s favourite meal, a recipe book inspires vegetable soup.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Daniel Tiger&#39;s Neighbourhood </p>
+<p>Daniel was expecting to have a special picnic at Katerina&#39;s house, but the day doesn&#39;t turn out quite as he had planned. Daniel learns how to adapt when his routine changes.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Daniel Tiger&#39;s Neighbourhood </p>
+<p>Daniel and his friends are excited to go on a field trip to the library, but they arrive to find that it&#39;s closed. Together, they learn that sometimes plans may change.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Let&#39;s Find Out </p>
+<p>The children play a recycling game. The crew build their own sorting machine. Amy takes Zoom to the place where our recycling goes to meet a lot of sorting machines.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Playtime Towers </p>
+<p>Paper Plate: Bella and Lift have fun playing with paper plates, just like Sketch in Boxtropolis, who makes paper plate mega monster masks.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Hey Fuzzy Yellow </p>
+<p>Meatball Safe Mail: Fuzzy Yellow uses a catapult to feed meatballs to Buff. Extreme measures are taken to protect Moon&#39;s mailbox from the flying food.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Go Jetters </p>
+<p>The Go Jetters are in snowy Norway to learn about the reindeer that are cared for by the local Sami people.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Pablo Next Level </p>
+<p>Jellyballs Rule: Pablo finds making eye contact extremely uncomfortable, so he tries to work out a way to get Mr Bird to change his rule about looking at him when he&#39;s speaking.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Flix </p>
+<p>Flix&#39;s parents Colza and Zeno, are treating themselves to a special night out at a cattery hotel.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Flix </p>
+<p>It&#39;s National Dog Day and Flix wants to celebrate in style by going to Dog Town. But he finds out that his family&#39;s name is cat litter in Dog Town.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Storybud </p>
+<p>Hansel &amp; Gretel&#39;s Trails with Tales, written and narrated by comedian and children&#39;s author Jason Byrne.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55PM: Jamie Johnson </p>
+<p>Phoenix play the Seagate Lions in the ultimate grudge match, leading to shockwaves both on and off the pitch.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25PM: Open Season: Call of Nature </p>
+<p>Escape from Pet Palace Pt. 2: Camp Wild&#39;s neighbours, the spoiled and entitled pets of the high-security Pet Palace, take Boog hostage.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Open Season: Call of Nature </p>
+<p>Chore and Peace: Elliot tries to trick Kiki into doing all his chores.</p>
+</li>
+<li>
+<p class="programme">1:55PM: Hardball </p>
+<p>Mikey moves to Western Sydney, and finds himself in the thick of the ultra-competitive, schoolyard game of handball. Comedy-drama, starring Semisi Cheekam.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25PM: Hardball </p>
+<p>Mikey moves to Western Sydney, and finds himself in the thick of the ultra-competitive, schoolyard game of handball. Comedy-drama, starring Semisi Cheekam.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Silverpoint </p>
+<p>Louis confesses his real reason for being at the camp to the rest of the group, leading the four a step closer towards unlocking the alien rock&#39;s secrets.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Millie Inbetween </p>
+<p>Double Date: Lauren and Millie try to coax a reluctant dad back onto the dating scene, while mum tries too hard to impress her new boyfriend.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Total Football </p>
+<p>Nothing but Skillz: Liam Scales&#39; former club, Arklow Town A.F.C, hosts us as we travel to Wales.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: news2day </p>
+<p>Bringing young people all the biggest stories from Ireland and around the world into homes and classrooms.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Simpsons </p>
+<p>Marge and the kids send Homer off to rock &#39;n&#39; roll camp. With the guest voices of Mick Jagger, Keith Richards, Lenny Kravitz, Tom Petty and Elvis Costello.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Big Bang Theory </p>
+<p>The Big Bran Hypothesis: Comedy about a group of friends, starring Johnny Galecki, Jim Parsons, Simon Helberg, Kunal Nayyar and Kaley Cuoco.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Young Sheldon </p>
+<p>As the church congregation gossips about Georgie, Missy stands up for her brother, while Sheldon is distracted by the family drama</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Shortland Street </p>
+<p>Long-running hospital drama set in a New Zealand accident and emergency ward, following the private and professional lives of the staff who work there.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Home and Away </p>
+<p>Alf insists that Marilyn not make any calls from the landline - they must keep it free in case Roo calls.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Amazing Hotels: Life Beyond The Lobby </p>
+<p>Rob Rinder and Monica Galetti visit the Intercontinental Shanghai Wonderland, known as the world&#39;s first &#39;earthscraper&#39; hotel.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: At Your Service </p>
+<p>Legendary hoteliers Francis and John Brennan are back. In episode one, can they help a family of first-time hoteliers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: How Are You? It&#39;s Alan (Partridge) </p>
+<p>Can nature heal a troubled mind? Alone in the Peaks with only a stick-cam, Alan draws on the teat of Mother Nature and unlocks a heroic side some people doubted he ever had.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35PM: The Lowdown </p>
+<p>Pilot: When a strange man from a powerful family dies, citizen journalist Lee Raybon smells a cover-up.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45PM: The Lowdown </p>
+<p>The Devil&#39;s Mama: Lee&#39;s investigation brings new dangers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45PM: Come To Your Census </p>
+<p>Well-known faces explore Ireland&#39;s past in deeply personal ways.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:45PM the day before: Come To Your Census </p>
+<p>Well-known faces explore Ireland&#39;s past in deeply personal ways.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">12:45AM: The Last Irish Missionaries </p>
+<p>Bryan Dobson and Dearbhail McDonald chart the unique evolution of the Irish missionary movement.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">1:45AM: The Money List </p>
+<p>Champions Ruben from Limerick and Laura from Kildare take on Serina from Offaly and Nicholas from Tipperary for the chance to win €15,000.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: Cheap European Homes </p>
+<p>Join Maggie Molloy, Kevin McGahern and James Kavanagh as they help aspiring homeowners find stunning properties across Europe at unbeatable prices.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: Na Féilte Tine </p>
+<p>Series exploring the four indigenous Irish festivals of Samhain, Imbolg, Bealtaine and Lúnasa. Programme 3 explores the festival of Bealtaine and the theme of Nature.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Hooked </p>
+<p>Phones, Gaming and Gambling: How are modern addictions rewiring our brains and what can we do to break free?</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: EuroNews </p>
+<p>The latest international news headlines.</p>
+</li>
+<li>
+<p class="programme">7:45AM: news2day </p>
+<p>Bringing young people all the biggest stories from Ireland and around the world into homes and classrooms.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: Total Football </p>
+<p>The History of the Jersey: In the UK, we meet Irish stars Heather Payne &amp; Courtney Brosnan.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Millie Inbetween </p>
+<p>The Babysitter: Mum and Mike leave the personal trainer&#39;s teenage son Craig in charge of the girls when a babysitter cancels, and he quickly shows them who is in charge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tír na nÓg </p>
+<p>Oisín and Síofra go on an adventure to find out who owns the clothes they found all over the place.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Breacaí </p>
+<p>Níos Airde agus Níos Airde: Déanann Breacaí marcaíochtaí fiáine de na marcaíochtaí is séimhe agus is simplí.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Puffin Rock (As Gaeilge) </p>
+<p>Saol an Locháin: Bhí sé ag cur go trom ar an Chreag agus tá clábar achan áit.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Puffin Rock (As Gaeilge) </p>
+<p>Bleachtaire Éin: Caitheann Oona an lá ag leanstan na bhfaoileán, ag foghlaim rudaí suimiúla fána gcuid iompair. Eolas atá ríthábhachtach go háirithe nuair a bhíonn Baba i sáinn.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Tomás agus a Chairde </p>
+<p>Sheep Shenanigans: Thomas, Percy, and Diesel take in a stray sheep, but the engines get a little more than they bargained for.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Dizzy Deliveries </p>
+<p>Joe and Ozzy meet Lucy and Mr. Rogers at the cinema where they help a customer find their glasses and Aisling meets them for a screening of the Adventures of Joe and Ozzy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20AM: Farmer Mo </p>
+<p>The Giant Pumpkin: Farmer Mo&#39;s prize pumpkin vanishes before the Big Pumpkin Competition. Mo and Harry find Cecil asleep beside it after hiding it from hungry crows. Everyone cheers, &#39;Hurray!&#39;</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: Farmer Mo </p>
+<p>Team Sheep Dog: With Milo&#39;s leg sore, Farmer Mo must herd the sheep before dark.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Daniel Tiger&#39;s Neighbourhood </p>
+<p>Daniel gets upset when Margaret spills juice on his favorite stuffed animal, Tigey. Daniel learns how he can make himself feel better when he&#39;s upset.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Daniel Tiger&#39;s Neighbourhood </p>
+<p>Daniel is having a hard day at school, but he knows just how to make himself feel better: by hugging his Tigey!</p>
+</li>
+<li>
+<p class="programme">10:55AM: Let&#39;s Find Out </p>
+<p>Zoom orders green cake in a cafe that tries not to waste food. The children put food in bottles to show how it makes gas - great for balloons but not so good for the planet!</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Playtime Towers </p>
+<p>Sponge: Bella and Lift have fun playing with sponges, and so does Tincy the Spider in the Sing Song Forest - just watch out for those soapy bubbles!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Hey Fuzzy Yellow </p>
+<p>Map Universe Hat: A gang of mischievous Caviar make off with Bao Bao&#39;s hat collection, so Fuzzy Yellow and friends follow a map to get the hats back.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Go Jetters </p>
+<p>The Go Jetters try to fix the Eiffel tower after Grandmaster Glitch breaks it while using it as a TV aerial.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Pablo Next Level </p>
+<p>To Throw, Or Not To Throw: As Pablo anticipates his turn to throw a ball in PE, his inner world is thrown into a turmoil of overthinking, impulse control and anxiety.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Flix </p>
+<p>Disaster! Flix has lost his sense of smell! Flix is devastated. Having a great sense of smell is one of THE perks of being a dog.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Storybud </p>
+<p>In this episode, Tara Lynne O&#39;Neill is your guide as she delves into the haunting story of Colin and Shane, a pair of trick-or-treaters who find themselves in Dr. Frank&#39;s basement.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Junior Bake Off </p>
+<p>Eight junior bakers&#39; sponge-baking skills are put to the test in a tricky first Technical, followed by a Showstopper based on what our bakers would do if they were Prime Minister!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Open Season: Call of Nature </p>
+<p>Hypno-Weenie: Karla discovers she has a talent for hypnosis. The problem is that she needs a volunteer to help her execute her grand vision.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Open Season: Call of Nature </p>
+<p>Shear Audacity: Boog and Elliot open a hair salon and soon find that their new enterprise has attracted the attention of the local gangster Woolly the Bully.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Hardball </p>
+<p>Team Mahaki needs to raise money quickly, or they won&#39;t be able to play at Staties.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25PM: Hardball </p>
+<p>Team Mahaki are no longer. Will they reunite for Staties? Or is this it for Team Mahaki forever and ever and ever?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Silverpoint </p>
+<p>After discovering what he thinks is a portal, Louis must convince the rest of Dragonfly to cross over with him to see what&#39;s on the other side. However, Meg has other plans.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Millie Inbetween </p>
+<p>The Babysitter: Mum and Mike leave the personal trainer&#39;s teenage son Craig in charge of the girls when a babysitter cancels, and he quickly shows them who is in charge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Total Football </p>
+<p>The History of the Jersey: In the UK, we meet Irish stars Heather Payne &amp; Courtney Brosnan.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: news2day </p>
+<p>Bringing young people all the biggest stories from Ireland and around the world into homes and classrooms.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Simpsons </p>
+<p>Lisa faces competition from Bart when she is moved up to 3rd grade - while he is transferred down to it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Big Bang Theory </p>
+<p>The Fuzzyboots Corollary: Leonard gets upset when he discovers that Penny is seeing a new guy, so he tries to trick her into going on a date with him.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Young Sheldon </p>
+<p>The prodigy gets his first spot and is very worried about going through puberty and his childhood ending.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Shortland Street </p>
+<p>Long-running hospital drama set in a New Zealand accident and emergency ward, following the private and professional lives of the staff who work there.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Home and Away </p>
+<p>Sonny and Jo crash Lacey and Dylan&#39;s romantic alone time. Sonny has organised something special for Dylan&#39;s &#39;gap year&#39; entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Human </p>
+<p>Last Humans Standing: Shocking new insights into the demise of modern humans&#39; sister species, the Neanderthals, Homo sapiens&#39;s possible role in their downfall.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Back From The Brink </p>
+<p>Derek goes on a journey across Europe and celebrates the work of wildlife conservationists by showing how by working with nature we can help solve the problems humans have created.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Bridget Jones: The Edge Of Reason </p>
+<p>After finding love, Bridget Jones questions if she really has everything she&#39;d ever dreamed of having.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Prisoner 951 </p>
+<p>Nazanin is abducted in Iran. Her husband Richard refuses to stay silent.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Prisoner 951 </p>
+<p>Nazanin is abducted in Iran. Her husband Richard refuses to stay silent.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: NCIS </p>
+<p>Ladies&#39; Night: A girls&#39; night out takes an unexpected turn when NCIS investigates the motive of an arsonist.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Grey&#39;s Anatomy </p>
+<p>Addison Montgomery returns to Grey Sloan, seeking assistance with a patient with a neurological condition</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: EuroNews </p>
+<p>The latest international news headlines.</p>
+</li>
+<li>
+<p class="programme">6:00AM: EuroNews </p>
+<p>The latest international news headlines.</p>
+</li>
+<li>
+<p class="programme">7:45AM: news2day </p>
+<p>Bringing young people all the biggest stories from Ireland and around the world into homes and classrooms.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: Total Football </p>
+<p>Totally Mixed Bag: We meet WSL stars Louise Quinn &amp; Lucy Quinn.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Millie Inbetween </p>
+<p>Bigging Up Dad: Dad has a date with Amber, who the girls think is way out of his league - so they decide to give him a makeover.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tír na nÓg </p>
+<p>Síofra has a big bag of recycling materials. Using the materials in the bag, everyone is able to create scrap art for an art exhibition.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Breacaí </p>
+<p>Breachtairí: Tá cás á fhiosrú ag an Bhleachtaire Breacaí, an &#39;Breach-taire&#39;! Tá duine éigin ag goid bia ó dhaoine eile agus is faoi Bhreacaí agus a cara Peann Luaidhe atá an gadaí a aimsiú!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Puffin Rock (As Gaeilge) </p>
+<p>Blaosc Bernie: Nuair a bhriseann Bernie a bhlaosc trí thimpiste, socraíonn Oona agus Silky dul ag tumadh le ceann nua a aimsiú dó.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Puffin Rock (As Gaeilge) </p>
+<p>Léim, Scip is Preab: Tá Oona ag iarraidh ar May an dóigh le léimint go hard a theagasc di.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Tomás agus a Chairde </p>
+<p>Tunnel Troubles: Thomas and Diesel both want to be the first train through a new tunnel that has opened.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Dizzy Deliveries </p>
+<p>Joe and Ozzy get ready for an All Stars Training Session with Henry and his coach, Dafe.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20AM: Farmer Mo </p>
+<p>Mo&#39;s Got Talent: When performing geese go missing, Farmer Mo stages a talent show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: Farmer Mo </p>
+<p>Robo Rabbit: Farmer Mo unveils Robo-Rabbit to fill hampers.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Daniel Tiger&#39;s Neighbourhood </p>
+<p>At school, Daniel gets so mad at Miss Elaina that he wants to push her. Instead, he remembers the importance of self-control and how to stop himself from hurting a friend.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Daniel Tiger&#39;s Neighbourhood </p>
+<p>Farmer Daniel gets mad when Margaret knocks down his fence. Daniel learns that it&#39;s okay to be angry, but it&#39;s never okay to hurt someone.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Let&#39;s Find Out </p>
+<p>The children try not to get wet while showing Zoom how warm water rises and cold water sinks. Mark takes Zoom to visit a place that tests if waves can make electricity!</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Playtime Towers </p>
+<p>Frog: Bella and Lift have fun pretending to be frogs, and Kingsley and Queenie have a froggy fiesta. In Boxtropolis, Sketch splats a picture of a lily pad fit for a frog.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Hey Fuzzy Yellow </p>
+<p>Sunny Muscle Opera: Fuzzy Yellow and Bao Bao meet a little singing leaf and its Mama, a huge singing tree.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Go Jetters </p>
+<p>Glitch creates big trouble with a little pyramid when he and the Go Jetters visit Egypt.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Pablo Next Level </p>
+<p>Mr Bird&#39;s Lipstick: Pablo is sent on an errand and discovers the quiet peace of the empty hallway, until Tang turns the outing into a search for a mysterious bear on a skateboard.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Flix </p>
+<p>Flix, Tabi and Munchkin, and their bully rival Burma Fang, find themselves in detention.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Storybud </p>
+<p>Dustin The Turkey makes his &#39;Storybud&#39; debut with the tale that proves you can never escape who you truly are, no matter how fast you run.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Junior Bake Off </p>
+<p>It&#39;s Biscuit Day. Can the young bakers make wafer unicorn horns and a biscuit diorama depicting their best Saturday?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Open Season: Call of Nature </p>
+<p>Karlita&#39;s Way: When Karla&#39;s family show up at Camp, an embarrassed Karla is forced to reveal her greatest talent and her greatest shame to everyone.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Open Season: Call of Nature </p>
+<p>Father Fibber: The appearance of an old bear claiming to be Boog&#39;s long-lost dad divides the camp when some of the campers become suspicious of his true intentions.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Hardball </p>
+<p>Team Mahaki finally makes it to Staties, ready to compete in the ultimate of most ultimate handball showdowns.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25PM: Holly Hobbie </p>
+<p>After finding out that her grandma&#39;s café might have to close for good, Holly attempts to save the beloved family business by hosting an Open Mic.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Silverpoint </p>
+<p>Feeling the pressure to find their missing friend, Kaz tasks Louis with getting Meg back. Meanwhile, something monstrous is lurking in the woods.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Millie Inbetween </p>
+<p>Bigging Up Dad: Dad has a date with Amber, who the girls think is way out of his league - so they decide to give him a makeover.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Total Football </p>
+<p>Totally Mixed Bag: We meet WSL stars Louise Quinn &amp; Lucy Quinn.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: news2day </p>
+<p>Bringing young people all the biggest stories from Ireland and around the world into homes and classrooms.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Simpsons </p>
+<p>Marge&#39;s life changes dramatically when her attempt to lose weight via plastic surgery results in two surprise additions to her figure.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Big Bang Theory </p>
+<p>The Luminous Fish Effect: After being fired from his job, Sheldon attempts to explore the &#39;dreadful&#39; life beyond physics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Young Sheldon </p>
+<p>George Sr. bails Meemaw and Georgie out of jail; Sheldon and Missy meet Mandy; Mary feels unwelcome at church.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Shortland Street </p>
+<p>Long-running hospital drama set in a New Zealand accident and emergency ward, following the private and professional lives of the staff who work there.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Home and Away </p>
+<p>Richie heads for his volunteer lifesaving shift, back from a promising job interview. John gets a call from someone looking to hire Richie and gives him a glowing reference.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Celebrity Bake Off </p>
+<p>David Schwimmer, Jesy Nelson, Rose Matafeo, Tom Davis tackle a savoury pie-Signature and fiddly French confection in the Technical.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Grand Designs </p>
+<p>Kevin makes a special revisit to the first-ever project aired in 1999, in the East Sussex coastal town of Newhaven.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Amandaland </p>
+<p>Prom: Amanda throws a prom before party for Georgie and her friends, only for Felicity to get in the way, a disastrous make up artist to ruin the vibe, and the limo to grind to a halt.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35PM: First Dates Ireland </p>
+<p>As the First Dates restaurant greets 2027 with a fresh new look, the first fiesty singletons of the year - and Alice has some exciting news of her own!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35PM: Hardy Bucks </p>
+<p>Almost a decade on, the documentary crew return. Eddie&#39;s life gets complicated with his ex, Ciara, and filming for TV show Lizard&#39;s Lair gives the lads a shot at the big time.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: The Old Man </p>
+<p>IV: Both Chase and Harper try to move forward with their plans, but their choices backfire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: The Old Man </p>
+<p>IV: Both Chase and Harper try to move forward with their plans, but their choices backfire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Unforgotten </p>
+<p>When suspected human remains are uncovered on Whitney Marsh, Jess and Sunny are immediately called to the scene.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: The Hunting Wives </p>
+<p>Shooting Star: Margo and Sophie form an uneasy alliance to find the killer and track a familiar suspect. Meanwhile, the sheriff&#39;s office closes in on a new lead.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10AM: EuroNews </p>
+<p>The latest international news headlines.</p>
+</li>
+<li>
+<p class="programme">6:00AM: EuroNews </p>
+<p>The latest international news headlines.</p>
+</li>
+<li>
+<p class="programme">7:45AM: news2day </p>
+<p>Bringing young people all the biggest stories from Ireland and around the world into homes and classrooms.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: Total Football </p>
+<p>Football X Spice Bags: We travel to Arsenal to meet the all-star Katie McCabe.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Millie Inbetween </p>
+<p>Trick or Treat: Amber brings her kids, Fran and Jake, over to Dad&#39;s to meet the girls on Halloween night.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tír na nÓg </p>
+<p>Bo wants to go on holiday. Everyone comes together to create a fun Aer na nÓg for her.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Peppa Muc </p>
+<p>Cartoon as Gaeilge for preschool children about a pig called Peppa and her family.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Breacaí </p>
+<p>Crosfhocail Chrosta: Nuair a théann Breacaí ar strae san Ollchathair Ollghnóthach, caithfidh sí dul in iomaíocht le Máistir na gCrosfhocal agus a thomhaiseanna a fhuascailt in am don lón.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Puffin Rock (As Gaeilge) </p>
+<p>Ag Preabadh Le Chéile: Tá Oona agus Silky ag iarraidh cluiche spraíúil a aimsiú a dtig leo beirt a imirt.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Puffin Rock (As Gaeilge) </p>
+<p>Comharsa Challánach: Tá eagla ar Oona go musclófar Baba nuair a thagann druid bheag challánach ar cuairt chuig poll na bpuifíní.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Tomás agus a Chairde </p>
+<p>The Case of the Missing Crane: Carly has gone missing somewhere on Sodor and it&#39;s up to Sandy and Diesel to use their detective skills to find her.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Dizzy Deliveries </p>
+<p>Joe &amp; Ozzy go to a school to make some special deliveries for an art class.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">10:20AM: Farmer Mo </p>
+<p>Farmer Snow: Snow blankets BallyMo Farm, making chores hard. Farmer Mo finds a sledge is the perfect farm vehicle, turning tasks into a snowy adventure. The animals learn chores can be fun!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: Farmer Mo </p>
+<p>The Sleepover: Josey frets about her birthday.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Daniel Tiger&#39;s Neighbourhood </p>
+<p>Daniel Tiger is curious about what it&#39;s like to be King. There&#39;s only one way to find out... King Friday makes Daniel &#39;King for the Day!&#39;</p>
+</li>
+<li>
+<p class="programme">10:40AM: Daniel Tiger&#39;s Neighbourhood </p>
+<p>On his royal mission, Daniel discovers that the most important part of being King is being kind to his neighbours.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Let&#39;s Find Out </p>
+<p>Zoom finds out about farming, how sprinklers help if there&#39;s no rain and how food waste can be used to make fertiliser. Ends with a visit to a planet-protecting farm.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Playtime Towers </p>
+<p>Dinosaurs: Bella and Lift make a new friend with an awesome roar, Steggy the Dinosaur! Together, they visit Tincy in the Sing Song Forest for a dinosaur song.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Hey Fuzzy Yellow </p>
+<p>Water Window Visible: A hike in the desert unexpectedly leads Fuzzy Yellow and Bennu to a different time, place and dimension.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Go Jetters </p>
+<p>Can the Go Jetters stop Glitch playing dominoes with the ancient stones of Stonehenge?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Pablo Next Level </p>
+<p>How To Be Cool: When Eoin shows Pablo funny videos of a boy called Evan Stephens, Pablo decides to try to be cool and get &#39;likes&#39; by copying the influencer - with disastrous results.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Flix </p>
+<p>Flix is determined to see Fur Balls of Fury, the latest cinematic masterpiece starring Flix&#39;s favourite hero, Mac Cat.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Storybud </p>
+<p>Short stories based on well-loved fairy tales and nursery rhymes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Junior Bake Off </p>
+<p>The bakers have a lot to prove on Bread Day. There&#39;s a Technical with a feline twist, and can they create a historical figure in bread form for the Showstopper?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Open Season: Call of Nature </p>
+<p>Freaky Fried Eggs: Elliot overeats and has a fever nightmare that he&#39;s been turned into a pig.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Open Season: Call of Nature </p>
+<p>Camp Time Two: The campers create a decoy camp when it&#39;s discovered the Mole rats are planning to come over and have a blow-out party.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Holly Hobbie </p>
+<p>Holly is jealous when she discovers that Amy and Piper are trying out for cheerleading together, so she tries to sabotage their developing friendship.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25PM: Holly Hobbie </p>
+<p>Mayor Flaherty blames the Open Mic Night for the destruction of Farmer Dodge&#39;s giant cucumber, prompting Holly and her friends to search for the real culprit.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Silverpoint </p>
+<p>With things becoming increasingly stranger and the camp under attack, Dragonfly must face some personal demons to save themselves and their friends.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Millie Inbetween </p>
+<p>Trick or Treat: Amber brings her kids, Fran and Jake, over to Dad&#39;s to meet the girls on Halloween night.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Total Football </p>
+<p>Football X Spice Bags: We travel to Arsenal to meet the all-star Katie McCabe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: news2day </p>
+<p>Bringing young people all the biggest stories from Ireland and around the world into homes and classrooms.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Simpsons </p>
+<p>When the Simpson house undergoes fumigation, the family is forced to seek shelter on the set of a reality TV programme recreating the 1800s.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Big Bang Theory </p>
+<p>The Hamburger Postulate (Standby): Leslie seduces Leonard, but afterwards tells him that she is only interested in a one-night stand.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Young Sheldon </p>
+<p>Sheldon and Missy try to help the family&#39;s finances. Also, Mary struggles to find her footing without the church.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Shortland Street </p>
+<p>Long-running hospital drama set in a New Zealand accident and emergency ward, following the private and professional lives of the staff who work there.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Home and Away </p>
+<p>Justin regrets that he has been so hard on Richie considering the kid has held up his end of the deal and found a job.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Georgie &amp; Mandy&#39;s First Marriage </p>
+<p>A Will and a Dead Man&#39;s Wife: Georgie&#39;s not ready for his mother to start dating again.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Saving Lives At Sea </p>
+<p>On the north eastern tip of Scotland, the crew at Wick begin a frantic search to find a paddleboarder who has drifted a mile out to sea while her family wait on the shore.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40PM: Michael Portillo&#39;s Long Weekends </p>
+<p>Milan Part 1: Michael takes a Lambretta ride and learns to dress like a Milanese.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35PM: Knives Out </p>
+<p>The apparent suicide of a wealthy crime novelist is investigated by a private detective. Comedy mystery, starring Daniel Craig and Chris Evans.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: Live At The Apollo </p>
+<p>Kiri Pritchard-McLean introduces comedians Eshaan Akbar and Angela Barnes to the stage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

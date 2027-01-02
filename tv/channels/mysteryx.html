@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MysteryX listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>MysteryX listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="MysteryX.uk" data-remove="Remove MysteryX from favourites">Add MysteryX to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="mysteryx.docx">Word version</a></li>
+<li><a href="mysteryx.txt">Plain text version</a></li>
+<li><a href="mysteryx-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Close Encounters </p>
+<p>In 1977, Amazonian village locals have a frightening encounter when a UFO shoots beams of light at them. An Australian farmer sees a strange object descend from the sky in 1963. (Series 2, episode 4)</p>
+</li>
+<li>
+<p class="programme">12:30AM: Close Encounters </p>
+<p>In 1968, airmen in North Dakota spot a huge UFO over one of the US&#39; most high security Air Force bases. Papua New Guinea village locals report strange objects in the sky in 1959. (Series 2, episode 5)</p>
+</li>
+<li>
+<p class="programme">1:00AM: Alien Disclosure Files </p>
+<p>Close Encounters: Close encounters come in many different forms, from sightings to abductions. Meet the real people who have experienced alien life up close. (Series 1, episode 13)</p>
+</li>
+<li>
+<p class="programme">1:30AM: Alien Disclosure Files </p>
+<p>Alien Energy: From military radar to Navy aircraft, sightings of Unidentified Aerial Phenomena have become more frequent - leading to unprecedented acceptance of alien contact. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Haunted Hospitals </p>
+<p>The Suicide Room and The Little Boy: Two workers encounter a terrifying figure in a psychiatric ward, while a nurse discovers that patients are seeing a ghost before they die. (Series 2, episode 7)</p>
+</li>
+<li>
+<p class="programme">3:00AM: Alien Files: Unsealed </p>
+<p>Series investigating compelling UFO and alien cases by opening previously off-limits secret files. Does the mysterious Blue Planet Project hold the answers? (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">4:00AM: What On Earth? </p>
+<p>A shipwreck in Lake Michigan has an incredible history. How did this vessel, once part of Hitler&#39;s push to win World War II, end up stranded in one of the Great Lakes? (Series 6, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: What On Earth? </p>
+<p>Bizarre markings are observed from space across the planet. Strange sightings point to conspiracies that could have global repercussions. Just what on Earth are they? (Series 7, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Close Encounters </p>
+<p>In 1977, Amazonian village locals have a frightening encounter when a UFO shoots beams of light at them. An Australian farmer sees a strange object descend from the sky in 1963. (Series 2, episode 4)</p>
+</li>
+<li>
+<p class="programme">6:30AM: Close Encounters </p>
+<p>In 1968, airmen in North Dakota spot a huge UFO over one of the US&#39; most high security Air Force bases. Papua New Guinea village locals report strange objects in the sky in 1959. (Series 2, episode 5)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Alien Files: Unsealed </p>
+<p>Experts unseal the truth about the potential aliens living and working among us. Who has come in peace? And who has a more sinister motive in mind? (Series 1, episode 11)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Conspiracy Files Unsealed </p>
+<p>Secret Alien Attack: Are governments secretly preparing for an alien attack? From death stars to satellites, experts explore the likelihood of an extra-terrestrial strike. (Series 1, episode 18)</p>
+</li>
+<li>
+<p class="programme">8:30AM: Conspiracy Files Unsealed </p>
+<p>Top Ten Secret Societies: Could elite groups of power players be plotting the fate of the world? Discover the plans and goals of the world&#39;s most secretive organisations. (Series 1, episode 19)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Cursed Treasures </p>
+<p>From an Anglo-Saxon Burial ground to the caves of the Judean Desert and Siberia in the Ice Age, uncover the origins of the curses surrounding Sutton Hoo, Lyuba and more.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Evidence Of The Unexplained </p>
+<p>Thousands of UFO sightings and abductions are reported every year. This series examines these accounts and casts new light on historic cases. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Evidence Of The Unexplained </p>
+<p>Thousands of UFO sightings and abductions are reported every year. This series examines these accounts and casts new light on historic cases. (Series 1, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Weird Or What? With William Shatner </p>
+<p>Time Traveller, American Stonehenge, Plant Perception: Check out mind-reading plants, pagan human sacrifice and Californian time travellers. (Series 1, episode 6)</p>
+</li>
+<li>
+<p class="programme">1:00PM: Weird Or What? With William Shatner </p>
+<p>Bullet Proof Boobs, Amazing Coincidences, Directional Cows: Cows align with the Earth magnetic fields, and a young makes an incredible connection. (Series 1, episode 8)</p>
+</li>
+<li>
+<p class="programme">2:00PM: What On Earth? </p>
+<p>Curse of Genghis Khan: A strange structure discovered in the Gobi Desert could reveal the whereabouts of lost treasure - changing everything we know about Genghis Khan. (Series 6, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: What On Earth? </p>
+<p>Experts uncover a labyrinth that could lead them to the secrets of Imhotep. (Series 7, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: UFO POV </p>
+<p>Bucks County: In this groundbreaking series, our episodes feature an array of opinions from a very select group of specialists. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Britain&#39;s X Files </p>
+<p>From Victorian death portraits and a Florida sea monster to psychic spying and the Ark of the Covenant, uncover mysteries that defy explanation. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Secret Societies: In The Shadows </p>
+<p>The Skull &amp; Bones: Yale&#39;s Skull &amp; Bones society is a pinnacle of the elite. But how do members get &#39;tapped&#39; and is there any truth to the rumours surrounding this secret order? (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Greatest Escapes Of WWII </p>
+<p>A Russian soldier&#39;s daring escape from a Nazi death camp, a bold plan from a Japanese prison and pilots winning their enemies&#39; respect. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Deep Water Secrets </p>
+<p>Deepwater Aliens: An oil rig worker captures an unusual creature in the Gulf of Mexico, raising questions about what lives in the oceans and where it came from. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Discovered By Disaster </p>
+<p>Fish remains found near an angry Sumatran volcano could suggest a new human migration route and a collapsed kingdom in Turkey gets discovered. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Forbidden History </p>
+<p>The Secrets of the Devil&#39;s Bible: A full-page illustration of the Devil and hellish rumours gave the Devil&#39;s Bible its nickname, but who really wrote this book? (Series 7, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: UFO POV </p>
+<p>Phoenix Lights: Expert Chris Rutkowski, home to the largest UFO research archive, sets the scene and explains an unexplained event. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: World&#39;s Most Unexplained </p>
+<p>A priest, showing the same crucifixion wounds as Jesus Christ, claims to have suffered from stigmata. Experts investigate whether his story is true or just a religious hoax. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">12:30AM: World&#39;s Most Unexplained </p>
+<p>Experts investigate whether a controversial union leader&#39;s disappearance is linked to the mob or if he went missing on his own accord. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">1:00AM: Secrets In The Dark </p>
+<p>Pirate Skeletons and Fairy Coffins: The 1717 wreck of Black Sam Bellamy&#39;s pirate ship Whydah yields treasure, skeletons and new insights into the hidden world of piracy. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Traitors </p>
+<p>The Russian General Who Switched Sides: Arguably the greatest spy for the West during the Cold War, Dimitriy Polyakov was a Soviet Military General who turned on Russia. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05AM: Ancient Murders Unearthed </p>
+<p>Otzi the Iceman: Homicide detective Rod Demery and scientist Professor Turi King examine Europe&#39;s most famous ancient murder victim, frozen where he was killed 5000 years ago. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05AM: Secrets In The Ice </p>
+<p>Ancient Warrior Sacrifice: In a Danish bog, hundreds of mutilated ancient bones are found, while a mysterious deserted island belonging to Russia is explored. (Series 3, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: What On Earth? </p>
+<p>Curse of Genghis Khan: A strange structure discovered in the Gobi Desert could reveal the whereabouts of lost treasure - changing everything we know about Genghis Khan. (Series 6, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Close Encounters </p>
+<p>In 2000, two brothers spot a UFO the size of six football fields after a hunting in Idaho. A Madagascan city is plunged into darkness when a metal craft hovers overhead in 1954. (Series 2, episode 6)</p>
+</li>
+<li>
+<p class="programme">6:30AM: Close Encounters </p>
+<p>Texan farm workers are confronted by a 200-foot long object in the sky in 1957. In 1979, a UFO releases spiked spheres that leave a man unconscious in Scotland. (Series 2, episode 7)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Alien Files: Unsealed </p>
+<p>Experts investigate the mystery of the Solway Firth Spaceman - a spacesuit-clad figure who strangely appeared in a photograph taken in Cumbria. (Series 1, episode 12)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Conspiracy Files Unsealed </p>
+<p>Secret Government Warehouses: From Fort Knox to Hanger 18 and Camp Hero, discover the shocking truth hidden inside the government&#39;s secret and highly-fortified areas. (Series 1, episode 20)</p>
+</li>
+<li>
+<p class="programme">8:30AM: Conspiracy Files Unsealed </p>
+<p>Global Depopulation: Many predict a cataclysmic event will soon spell the end of the human race. If disaster struck, is there a way we could save ourselves from extinction? (Series 1, episode 21)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Cursed Histories </p>
+<p>Timur&#39;s Tomb: A neglected warning inside a mighty conqueror&#39;s tomb heeds one of the deadliest invasions in human history. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Evidence Of The Unexplained </p>
+<p>Thousands of UFO sightings and abductions are reported every year. This series examines these accounts and casts new light on historic cases. (Series 1, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Evidence Of The Unexplained </p>
+<p>Thousands of UFO sightings and abductions are reported every year. This series examines these accounts and casts new light on historic cases. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Weird Or What? With William Shatner </p>
+<p>Lightning Strikes, Human Hibernation, Chinese Anchors: A man survives six lightning strikes, while a toddler is frozen solid and thawed unharmed. (Series 1, episode 7)</p>
+</li>
+<li>
+<p class="programme">1:00PM: Weird Or What? With William Shatner </p>
+<p>Cellular Memory, Ice Circles, Chimera: Check out a heart patient&#39;s unbelievable transformation, circles of ice in rivers and a shocking DNA test. (Series 1, episode 9)</p>
+</li>
+<li>
+<p class="programme">2:00PM: What On Earth? </p>
+<p>The King at Roswell: When a strange plane is discovered near the sight of the Roswell UFO incident, experts wonder if the aircraft has Nazi or extraterrestrial origins. (Series 6, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: What On Earth? </p>
+<p>Strange satellite images taken above the Nile Valley could point investigators to long-lost relics buried in an unexplored city of the dead. (Series 7, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: UFO POV </p>
+<p>U.S.S. Nimitz: In this groundbreaking series, our episodes feature an array of opinions from a very select group of specialists. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Britain&#39;s X Files </p>
+<p>From the Mary Celeste and secret Nazi research to a psychic&#39;s chilling vision and mysterious lights beneath the waves, explore enduring mysteries. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Titanic: A Dead Reckoning </p>
+<p>The sinking of RMS Titanic was one of the 20th century&#39;s greatest tragedies - but was it also a crime? This film takes a fresh look at the case and examines recently discovered evidence.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Secrets Of The Lost Liners </p>
+<p>Ile de France: The pride of France after saving many lives and surviving World War II, this groundbreaking ship was ultimately used and destroyed in a disaster film. (Series 2, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Myths &amp; Monsters </p>
+<p>Change &amp; Revolution: How do communities form, survive and adapt? Explore how myths and legends shape societal rules and the punishments for those who break them. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: My Paranormal Nightmare </p>
+<p>Shadow Dwellers: Siblings are chased by a menacing shadow figure, while mournful serenades haunt a family&#39;s new home and a dark entity attacks a young boy. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Mission Unexplained </p>
+<p>In Cyprus, a UN peacekeeper fights off deadly foe with the help of a mysterious power. Meanwhile, a strange presence is encountered at an Alaskan air force base. (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">11:00PM: UFO POV </p>
+<p>Kelowna: Expert Chris Rutkowski, home to the largest UFO research archive, sets the scene and explains an unexplained event. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Hitler&#39;s Secret Sex Life </p>
+<p>Family Matters: The story of Hitler&#39;s dysfunctional home life. His parents were closely related, and in his adult years, he was rumoured to have engaged in incest himself. (3 of 4)</p>
+</li>
+<li>
+<p class="programme">1:00AM: Discovered By Disaster </p>
+<p>The team dig into artefacts from a Jamaican port sunk by a devastating earthquake. They take a peek at a Minoan landmark and inspect a treasure trove of English relics. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Cursed Histories </p>
+<p>The Iceman&#39;s Curse: A stone-age mummy emerges from the icy alps and unleashes a spell of death for those who dare get too close. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Medieval Murder Mysteries </p>
+<p>Arthur of Brittany: The Boy Who Should Have Been King: Explore the tale of the teenage Duke of Brittany and would-be King of England&#39;s suspicious demise. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Secrets In The Ice </p>
+<p>Mysterious Mongol Massacre: Archaeologists in Russia find several mass graves, a World War II plane sits on a Canadian mountain and cosmic rays in Antarctica have stump experts. (Series 3, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: What On Earth? </p>
+<p>The King at Roswell: When a strange plane is discovered near the sight of the Roswell UFO incident, experts wonder if the aircraft has Nazi or extraterrestrial origins. (Series 6, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Weird Britain </p>
+<p>Scotland: Andy returns to Somerset to hunt ghosts, explore Brunel&#39;s SS Great Britain, attend a faerie ball and meet Cheddar Man&#39;s descendant. (Series 1, episode 11)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Deep Water Secrets </p>
+<p>Great White Murder: A tracker washes ashore in Australia with no marine mammal in sight, prompting an investigation into what killed a great white shark. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Mysteries Of The Ancient Dead </p>
+<p>Chachapoya, Celts, Carthage: Discover mummies from an ancient civilisation and visit the Tophet of Carthage. Was this simply a children&#39;s cemetery or a place of sacrifice? (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Mysteries Of The Ancient Dead </p>
+<p>Qin Shi Tomb, Soma, Chinchorro: What could justify the tomb of Qin Shi Huang, the first Emperor of China, being so grand? And can signs of cannibalism shed light on Neanderthals? (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Close Encounters </p>
+<p>In 2000, two brothers spot a UFO the size of six football fields after a hunting in Idaho. A Madagascan city is plunged into darkness when a metal craft hovers overhead in 1954. (Series 2, episode 6)</p>
+</li>
+<li>
+<p class="programme">10:30AM: Close Encounters </p>
+<p>Texan farm workers are confronted by a 200-foot long object in the sky in 1957. In 1979, a UFO releases spiked spheres that leave a man unconscious in Scotland. (Series 2, episode 7)</p>
+</li>
+<li>
+<p class="programme">11:00AM: Britain&#39;s X-Files </p>
+<p>The de Havilland Comet introduced jet travel over the Mediterranean, but a series of accidents led to investigations into reasons why. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: UFOs Declassified </p>
+<p>Shoot &#39;Em Down: Fighter pilots from the UK to Peru have encountered UFOs. What happens when a UFO gets too close for comfort? (6 of 6)</p>
+</li>
+<li>
+<p class="programme">1:00PM: Alien Files: Unsealed </p>
+<p>Alien Origins: The compelling series returns to examine more eerie reports of UFOs. Can it determine where in the universe such strange flying crafts could be coming from? (Series 3, episode 1)</p>
+</li>
+<li>
+<p class="programme">1:30PM: Alien Files: Unsealed </p>
+<p>Human Harvest: A look at frightening reports of alleged alien abduction, including cases in which abductees claim to have been subjected to torturous medical experiments. (Series 3, episode 2)</p>
+</li>
+<li>
+<p class="programme">2:00PM: What On Earth? </p>
+<p>When satellites capture a massive crater in the picturesque English countryside, historian Martin Morgan heads there to investigate. (Series 6, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: What On Earth? </p>
+<p>Modern imaging technology and analysis by military and intelligence professionals, investigate mysteries from strange geological occurrences to weird man-made structures. (Series 7, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Weird Or What? With William Shatner </p>
+<p>Alien Encounters: A cow is mutilated, a man is repeatedly abducted from his bed, and an astronomer&#39;s telescope intercepts a mysterious message. (Series 2, episode 1)</p>
+</li>
+<li>
+<p class="programme">5:00PM: Weird Britain </p>
+<p>Scotland: Andy returns to Somerset to hunt ghosts, explore Brunel&#39;s SS Great Britain, attend a faerie ball and meet Cheddar Man&#39;s descendant. (Series 1, episode 11)</p>
+</li>
+<li>
+<p class="programme">6:00PM: Deep Water Secrets </p>
+<p>Great White Murder: A tracker washes ashore in Australia with no marine mammal in sight, prompting an investigation into what killed a great white shark. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Mysteries Of The Ancient Dead </p>
+<p>Chachapoya, Celts, Carthage: Discover mummies from an ancient civilisation and visit the Tophet of Carthage. Was this simply a children&#39;s cemetery or a place of sacrifice? (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Mysteries Of The Ancient Dead </p>
+<p>Qin Shi Tomb, Soma, Chinchorro: What could justify the tomb of Qin Shi Huang, the first Emperor of China, being so grand? And can signs of cannibalism shed light on Neanderthals? (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Nazi Murder Mysteries </p>
+<p>Hermann Goering: Theories surrounding the death of Hermann, who managed to cheat the hangman by taking a cyanide capsule and his relationship with Lt. Colonel Douglas M Kelley. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Greatest Prison Escapes... </p>
+<p>Puppy Love: After becoming smitten with an inmate in a dog training program, Toby Dorr uses a dog crate to smuggle her new love out of Lansing Correctional Facility. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Greatest Prison Escapes... </p>
+<p>Panzer Pals: Hans Jochaim-Horn breaks into a German army base, steals a tank and smashes through three sets of gates at Schwalmstadt Prison to breakout his friend. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Close Encounters </p>
+<p>In 2000, two brothers spot a UFO the size of six football fields after a hunting in Idaho. A Madagascan city is plunged into darkness when a metal craft hovers overhead in 1954. (Series 2, episode 6)</p>
+</li>
+<li>
+<p class="programme">12:30AM: Close Encounters </p>
+<p>Texan farm workers are confronted by a 200-foot long object in the sky in 1957. In 1979, a UFO releases spiked spheres that leave a man unconscious in Scotland. (Series 2, episode 7)</p>
+</li>
+<li>
+<p class="programme">1:00AM: Mission Unexplained </p>
+<p>An Air Force Police Officer sees a strange aircraft near a shimmering light before developing skin cancer. Were the events related? Later, a staff sergeant sees a shadowy figure. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Nazi Murder Mysteries </p>
+<p>Hermann Goering: Theories surrounding the death of Hermann, who managed to cheat the hangman by taking a cyanide capsule and his relationship with Lt. Colonel Douglas M Kelley. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Greatest Prison Escapes... </p>
+<p>Puppy Love: After becoming smitten with an inmate in a dog training program, Toby Dorr uses a dog crate to smuggle her new love out of Lansing Correctional Facility. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Greatest Prison Escapes... </p>
+<p>Panzer Pals: Hans Jochaim-Horn breaks into a German army base, steals a tank and smashes through three sets of gates at Schwalmstadt Prison to breakout his friend. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Weird Or What? With William Shatner </p>
+<p>Alien Encounters: A cow is mutilated, a man is repeatedly abducted from his bed, and an astronomer&#39;s telescope intercepts a mysterious message. (Series 2, episode 1)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Weird Britain </p>
+<p>Scotland: The Search for the Loch Ness Monster: Andy joins a team of Nessie experts to carry out the biggest search for the Loch Ness Monster in 50 years. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Deep Water Secrets </p>
+<p>Kraken Rises: A mysterious carcass with tentacles and tusks washes up on a remote Indonesian island, fuelling rumours of the Kraken. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Myths &amp; Monsters </p>
+<p>Heroes and Villains: Stories of heroes and the villains encountered on their adventures are among the most thrilling in all mythology - but they come with controversial theories. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Ghost Ships </p>
+<p>SS Atlantic: Uncover the story of the SS Atlantic&#39;s deadly 1873 crash through intriguing stories and 3D recreations of the wreck. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Close Encounters </p>
+<p>In Brazil, three men escape a close encounter. In Canada, a thirteen-year-old boy is blinded temporally after investigating a bizarre object. (Series 2, episode 8)</p>
+</li>
+<li>
+<p class="programme">10:30AM: Close Encounters </p>
+<p>A father and son see mysterious lights near their property and call the sheriff&#39;s office. A large craft covers a French town in an odd material. (Series 2, episode 9)</p>
+</li>
+<li>
+<p class="programme">11:00AM: Britain&#39;s X-Files </p>
+<p>During World War I, soldiers reported seeing spectral bowmen and an angel on the battlefield at Mons. Was this a product of propaganda or an actual vision witnessed in the chaos? (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: UFO Encounters UK </p>
+<p>60 years on, Tony&#39;s close encounter has become an obsession. Meanwhile, pilot David presents photographic evidence of the UFO he almost crashed into whilst flying near area 51. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Alien Files: Unsealed </p>
+<p>Astronaut Encounters: To this day, NASA denies all UFO accounts and has taken measures to prevent its astronauts from telling their stories. But what are they hiding? (Series 3, episode 3)</p>
+</li>
+<li>
+<p class="programme">1:30PM: Alien Files: Unsealed </p>
+<p>Atmospheric Anomalies: Some experts believe many atmospheric light shows are actually caused by extraterrestrials. If so, do they pose an imminent threat to humanity? (Series 3, episode 4)</p>
+</li>
+<li>
+<p class="programme">2:00PM: What On Earth? </p>
+<p>A perplexing, intricate symbol high up in the remote Peruvian Andes may be for the grisliest of child sacrifices - death by lightning strike. (Series 6, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: What On Earth? </p>
+<p>Bizarre markings are observed from space in oceans and deserts across the planet. Strange sightings point to conspiracies that could have global repercussions. (Series 7, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Weird Or What? With William Shatner </p>
+<p>The End of the World: Decoding Mayan texts, a physicist predicts a cataclysm will destroy the world. A NASA scientist makes an alien discovery. (Series 2, episode 4)</p>
+</li>
+<li>
+<p class="programme">5:00PM: Weird Britain </p>
+<p>Scotland: The Search for the Loch Ness Monster: Andy joins a team of Nessie experts to carry out the biggest search for the Loch Ness Monster in 50 years. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">6:00PM: Deep Water Secrets </p>
+<p>Kraken Rises: A mysterious carcass with tentacles and tusks washes up on a remote Indonesian island, fuelling rumours of the Kraken. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Myths &amp; Monsters </p>
+<p>Heroes and Villains: Stories of heroes and the villains encountered on their adventures are among the most thrilling in all mythology - but they come with controversial theories. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Ghost Ships </p>
+<p>SS Atlantic: Uncover the story of the SS Atlantic&#39;s deadly 1873 crash through intriguing stories and 3D recreations of the wreck. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: My Paranormal Nightmare </p>
+<p>Destruction: A poltergeist attaches itself to a sensitive young girl, while a shadow man terrorises a boy and a demonic entity violently attacks a teenager. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Deep Water Secrets </p>
+<p>Lake of Skeletons: The spring thaw reveals hundreds of human skeletons beneath a secluded Himalayan lake, prompting investigators to solve the mystery. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Scary Tales Of New York </p>
+<p>Last Call for Michael Malloy: The strange story of Michael Molly shows how some people just won&#39;t die when you want them to. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Scary Tales Of New York </p>
+<p>Last Call for Michael Malloy: The strange story of Michael Molly shows how some people just won&#39;t die when you want them to. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: Close Encounters </p>
+<p>In Brazil, three men escape a close encounter. In Canada, a thirteen-year-old boy is blinded temporally after investigating a bizarre object. (Series 2, episode 8)</p>
+</li>
+<li>
+<p class="programme">12:35AM: Close Encounters </p>
+<p>A father and son see mysterious lights near their property and call the sheriff&#39;s office. A large craft covers a French town in an odd material. (Series 2, episode 9)</p>
+</li>
+<li>
+<p class="programme">1:05AM: Mission Unexplained </p>
+<p>US Navy Seaman Jesse Castillo sees a boy appear and disappear in Italy, while Military Police Officer Auburn White finds herself levitating after falling asleep. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">2:05AM: My Paranormal Nightmare </p>
+<p>Destruction: A poltergeist attaches itself to a sensitive young girl, while a shadow man terrorises a boy and a demonic entity violently attacks a teenager. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Deep Water Secrets </p>
+<p>Lake of Skeletons: The spring thaw reveals hundreds of human skeletons beneath a secluded Himalayan lake, prompting investigators to solve the mystery. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Scary Tales Of New York </p>
+<p>Last Call for Michael Malloy: The strange story of Michael Molly shows how some people just won&#39;t die when you want them to. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Weird Or What? With William Shatner </p>
+<p>The End of the World: Decoding Mayan texts, a physicist predicts a cataclysm will destroy the world. A NASA scientist makes an alien discovery. (Series 2, episode 4)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Weird Britain </p>
+<p>Cornwall Part One: Andy embarks on a mission to unearth the Cornish sites of King Arthur, before magnet fishing for Excalibur and visiting the grave of a legendary witch. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Deep Water Secrets </p>
+<p>Devil&#39;s Sea: An oil rig worker captures an unusual creature in the Gulf of Mexico, raising questions about what lives in the oceans and where it came from. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Ancient Superstructures </p>
+<p>The Holy Sepulchre of Jerusalem: Uncover the secrets of the Holy Sepulchre, the sacred Christian site built in the same spot as the death and resurrection of Jesus. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: World War Weird </p>
+<p>Near the Czech border, a secret German site, &#34;The Giant,&#34; tests The Bell, powered by Serum 525, turning all who touch it into rotting living zombies. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Close Encounters </p>
+<p>Local authorities receive over 50 UFO reports in the Chicago area on Halloween night. Multiple sightings of a large flying craft in PA are known as the Buck&#39;s County Wave. (Series 2, episode 10)</p>
+</li>
+<li>
+<p class="programme">10:30AM: Close Encounters </p>
+<p>Four US Air Force reservists are pursued by odd lights. Constable Alan Godfrey loses consciousness when he investigates a strange disruption in West Yorkshire. (Series 2, episode 11)</p>
+</li>
+<li>
+<p class="programme">11:00AM: Britain&#39;s X-Files </p>
+<p>Two cousins produced photographs of fairies that enchanted the world, until decades later, their trick was exposed. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: UFO Encounters UK </p>
+<p>Adam, Gwen and Julie recall personal encounters with UFOs, before experts&#39; theories are put in doubt when we learn that each individual has time missing from their encounters. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Alien Files: Unsealed </p>
+<p>Alien Apocalypse: If extraterrestrials visited Earth would they enlighten us or destroy us? Experts examine the possibility of a doomsday orchestrated by an alien enemy. (Series 3, episode 5)</p>
+</li>
+<li>
+<p class="programme">1:30PM: Alien Files: Unsealed </p>
+<p>Top Ten Military Encounters: A fascinating and shocking countdown of the top ten military encounters between Earth&#39;s armed forces and UFOs. (Series 3, episode 6)</p>
+</li>
+<li>
+<p class="programme">2:00PM: What On Earth? </p>
+<p>When satellites capture a strange oozing grey mass in the Mississippi countryside, scientist Nick Pollock goes to investigate. (Series 6, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: What On Earth? </p>
+<p>Eerie anomalies were detected by the International Space Station over a mysterious site in the Atlantic Ocean, which could be a harbinger of global catastrophe. (Series 7, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Weird Or What? With William Shatner </p>
+<p>Parallel Worlds: While hiking a woman has a terrifying encounter with an entity from another world. (Series 2, episode 5)</p>
+</li>
+<li>
+<p class="programme">5:00PM: Weird Britain </p>
+<p>Cornwall Part One: Andy embarks on a mission to unearth the Cornish sites of King Arthur, before magnet fishing for Excalibur and visiting the grave of a legendary witch. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">6:00PM: Deep Water Secrets </p>
+<p>Devil&#39;s Sea: An oil rig worker captures an unusual creature in the Gulf of Mexico, raising questions about what lives in the oceans and where it came from. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Ancient Superstructures </p>
+<p>The Holy Sepulchre of Jerusalem: Uncover the secrets of the Holy Sepulchre, the sacred Christian site built in the same spot as the death and resurrection of Jesus. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: World War Weird </p>
+<p>Near the Czech border, a secret German site, &#34;The Giant,&#34; tests The Bell, powered by Serum 525, turning all who touch it into rotting living zombies. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Secrets In The Dark </p>
+<p>Tower of Skulls: At Mexico City&#39;s Templo Mayor, archaeologists uncover a 15th-century tower of 600 skulls, revealing new insights into Aztec sacrifice and ritual. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Mission Unexplained </p>
+<p>A US Navy boatswain&#39;s mate sees a strange green fog in the heart of the Bermuda Triangle, while a sergeant experiences terrifying events in Iraq. (Series 1, episode 7)</p>
+</li>
+<li>
+<p class="programme">11:00PM: Ross Kemp: Mafia And Britain </p>
+<p>US: Ross Kemp heads to New York, discovering the connection between USA and Britain in the rise of the mafia - as well as learning about the infamous Kray twins. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Close Encounters </p>
+<p>Local authorities receive over 50 UFO reports in the Chicago area on Halloween night. Multiple sightings of a large flying craft in PA are known as the Buck&#39;s County Wave. (Series 2, episode 10)</p>
+</li>
+<li>
+<p class="programme">12:30AM: Close Encounters </p>
+<p>Four US Air Force reservists are pursued by odd lights. Constable Alan Godfrey loses consciousness when he investigates a strange disruption in West Yorkshire. (Series 2, episode 11)</p>
+</li>
+<li>
+<p class="programme">1:00AM: Mission Unexplained </p>
+<p>In Cyprus, a UN peacekeeper fights off deadly foe with the help of a mysterious power. Meanwhile, a strange presence is encountered at an Alaskan air force base. (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Secrets In The Dark </p>
+<p>Tower of Skulls: At Mexico City&#39;s Templo Mayor, archaeologists uncover a 15th-century tower of 600 skulls, revealing new insights into Aztec sacrifice and ritual. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Mission Unexplained </p>
+<p>A US Navy boatswain&#39;s mate sees a strange green fog in the heart of the Bermuda Triangle, while a sergeant experiences terrifying events in Iraq. (Series 1, episode 7)</p>
+</li>
+<li>
+<p class="programme">4:00AM: Ross Kemp: Mafia And Britain </p>
+<p>US: Ross Kemp heads to New York, discovering the connection between USA and Britain in the rise of the mafia - as well as learning about the infamous Kray twins. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Weird Or What? With William Shatner </p>
+<p>Parallel Worlds: While hiking a woman has a terrifying encounter with an entity from another world. (Series 2, episode 5)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Weird Britain </p>
+<p>Cornwall Part Two: Andy is back in Cornwall searching for legends, meeting a real-life mermaid and fishing for Cornwall&#39;s infamous sea serpent Morgawr. (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Deep Water Secrets </p>
+<p>Dead in the Water: A Norwegian explorer is stopped while attempting to become the first person to reach the North Pole. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Secrets Of Great British Castles </p>
+<p>Dover: Dan ventures behind the battlements of Dover Castle, exploring the underground lairs and a vast network of tunnels that have been used to defend the country for centuries. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Secrets Of Great British Castles </p>
+<p>Tower of London: Dan delves into the rich past of the Tower of London, exploring inside the imposing walls that have witnessed some of the most important events in our history. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Close Encounters </p>
+<p>A hitchhiker is terrified when lights appear to attack him. A sighting in France becomes one of the most investigated cases in UFO history. (Series 2, episode 12)</p>
+</li>
+<li>
+<p class="programme">10:30AM: Close Encounters </p>
+<p>In Nova Scotia, a former naval officer sees five bright lights in the skies and a cigar-shaped object behind them. (Series 12, episode 13)</p>
+</li>
+<li>
+<p class="programme">11:00AM: Britain&#39;s X-Files </p>
+<p>Britain&#39;s real-life X-Files explore four otherworldly tales where fear, folklore and secrecy collide. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Alien Corridors </p>
+<p>Washington State: A new report is made every 55 hours in Washington state, which is America&#39;s highest rate of UFO sightings per capita - but why are UFOs choosing to hover here? (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">1:00PM: Alien Files: Unsealed </p>
+<p>Alien Skies: From mid-air abductions to near-disasters caused by unseen enemies, experts examine if we are alone in the skies over Earth. (Series 3, episode 7)</p>
+</li>
+<li>
+<p class="programme">1:30PM: Alien Files: Unsealed </p>
+<p>The Next Wave: A fascinating look at the mounting evidence that suggests UFO waves are able to penetrate the world&#39;s most closely guarded airspace at will. (Series 3, episode 8)</p>
+</li>
+<li>
+<p class="programme">2:00PM: What On Earth? </p>
+<p>Florida&#39;s vast Everglades have been invaded by up to 300,000 giant pythons. A group of military veterans are battling to rid paradise of these monsters. (Series 6, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: What On Earth? </p>
+<p>Discover Mummies, Romans and the Biblical Plagues of Egypt and The Female Super Soldiers of Voodoo Lake. (Series 7, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Weird Or What? With William Shatner </p>
+<p>Freaks Of Nature: A small community is devastated by an earth-shattering &#39;boom,&#39; while an paranormal fog seems to alter the very fabric of time. (Series 2, episode 6)</p>
+</li>
+<li>
+<p class="programme">5:00PM: Weird Britain </p>
+<p>Cornwall Part Two: Andy is back in Cornwall searching for legends, meeting a real-life mermaid and fishing for Cornwall&#39;s infamous sea serpent Morgawr. (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">6:00PM: Deep Water Secrets </p>
+<p>Dead in the Water: A Norwegian explorer is stopped while attempting to become the first person to reach the North Pole. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Secrets Of Great British Castles </p>
+<p>Dover: Dan ventures behind the battlements of Dover Castle, exploring the underground lairs and a vast network of tunnels that have been used to defend the country for centuries. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Secrets Of Great British Castles </p>
+<p>Tower of London: Dan delves into the rich past of the Tower of London, exploring inside the imposing walls that have witnessed some of the most important events in our history. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Myths &amp; Monsters </p>
+<p>The End of all Things: Death is a frightening, unsettling prospect for us all. Myths and legends help explore those anxieties but they tell us about more than mortal fear alone. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Weird Or What? With William Shatner </p>
+<p>...With William Shatner. Paranormal Mysteries: A woman is terrorised by an invisible attacker and a mother undergoes a violent and demonic transformation. (Series 2, episode 7)</p>
+</li>
+<li>
+<p class="programme">11:00PM: Weird Or What? With William Shatner </p>
+<p>Medical Mysteries: An adrenaline junkie and her unborn baby somehow survive when their parachute fails, and a firefighter is incinerated in his bed. (Series 2, episode 8)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Close Encounters </p>
+<p>A hitchhiker is terrified when lights appear to attack him. A sighting in France becomes one of the most investigated cases in UFO history. (Series 2, episode 12)</p>
+</li>
+<li>
+<p class="programme">12:30AM: Close Encounters </p>
+<p>In Nova Scotia, a former naval officer sees five bright lights in the skies and a cigar-shaped object behind them. (Series 12, episode 13)</p>
+</li>
+<li>
+<p class="programme">1:00AM: Mission Unexplained </p>
+<p>A security officer is visited by an unearthly presence at a nuclear launch site, before waking up miles away. Meanwhile, a higher power seems to protect a US Army gunner. (Series 1, episode 4)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Myths &amp; Monsters </p>
+<p>The End of all Things: Death is a frightening, unsettling prospect for us all. Myths and legends help explore those anxieties but they tell us about more than mortal fear alone. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Weird Or What? With William Shatner </p>
+<p>...With William Shatner. Paranormal Mysteries: A woman is terrorised by an invisible attacker and a mother undergoes a violent and demonic transformation. (Series 2, episode 7)</p>
+</li>
+<li>
+<p class="programme">4:00AM: Weird Or What? With William Shatner </p>
+<p>Medical Mysteries: An adrenaline junkie and her unborn baby somehow survive when their parachute fails, and a firefighter is incinerated in his bed. (Series 2, episode 8)</p>
+</li>
+<li>
+<p class="programme">5:00AM: Weird Or What? With William Shatner </p>
+<p>Freaks Of Nature: A small community is devastated by an earth-shattering &#39;boom,&#39; while an paranormal fog seems to alter the very fabric of time. (Series 2, episode 6)</p>
+</li>
+<li>
+<p class="programme">6:00AM: Weird Britain </p>
+<p>Devon: Andy explores an ancient cavern, takes a tour of Dartmoor&#39;s prison museum and uncovers the legend behind Arthur Conan Doyle&#39;s &#39;The Hound of the Baskervilles&#39;. (Series 1, episode 4)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Deep Water Secrets </p>
+<p>Deepwater Aliens: An oil rig worker captures an unusual creature in the Gulf of Mexico, raising questions about what lives in the oceans and where it came from. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: WWII Air Crash Detectives </p>
+<p>Lost &amp; Confused - Sharp Top Mountain B-25 Crash: Garth Barnard investigates World War II air accidents, starting with a B-25 training crash in Virginia that killed five crew. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: What On Earth? </p>
+<p>Discover a massive tsunami hundreds of feet high that never touches land and an image from space may have revealed the location of the Garden of Eden. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Close Encounters </p>
+<p>Strange light patterns are seen in Texas. In France, a man&#39;s knee injury is suddenly healed after an odd encounter. (Series 2, episode 14)</p>
+</li>
+<li>
+<p class="programme">10:30AM: Close Encounters </p>
+<p>Two cousins encounter a &#34;mothership&#34; three times the size of a football stadium in 1996. In 1967, guards at an air force base in Montana spot a UFO and all hell breaks loose. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">11:00AM: Britain&#39;s X-Files </p>
+<p>Leaf through declassified CIA files and investigate satalite images of a ship-shaped formation, The Headless Woman at St James&#39; Park and more shocking phenomena. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Alien Corridors </p>
+<p>Tinley Park: Annually, Illinois gets more than 300 UFO reports, so why are the Tinley Park sightings - with over 70 witnesses each year - the only reports that happen en masse? (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">1:00PM: Alien Files: Unsealed </p>
+<p>Signs of Abduction: From loss of time and bizarre hazy memories, to terrifying accounts of alien surgery, these are the hidden signs of alien abduction. (Series 3, episode 9)</p>
+</li>
+<li>
+<p class="programme">1:30PM: Alien Files: Unsealed </p>
+<p>Antigravity: Experts discuss the possibility of advanced alien technology that could allow UFOs to fly at blinding speed or hover effortlessly a few feet above the ground. (Series 3, episode 10)</p>
+</li>
+<li>
+<p class="programme">2:00PM: What On Earth? </p>
+<p>Satellites reveal a series of strange pits in central China. What are they and what is their connection to some of the most pivotal events in the country&#39;s history? (Series 6, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: What On Earth? </p>
+<p>When mysterious structures are discovered deep in a remote forest, experts investigate if this strange site was the long-lost birthplace of a top-secret Nazi project. (Series 7, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Weird Or What? With William Shatner </p>
+<p>Alien Encounters: A cow is mutilated, a man is repeatedly abducted from his bed, and an astronomer&#39;s telescope intercepts a mysterious message. (Series 2, episode 1)</p>
+</li>
+<li>
+<p class="programme">5:00PM: Weird Britain </p>
+<p>Devon: Andy explores an ancient cavern, takes a tour of Dartmoor&#39;s prison museum and uncovers the legend behind Arthur Conan Doyle&#39;s &#39;The Hound of the Baskervilles&#39;. (Series 1, episode 4)</p>
+</li>
+<li>
+<p class="programme">6:00PM: Deep Water Secrets </p>
+<p>Deepwater Aliens: An oil rig worker captures an unusual creature in the Gulf of Mexico, raising questions about what lives in the oceans and where it came from. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: WWII Air Crash Detectives </p>
+<p>Lost &amp; Confused - Sharp Top Mountain B-25 Crash: Garth Barnard investigates World War II air accidents, starting with a B-25 training crash in Virginia that killed five crew. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: What On Earth? </p>
+<p>Discover a massive tsunami hundreds of feet high that never touches land and an image from space may have revealed the location of the Garden of Eden. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Haunted Hospitals </p>
+<p>Where There Is Smoke, It Moved and Nun So Wicked: A pair of orderlies encounter a horrifying apparition, while a morgue attendant&#39;s shift is disrupted in a terrifying manner. (Series 2, episode 8)</p>
+</li>
+<li>
+<p class="programme">10:00PM: Mysteries From Above </p>
+<p>Unexpected Discoveries: Using drones and satellite imagery, discover a vanished Neolithic structure in an Irish field, an oasis in a Chinese desert and buried treasure in the UK. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Mysteries From Above </p>
+<p>Military Mysteries: Discover an array of mysterious phenomena seen from above, including a Nazi weapon in Northern France and a Russian military tower near Chernobyl. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

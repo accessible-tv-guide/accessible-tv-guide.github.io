@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Cinema Comedy listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Cinema Comedy listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkyCinemaComedy.uk" data-remove="Remove Sky Cinema Comedy from favourites">Add Sky Cinema Comedy to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-cinema-comedy.docx">Word version</a></li>
+<li><a href="sky-cinema-comedy.txt">Plain text version</a></li>
+<li><a href="sky-cinema-comedy-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:20PM the day before: Notting Hill </p>
+<p>Bookshop owner Hugh Grant forms an unlikely romance with superstar actress Julia Roberts in this hit Richard Curtis romcom. Co-stars Rhys Ifans. (1999)(124 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: You&#39;ve Got Mail </p>
+<p>Romcom royalty Tom Hanks and Meg Ryan are rival booksellers unaware that they are also anonymous e-mail amours. Novel romance from the director of Sleepless in Seattle. (1998)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: Bad Teacher </p>
+<p>Terrible teacher Cameron Diaz clashes with colleague Lucy Punch as she tries to seduce dozy temp Justin Timberlake. Strong language/sex references. (2011)(92 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: The Cinema List: Nature Gone Wild </p>
+<p>Nature bites back in this week&#39;s edition of the Cinema List. From Anaconda to Jurassic World: Rebirth, expect plenty of teeth, claws, and scales!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: Talladega Nights: The Ballad Of... </p>
+<p>...Ricky Bobby: NASCAR superstar Will Ferrell is blessed with success... until French F1 show-off Sacha Baron Cohen shows up. Comedy. Strong language. (2006)(116 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Anchorman: The Legend Of Ron... </p>
+<p>...Burgundy: 70s newsreader Ron Burgundy is in for a shock when his macho team gets a new recruit: it&#39;s a woman! Hit comedy with Will Ferrell. Strong language. (2004)(91 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Anchorman 2: The Legend Continues </p>
+<p>Will Ferrell returns as hotshot anchor Ron Burgundy. Having fallen on hard times, Ron reunites the old team to front a 24-hour channel. Strong language/sexual scenes. (2013)(114 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Merry Christmas Aubrey Flint </p>
+<p>A Christmas-hating grouch is forced to direct a chaotic retirement home production of A Christmas Carol, turning his miserable life upside down. (2026)(98 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: See No Evil, Hear No Evil </p>
+<p>Comedy starring Gene Wilder as a deaf news-stand owner, who is framed for murder with his blind assistant. Language/mature themes/flashing images/discriminatory content. (1989)(98 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Holiday </p>
+<p>In need of a romantic reboot, Cameron Diaz and Kate Winslet swap countries to meet the men of their dreams, Jude Law and Jack Black. Seasonal romcom. Strong language/sex. (2006)(131 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Bad Teacher </p>
+<p>Terrible teacher Cameron Diaz clashes with colleague Lucy Punch as she tries to seduce dozy temp Justin Timberlake. Strong language/sex references. (2011)(92 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: White Chicks </p>
+<p>Two disgraced FBI agents must protect two heiresses from getting abducted. Comedy starring Marlon and Shawn Wayans. Discriminatory content/strong language/flashing images. (2004)(111 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Hitch </p>
+<p>Will Smith is the &#39;date doctor&#39; coaching nerds in the art of seduction. But he&#39;s not so smooth when he meets hot journo Eva Mendes. Romcom. Strong language/flashing images. (2005)(114 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Merry Christmas Aubrey Flint </p>
+<p>A Christmas-hating grouch is forced to direct a chaotic retirement home production of A Christmas Carol, turning his miserable life upside down. (2026)(98 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45PM: Just Friends </p>
+<p>Successful businessman Ryan Reynolds returns to his hometown to win the heart of his high-school sweetheart, who rejected him 10 years earlier. Romcom with Amy Smart and Anna Faris. (2005)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:45PM the day before: Just Friends </p>
+<p>Successful businessman Ryan Reynolds returns to his hometown to win the heart of his high-school sweetheart, who rejected him 10 years earlier. Romcom with Amy Smart and Anna Faris. (2005)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25AM: The Wedding Singer </p>
+<p>Sunny waitress Drew Barrymore helps dumped and depressed wedding singer Adam Sandler get his groove back in this loveable 80s-set comedy. Strong language. (1998)(92 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: We&#39;re The Millers </p>
+<p>When he&#39;s asked to move a drug shipment across the border, Jason Sudeikis hires a fake family to avoid suspicion. Comedy with Jennifer Aniston. Strong language/sex. (2013)(106 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10AM: The Cinema List: Nature Gone Wild </p>
+<p>Nature bites back in this week&#39;s edition of the Cinema List. From Anaconda to Jurassic World: Rebirth, expect plenty of teeth, claws, and scales!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35AM: The Phoenician Scheme </p>
+<p>Dark tale of espionage following a strained father-daughter relationship within a family business. Wes Anderson&#39;s spy crime hit. (2025)(101mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Merry Christmas Aubrey Flint </p>
+<p>A Christmas-hating grouch is forced to direct a chaotic retirement home production of A Christmas Carol, turning his miserable life upside down. (2026)(98 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Superbad </p>
+<p>A pair of high-school seniors plan an ill-fated night of debauchery before heading off to college. Riotous comedy starring Michael Cera and Jonah Hill. (2007(113 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Yesterday </p>
+<p>A struggling singer is the only person who remembers The Beatles after waking up from an accident. Comedy from Richard Curtis and Danny Boyle. (2019)(116 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55PM: Instant Family </p>
+<p>A couple decide to adopt, but get more than they bargained for when they take in a rebellious teen and her two siblings. Comedy-drama with Mark Wahlberg and Rose Byrne. (2018)(118 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Merry Christmas Aubrey Flint </p>
+<p>A Christmas-hating grouch is forced to direct a chaotic retirement home production of A Christmas Carol, turning his miserable life upside down. (2026)(98 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: Big Daddy </p>
+<p>Adam Sandler stars as the irresponsible man-child who &#39;borrows&#39; his roommate&#39;s son to prove to his girlfriend how mature he is, with surprising results. Cheeky comedy. (1999)(89 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: Shaun Of The Dead </p>
+<p>Life&#39;s a yawn for Shaun, until zombies take over London. Then it&#39;s a no guts, no glory rescue mission: to the pub! (2004)(96 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Hot Fuzz </p>
+<p>Cops Simon Pegg and Nick Frost investigate a mystery in an English village. Action comedy from Edgar Wright. Language/violence/flashing images. (2007)(116 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: The World&#39;s End </p>
+<p>Five friends attempt an epic pub crawl but end up with the fate of the world in their hands. Comedy with Simon Pegg and Nick Frost. (2013)(109mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: Central Intelligence </p>
+<p>Riotous action comedy starring Dwayne Johnson as a rogue CIA agent who turns to former classmate Kevin Hart for help. From Dodgeball director Rawson Marshall Thurber. (2016)(103 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Central Intelligence </p>
+<p>Riotous action comedy starring Dwayne Johnson as a rogue CIA agent who turns to former classmate Kevin Hart for help. From Dodgeball director Rawson Marshall Thurber. (2016)(103 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45AM: Team America: World Police </p>
+<p>The creators of South Park pull the strings for this outrageous comedy featuring a gang of gung-ho puppets out to stop terrorism at any cost. Riotous fun. Strong language. (2004)(98 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: Anaconda (2025) </p>
+<p>A group of friends decide to remake a movie they&#39;ve been dying to shoot since childhood, but encounter a terrifying creature. (2025)(100 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: The Cinema List: Nature Gone Wild </p>
+<p>Nature bites back in this week&#39;s edition of the Cinema List. From Anaconda to Jurassic World: Rebirth, expect plenty of teeth, claws, and scales!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35AM: Grimsby </p>
+<p>A secret service agent is forced to reluctantly team up with his lager-swilling football lout of a brother. Comedy starring Sacha Baron Cohen and Mark Strong. (2016)(80 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Liar Liar </p>
+<p>Slick lawyer Jim Carrey is a big fibber, but when his son makes a wish, he can tell nothing but the truth for 24 hours. Comedy. Strong language/moderate sexual references. (1997)(83 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Merry Christmas Aubrey Flint </p>
+<p>A Christmas-hating grouch is forced to direct a chaotic retirement home production of A Christmas Carol, turning his miserable life upside down. (2026)(98 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Shaun Of The Dead </p>
+<p>Life&#39;s a yawn for Shaun, until zombies take over London. Then it&#39;s a no guts, no glory rescue mission: to the pub! (2004)(96 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20PM: Hot Fuzz </p>
+<p>Cops Simon Pegg and Nick Frost investigate a mystery in an English village. Action comedy from Edgar Wright. Language/violence/flashing images. (2007)(116 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25PM: The World&#39;s End </p>
+<p>Five friends attempt an epic pub crawl but end up with the fate of the world in their hands. Comedy with Simon Pegg and Nick Frost. (2013)(109mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Central Intelligence </p>
+<p>Riotous action comedy starring Dwayne Johnson as a rogue CIA agent who turns to former classmate Kevin Hart for help. From Dodgeball director Rawson Marshall Thurber. (2016)(103 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Merry Christmas Aubrey Flint </p>
+<p>A Christmas-hating grouch is forced to direct a chaotic retirement home production of A Christmas Carol, turning his miserable life upside down. (2026)(98 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Ted </p>
+<p>Seth MacFarlane is the walking teddy bear who upsets the life of owner Mark Wahlberg. Hit comedy with Mila Kunis. Language/flashing images. (2012)(107 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55PM: Ted 2 </p>
+<p>The Thunder Buddies are back, this time taking the fight to the powers that be to protect Ted&#39;s rights. Comedy sequel with Mark Wahlberg and the voice of Seth MacFarlane. (2015)(111 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Grimsby </p>
+<p>A secret service agent is forced to reluctantly team up with his lager-swilling football lout of a brother. Comedy starring Sacha Baron Cohen and Mark Strong. (2016)(80 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35AM: Anaconda (2025) </p>
+<p>A group of friends decide to remake a movie they&#39;ve been dying to shoot since childhood, but encounter a terrifying creature. (2025)(100 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: Weird Science </p>
+<p>Cult John Hughes comedy. Two teens build the perfect woman on their PC. Bill Paxton and Robert Downey Jr star. Contains discriminatory content and flashing images. (1985)(94 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Tootsie </p>
+<p>Dustin Hoffman plays an out of work actor who, out of desperation, pretends to be a woman to get a part on a soap opera. Classic comedy with an Oscar-winning Jessica Lange. (1982)(112 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Merry Christmas Aubrey Flint </p>
+<p>A Christmas-hating grouch is forced to direct a chaotic retirement home production of A Christmas Carol, turning his miserable life upside down. (2026)(98 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Zoolander </p>
+<p>Model Ben Stiller is suddenly yesterday&#39;s face when cool Owen Wilson becomes the toast of the fashion world. Strong language/sexual references/flashing images. (2001)(87 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: Zoolander 2 </p>
+<p>Ben Stiller&#39;s dim-witted supermodel must step back into the spotlight and save the day when someone starts murdering pop stars. Comedy sequel with Owen Wilson. (2016)(98 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25PM: We&#39;re The Millers </p>
+<p>When he&#39;s asked to move a drug shipment across the border, Jason Sudeikis hires a fake family to avoid suspicion. Comedy with Jennifer Aniston. Strong language/sex. (2013)(106 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25PM: Brewster&#39;s Millions </p>
+<p>Can Richard Pryor spend $30m in a month without buying a thing? Sure, if it&#39;s going to net him $300m! Riches to rags comedy with John Candy. (1985)(96 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Merry Christmas Aubrey Flint </p>
+<p>A Christmas-hating grouch is forced to direct a chaotic retirement home production of A Christmas Carol, turning his miserable life upside down. (2026)(98 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Superbad </p>
+<p>A pair of high-school seniors plan an ill-fated night of debauchery before heading off to college. Riotous comedy starring Michael Cera and Jonah Hill. (2007(113 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Notting Hill </p>
+<p>Bookshop owner Hugh Grant forms an unlikely romance with superstar actress Julia Roberts in this hit Richard Curtis romcom. Co-stars Rhys Ifans. (1999)(124 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: 21 Jump Street </p>
+<p>Mismatched cops Channing Tatum and Jonah Hill go undercover at their old high school to infiltrate a teenage drugs ring. Comedy. (2012)(106 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: 22 Jump Street </p>
+<p>Cops Jonah Hill and Channing Tatum find their friendship under strain when they go undercover at a college. Action comedy. (2014)(112 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Finding Your Feet </p>
+<p>Snooty Imelda Staunton tries to rebuild her life after discovering her husband&#39;s infidelity, taking refuge with bohemian sister Celia Imrie. (2017)(111 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55AM: Bill And Ted&#39;s Bogus Journey </p>
+<p>Comedy sequel with Keanu Reeves and Alex Winter as a pair of slackers, dispatched to the afterlife by robot doppelgangers. Contains strong language and flashing images. (1991)(89 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35AM: Notting Hill </p>
+<p>Bookshop owner Hugh Grant forms an unlikely romance with superstar actress Julia Roberts in this hit Richard Curtis romcom. Co-stars Rhys Ifans. (1999)(124 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40AM: The Phoenician Scheme </p>
+<p>Dark tale of espionage following a strained father-daughter relationship within a family business. Wes Anderson&#39;s spy crime hit. (2025)(101mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Brewster&#39;s Millions </p>
+<p>Can Richard Pryor spend $30m in a month without buying a thing? Sure, if it&#39;s going to net him $300m! Riches to rags comedy with John Candy. (1985)(96 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Anaconda (2025) </p>
+<p>A group of friends decide to remake a movie they&#39;ve been dying to shoot since childhood, but encounter a terrifying creature. (2025)(100 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55PM: Instant Family </p>
+<p>A couple decide to adopt, but get more than they bargained for when they take in a rebellious teen and her two siblings. Comedy-drama with Mark Wahlberg and Rose Byrne. (2018)(118 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Anaconda (2025) </p>
+<p>A group of friends decide to remake a movie they&#39;ve been dying to shoot since childhood, but encounter a terrifying creature. (2025)(100 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: Team America: World Police </p>
+<p>The creators of South Park pull the strings for this outrageous comedy featuring a gang of gung-ho puppets out to stop terrorism at any cost. Riotous fun. Strong language. (2004)(98 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: Paul </p>
+<p>Sci-fi geeks Simon Pegg and Nick Frost help alien Paul escape the Feds. Out-of-this-world comedy with Jason Bateman. Strong language/flashing images. (2010)(100 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Meet The Parents </p>
+<p>Comedy starring Ben Stiller as the doomed groom who can&#39;t do anything right when he meets his fiancee&#39;s intimidating dad Robert De Niro. (2000)(104 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Meet The Fockers </p>
+<p>Ben Stiller stars as the son-in-law who has to present his loopy parents Dustin Hoffman and Barbra Streisand to grumpy Robert De Niro. Comedy sequel. (2004)(111 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Little Fockers </p>
+<p>Hapless Ben Stiller is tormented by formidable father-in-law Robert De Niro in this mischievous comedy sequel. Co-starring Dustin Hoffman, Owen Wilson and Jessica Alba. (2010)(94 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45AM: Anchorman: The Legend Of Ron... </p>
+<p>...Burgundy: 70s newsreader Ron Burgundy is in for a shock when his macho team gets a new recruit: it&#39;s a woman! Hit comedy with Will Ferrell. Strong language. (2004)(91 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: Anchorman 2: The Legend Continues </p>
+<p>Will Ferrell returns as hotshot anchor Ron Burgundy. Having fallen on hard times, Ron reunites the old team to front a 24-hour channel. Strong language/sexual scenes. (2013)(114 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: The Cinema List: Nature Gone Wild </p>
+<p>Nature bites back in this week&#39;s edition of the Cinema List. From Anaconda to Jurassic World: Rebirth, expect plenty of teeth, claws, and scales!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55AM: Talladega Nights: The Ballad Of... </p>
+<p>...Ricky Bobby: NASCAR superstar Will Ferrell is blessed with success... until French F1 show-off Sacha Baron Cohen shows up. Comedy. Strong language. (2006)(116 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: 21 Jump Street </p>
+<p>Mismatched cops Channing Tatum and Jonah Hill go undercover at their old high school to infiltrate a teenage drugs ring. Comedy. (2012)(106 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: 22 Jump Street </p>
+<p>Cops Jonah Hill and Channing Tatum find their friendship under strain when they go undercover at a college. Action comedy. (2014)(112 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Meet The Parents </p>
+<p>Comedy starring Ben Stiller as the doomed groom who can&#39;t do anything right when he meets his fiancee&#39;s intimidating dad Robert De Niro. (2000)(104 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Meet The Fockers </p>
+<p>Ben Stiller stars as the son-in-law who has to present his loopy parents Dustin Hoffman and Barbra Streisand to grumpy Robert De Niro. Comedy sequel. (2004)(111 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Little Fockers </p>
+<p>Hapless Ben Stiller is tormented by formidable father-in-law Robert De Niro in this mischievous comedy sequel. Co-starring Dustin Hoffman, Owen Wilson and Jessica Alba. (2010)(94 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: The Intern </p>
+<p>Retiree Robert De Niro grows tired of the quiet life and becomes an intern at a start-up run by entrepreneur Anne Hathaway. Comedy. (2015)(116 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Central Intelligence </p>
+<p>Riotous action comedy starring Dwayne Johnson as a rogue CIA agent who turns to former classmate Kevin Hart for help. From Dodgeball director Rawson Marshall Thurber. (2016)(103 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: We&#39;re The Millers </p>
+<p>When he&#39;s asked to move a drug shipment across the border, Jason Sudeikis hires a fake family to avoid suspicion. Comedy with Jennifer Aniston. Strong language/sex. (2013)(106 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: The Phoenician Scheme </p>
+<p>Dark tale of espionage following a strained father-daughter relationship within a family business. Wes Anderson&#39;s spy crime hit. (2025)(101mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: The Phoenician Scheme </p>
+<p>Dark tale of espionage following a strained father-daughter relationship within a family business. Wes Anderson&#39;s spy crime hit. (2025)(101mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40AM: Look Who&#39;s Talking </p>
+<p>Smash-hit comedy following a single mother on her search for the perfect husband and father to baby Mikey (voiced by Bruce Willis). With John Travolta. Strong language. (1989)(92 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: Look Who&#39;s Talking Too </p>
+<p>Roseanne Barr voices the new addition to Kirstie Alley and John Travolta&#39;s family, and is just as opinionated as her toddler brother, voiced by Bruce Willis. Comedy sequel. (1990)(76 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: Look Who&#39;s Talking Now </p>
+<p>Danny DeVito and Diane Keaton voice the new pets of couple Kirstie Alley and John Travolta, and their take on the world makes for some eye-opening insights. Sex references. (1993)(92 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25AM: The Intern </p>
+<p>Retiree Robert De Niro grows tired of the quiet life and becomes an intern at a start-up run by entrepreneur Anne Hathaway. Comedy. (2015)(116 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: You&#39;ve Got Mail </p>
+<p>Romcom royalty Tom Hanks and Meg Ryan are rival booksellers unaware that they are also anonymous e-mail amours. Novel romance from the director of Sleepless in Seattle. (1998)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Talladega Nights: The Ballad Of... </p>
+<p>...Ricky Bobby: NASCAR superstar Will Ferrell is blessed with success... until French F1 show-off Sacha Baron Cohen shows up. Comedy. Strong language. (2006)(116 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Finding Your Feet </p>
+<p>Snooty Imelda Staunton tries to rebuild her life after discovering her husband&#39;s infidelity, taking refuge with bohemian sister Celia Imrie. (2017)(111 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Superbad </p>
+<p>A pair of high-school seniors plan an ill-fated night of debauchery before heading off to college. Riotous comedy starring Michael Cera and Jonah Hill. (2007(113 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: You&#39;ve Got Mail </p>
+<p>Romcom royalty Tom Hanks and Meg Ryan are rival booksellers unaware that they are also anonymous e-mail amours. Novel romance from the director of Sleepless in Seattle. (1998)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Airplane! </p>
+<p>The original and best disaster spoof has flight controller Lloyd Bridges and other idiots trying to land a doomed airliner. Leslie Nielsen co-stars. (1980)(85 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Airplane II </p>
+<p>The cast of Airplane! return for more chaotic fun in this delirious disaster movie spoof set aboard a doomed space shuttle. Contains mature themes/sex/flashing images. (1982)(81 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Big Daddy </p>
+<p>Adam Sandler stars as the irresponsible man-child who &#39;borrows&#39; his roommate&#39;s son to prove to his girlfriend how mature he is, with surprising results. Cheeky comedy. (1999)(89 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: Blades Of Glory </p>
+<p>Will Ferrell and Jon Heder star as figure skaters who are fierce ice rivals... until they&#39;re forced to team up. Comedy. Moderate violence/strong language/flashing images. (2007)(93 mins)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

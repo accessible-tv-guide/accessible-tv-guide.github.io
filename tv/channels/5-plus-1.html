@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5+1 listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>5+1 listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="5Plus1.uk" data-remove="Remove 5+1 from favourites">Add 5+1 to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="5-plus-1.docx">Word version</a></li>
+<li><a href="5-plus-1.txt">Plain text version</a></li>
+<li><a href="5-plus-1-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:25PM the day before: Air Force One </p>
+<p>Thriller starring Harrison Ford and Gary Oldman. High-altitude thriller in which the presidential aircraft is hijacked by communist radicals and only the president himself can stop them. (1997)</p>
+</li>
+<li>
+<p class="programme">12:25AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Air Force One </p>
+<p>Thriller starring Harrison Ford and Gary Oldman. High-altitude thriller in which the presidential aircraft is hijacked by communist radicals and only the president himself can stop them. (1997)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Must Have Ideas </p>
+<p>We search the world to bring you the most innovative home and garden must haves. So, sit back, relax and discover something new.</p>
+</li>
+<li>
+<p class="programme">4:05AM: Traffic Cops </p>
+<p>Action-packed observational documentary series with Jamie Theakston. Alex is after two suspects who carried out a violent rampage while on the run.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Traffic Cops </p>
+<p>Action-packed observational documentary series with Jamie Theakston. Nick needs urgent back-up as a reckless driver tries to avoid capture by ramming his police car.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Visually signed: The Wonderful.. </p>
+<p>...World of Chocolate. A sweet selection from this mouthwatering documentary series.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:25AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35AM: Visually signed: Mixmups </p>
+<p>When the Mixmups spy a rainbow in the Sky, they go on an adventure to find out what lies at the end of it. (Episode 32)</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Visually signed: Mixmups </p>
+<p>The Mixmups mix up a Bug Adventure to find out what it&#39;s like to be teeny weeny.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>Spring: Grandpa Pig organises a chocolate egg hunt for Peppa and her friends, and Grandpa and Granny Pig show them some chicks in the garden that are smaller even than them.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>Miss Rabbit&#39;s Helicopter: Miss Rabbit takes Peppa and her family for a ride in her rescue helicopter.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Baby Alexander: Baby Alexander is too young to talk, until Peppa teaches him his first word.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Ben and Holly&#39;s Little Kingdom </p>
+<p>The elf and fairy children learn all about how the rubbish from a picnic can be recycled into beautiful new toys.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Fireman Sam </p>
+<p>Mandy and Mike help Norman make a giant hat for the Hat Parade. When he tries to leave the house, his hat gets stuck in the door, just as the sitting room goes up in flames!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Thomas &amp; Friends: All Engines Go! </p>
+<p>When Percy&#39;s lucky bell goes missing after his deliveries, he enlists Thomas to embark on a quest to solve who has &#39;stolen&#39; his prized possession.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Pip and Posy </p>
+<p>Pip and Posy have fun playing games with a balloon named Bob, until they both try to snatch him for themselves and he accidentally bursts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: Pip and Posy </p>
+<p>When Posy starts a game where she is king and Pip is her subject, the power goes to her head and Pip decides not to play anymore.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Tim Rex in Space </p>
+<p>Tim and Dad have to catch a troublesome mole.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: The Adventures of Paddington </p>
+<p>Judy finds her inner hero when a storm hits a Rangers Camping trip, and they need to shelter from the weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Peppa Pig </p>
+<p>During playgroup, Madame Gazelle takes everyone outside to play Parachute Games.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Peppa Pig </p>
+<p>Mummy and Daddy Pig show Peppa and George how to play Flying Discs in the park. Soon their friends appear with their parents.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40AM: PAW Patrol </p>
+<p>The PAW Patrol must rescue Mr Porter and reunite an ostrich family before the big birds get into big trouble.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: PAW Patrol </p>
+<p>During Mayor Goodway&#39;s fashion show, the Pups must save Farmer Al and Mayor Humdinger after Humdinger&#39;s puffy shirt floats away with them.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Milkshake! Monkey&#39;s Morning at the Museum </p>
+<p>The Explorers make an Ancient Egyptian display with items from thousands of years ago, and then clean the museum&#39;s aquarium so that it&#39;s perfect!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: New: The Smurfs </p>
+<p>Gargamel bewitches Meteorite&#39;s drum and hypnotises the Smurfies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: New: SpongeBob SquarePants </p>
+<p>Puff&#39;s new substitute teacher gives SpongeBob a crash course in driving.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55AM: The Best of World&#39;s Strongest Man </p>
+<p>James Richardson presents highlights of the World&#39;s Strongest Man final 2021 from Sacramento. British contenders vying for the title include Luke Stoltman, Tom Stoltman and Adam Bishop. (Episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20AM: World&#39;s Strongest Man: 2026: The Final </p>
+<p>Ten elite athletes battle for the World&#39;s Strongest Man title across five gruelling events. Who will claim the crown? Eddie Hall and James Richardson host coverage. (Episode 11 of 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50AM: Hulk </p>
+<p>Superhero film starring Eric Bana as genetics researcher Bruce Banner. After gamma radiation exposure, Bruce becomes the Hulk when angered, making him a target for forces seeking control. (2003)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55PM: Hulk </p>
+<p>Superhero film starring Eric Bana as genetics researcher Bruce Banner. After gamma radiation exposure, Bruce becomes the Hulk when angered, making him a target for forces seeking control. (2003)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25PM: Pearl Harbor </p>
+<p>WWII-set romantic drama with Ben Affleck and Josh Hartnett. A military pilot who goes missing in action comes back to find that his girlfriend and best friend are romantically involved. (2001)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Pearl Harbor </p>
+<p>WWII-set romantic drama with Ben Affleck and Josh Hartnett. A military pilot who goes missing in action comes back to find that his girlfriend and best friend are romantically involved. (2001)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: The Queen </p>
+<p>Oscar-winning drama starring Helen Mirren and Michael Sheen. Following Princess Diana&#39;s death, Queen Elizabeth II faces intense public scrutiny as the monarchy comes under pressure. (2006)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45PM: The Queen </p>
+<p>Oscar-winning drama starring Helen Mirren and Michael Sheen. Following Princess Diana&#39;s death, Queen Elizabeth II faces intense public scrutiny as the monarchy comes under pressure. (2006)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40PM: 5 News Weekend </p>
+<p>National and international news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45PM: Elizabeth II: The Unseen Photos </p>
+<p>This documentary uses recently discovered photographs to chart the life and reign of Britain&#39;s longest-serving monarch, revealing the Queen&#39;s century in front of the camera in a whole new light.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10PM: New: Secrets of the Royal Traditions </p>
+<p>The Windsors often play host to the leaders of the Commonwealth. We look at the monarch&#39;s role in this tradition as well as controversial predecessor, the British Empire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10PM: New: The Good Ship Murder </p>
+<p>A murder rocks Gibraltar, but the body cannot be found. As Jack and his father are forced to team up, Jack questions whether he still gets a buzz from crime-solving without Kate.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15PM: Lip-Reading the Celebs:... </p>
+<p>...What Are They Really Saying? The lip-readers are back - turning their attention to the world of celebrity, including the Beckham family, Simon Cowell and the Wagatha Christie saga.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: Lip-Reading the Celebs:... </p>
+<p>...What Are They Really Saying? The lip-readers are back - turning their attention to the world of celebrity, including the Beckham family, Simon Cowell and the Wagatha Christie saga.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40AM: The Beckhams&#39; Billions: How Did... </p>
+<p>...They Get So Rich? The inside story of the Beckham brand reinvention and how in a world where fame can fade overnight they found a way to turn celebrity into lasting power and wealth.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Must Have Ideas </p>
+<p>We search the world to bring you the most innovative home and garden must haves. So, sit back, relax and discover something new.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Visually signed: Yorkshire with Jane McDonald </p>
+<p>Jane McDonald visits the beautiful village of Holmfirth, the setting for the sitcom Last of the Summer Wine, and tries bell ringing at Wakefield Cathedral.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Visually signed: Yorkshire with Jane McDonald </p>
+<p>Jane takes in the delights of Oakworth Station, the location for the iconic film &#39;The Railway Children&#39;, and meets one of the cast&#39;s heartthrobs.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">5:35AM: This is Channel 5 +1 </p>
+<p>This is Channel 5 +1</p>
+</li>
+<li>
+<p class="programme">6:00AM: Visually signed: The Wonderful.. </p>
+<p>...World of Chocolate. A sweet selection from this mouthwatering documentary series.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:25AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Visually signed: Mixmups </p>
+<p>When Pockets and Spin find little toys that look just like them, the Mixmups decide to mix up a Toy Shop Adventure to find a toy Giggle.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Visually signed: Mixmups </p>
+<p>The Mixmups go on an adventure, entering a talent show and see who is the most talented.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>Grandpa Pig takes Peppa, George and Danny Dog to visit Grampy Rabbit&#39;s lighthouse.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>Miss Rabbit has hurt her ankle, so her sister and her friends offer to fill in for her at the ice cream stand.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Santa&#39;s Grotto: Peppa and George pay a visit to Father Christmas. Peppa asks for a very special doll as a present, but will Santa be able to deliver it to her?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Ben and Holly&#39;s Little Kingdom </p>
+<p>The Wise Old Elf comes up with a cunning plan to stop the squirrels from storing their acorns in his tree.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Fireman Sam </p>
+<p>When Hannah shows off a homemade kite, her stunts cause a barbequing accident, sparking multiple fires!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Thomas &amp; Friends: All Engines Go! </p>
+<p>As the engines are delivering items for a magic show, Sandy and Diesel decide to do a magic disappearing act, but then Sandy disappears for real!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Pip and Posy </p>
+<p>When Pip tries teach Posy how to roller skate, he shows off his skills which makes Posy give up. Pip has to find a way to get her back on her skates.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: Pip and Posy </p>
+<p>Pip and Posy come to regret letting Zac join their band as he plays his drums too loudly, but they come up with another way for him to be included in their fun.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Tim Rex in Space </p>
+<p>Join Tim Rex as he tackles kid-shaped problems with dino-sized solutions... in space! Tim explores Rumbleton to find somewhere he can have fun alone.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: The Adventures of Paddington </p>
+<p>Paddington befriends a speedy snail, who is so fast she has a heroic future ahead - but why does she look so sad?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Peppa Pig </p>
+<p>At playgroup, Madame Gazelle has invited Mr Potato to lead Peppa and her friends in a wonderfully fun musical Kiddie Workout.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Peppa Pig </p>
+<p>First, Peppa and her friends visit the Little Cars play centre, where Miss Rabbit is in charge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: PAW Patrol </p>
+<p>A hungry eagle causes Mayor Goodway&#39;s tightrope walking lesson to go awry sending her careening down Jake&#39;s Mountain.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: PAW Patrol </p>
+<p>Mayor Humdinger steals a jukebox so he can play an annoying song all day long. Chase and Rubble track it down to save the records.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Milkshake! Monkey&#39;s Morning at the Museum </p>
+<p>The Explorers have to create a new display with some media-themed goodies and make sure the cinema is ready for the next blockbuster!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: New: The Smurfs </p>
+<p>Leaf has a very powerful new magic wand, but she makes a mistake and turns off the moon! The Smurfs decide to fly to the moon to turn it back on again. But it won&#39;t be an easy mission.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: New: The Patrick Star Show </p>
+<p>Squidina hosts a television show to pass a home economics class.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: The Dam Busters </p>
+<p>British war epic with Richard Todd and Michael Redgrave. Desperate to shorten the length of World War II, the British attack German dams in hopes of crippling the German industrial base. (1955)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: The Dam Busters </p>
+<p>British war epic with Richard Todd and Michael Redgrave. Desperate to shorten the length of World War II, the British attack German dams in hopes of crippling the German industrial base. (1955)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40PM: Enemy of the State </p>
+<p>Action thriller about a young attorney who becomes enmeshed in a sinister political conspiracy when he unwittingly receives evidence of a covert assassination. Stars Will Smith. (1998)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Enemy of the State </p>
+<p>Action thriller about a young attorney who becomes enmeshed in a sinister political conspiracy when he unwittingly receives evidence of a covert assassination. Stars Will Smith. (1998)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: King Kong </p>
+<p>Peter Jackson&#39;s big budget monster movie with Naomi Watts and Jack Black. A greedy film producer assembles a team and sets out for Skull Island, where they encounter a giant ape. (2005)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: King Kong </p>
+<p>Peter Jackson&#39;s big budget monster movie with Naomi Watts and Jack Black. A greedy film producer assembles a team and sets out for Skull Island, where they encounter a giant ape. (2005)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45PM: Eddie the Eagle </p>
+<p>Taron Egerton stars as Eddie &#39;the Eagle&#39; Edwards, the famously determined underdog British ski jumper who charmed the world at the 1988 Winter Olympics. With Hugh Jackman. (2015)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45PM: 5 News Weekend </p>
+<p>National and international news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50PM: Eddie the Eagle </p>
+<p>Taron Egerton stars as Eddie &#39;the Eagle&#39; Edwards, the famously determined underdog British ski jumper who charmed the world at the 1988 Winter Olympics. With Hugh Jackman. (2015)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Michael Palin in North Korea </p>
+<p>Michael Palin is granted unprecedented access to this secretive dictatorship, to show what life is like for the millions of people living in North Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Live: NFL on 5: Detroit Lions... </p>
+<p>@ Chicago Bears. Join Dermot, Osi and Sam at Chicago&#39;s Soldier Field for one of the most exciting and consequential games of the NFL regular season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00PM the day before: Live: NFL on 5: Detroit Lions... </p>
+<p>@ Chicago Bears. Join Dermot, Osi and Sam at Chicago&#39;s Soldier Field for one of the most exciting and consequential games of the NFL regular season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Cops </p>
+<p>A personalised keychain casts doubt on a man&#39;s story. A cyclist tosses something away when deputies arrive. A laid-back driver underestimates what is in his car by a few bin bags.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Must Have Ideas </p>
+<p>We search the world to bring you the most innovative home and garden must haves. So, sit back, relax and discover something new.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Visually signed: Yorkshire with Jane McDonald </p>
+<p>Jane and Sue Ravey go to North Yorkshire to take a tandem cycle tour of Knaresborough. She also visits the original location where Emmerdale Farm was filmed.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Visually signed: Yorkshire with Jane McDonald </p>
+<p>Jane&#39;s off to Scarborough, where she used to come here on family day trips when she was growing up. Join Jane as she retraces her steps.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">5:35AM: Visually signed: The Wonderful.. </p>
+<p>...World of Chocolate. A sweet selection from this mouthwatering documentary series.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">5:59AM: This is Channel 5 +1 </p>
+<p>This is Channel 5 +1</p>
+</li>
+<li>
+<p class="programme">6:00AM: Visually signed: The Wonderful.. </p>
+<p>...World of Chocolate. A sweet selection from this mouthwatering documentary series.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25AM: Visually signed: Mixmups </p>
+<p>The Mixmups go on an Upside Down Adventure but, when the Lucky Loover Bird gets stuck on the ceiling, they need to find another way to get her down.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Visually signed: Mixmups </p>
+<p>Pockets has drawn a plan of a perfect Christmas Tree so the Mixmups mix up a Christmas Tree Adventure to try and find one.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Visually signed: Mixmups </p>
+<p>The Mixmups mix up an adventure to see who is best at hiding.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>Windy Castle: Peppa and her family go on a day trip to Windy Castle, but Daddy Pig gets grumpy when he loses his way.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>Peppa&#39;s older cousin Chloe comes to visit, and Peppa must play games by somebody else&#39;s rules for a change.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Mummy Pig is making pancakes and Daddy Pig flips his so high that it sticks to the ceiling! Can the family get it down?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Tweedy &amp; Fluff </p>
+<p>Fluff is playing with a little soft thing and Tweedy isn&#39;t sure where Fluff got it from. Can he work it out and find a way to put it back where it belongs? (Episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Odo </p>
+<p>Odo spends the day with his dad and they discover a new way of playing the double bass that involves pinecones and lots of kicking.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Pip and Posy </p>
+<p>During a game of Superball, Posy makes an amazing catch that no one sees. Desperate to re-create it for everyone, she ends up taking over and ruining the game.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Fireman Sam </p>
+<p>When Norman scares the hayride horse at the county fair, Sarah, Hannah, and Mike are stuck on a runaway cart racing through town, and it&#39;s Radar to the rescue.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Thomas &amp; Friends: Big World!.. </p>
+<p>...Big Adventures! Samson doesn&#39;t like fireworks and gets lost after he flees from a fog warning that he thinks is the earl&#39;s fireworks display.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: The Adventures of Paddington </p>
+<p>Paddington is impressed by a safety talk from the local fire brigade and when there is a real emergency, it&#39;s Paddington to the rescue to save a cat stuck up a tree in the park.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: PAW Patrol </p>
+<p>...Airport Opening. Adventure Bay is getting a brand-new airport! Sweetie tries to take the Princess&#39; place at the grand opening.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Peppa Pig </p>
+<p>Daddy Pig is left behind when everyone takes Grampy Rabbit&#39;s little boat to the riverside picnic spot.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40AM: Peppa Pig </p>
+<p>Peppa is given the very important task of suggesting names for the new baby. She thinks of all sorts of names, but they aren&#39;t quite right.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Tim Rex in Space </p>
+<p>Join Tim Rex as he tackles kid-shaped problems with dino-sized solutions... in space! Tia&#39;s new balloon gets stuck in a tree, so Tim tries to get it down.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Stan &amp; Gran </p>
+<p>Stan has had a great day spotting and hopes he&#39;ll finally be able to spot a Bittern! But disaster strikes! He&#39;s lost his beloved Spotter&#39;s Guide!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: PAW Patrol </p>
+<p>Adventure Bay is getting a Fire Station! When disaster strikes during the opening day barbecue, it&#39;s up to the PAW Patrol to put it out.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Ben and Holly&#39;s Little Kingdom </p>
+<p>The elf and fairy children learn all about how the rubbish from a picnic can be recycled into beautiful new toys.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Peppa Pig </p>
+<p>Suzy and Peppa start a secret club, but soon everyone wants to join!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: PAWsome Puzzles </p>
+<p>Help the PAW Patrol solve games, puzzles, and brainteasers in these mini-missions. (Episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Milkshake! Story Den </p>
+<p>Join Derek for a story in which Liz discovers that her neighbour Mr Wilson is a dinosaur! As everyone else starts to realise, Liz must decide what friendship and freedom truly mean.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Jeremy Vine </p>
+<p>Start the day with a dose of hard-hitting debate, your phone calls and a little fun - all driven by Jeremy&#39;s unique style.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Storm &amp; Alexis </p>
+<p>Two of 5&#39;s much-loved faces team up to focus on the issues that matter most to viewers - with your opinions front and centre.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: 5 News at Lunchtime </p>
+<p>National and international news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50PM: Matt Allwright </p>
+<p>Matt looks at the big news stories developing during the day and offers help and advice to save you money and make your lives a little easier.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: The Vanished Family: A Teagarden Mystery </p>
+<p>Calling all detectives! 5 days, 5 murders, 5 mysteries to solve. Aurora investigates after finding a naked body at her first house showing as an estate agent. (2015)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Bargain-Loving Brits in the Sun </p>
+<p>John Thomson narrates as we follow the life in the sun for expats. Dancing queen Bambi decides to hang up her crown. Baker Martin gets in a sticky situation.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: 5 News with Dan Walker </p>
+<p>Join Dan Walker and the team for the news that matters to you.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Air Fryer Diet: Lose Weight Cook Fast </p>
+<p>This episode is about motivation! With healthy alternatives to breakfast, lunch and dinner, Cherry Healey helps with small tweaks to what you eat for max impact on how you feel.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Motorway Cops: Catching Britain&#39;s Speeders </p>
+<p>Cops face a chemical fire on the M62 after car has ploughed into a tanker. In Beverly, a driver is reported to be driving without insurance - and blames his mum.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Traffic Cops </p>
+<p>Every year Traffic Cops attend to over 15,000 incidents involving motorbikes. In this edition, officers investigate an altercation in the middle of the busy roundabout.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Life Support </p>
+<p>Shot, edited and told like a drama, this series follows the lives of staff and patients in one of Britain&#39;s busiest hospitals as the storytelling reveals the unpredictable reality.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Murder: Suspect No.1 </p>
+<p>Two men, seemingly bent on revenge, fatally attack a man in his own home with a single brutal punch. But can detectives find enough evidence to charge them with murder?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Murder: Suspect No.1 </p>
+<p>Two men, seemingly bent on revenge, fatally attack a man in his own home with a single brutal punch. But can detectives find enough evidence to charge them with murder?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: The Poisoning: How to Kill Your Husband </p>
+<p>When divorced John Mook married Heather, he thought he&#39;d found a second chance at happiness. Little did he know he&#39;d welcomed a twisted criminal into his home...</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Must Have Ideas </p>
+<p>We search the world to bring you the most innovative home and garden must haves. So, sit back, relax and discover something new.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Visually signed: Yorkshire with Jane McDonald </p>
+<p>Jane starts out in Hawes, the pretty market town of Upper Wensleydale in the Yorkshire Dales National Park, where she visits an old-fashioned sweet shop.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Visually signed: Cruising with Susan Calman </p>
+<p>Susan sets sail on a cruise to the sunny Canary Islands aboard the Regal Princess. First stop is the island of Gran Canaria.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Visually signed: The Wonderful.. </p>
+<p>...World of Chocolate. A sweet selection from this mouthwatering documentary series.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:25AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Visually signed: Mixmups </p>
+<p>The Mixmups mix up a fish adventure to try and find a real Clown Fish.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Visually signed: Mixmups </p>
+<p>When the Mixmups mix up a baby adventure, how will they cope looking after real wingle babies?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>Mummy Pig is making pancakes and Daddy Pig flips his so high that it sticks to the ceiling! Can the family get it down?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>Mummy and Daddy Pig go out for the evening, leaving Granny and Grandpa Pig to babysit an excitable Peppa and George.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Peppa attends her very first ballet lesson, later deciding to teach Mummy Pig and Daddy Pig to dance, until she discovers they have some moves of their own.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Tweedy &amp; Fluff </p>
+<p>Tweedy and Fluff find a ladybird in the craft room. Tweedy makes it a bed to sleep in but soon discovers that ladybirds aren&#39;t pets and they don&#39;t need cosy beds after all. (Episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Odo </p>
+<p>Odo tries to help his dad assemble a flat-pack table.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Pip and Posy </p>
+<p>Posy gives Pip one of her paintings, and whilst Pip loves his gift, he finds it a bit scary. Together they find the perfect place for it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Fireman Sam </p>
+<p>While looking for the rare spotted ray, Mike and Charlie lose control and the boat begins to sink. They need to call Ocean Rescue.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Thomas &amp; Friends: Big World!... </p>
+<p>...Big Adventures! While he is working on the Chinese Railway, Thomas tries to save an accident-prone truck who is racing down the tracks.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: The Adventures of Paddington </p>
+<p>Paddington accidentally ruins Mr Brown&#39;s lovely lawn and must repair it, but the birds take a liking to the seeds, so he builds a scarecrow.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: PAW Patrol </p>
+<p>...Powered Pogo Stick. Daring Danny X straps a rocket booster to his pogo stick to attempt the most X-treme pogo jump ever.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Rubble &amp; Crew </p>
+<p>Rubble &amp; Crew are ready to replace the broken telescope lens at the Observatory. Until it starts a fiery fiasco during delivery!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40AM: Peppa Pig </p>
+<p>The Sandpit: Peppa and her friends are busy building a desert island in a sandpit. They are all very proud of it, with its forest, lake, houses and shops.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Peppa Pig </p>
+<p>The nurse is popping around, and she decides that today&#39;s visit should be all about how to hold a baby. The nurse shows Peppa a special way for a small person to safely hold a baby.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Tim Rex in Space </p>
+<p>Join Tim Rex as he tackles kid-shaped problems with dino-sized solutions... in space! Tim and Kai go crater surfing and attempt a cool new trick.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Stan &amp; Gran </p>
+<p>Stan and Gran discover an oak tree sapling in Grandad&#39;s lawn, but how could an acorn have got there from the woods? It&#39;s a myster-tree!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: PAW Patrol </p>
+<p>...Flaming Flounder. Francois&#39;s pants catch on fire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Milo </p>
+<p>Animated series. Commander Cottontail needs his explorer&#39;s outfit cleaned. With Sud&#39;s help, Milo, Lofty and Lark are transported to the jungle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Ben and Holly&#39;s Little Kingdom </p>
+<p>The Wise Old Elf comes up with a cunning plan to stop the squirrels from storing their acorns in his tree.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Peppa Pig </p>
+<p>Grandpa Pig goes to Grampy Rabbit&#39;s Boatyard to have his boat fixed.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: PAWsome Puzzles </p>
+<p>Help the PAW Patrol solve games, puzzles, and brainteasers in these mini-missions. (Episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Milkshake! Story Den </p>
+<p>Join Kemi for a story about a time when the sky hung so low that the birds couldn&#39;t fly and adults had to stoop as they walked! Can the children come up with a plan to lift the sky up?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Jeremy Vine </p>
+<p>Kick-start your day with Jeremy serving up all the latest news and a spoonful of lively debates.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Storm &amp; Alexis </p>
+<p>Join Storm and Alexis as they discuss the pressing issues that matter most to you and your family.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: 5 News at Lunchtime </p>
+<p>National and international news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50PM: Matt Allwright </p>
+<p>Consumer champion Matt shows you how to avoid rip-offs, save money and stand up for your rights.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Dead Over Heels: A Teagarden Mystery </p>
+<p>Calling all detectives! 5 days, 5 murders, 5 mysteries to solve. When Det Sgt Jack Burns is murdered, Aurora Teagarden can&#39;t help but get involved. With Candace Cameron Bure. (2017)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Bargain-Loving Brits in the Sun </p>
+<p>Tony, who&#39;s in a high demand renting out mobility scooters, finds his wedding anniversary plans with Tina at risk. Paula and Peter&#39;s new business venture short circuits.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: 5 News with Dan Walker </p>
+<p>Join Dan Walker and the team for the news that matters to you.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Air Fryer Diet: Lose Weight Cook Fast </p>
+<p>Cherry Healey taste-tests a week&#39;s worth of calorie-controlled meals that can all be made in an air fryer - from speedy breakfasts to ideas for lunch and hearty dinners. (Episode 2 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: All-Inclusive Holidays: How to Get Your Money&#39;s Worth </p>
+<p>Consumer documentary with Alexis Conran. All inclusive holidays are becoming increasingly popular with Brits. But are they genuinely good value for money?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Dogs Behaving (Very) Badly </p>
+<p>Graeme helps a couple whose collie has serious beef with their small herd of alpacas. And at Graeme&#39;s puppy school there&#39;s some big lessons on how to meet strangers.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Life Support </p>
+<p>Graham&#39;s wife and daughter learn devastating news that a further brain scan shows increased bleeding and a stroke. Young dad Raz is brought in after a high-speed motorcycle accident.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: New: Wentworth Prison: Beyond Bars </p>
+<p>Boomer breaches parole and risks everything to keep her family safe. A dogged detective&#39;s fixation on May drives him to take drastic action. Lou gives Boomer a terrifying ultimatum.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: New: Wentworth Prison: Beyond Bars </p>
+<p>Boomer breaches parole and risks everything to keep her family safe. A dogged detective&#39;s fixation on May drives him to take drastic action. Lou gives Boomer a terrifying ultimatum.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: The Baby Scandal That Shocked the World </p>
+<p>Compelling film about the adoptions of twin babies, by two separate families on two different continents, and the transatlantic custody battle and media storm that ensued.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: Must Have Ideas </p>
+<p>We search the world to bring you the most innovative home and garden must haves. So, sit back, relax and discover something new.</p>
+</li>
+<li>
+<p class="programme">4:05AM: Hulk </p>
+<p>Superhero film starring Eric Bana as genetics researcher Bruce Banner. After gamma radiation exposure, Bruce becomes the Hulk when angered, making him a target for forces seeking control. (2003)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: Visually signed: The Wonderful.. </p>
+<p>...World of Chocolate. A sweet selection from this mouthwatering documentary series.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Visually signed: Mixmups </p>
+<p>The Mixmups wonder what it would be like to be superheroes, so they mix up an adventure to be real superheroes with real powers.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>Daddy Pig is taking everyone for a drive in the country, but the car is very muddy and Mummy insists they wash it first.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>When the family goes to Granny and Grandpa Pig&#39;s house for dinner, George is reluctant to eat his salad.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Peppa and family go camping, but soon realise that their tent is too small for everyone to fit in.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Tweedy &amp; Fluff </p>
+<p>Inspired by a photo of a dog being walked, Tweedy is eager to try it out with Fluff! You can guess who gets taken for a walk. Pets don&#39;t always behave the way we imagine they will... (Episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Odo </p>
+<p>Leonardo is trying to show off his brand new feathers and becomes jealous when sharing attention with baby Eaglet. Odo and Doodle, resolve to try and help Leonardo learn to share.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Pip and Posy </p>
+<p>When Zac upsets Frankie by revealing the tricks in her magic show, Pip and Posy find a way to help the two of them make up.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Fireman Sam </p>
+<p>When Mike, looking for the lesser spotted wader, wanders into danger on the tidal flats, Ocean Rescue will need their new hovercraft to save him.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Thomas &amp; Friends: Big World!... </p>
+<p>...Big Adventures! Thomas is determined to keep the animals warm when the boiler breaks down at the Animal Park breaks down on a cold snowy day.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: The Adventures of Paddington </p>
+<p>When Mateo and Judy form a secret club in the treehouse, they won&#39;t let Jonathan and Paddington join without a password, so Paddington must discover the secret codeword.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: PAW Patrol </p>
+<p>...Sky-High Stunt Show. When Francois&#39;s big stunt show goes horribly awry, the Air Rescue pups are on a roll!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Rubble &amp; Crew </p>
+<p>Cafe Carl&#39;s kittens cause construction chaos in the Bark Yard! Can the crew create a conclusion to the cat catastrophe?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40AM: Peppa Pig </p>
+<p>Night Animals: It&#39;s night time at Grandpa and Granny Pig&#39;s house, and Peppa and George have stayed up late to help hunt for slugs and snails.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Peppa Pig </p>
+<p>Dr Brown Bear suggests Peppa and George have their hearing checked. The audiologist discovers George has a moderate hearing loss in one ear and suggests George tries a hearing aid.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Tim Rex in Space </p>
+<p>Join Tim Rex as he tackles kid-shaped problems with dino-sized solutions... in space! Tim and Kai attempt to rebuild Dad&#39;s childhood spaceship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Stan &amp; Gran </p>
+<p>Heart-warming animated preschool series. Grandad&#39;s gnomes go missing. The mystery deepens when Stan finds a tiny human handprint! The gnomes can&#39;t really have come to life, can they?!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: PAW Patrol </p>
+<p>A news crew is in town when Chickaletta accidentally causes a fire in new parkette.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Milo </p>
+<p>When Milo offers to help news reporter Harriet find a front-page headline for The Gazette, the gang must find an exciting news story.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50AM: Ben and Holly&#39;s Little Kingdom </p>
+<p>Ben and Holly set out in the elves&#39; new vessel to try and rescue Redbeard the elf pirate&#39;s sunken treasure.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Peppa Pig </p>
+<p>Madame Gazelle brings lots of musical instruments into playgroup for the children.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: PAWsome Puzzles </p>
+<p>Help the PAW Patrol solve games, puzzles, and brainteasers in these mini-missions. (Episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Milkshake! Story Den </p>
+<p>Join Derek for a story about the importance of kindness and compassion and all the wonderful ways children can be kind.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Jeremy Vine </p>
+<p>Start the day with a dose of hard-hitting debate, your phone calls and a little fun - all driven by Jeremy&#39;s unique style.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Storm &amp; Alexis </p>
+<p>Two of 5&#39;s much-loved faces team up to focus on the issues that matter most to viewers - with your opinions front and centre.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: 5 News at Lunchtime </p>
+<p>National and international news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50PM: Matt Allwright </p>
+<p>Matt looks at the big news stories developing during the day and offers help and advice to save you money and make your lives a little easier.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Last Scene Alive: A Teagarden Mystery </p>
+<p>Calling all detectives! 5 days, 5 murders, 5 mysteries to solve. When a film star is found poisoned and beaten to death, Aurora Teagarden reviews a full cast of suspects. (2018)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Bargain-Loving Brits in the Sun </p>
+<p>New homeowners Wayne and Des have a truckload of problems. Estate agent Darren has big and ambitious marketing ideas. John Thomson narrates.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: 5 News with Dan Walker </p>
+<p>Join Dan Walker and the team for the news that matters to you.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Weight Loss Scams: Don&#39;t Get Caught Out </p>
+<p>Alexis Conran tackles scammers who steal money and endanger our health - including a victim who bought inexpensive black market skinny jabs online, putting her life at risk.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: GPs: Behind Closed Doors </p>
+<p>William arrives with intense knee pain, Lucas returns with his mum after a football accident, Edward has a suspected heart murmur and Doris opens up about needing companionship.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: The Good Gut Health Guide with The Mosleys </p>
+<p>Drs Clare and Jack go inside their own guts to discover what&#39;s really happening beneath the surface to investigate what makes a healthy gut and what we can do to boost it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Life Support </p>
+<p>Dr Jack Bruce waits anxiously for test results for suspected cancer. Dominic has throat cancer. His voice box must be removed, leaving him unable to speak as he once did.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Armageddon </p>
+<p>Sci-fi thriller. When the US government discovers that it has just 18 days to save the world from an approaching asteroid, a motley crew of oil drillers sets out to intercept it. (1998)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Armageddon </p>
+<p>Sci-fi thriller. When the US government discovers that it has just 18 days to save the world from an approaching asteroid, a motley crew of oil drillers sets out to intercept it. (1998)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Must Have Ideas </p>
+<p>We search the world to bring you the most innovative home and garden must haves. So, sit back, relax and discover something new.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Visually signed: Cruising with Susan Calman </p>
+<p>As her cruise ship leaves the Canaries behind, Susan enjoys sailing north across the Atlantic Ocean to the beautiful island of Madeira.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: Visually signed: Cruising with Susan Calman </p>
+<p>For her second cruise, Susan sets sail from the bustling city of Barcelona, boarding one of the biggest cruise ships in the world: Harmony of the Seas.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Visually signed: The Wonderful.. </p>
+<p>...World of Chocolate. A sweet selection from this mouthwatering documentary series.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:25AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Visually signed: Mixmups </p>
+<p>When Pockets builds a den, Spin and Giggle want one too. The Mixmups mix up a Den Building adventure to build their own Dens.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Visually signed: Mixmups </p>
+<p>The Mixmups go on an adventure to pick some spoon biscuits. But when they come across a rickety bridge, and Yapette is too scared to cross, can they find another way?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>It&#39;s bedtime but Peppa is not sleepy, so Daddy Pig tells Peppa and George a story about a pretty princess and a dinosaur!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>The Tree House: Grandpa Pig has a surprise for Peppa and George - a beautiful tree house in his garden.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Fancy Dress Party: Peppa and George have a fancy-dress party and all their friends are invited. Peppa dresses as a fairy princess and George as a scary dinosaur.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Tweedy &amp; Fluff </p>
+<p>Fluff has an instinct for hiding and gets a big kick out of following Tweedy without him noticing! When Tweedy eventually finds him, Fluff discovers that Tweedy loves hide and seek too. (Episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Odo </p>
+<p>The campers are trying to get in the Forest Book of Records, but all of their record-breaking attempts are derailed by a sleepwalking Pigeon Post.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Pip and Posy </p>
+<p>A duckling begins to follow Pip around, making him feel uncomfortable. The friends realise the duck is lost and wants Pip&#39;s help to lead it home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Fireman Sam </p>
+<p>While Professor Pickles leads a search for an ancient cannon called the Scarlet Firestorm, a fire breaks out on the water covered in oil.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Thomas &amp; Friends:.. </p>
+<p>...Big World! Big Adventures! Thomas admires Ruby, the Flying Doctors&#39; plane in Australia. But when a cyclone hits and it&#39;s too dangerous for Ruby to fly, Thomas goes to the rescue.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: The Adventures of Paddington </p>
+<p>Paddington, Jonathan, and Judy try to find champion hide-and-seeker Mrs Bird.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: PAW Patrol </p>
+<p>Humdinger builds a mechanical rain cloud to sabotage the Air Rescue Pups&#39; Air Show.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Rubble &amp; Crew </p>
+<p>Rubble and Wheeler team up to construct a solution for a mysterious mess on Farmer Zoe&#39;s farm.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Peppa Pig </p>
+<p>Flying on Holiday: The Pig family are going on holiday. Peppa and George pack their favourite toys and Granny and Grandpa are left to look after Goldie the Fish.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40AM: Peppa Pig </p>
+<p>Peppa is excited to help George explore the world of sounds now he has his new hearing aid. She shows him her favourite sounds including the splashing of jumping in a muddy puddle!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:50AM: Tim Rex in Space </p>
+<p>Tim tries to rid the house of a troublesome spider.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Stan &amp; Gran </p>
+<p>Melanie won&#39;t go to her favourite beach because of a strange sound known as The Wizard&#39;s Whistle! Is it a bird? Is it a kettle? Stan and Gran investigate!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: PAW Patrol </p>
+<p>...Goat Birthday. A fire breaks out.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Milo </p>
+<p>Inspired by dancers Eleanor and Mycroft, friends Milo, Lofty and Lark are transported to the stage of the Dance Theatre.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Ben and Holly&#39;s Little Kingdom </p>
+<p>Mishap follows mishap as everyone pays a visit to snooty King and Queen Marigold&#39;s castle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Peppa Pig </p>
+<p>Champion Daddy Pig: Daddy Pig loses his title as champion puddle jumper.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: PAWsome Puzzles </p>
+<p>Help the PAW Patrol solve games, puzzles, and brainteasers in these mini-missions. (Episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Milkshake! Story Den </p>
+<p>Join Jen for a hilarious and simple interactive story which plays on a much-loved memory game.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Jeremy Vine </p>
+<p>Start the day with a dose of hard-hitting debate, your phone calls and a little fun - all driven by Jeremy&#39;s unique style.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Storm &amp; Alexis </p>
+<p>Two of 5&#39;s much-loved faces team up to focus on the issues that matter most to viewers - with your opinions front and centre.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: 5 News at Lunchtime </p>
+<p>National and international news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50PM: Matt Allwright </p>
+<p>Matt looks at the big news stories developing during the day and offers help and advice to save you money and make your lives a little easier.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: An Inheritance to Die For: A Teagarden Mystery </p>
+<p>Calling all detectives! 5 days, 5 murders, 5 mysteries to solve. Aurora investigates the death of Lizzy&#39;s rich aunt by poisoning. (2019)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Bargain-Loving Brits in the Sun </p>
+<p>Mobility scooter boss Ben turns detective when a scooter goes missing, and Colin &#39;Coco&#39; Brown returns to Scotland to raise the remaining funds for his animal rescue centre.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: 5 News with Dan Walker </p>
+<p>Join Dan Walker and the team for the news that matters to you.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The 1970s Diet: Could It Work... </p>
+<p>...for You? In this fun social experiment Josie Gibson immerses herself in 70s food, drink and health culture to see if its diet can make her slimmer, fitter and healthier. (Episode 1 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Secret Life of the Forest </p>
+<p>Series revealing the spectacular beauty of Dalby and Cropton Forests, including a family of beavers introduced as part of a trial to see how they would change the landscape.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Spain with Michael Portillo </p>
+<p>Michael reveals Spain&#39;s lesser-known side, this time on the Costa Brava where he visits Girona&#39;s Gothic cathedral, winding streets in El Call, and masters the making of a Cuban mojito!</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Life Support </p>
+<p>A road accident leaves Harry, 92, unable to walk, meaning he may lose the freedom he&#39;s enjoyed in life. Isla, 18, prepares for an operation to correct a severe curve in her spine.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Mummy&#39;s Little Murderer </p>
+<p>Emily Longley, only 17, was found dead in the home of her boyfriend Elliot Turner. Elliot was violent, controlling and manipulative - but was he a murderer?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Mummy&#39;s Little Murderer </p>
+<p>Emily Longley, only 17, was found dead in the home of her boyfriend Elliot Turner. Elliot was violent, controlling and manipulative - but was he a murderer?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: Our Evil Mother: The Ruby Franke Scandal </p>
+<p>Revealing the fall of the &#39;momfluencer&#39;, who had millions of followers for her parenting tips. But behind the perfect façade was a nightmare, revealed when her son fled home.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Must Have Ideas </p>
+<p>We search the world to bring you the most innovative home and garden must haves. So, sit back, relax and discover something new.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Visually signed: Cruising with Susan Calman </p>
+<p>Susan&#39;s next stop is the port of Civitavecchia, where she signs up for an excursion to Rome and embarks on a guided walking tour around the city.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Visually signed: Cruising with Susan Calman </p>
+<p>For her final cruise of the series, Susan starts in the cruising capital of Fort Lauderdale. After boarding her ship she sails south to the Caribbean.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">5:35AM: This is Channel 5 +1 </p>
+<p>This is Channel 5 +1</p>
+</li>
+<li>
+<p class="programme">6:00AM: Visually signed: The Wonderful.. </p>
+<p>...World of Chocolate. A sweet selection from this mouthwatering documentary series.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:25AM: Entertainment News on 5 </p>
+<p>A daily round-up of showbiz news and gossip from around the world, focusing on celebrities, movies, music and entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40AM: Visually signed: Mixmups </p>
+<p>The Mixmups are pretending to fly so mix up a Flying Adventure to learn how to really fly. But when Spin can&#39;t do it, will he find another way to join his friends in the sky?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Visually signed: Mixmups </p>
+<p>The Mixmups find lots of their old things so mix up a Shop Adventure to sell them all. But they start to feel nostalgic. Will they find another way to let go of what they love?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peppa Pig </p>
+<p>Fancy Dress Party: Peppa and George have a fancy-dress party and all their friends are invited. Peppa dresses as a fairy princess and George as a scary dinosaur.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Peppa Pig </p>
+<p>The Museum: Peppa and her family visit the museum. Peppa likes the Kings and Queens room, whereas George&#39;s favourite is the dinosaur room.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Peppa Pig </p>
+<p>Very Hot Day: Today is a very hot day. Peppa and George want to jump in muddy puddles.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Tweedy &amp; Fluff </p>
+<p>Fluff is trying to eat everything Tweedy finds to take back to the den. It&#39;s hard to pack a lunch when it&#39;s being packed into a Fluff! (Episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Odo </p>
+<p>Doodle&#39;s &#39;hatch day&#39; is approaching. Odo feels the pressure of coming up with the perfect present for his best friend. But nothing he thinks of feels right.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Pip and Posy </p>
+<p>Zac wants to make friends with Mo but doesn&#39;t know how to go about it. Pip and Posy help him work out how to be friends without always being &#39;same-zies&#39;.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Fireman Sam </p>
+<p>After exploring a sea cave by kayak, Jodie and Hannah realise that Charlie&#39;s boat has been pulled out to sea in a riptide.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Thomas &amp; Friends: Big World!... </p>
+<p>...Big Adventures! Thomas is disapppointed that Christmas in Australia happens in summer, but cheers up on an adventure to reunite a baby kangaroo with its mother.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Adventures of Paddington </p>
+<p>Mr Curry is invited by Paddington to stay with the Browns while his flooded house is repaired.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: PAW Patrol </p>
+<p>...Hum-stronaut. Captain Gordy and his Space Shuttle are blasting off with a satellite! But when Mayor Humdinger sneaks on board, the space shuttle blasts off with him still inside!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Peppa Pig </p>
+<p>The Holiday House: Peppa and her family arrive in Italy. Everyone is talking in a different language and Daddy Pig finds driving on the right a little difficult.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Peppa Pig </p>
+<p>Grandpa Pig and Grandad Dog are on their boats when Grandpa Pig drops an anchor on his foot! After an x-ray and plaster cast at the hospital, Grandpa Pig needs to stay overnight.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Tim Rex in Space </p>
+<p>Tim, Tommy and Tia can&#39;t decide on the best gift for Grandma.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Stan &amp; Gran </p>
+<p>Grumblestunk&#39;s new speed camera catches Stan breaking the speed limit on his scooter, but he can&#39;t have been! Stan and Gran have to clear his name!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: PAW Patrol </p>
+<p>...Lemonade Blaze. Mayor Humdinger and his kitties accidentally set Lizzy&#39;s Lemonade Stand and parts of Foggy Bottom ablaze. It&#39;s up to the pups to extinguish the fires!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Ben and Holly&#39;s Little Kingdom </p>
+<p>King Thistle is perplexed when his magic bird-spotting book cannot identify a new creature who makes a nest in the castle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Peppa Pig </p>
+<p>Mr Fox&#39;s Van: When Daddy Pig needs a new watch, Mr Fox finds three grandfather clocks in the back of his van. Mr Fox has everything in his van - even a chicken!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: PAWsome Puzzles </p>
+<p>Help the PAW Patrol solve games, puzzles, and brainteasers in these mini-missions. (Episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Milkshake! Story Den </p>
+<p>Join Jen in the Story Den to read Oscar&#39;s Story, a story about Oscar who reads picture books with his big sister. One day she comes home with a book that only has words and no pictures!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Jeremy Vine </p>
+<p>Kick-start your day with Jeremy serving up all the latest news and a spoonful of lively debates.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Storm &amp; Alexis </p>
+<p>Join Storm and Alexis as they discuss the pressing issues that matter most to you and your family.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: 5 News at Lunchtime </p>
+<p>National and international news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50PM: Matt Allwright </p>
+<p>Consumer champion Matt shows you how to avoid rip-offs, save money and stand up for your rights.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Reunited and It Feels So:... </p>
+<p>...Deadly: A Teagarden Mystery. Calling all detectives! 5 days, 5 murders, 5 mysteries to solve. When a body is found in a pool at a high school reunion, Aurora investigates. (2020)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: New: Bargain-Loving Brits in the Sun </p>
+<p>Six hundred animals kick up a stink for dog rescuer Elise. Andy gears up for a matinee performance as Rod Stewart. And the Armstrong family move a massive motorhome.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: 5 News with Dan Walker </p>
+<p>Join Dan Walker and the team for the news that matters to you.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The 1970s Diet: Could It Work... </p>
+<p>...for You? Josie finishes her 70s diet experiment, enjoying a disco-inspired dance class and a half-size fish-and-chip supper before getting the surprising results of her efforts. (Episode 2 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Fare Dodgers: At War with the Law </p>
+<p>At Vauxhall, revenue protection officers are involved in a major sting operation. At Southampton, Spencer is on alert after claims that two women pushed through barriers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Levison Wood in South... </p>
+<p>...America: To the Ends of the Earth. The world-renowned explorer returns for his most ambitious journey yet - four months and 10,000 miles across South America, starting in Venezuela. (Episode 1 of 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Life Support </p>
+<p>Surgeon Oliver Priest prepares to remove John&#39;s entire stomach in a radical operation. Neurosurgeon Mr Chan&#39;s patient Lorraine has a potentially life-threatening cyst in her brain.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Piers Morgan: Uncensored </p>
+<p>Bold, opinion-led news and debate show hosted by Piers Morgan. Unapologetically direct.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

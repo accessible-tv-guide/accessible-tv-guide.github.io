@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travelxp listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Travelxp listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="Travelxp.in" data-remove="Remove Travelxp from favourites">Add Travelxp to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="travelxp.docx">Word version</a></li>
+<li><a href="travelxp.txt">Plain text version</a></li>
+<li><a href="travelxp-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Costa Rica Calling </p>
+<p>In the Turrialba region, Genevieve finds herself in awe of the highest volcano in Costa Rica, its active presence quickening her pulse.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Backpack Spain </p>
+<p>Heather explores colonial buildings and visits Santa Cruz, ending her day at San Andreas. Next she explores zoological park.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Xplore India </p>
+<p>Aradhana embarks on an adventure to uncover the hidden wonders of a land steeped in spirituality and untamed wilderness: Chhattisgarh!</p>
+</li>
+<li>
+<p class="programme">1:29AM: Off The Grid India </p>
+<p>Travelling along the scenic Manali-Leh highway, Alex stops and camps at Korzok village, where she explores the simple ways of life.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Boarding Pass Finland </p>
+<p>Emeline Nsingi Nkosi bakes cookies with Santa&#39;s helpers in Elves village, in Levi. She also rides river rapids on a car inner tube..</p>
+</li>
+<li>
+<p class="programme">2:30AM: Viajar Mexico S2 </p>
+<p>On the map of Mexico, Tlaquepaque looks like just another suburb of Guadalajara, but Charlie knows that there is more to this town than meets the eye.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Costa Rica Calling </p>
+<p>In the Manuel Antonio region of Costa Rica, Genevieve&#39;s quest for wildlife leads her from rainforest to ocean.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Backpack Spain </p>
+<p>Upon seeing El Teide, Spain&#39;s highest mountain, Heather realizes why people of the ancient Guanche tribe believed that the peak holds up the sky.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Xplore India </p>
+<p>As Aradhana&#39;s journey in Chhattisgarh continues, she is stunned to discover the wealth of natural beauty that the state has to offer.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Off The Grid India </p>
+<p>From the divine Thikse monastery to the serene Pangong Lake, Alex Outhwaite soaks in the Zen at Leh.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Boarding Pass Finland </p>
+<p>Through Finnish activities such as foraging and reindeer herding, Emeline Nsingi Nkosi learns about Sisu - the Finnish secret to happiness.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Viajar Mexico S2 </p>
+<p>Charlie&#39;s journey across his homeland brings him to the birthplace of tequila, the iconic Mexican spirit to understand what makes it irresistible.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Costa Rica Calling </p>
+<p>Guided by an irresistible call to adventure, young American traveler, Genevieve Sexton ventures deep into Costa Rica.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Backpack Spain </p>
+<p>From the sand dunes of Maspaloma to the canyons of the Municipality of Santa Lucia, Gran Canaria boasts a rich diversity of landscapes.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Xplore India </p>
+<p>On the last leg of her journey in Chhattisgarh, Aradhana uncovers the hidden world of the state&#39;s artistic legacy.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Off The Grid India </p>
+<p>At Nubra Valley, Alex participates in the local dance, and then sets off for a ride on a Bactrian camel across the Hunder sand dunes.</p>
+</li>
+<li>
+<p class="programme">8:00AM: City Breaks </p>
+<p>Christina is in Frankfurt and receives light shower rains.She decides to beat the rains and head out to one of the smaller towns.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Viajar Mexico S2 </p>
+<p>From the towering Peña de Bernal monolith to the Queretaro wine region, Charlie visits some of Mexico&#39;s lesser-known cultural gems.</p>
+</li>
+<li>
+<p class="programme">9:00AM: World Spas </p>
+<p>Jamie Srubis tries many rejuvenating spa treatments belonging to Ayurveda and Traditional Chinese Medicine, at Mines Wellness Resort in Malaysia.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Backpack Indonesia </p>
+<p>Hannah Jackson visits the Borobudur temple and explores the local art and nightlife scenes in Jogjakarta.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Xplore India </p>
+<p>Originally called &#39;Kehwira&#39;, the capital of Nagaland, Kohima was the site of one of the bloodiest battles of World War II.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Off The Grid India </p>
+<p>From a Sikh Gurudwara to an organization devoted to the betterment of Ladakhi people, Alex finds herself inspired by the humanity in Kargil.</p>
+</li>
+<li>
+<p class="programme">11:00AM: World Heritage </p>
+<p>The central plains of Sri Lanka are dotted with crumbling temples, lost cities and ruins of sacred Buddhist sites are few of the sites now ranking as national treasures.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Viajar Mexico S2 </p>
+<p>Charlie Rubio visits one of the many &#39;indigenous paradises&#39; across Mexico, where he gets a chance to visit a hidden heron sanctuary on an island.</p>
+</li>
+<li>
+<p class="programme">12:00PM: City Breaks </p>
+<p>With just 48 hours on hand, London-based adventurer, Natalie Gayle has set out to explore the true character of the Lion City: Singapore.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Backpack Indonesia </p>
+<p>Hannah Jackson visits the youngest volcano on the ancient Tengger caldera, Mount Bromo. She also goes to see the Komodo dragons.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Xplore India </p>
+<p>On a bike trip across the Nagaland, Rohan gets a chance to meet some fearless and simple Naga tribes.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Off The Grid India </p>
+<p>A museum in Kargil transports Alex back to the times when travelers and traders traversed the Silk Road and camped in Ladakh.</p>
+</li>
+<li>
+<p class="programme">2:00PM: World Heritage </p>
+<p>Journey through Ethiopia&#39;s sacred landmarks-where faith carved stone, shaped empires, and legends like the Ark of the Covenant still stir the soul.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Viajar Mexico S2 </p>
+<p>In Monterrey, one of Mexico&#39;s &#39;Pueblo Magicos&#39;, Charlie heads straight to a canyon, where the locals go to have &#39;beer and barbecue&#39; picnics.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Great World Hotels </p>
+<p>An overwater villa with a clear glass floor, and an underwater spa treatment enhance Kim&#39;s experience of the water wonderland that is Maldives.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Backpack Indonesia </p>
+<p>Hannah Jackson explores the scenery, culture and flavours on the islands of Komodo National Park. She also visits the Taman Ayun temple in Bali.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Xplore India </p>
+<p>Rohan discovers the rock and gospel music craze in Nagaland when he attends a music festival in Mokokchung village.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Off The Grid India </p>
+<p>From stumbling upon a statue of Guru Rinpoche to attending a local festival at a monastery, Alex explores the influence of Buddhism in Zanskar Valley.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Unwind </p>
+<p>Travel lover Larissa D&#39;Sa comes to Rishikesh looking for a relaxing getaway, and loses herself in its natural beauty.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Viajar Mexico S2 </p>
+<p>What began as an adventurous getaway in Santiago unexpectedly transforms into a spiritually moving experience for Charlie!</p>
+</li>
+<li>
+<p class="programme">6:00PM: Xplore India </p>
+<p>Rohan visits a village in Nagaland where the country border between India and Myanmar, passes through the village chief&#39;s house.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Backpack Indonesia </p>
+<p>From spirituality and nature to food and adventure, Hannah Jackson explores all that Bali has to offer travelers.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Off The Grid India </p>
+<p>From a magical shikara ride on Dal Lake to an elaborate Kashmiri Wazwan, Alex experiences &#34;paradise on Earth&#34; in Srinagar.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Unwind </p>
+<p>Looking for a break from the chaos and stress of city life, Asmita decides to visit Haridwar, a place which she had last visited with her family.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Viajar Mexico S2 </p>
+<p>In Cuatro Ciénegas, Charlie finds himself uncovering the wonders of the destination, one more surreal than the other.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Great World Hotels </p>
+<p>While diving in the cerulean waters of Maldives, Kim finds herself transported to a world, where the lines between fantasy and reality begin to blur.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Xplore India </p>
+<p>Rohan visits a village in Nagaland where the country border between India and Myanmar, passes through the village chief&#39;s house.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Backpack Indonesia </p>
+<p>From spirituality and nature to food and adventure, Hannah Jackson explores all that Bali has to offer travelers.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Off The Grid India </p>
+<p>From a magical shikara ride on Dal Lake to an elaborate Kashmiri Wazwan, Alex experiences &#34;paradise on Earth&#34; in Srinagar.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Unwind </p>
+<p>Looking for a break from the chaos and stress of city life, Asmita decides to visit Haridwar, a place which she had last visited with her family.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Viajar Mexico S2 </p>
+<p>In Cuatro Ciénegas, Charlie finds himself uncovering the wonders of the destination, one more surreal than the other.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Great World Hotels </p>
+<p>While diving in the cerulean waters of Maldives, Kim finds herself transported to a world, where the lines between fantasy and reality begin to blur.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Off The Grid Lakshadweep </p>
+<p>From swimming with century-old turtles to visiting a coconut factory, Alex has many offbeat experiences at Lakshadweep&#39;s islands.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Taco To Tikka </p>
+<p>Charlie&#39;s journey through Lucknow&#39;s kitchens takes him straight into the city&#39;s royal legacy.</p>
+</li>
+<li>
+<p class="programme">1:00AM: City Breaks </p>
+<p>From visiting the Baroque style Royal Palace to relishing churros at Chocolateria San Gines, Alex enjoys the city&#39;s liveliness wherever she goes.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Viajar Peru </p>
+<p>In Arequipa, Milagros has set out to peel back the layers of her country&#39;s history.</p>
+</li>
+<li>
+<p class="programme">2:00AM: 50 States Alabama </p>
+<p>Rockets, riddles, and a city with a mischievous side, this is Alabama at its smartest and strangest.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Xplore Philippines </p>
+<p>Elisha heads to Bohol, in Philippines, to see the unique Chocolate Hills consisting of 1268 hills that are mysteriously identical in shape.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Off The Grid Lakshadweep </p>
+<p>Alex sets out to explore the villages of the remote island of Minicoy and ends up at a local village feast.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Taco To Tikka </p>
+<p>In Varanasi, Charlie discovers the sacred intersection of faith and food, where spirituality shapes the city&#39;s distinctive cuisine.</p>
+</li>
+<li>
+<p class="programme">4:00AM: City Breaks </p>
+<p>Alex visits Valencia, Spain&#39;s third largest city, and discovers that it has the bones of a metropolis and the heart of a quaint seaside town.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Viajar Peru </p>
+<p>Amidst the sapphire expanse of Lake Titicaca, Milagros embarks on a journey of reconnecting with her roots.</p>
+</li>
+<li>
+<p class="programme">5:00AM: 50 States Alabama </p>
+<p>Think Birmingham and you might picture the one in England. But this Birmingham has steel in its bones, soul in its streets, and a story all its own.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Xplore Philippines </p>
+<p>The Boracay island of Philippines has all the right ingredients for a fun day: sugar-white beaches, water adventures and live Filipino music.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi soaks in the stunning biodiversity of Loango National Park, while spotting wildlife.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Taco To Tikka </p>
+<p>As Charlie explores Patna&#39;s culinary landscape, he&#39;s captivated by the city&#39;s authentically simple yet intensely flavorful cuisine.</p>
+</li>
+<li>
+<p class="programme">7:00AM: World Heritage </p>
+<p>The Khajuraho group of temples have awed generations with their architectural brilliance, intricate carvings and their famous erotic sculptures.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Viajar Peru </p>
+<p>Milagros visits the ancient city of Cusco just in time for the legendary Inti Raymi Festival, a gateway to the Inca empire&#39;s beliefs.</p>
+</li>
+<li>
+<p class="programme">8:00AM: 50 States Alabama </p>
+<p>In Mobile, the party starts early with Mardi Gras roots, colourful streets, and the Gulf never too far away.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Xplore Bulgaria </p>
+<p>On a tour to see Plovdiv&#39;s ancient monuments and ruins, Catriona realizes why the city is called the &#39;Eternal City&#39; of Bulgaria.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi explores Monts De Cristal National Park, and also learns about prehistoric settlements and Bwiti religion at Lope National Park</p>
+</li>
+<li>
+<p class="programme">9:30AM: Taco To Tikka </p>
+<p>In Kolkata, India&#39;s &#34;City of Joy,&#34; Charlie dives headfirst into a gastronomic adventure that&#39;s as layered as the city itself.</p>
+</li>
+<li>
+<p class="programme">10:00AM: World Heritage </p>
+<p>A tryst with the heritage of Cyprus unravels the stories of one of the oldest civilizations in the Mediterranean.</p>
+</li>
+<li>
+<p class="programme">10:29AM: Viajar Peru </p>
+<p>Scaling rocks and defying heights, Milagros finds herself suspended 1200 feet above the ground at the Sacred Valley of the Incas.</p>
+</li>
+<li>
+<p class="programme">11:00AM: 72 Hours Unplugged </p>
+<p>72 hours. One city that never sleeps. Pilar lets Hong Kong&#39;s chaos take the wheel - and it&#39;s one wild ride.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Xplore Bulgaria </p>
+<p>On visiting the historic town of Nessebar, which is over 3000 years old, Catriona sees that there is much more to Sunny beach than meets the eye.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi learns about the rare species of Lope National Park, and the research and conservation done to preserve them.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Taco To Tikka </p>
+<p>Charlie uncovers the hidden gems of Odia cuisine, a rich and distinct tradition often misunderstood as a variation of Bengali food.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Unwind </p>
+<p>Indeya Passfield seeks local Maldivian experiences in Hadahaa, where she learns about the ecosystem, local traditions and cuisine.</p>
+</li>
+<li>
+<p class="programme">1:32PM: Viajar Peru </p>
+<p>Embarking on a homecoming adventure in the heart of the Peruvian Amazonas, Milagros explores her roots like never before.</p>
+</li>
+<li>
+<p class="programme">2:00PM: 72 Hours Unplugged </p>
+<p>Berlin doesn&#39;t care who you are - it only asks: can you keep up? Pilar&#39;s about to find out.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Xplore Bulgaria </p>
+<p>From Perperikon Fort to Boyana church, the monuments of Sofia are portals to different periods of its rich history.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Off The Grid Gabon </p>
+<p>In Libreville, Emeline Nsingi Nkosi tries bush meat, explores the local fashion at a vibrant market and hunts for souvenirs at an artisan village.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Taco To Tikka </p>
+<p>As Charlie explores Hyderabad&#39;s food scene, he unveils a gastronomic legacy forged by centuries of cultural exchange, royal dynasties, and migration.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Unwind </p>
+<p>Indeya Passfield visits Vabbinfaru island, a hidden tropical gem just 20 minutes away from Male, the bustling capital of Maldives.</p>
+</li>
+<li>
+<p class="programme">4:32PM: Viajar Peru </p>
+<p>As Milagros delves deeper into the heart of the Amazonas, her journey takes a thrilling turn.</p>
+</li>
+<li>
+<p class="programme">5:00PM: 72 Hours Unplugged </p>
+<p>Baroque palaces, beer festivals, and Bavarian soul - Munich isn&#39;t just charming, it&#39;s unexpectedly deep.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Great World Hotels </p>
+<p>Contrasting nature with modernity, Amankora has an aura of peacefulness surrounded by pine forest and scenic views of mountains. Amankora has a sense of serenity and elegance with understated luxury.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Xplore Philippines </p>
+<p>The stone-walled dungeons of Fort Santiago, in Manila, were once witnesses of the most gruesome events in Philippine history.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Off The Grid Lakshadweep </p>
+<p>Through adventures such as parasailing at Kavaratti and scuba diving at Bangaram, Alex discovers the beauty of Lakshadweep&#39;s coral islands.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Viajar Peru </p>
+<p>Milagros&#39;s first stop to showcase her country is at Ica on Peru&#39;s southern coast known for its vineyards and for the desert oasis, Huacachina.</p>
+</li>
+<li>
+<p class="programme">7:28PM: World Spas </p>
+<p>From an underwater therapy to a massage that detoxes internal organs, Jamie Srubis tries varied spa treatments at the Chiva Som resort in Thailand.</p>
+</li>
+<li>
+<p class="programme">8:00PM: 72 Hours Unplugged </p>
+<p>In 72 hours, Pilar dives into Amsterdam&#39;s playful canals and haunting past-only to find a city more unforgettable than she imagined.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Taco To Tikka </p>
+<p>Charlie&#39;s Indian culinary escapade begins in Delhi, where the city&#39;s passion for food hits him from the get-go.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Xplore Philippines </p>
+<p>The stone-walled dungeons of Fort Santiago, in Manila, were once witnesses of the most gruesome events in Philippine history.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Off The Grid Lakshadweep </p>
+<p>Through adventures such as parasailing at Kavaratti and scuba diving at Bangaram, Alex discovers the beauty of Lakshadweep&#39;s coral islands.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Viajar Peru </p>
+<p>Milagros&#39;s first stop to showcase her country is at Ica on Peru&#39;s southern coast known for its vineyards and for the desert oasis, Huacachina.</p>
+</li>
+<li>
+<p class="programme">10:28PM: World Spas </p>
+<p>From an underwater therapy to a massage that detoxes internal organs, Jamie Srubis tries varied spa treatments at the Chiva Som resort in Thailand.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 72 Hours Unplugged </p>
+<p>In 72 hours, Pilar dives into Amsterdam&#39;s playful canals and haunting past-only to find a city more unforgettable than she imagined.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Taco To Tikka </p>
+<p>Charlie&#39;s Indian culinary escapade begins in Delhi, where the city&#39;s passion for food hits him from the get-go.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: 50 States Alabama </p>
+<p>Think Birmingham and you might picture the one in England. But this Birmingham has steel in its bones, soul in its streets, and a story all its own.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Viajar Peru </p>
+<p>Amidst the sapphire expanse of Lake Titicaca, Milagros embarks on a journey of reconnecting with her roots.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Xplore Philippines </p>
+<p>The Boracay island of Philippines has all the right ingredients for a fun day: sugar-white beaches, water adventures and live Filipino music.</p>
+</li>
+<li>
+<p class="programme">1:30AM: City Breaks </p>
+<p>Alex visits Valencia, Spain&#39;s third largest city, and discovers that it has the bones of a metropolis and the heart of a quaint seaside town.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Taco To Tikka </p>
+<p>In Varanasi, Charlie discovers the sacred intersection of faith and food, where spirituality shapes the city&#39;s distinctive cuisine.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Off The Grid Lakshadweep </p>
+<p>Alex sets out to explore the villages of the remote island of Minicoy and ends up at a local village feast.</p>
+</li>
+<li>
+<p class="programme">3:00AM: 50 States Alabama </p>
+<p>In Mobile, the party starts early with Mardi Gras roots, colourful streets, and the Gulf never too far away.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Viajar Peru </p>
+<p>Milagros visits the ancient city of Cusco just in time for the legendary Inti Raymi Festival, a gateway to the Inca empire&#39;s beliefs.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Xplore Bulgaria </p>
+<p>On a tour to see Plovdiv&#39;s ancient monuments and ruins, Catriona realizes why the city is called the &#39;Eternal City&#39; of Bulgaria.</p>
+</li>
+<li>
+<p class="programme">4:30AM: World Heritage </p>
+<p>The Khajuraho group of temples have awed generations with their architectural brilliance, intricate carvings and their famous erotic sculptures.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Taco To Tikka </p>
+<p>As Charlie explores Patna&#39;s culinary landscape, he&#39;s captivated by the city&#39;s authentically simple yet intensely flavorful cuisine.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi soaks in the stunning biodiversity of Loango National Park, while spotting wildlife.</p>
+</li>
+<li>
+<p class="programme">6:00AM: 72 Hours Unplugged </p>
+<p>72 hours. One city that never sleeps. Pilar lets Hong Kong&#39;s chaos take the wheel - and it&#39;s one wild ride.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Viajar Peru </p>
+<p>Scaling rocks and defying heights, Milagros finds herself suspended 1200 feet above the ground at the Sacred Valley of the Incas.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Xplore Bulgaria </p>
+<p>On visiting the historic town of Nessebar, which is over 3000 years old, Catriona sees that there is much more to Sunny beach than meets the eye.</p>
+</li>
+<li>
+<p class="programme">7:30AM: World Heritage </p>
+<p>A tryst with the heritage of Cyprus unravels the stories of one of the oldest civilizations in the Mediterranean.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Taco To Tikka </p>
+<p>In Kolkata, India&#39;s &#34;City of Joy,&#34; Charlie dives headfirst into a gastronomic adventure that&#39;s as layered as the city itself.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi explores Monts De Cristal National Park, and also learns about prehistoric settlements and Bwiti religion at Lope National Park</p>
+</li>
+<li>
+<p class="programme">9:00AM: 72 Hours Unplugged </p>
+<p>Berlin doesn&#39;t care who you are - it only asks: can you keep up? Pilar&#39;s about to find out.</p>
+</li>
+<li>
+<p class="programme">9:32AM: Viajar Peru </p>
+<p>Embarking on a homecoming adventure in the heart of the Peruvian Amazonas, Milagros explores her roots like never before.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Xplore Bulgaria </p>
+<p>From Perperikon Fort to Boyana church, the monuments of Sofia are portals to different periods of its rich history.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Unwind </p>
+<p>Indeya Passfield seeks local Maldivian experiences in Hadahaa, where she learns about the ecosystem, local traditions and cuisine.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Taco To Tikka </p>
+<p>Charlie uncovers the hidden gems of Odia cuisine, a rich and distinct tradition often misunderstood as a variation of Bengali food.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi learns about the rare species of Lope National Park, and the research and conservation done to preserve them.</p>
+</li>
+<li>
+<p class="programme">12:00PM: 72 Hours Unplugged </p>
+<p>Baroque palaces, beer festivals, and Bavarian soul - Munich isn&#39;t just charming, it&#39;s unexpectedly deep.</p>
+</li>
+<li>
+<p class="programme">12:32PM: Viajar Peru </p>
+<p>As Milagros delves deeper into the heart of the Amazonas, her journey takes a thrilling turn.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Great World Hotels </p>
+<p>Contrasting nature with modernity, Amankora has an aura of peacefulness surrounded by pine forest and scenic views of mountains. Amankora has a sense of serenity and elegance with understated luxury.</p>
+</li>
+<li>
+<p class="programme">1:29PM: Unwind </p>
+<p>Indeya Passfield visits Vabbinfaru island, a hidden tropical gem just 20 minutes away from Male, the bustling capital of Maldives.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Taco To Tikka </p>
+<p>As Charlie explores Hyderabad&#39;s food scene, he unveils a gastronomic legacy forged by centuries of cultural exchange, royal dynasties, and migration.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Off The Grid Gabon </p>
+<p>In Libreville, Emeline Nsingi Nkosi tries bush meat, explores the local fashion at a vibrant market and hunts for souvenirs at an artisan village.</p>
+</li>
+<li>
+<p class="programme">3:00PM: 72 Hours Unplugged </p>
+<p>In 72 hours, Pilar dives into Amsterdam&#39;s playful canals and haunting past-only to find a city more unforgettable than she imagined.</p>
+</li>
+<li>
+<p class="programme">3:32PM: Viajar Peru </p>
+<p>Milagros&#39;s first stop to showcase her country is at Ica on Peru&#39;s southern coast known for its vineyards and for the desert oasis, Huacachina.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Xplore Philippines </p>
+<p>The stone-walled dungeons of Fort Santiago, in Manila, were once witnesses of the most gruesome events in Philippine history.</p>
+</li>
+<li>
+<p class="programme">4:28PM: World Spas </p>
+<p>From an underwater therapy to a massage that detoxes internal organs, Jamie Srubis tries varied spa treatments at the Chiva Som resort in Thailand.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Taco To Tikka </p>
+<p>Charlie&#39;s Indian culinary escapade begins in Delhi, where the city&#39;s passion for food hits him from the get-go.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Off The Grid Lakshadweep </p>
+<p>Through adventures such as parasailing at Kavaratti and scuba diving at Bangaram, Alex discovers the beauty of Lakshadweep&#39;s coral islands.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Xplore Philippines </p>
+<p>Elisha heads to Bohol, in Philippines, to see the unique Chocolate Hills consisting of 1268 hills that are mysteriously identical in shape.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Off The Grid Lakshadweep </p>
+<p>From swimming with century-old turtles to visiting a coconut factory, Alex has many offbeat experiences at Lakshadweep&#39;s islands.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Viajar Peru </p>
+<p>In Arequipa, Milagros has set out to peel back the layers of her country&#39;s history.</p>
+</li>
+<li>
+<p class="programme">7:28PM: City Breaks </p>
+<p>From visiting the Baroque style Royal Palace to relishing churros at Chocolateria San Gines, Alex enjoys the city&#39;s liveliness wherever she goes.</p>
+</li>
+<li>
+<p class="programme">8:00PM: 50 States Alabama </p>
+<p>Rockets, riddles, and a city with a mischievous side, this is Alabama at its smartest and strangest.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Taco To Tikka </p>
+<p>Charlie&#39;s journey through Lucknow&#39;s kitchens takes him straight into the city&#39;s royal legacy.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Xplore Philippines </p>
+<p>Elisha heads to Bohol, in Philippines, to see the unique Chocolate Hills consisting of 1268 hills that are mysteriously identical in shape.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Off The Grid Lakshadweep </p>
+<p>From swimming with century-old turtles to visiting a coconut factory, Alex has many offbeat experiences at Lakshadweep&#39;s islands.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Viajar Peru </p>
+<p>In Arequipa, Milagros has set out to peel back the layers of her country&#39;s history.</p>
+</li>
+<li>
+<p class="programme">10:28PM: City Breaks </p>
+<p>From visiting the Baroque style Royal Palace to relishing churros at Chocolateria San Gines, Alex enjoys the city&#39;s liveliness wherever she goes.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 50 States Alabama </p>
+<p>Rockets, riddles, and a city with a mischievous side, this is Alabama at its smartest and strangest.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Taco To Tikka </p>
+<p>Charlie&#39;s journey through Lucknow&#39;s kitchens takes him straight into the city&#39;s royal legacy.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: World Heritage </p>
+<p>The Khajuraho group of temples have awed generations with their architectural brilliance, intricate carvings and their famous erotic sculptures.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Xplore Bulgaria </p>
+<p>On a tour to see Plovdiv&#39;s ancient monuments and ruins, Catriona realizes why the city is called the &#39;Eternal City&#39; of Bulgaria.</p>
+</li>
+<li>
+<p class="programme">1:00AM: 50 States Alabama </p>
+<p>In Mobile, the party starts early with Mardi Gras roots, colourful streets, and the Gulf never too far away.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi soaks in the stunning biodiversity of Loango National Park, while spotting wildlife.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Viajar Peru </p>
+<p>Milagros visits the ancient city of Cusco just in time for the legendary Inti Raymi Festival, a gateway to the Inca empire&#39;s beliefs.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Taco To Tikka </p>
+<p>As Charlie explores Patna&#39;s culinary landscape, he&#39;s captivated by the city&#39;s authentically simple yet intensely flavorful cuisine.</p>
+</li>
+<li>
+<p class="programme">3:00AM: World Heritage </p>
+<p>A tryst with the heritage of Cyprus unravels the stories of one of the oldest civilizations in the Mediterranean.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Xplore Bulgaria </p>
+<p>On visiting the historic town of Nessebar, which is over 3000 years old, Catriona sees that there is much more to Sunny beach than meets the eye.</p>
+</li>
+<li>
+<p class="programme">4:00AM: 72 Hours Unplugged </p>
+<p>72 hours. One city that never sleeps. Pilar lets Hong Kong&#39;s chaos take the wheel - and it&#39;s one wild ride.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi explores Monts De Cristal National Park, and also learns about prehistoric settlements and Bwiti religion at Lope National Park</p>
+</li>
+<li>
+<p class="programme">5:00AM: Viajar Peru </p>
+<p>Scaling rocks and defying heights, Milagros finds herself suspended 1200 feet above the ground at the Sacred Valley of the Incas.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 72 Hours Unplugged </p>
+<p>72 hours. One city that never sleeps. Pilar lets Hong Kong&#39;s chaos take the wheel - and it&#39;s one wild ride.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Unwind </p>
+<p>Indeya Passfield seeks local Maldivian experiences in Hadahaa, where she learns about the ecosystem, local traditions and cuisine.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Xplore Bulgaria </p>
+<p>From Perperikon Fort to Boyana church, the monuments of Sofia are portals to different periods of its rich history.</p>
+</li>
+<li>
+<p class="programme">7:00AM: 72 Hours Unplugged </p>
+<p>Berlin doesn&#39;t care who you are - it only asks: can you keep up? Pilar&#39;s about to find out.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi learns about the rare species of Lope National Park, and the research and conservation done to preserve them.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Viajar Peru </p>
+<p>Embarking on a homecoming adventure in the heart of the Peruvian Amazonas, Milagros explores her roots like never before.</p>
+</li>
+<li>
+<p class="programme">8:28AM: Taco To Tikka </p>
+<p>Charlie uncovers the hidden gems of Odia cuisine, a rich and distinct tradition often misunderstood as a variation of Bengali food.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Unwind </p>
+<p>Indeya Passfield visits Vabbinfaru island, a hidden tropical gem just 20 minutes away from Male, the bustling capital of Maldives.</p>
+</li>
+<li>
+<p class="programme">9:31AM: Great World Hotels </p>
+<p>Contrasting nature with modernity, Amankora has an aura of peacefulness surrounded by pine forest and scenic views of mountains. Amankora has a sense of serenity and elegance with understated luxury.</p>
+</li>
+<li>
+<p class="programme">10:00AM: 72 Hours Unplugged </p>
+<p>Baroque palaces, beer festivals, and Bavarian soul - Munich isn&#39;t just charming, it&#39;s unexpectedly deep.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Off The Grid Gabon </p>
+<p>In Libreville, Emeline Nsingi Nkosi tries bush meat, explores the local fashion at a vibrant market and hunts for souvenirs at an artisan village.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Viajar Peru </p>
+<p>As Milagros delves deeper into the heart of the Amazonas, her journey takes a thrilling turn.</p>
+</li>
+<li>
+<p class="programme">11:29AM: Taco To Tikka </p>
+<p>As Charlie explores Hyderabad&#39;s food scene, he unveils a gastronomic legacy forged by centuries of cultural exchange, royal dynasties, and migration.</p>
+</li>
+<li>
+<p class="programme">12:00PM: World Spas </p>
+<p>From an underwater therapy to a massage that detoxes internal organs, Jamie Srubis tries varied spa treatments at the Chiva Som resort in Thailand.</p>
+</li>
+<li>
+<p class="programme">12:32PM: Xplore Philippines </p>
+<p>The stone-walled dungeons of Fort Santiago, in Manila, were once witnesses of the most gruesome events in Philippine history.</p>
+</li>
+<li>
+<p class="programme">1:00PM: 72 Hours Unplugged </p>
+<p>In 72 hours, Pilar dives into Amsterdam&#39;s playful canals and haunting past-only to find a city more unforgettable than she imagined.</p>
+</li>
+<li>
+<p class="programme">1:31PM: Off The Grid Lakshadweep </p>
+<p>Through adventures such as parasailing at Kavaratti and scuba diving at Bangaram, Alex discovers the beauty of Lakshadweep&#39;s coral islands.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Viajar Peru </p>
+<p>Milagros&#39;s first stop to showcase her country is at Ica on Peru&#39;s southern coast known for its vineyards and for the desert oasis, Huacachina.</p>
+</li>
+<li>
+<p class="programme">2:28PM: Taco To Tikka </p>
+<p>Charlie&#39;s Indian culinary escapade begins in Delhi, where the city&#39;s passion for food hits him from the get-go.</p>
+</li>
+<li>
+<p class="programme">3:00PM: City Breaks </p>
+<p>From visiting the Baroque style Royal Palace to relishing churros at Chocolateria San Gines, Alex enjoys the city&#39;s liveliness wherever she goes.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Xplore Philippines </p>
+<p>Elisha heads to Bohol, in Philippines, to see the unique Chocolate Hills consisting of 1268 hills that are mysteriously identical in shape.</p>
+</li>
+<li>
+<p class="programme">4:00PM: 50 States Alabama </p>
+<p>Rockets, riddles, and a city with a mischievous side, this is Alabama at its smartest and strangest.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Off The Grid Lakshadweep </p>
+<p>From swimming with century-old turtles to visiting a coconut factory, Alex has many offbeat experiences at Lakshadweep&#39;s islands.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Viajar Peru </p>
+<p>In Arequipa, Milagros has set out to peel back the layers of her country&#39;s history.</p>
+</li>
+<li>
+<p class="programme">5:28PM: Taco To Tikka </p>
+<p>Charlie&#39;s journey through Lucknow&#39;s kitchens takes him straight into the city&#39;s royal legacy.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Xplore Philippines </p>
+<p>The Boracay island of Philippines has all the right ingredients for a fun day: sugar-white beaches, water adventures and live Filipino music.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Off The Grid Lakshadweep </p>
+<p>Alex sets out to explore the villages of the remote island of Minicoy and ends up at a local village feast.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Viajar Peru </p>
+<p>Amidst the sapphire expanse of Lake Titicaca, Milagros embarks on a journey of reconnecting with her roots.</p>
+</li>
+<li>
+<p class="programme">7:30PM: City Breaks </p>
+<p>Alex visits Valencia, Spain&#39;s third largest city, and discovers that it has the bones of a metropolis and the heart of a quaint seaside town.</p>
+</li>
+<li>
+<p class="programme">8:00PM: 50 States Alabama </p>
+<p>Think Birmingham and you might picture the one in England. But this Birmingham has steel in its bones, soul in its streets, and a story all its own.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Taco To Tikka </p>
+<p>In Varanasi, Charlie discovers the sacred intersection of faith and food, where spirituality shapes the city&#39;s distinctive cuisine.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Xplore Philippines </p>
+<p>The Boracay island of Philippines has all the right ingredients for a fun day: sugar-white beaches, water adventures and live Filipino music.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Off The Grid Lakshadweep </p>
+<p>Alex sets out to explore the villages of the remote island of Minicoy and ends up at a local village feast.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Viajar Peru </p>
+<p>Amidst the sapphire expanse of Lake Titicaca, Milagros embarks on a journey of reconnecting with her roots.</p>
+</li>
+<li>
+<p class="programme">10:30PM: City Breaks </p>
+<p>Alex visits Valencia, Spain&#39;s third largest city, and discovers that it has the bones of a metropolis and the heart of a quaint seaside town.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 50 States Alabama </p>
+<p>Think Birmingham and you might picture the one in England. But this Birmingham has steel in its bones, soul in its streets, and a story all its own.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Taco To Tikka </p>
+<p>In Varanasi, Charlie discovers the sacred intersection of faith and food, where spirituality shapes the city&#39;s distinctive cuisine.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi explores Monts De Cristal National Park, and also learns about prehistoric settlements and Bwiti religion at Lope National Park</p>
+</li>
+<li>
+<p class="programme">12:31AM: World Heritage </p>
+<p>A tryst with the heritage of Cyprus unravels the stories of one of the oldest civilizations in the Mediterranean.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Taco To Tikka </p>
+<p>In Kolkata, India&#39;s &#34;City of Joy,&#34; Charlie dives headfirst into a gastronomic adventure that&#39;s as layered as the city itself.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Xplore Bulgaria </p>
+<p>On visiting the historic town of Nessebar, which is over 3000 years old, Catriona sees that there is much more to Sunny beach than meets the eye.</p>
+</li>
+<li>
+<p class="programme">2:00AM: World Heritage </p>
+<p>A tryst with the heritage of Cyprus unravels the stories of one of the oldest civilizations in the Mediterranean.</p>
+</li>
+<li>
+<p class="programme">2:30AM: 72 Hours Unplugged </p>
+<p>72 hours. One city that never sleeps. Pilar lets Hong Kong&#39;s chaos take the wheel - and it&#39;s one wild ride.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi learns about the rare species of Lope National Park, and the research and conservation done to preserve them.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Unwind </p>
+<p>Indeya Passfield seeks local Maldivian experiences in Hadahaa, where she learns about the ecosystem, local traditions and cuisine.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Taco To Tikka </p>
+<p>Charlie uncovers the hidden gems of Odia cuisine, a rich and distinct tradition often misunderstood as a variation of Bengali food.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Xplore Bulgaria </p>
+<p>From Perperikon Fort to Boyana church, the monuments of Sofia are portals to different periods of its rich history.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Unwind </p>
+<p>Indeya Passfield seeks local Maldivian experiences in Hadahaa, where she learns about the ecosystem, local traditions and cuisine.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 72 Hours Unplugged </p>
+<p>Berlin doesn&#39;t care who you are - it only asks: can you keep up? Pilar&#39;s about to find out.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Off The Grid Gabon </p>
+<p>In Libreville, Emeline Nsingi Nkosi tries bush meat, explores the local fashion at a vibrant market and hunts for souvenirs at an artisan village.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Unwind </p>
+<p>Indeya Passfield visits Vabbinfaru island, a hidden tropical gem just 20 minutes away from Male, the bustling capital of Maldives.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Taco To Tikka </p>
+<p>As Charlie explores Hyderabad&#39;s food scene, he unveils a gastronomic legacy forged by centuries of cultural exchange, royal dynasties, and migration.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Great World Hotels </p>
+<p>Contrasting nature with modernity, Amankora has an aura of peacefulness surrounded by pine forest and scenic views of mountains. Amankora has a sense of serenity and elegance with understated luxury.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Unwind </p>
+<p>Indeya Passfield visits Vabbinfaru island, a hidden tropical gem just 20 minutes away from Male, the bustling capital of Maldives.</p>
+</li>
+<li>
+<p class="programme">8:30AM: 72 Hours Unplugged </p>
+<p>Baroque palaces, beer festivals, and Bavarian soul - Munich isn&#39;t just charming, it&#39;s unexpectedly deep.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Off The Grid Lakshadweep </p>
+<p>Through adventures such as parasailing at Kavaratti and scuba diving at Bangaram, Alex discovers the beauty of Lakshadweep&#39;s coral islands.</p>
+</li>
+<li>
+<p class="programme">9:29AM: World Spas </p>
+<p>From an underwater therapy to a massage that detoxes internal organs, Jamie Srubis tries varied spa treatments at the Chiva Som resort in Thailand.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Taco To Tikka </p>
+<p>Charlie&#39;s Indian culinary escapade begins in Delhi, where the city&#39;s passion for food hits him from the get-go.</p>
+</li>
+<li>
+<p class="programme">10:32AM: Xplore Philippines </p>
+<p>The stone-walled dungeons of Fort Santiago, in Manila, were once witnesses of the most gruesome events in Philippine history.</p>
+</li>
+<li>
+<p class="programme">11:00AM: World Spas </p>
+<p>From an underwater therapy to a massage that detoxes internal organs, Jamie Srubis tries varied spa treatments at the Chiva Som resort in Thailand.</p>
+</li>
+<li>
+<p class="programme">11:30AM: 72 Hours Unplugged </p>
+<p>In 72 hours, Pilar dives into Amsterdam&#39;s playful canals and haunting past-only to find a city more unforgettable than she imagined.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Off The Grid Lakshadweep </p>
+<p>From swimming with century-old turtles to visiting a coconut factory, Alex has many offbeat experiences at Lakshadweep&#39;s islands.</p>
+</li>
+<li>
+<p class="programme">12:30PM: City Breaks </p>
+<p>From visiting the Baroque style Royal Palace to relishing churros at Chocolateria San Gines, Alex enjoys the city&#39;s liveliness wherever she goes.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Taco To Tikka </p>
+<p>Charlie&#39;s journey through Lucknow&#39;s kitchens takes him straight into the city&#39;s royal legacy.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Xplore Philippines </p>
+<p>Elisha heads to Bohol, in Philippines, to see the unique Chocolate Hills consisting of 1268 hills that are mysteriously identical in shape.</p>
+</li>
+<li>
+<p class="programme">2:00PM: City Breaks </p>
+<p>From visiting the Baroque style Royal Palace to relishing churros at Chocolateria San Gines, Alex enjoys the city&#39;s liveliness wherever she goes.</p>
+</li>
+<li>
+<p class="programme">2:30PM: 50 States Alabama </p>
+<p>Rockets, riddles, and a city with a mischievous side, this is Alabama at its smartest and strangest.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Off The Grid Lakshadweep </p>
+<p>Alex sets out to explore the villages of the remote island of Minicoy and ends up at a local village feast.</p>
+</li>
+<li>
+<p class="programme">3:30PM: City Breaks </p>
+<p>Alex visits Valencia, Spain&#39;s third largest city, and discovers that it has the bones of a metropolis and the heart of a quaint seaside town.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Taco To Tikka </p>
+<p>In Varanasi, Charlie discovers the sacred intersection of faith and food, where spirituality shapes the city&#39;s distinctive cuisine.</p>
+</li>
+<li>
+<p class="programme">4:31PM: Xplore Philippines </p>
+<p>The Boracay island of Philippines has all the right ingredients for a fun day: sugar-white beaches, water adventures and live Filipino music.</p>
+</li>
+<li>
+<p class="programme">5:00PM: City Breaks </p>
+<p>Alex visits Valencia, Spain&#39;s third largest city, and discovers that it has the bones of a metropolis and the heart of a quaint seaside town.</p>
+</li>
+<li>
+<p class="programme">5:30PM: 50 States Alabama </p>
+<p>Think Birmingham and you might picture the one in England. But this Birmingham has steel in its bones, soul in its streets, and a story all its own.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Xplore Bulgaria </p>
+<p>On a tour to see Plovdiv&#39;s ancient monuments and ruins, Catriona realizes why the city is called the &#39;Eternal City&#39; of Bulgaria.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi soaks in the stunning biodiversity of Loango National Park, while spotting wildlife.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Viajar Peru </p>
+<p>Milagros visits the ancient city of Cusco just in time for the legendary Inti Raymi Festival, a gateway to the Inca empire&#39;s beliefs.</p>
+</li>
+<li>
+<p class="programme">7:29PM: World Heritage </p>
+<p>The Khajuraho group of temples have awed generations with their architectural brilliance, intricate carvings and their famous erotic sculptures.</p>
+</li>
+<li>
+<p class="programme">8:00PM: 50 States Alabama </p>
+<p>In Mobile, the party starts early with Mardi Gras roots, colourful streets, and the Gulf never too far away.</p>
+</li>
+<li>
+<p class="programme">8:31PM: Taco To Tikka </p>
+<p>As Charlie explores Patna&#39;s culinary landscape, he&#39;s captivated by the city&#39;s authentically simple yet intensely flavorful cuisine.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Xplore Bulgaria </p>
+<p>On a tour to see Plovdiv&#39;s ancient monuments and ruins, Catriona realizes why the city is called the &#39;Eternal City&#39; of Bulgaria.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi soaks in the stunning biodiversity of Loango National Park, while spotting wildlife.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Viajar Peru </p>
+<p>Milagros visits the ancient city of Cusco just in time for the legendary Inti Raymi Festival, a gateway to the Inca empire&#39;s beliefs.</p>
+</li>
+<li>
+<p class="programme">10:29PM: World Heritage </p>
+<p>The Khajuraho group of temples have awed generations with their architectural brilliance, intricate carvings and their famous erotic sculptures.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 50 States Alabama </p>
+<p>In Mobile, the party starts early with Mardi Gras roots, colourful streets, and the Gulf never too far away.</p>
+</li>
+<li>
+<p class="programme">11:31PM: Taco To Tikka </p>
+<p>As Charlie explores Patna&#39;s culinary landscape, he&#39;s captivated by the city&#39;s authentically simple yet intensely flavorful cuisine.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Viajar Peru </p>
+<p>Embarking on a homecoming adventure in the heart of the Peruvian Amazonas, Milagros explores her roots like never before.</p>
+</li>
+<li>
+<p class="programme">12:28AM: Taco To Tikka </p>
+<p>Charlie uncovers the hidden gems of Odia cuisine, a rich and distinct tradition often misunderstood as a variation of Bengali food.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi learns about the rare species of Lope National Park, and the research and conservation done to preserve them.</p>
+</li>
+<li>
+<p class="programme">1:30AM: 72 Hours Unplugged </p>
+<p>Berlin doesn&#39;t care who you are - it only asks: can you keep up? Pilar&#39;s about to find out.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Xplore Bulgaria </p>
+<p>From Perperikon Fort to Boyana church, the monuments of Sofia are portals to different periods of its rich history.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Unwind </p>
+<p>Indeya Passfield seeks local Maldivian experiences in Hadahaa, where she learns about the ecosystem, local traditions and cuisine.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Viajar Peru </p>
+<p>As Milagros delves deeper into the heart of the Amazonas, her journey takes a thrilling turn.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Taco To Tikka </p>
+<p>As Charlie explores Hyderabad&#39;s food scene, he unveils a gastronomic legacy forged by centuries of cultural exchange, royal dynasties, and migration.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Off The Grid Gabon </p>
+<p>In Libreville, Emeline Nsingi Nkosi tries bush meat, explores the local fashion at a vibrant market and hunts for souvenirs at an artisan village.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 72 Hours Unplugged </p>
+<p>Baroque palaces, beer festivals, and Bavarian soul - Munich isn&#39;t just charming, it&#39;s unexpectedly deep.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Great World Hotels </p>
+<p>Contrasting nature with modernity, Amankora has an aura of peacefulness surrounded by pine forest and scenic views of mountains. Amankora has a sense of serenity and elegance with understated luxury.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Unwind </p>
+<p>Indeya Passfield visits Vabbinfaru island, a hidden tropical gem just 20 minutes away from Male, the bustling capital of Maldives.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Viajar Peru </p>
+<p>Milagros&#39;s first stop to showcase her country is at Ica on Peru&#39;s southern coast known for its vineyards and for the desert oasis, Huacachina.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Taco To Tikka </p>
+<p>Charlie&#39;s Indian culinary escapade begins in Delhi, where the city&#39;s passion for food hits him from the get-go.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Off The Grid Lakshadweep </p>
+<p>Through adventures such as parasailing at Kavaratti and scuba diving at Bangaram, Alex discovers the beauty of Lakshadweep&#39;s coral islands.</p>
+</li>
+<li>
+<p class="programme">7:30AM: 72 Hours Unplugged </p>
+<p>In 72 hours, Pilar dives into Amsterdam&#39;s playful canals and haunting past-only to find a city more unforgettable than she imagined.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Xplore Philippines </p>
+<p>The stone-walled dungeons of Fort Santiago, in Manila, were once witnesses of the most gruesome events in Philippine history.</p>
+</li>
+<li>
+<p class="programme">8:28AM: World Spas </p>
+<p>From an underwater therapy to a massage that detoxes internal organs, Jamie Srubis tries varied spa treatments at the Chiva Som resort in Thailand.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Viajar Peru </p>
+<p>In Arequipa, Milagros has set out to peel back the layers of her country&#39;s history.</p>
+</li>
+<li>
+<p class="programme">9:28AM: Taco To Tikka </p>
+<p>Charlie&#39;s journey through Lucknow&#39;s kitchens takes him straight into the city&#39;s royal legacy.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Off The Grid Lakshadweep </p>
+<p>From swimming with century-old turtles to visiting a coconut factory, Alex has many offbeat experiences at Lakshadweep&#39;s islands.</p>
+</li>
+<li>
+<p class="programme">10:30AM: 50 States Alabama </p>
+<p>Rockets, riddles, and a city with a mischievous side, this is Alabama at its smartest and strangest.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Xplore Philippines </p>
+<p>Elisha heads to Bohol, in Philippines, to see the unique Chocolate Hills consisting of 1268 hills that are mysteriously identical in shape.</p>
+</li>
+<li>
+<p class="programme">11:30AM: City Breaks </p>
+<p>From visiting the Baroque style Royal Palace to relishing churros at Chocolateria San Gines, Alex enjoys the city&#39;s liveliness wherever she goes.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Viajar Peru </p>
+<p>Amidst the sapphire expanse of Lake Titicaca, Milagros embarks on a journey of reconnecting with her roots.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Taco To Tikka </p>
+<p>In Varanasi, Charlie discovers the sacred intersection of faith and food, where spirituality shapes the city&#39;s distinctive cuisine.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Off The Grid Lakshadweep </p>
+<p>Alex sets out to explore the villages of the remote island of Minicoy and ends up at a local village feast.</p>
+</li>
+<li>
+<p class="programme">1:30PM: 50 States Alabama </p>
+<p>Think Birmingham and you might picture the one in England. But this Birmingham has steel in its bones, soul in its streets, and a story all its own.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Xplore Philippines </p>
+<p>The Boracay island of Philippines has all the right ingredients for a fun day: sugar-white beaches, water adventures and live Filipino music.</p>
+</li>
+<li>
+<p class="programme">2:30PM: City Breaks </p>
+<p>Alex visits Valencia, Spain&#39;s third largest city, and discovers that it has the bones of a metropolis and the heart of a quaint seaside town.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Viajar Peru </p>
+<p>Milagros visits the ancient city of Cusco just in time for the legendary Inti Raymi Festival, a gateway to the Inca empire&#39;s beliefs.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Taco To Tikka </p>
+<p>As Charlie explores Patna&#39;s culinary landscape, he&#39;s captivated by the city&#39;s authentically simple yet intensely flavorful cuisine.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi soaks in the stunning biodiversity of Loango National Park, while spotting wildlife.</p>
+</li>
+<li>
+<p class="programme">4:30PM: 50 States Alabama </p>
+<p>In Mobile, the party starts early with Mardi Gras roots, colourful streets, and the Gulf never too far away.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Xplore Bulgaria </p>
+<p>On a tour to see Plovdiv&#39;s ancient monuments and ruins, Catriona realizes why the city is called the &#39;Eternal City&#39; of Bulgaria.</p>
+</li>
+<li>
+<p class="programme">5:30PM: World Heritage </p>
+<p>The Khajuraho group of temples have awed generations with their architectural brilliance, intricate carvings and their famous erotic sculptures.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Xplore Bulgaria </p>
+<p>On visiting the historic town of Nessebar, which is over 3000 years old, Catriona sees that there is much more to Sunny beach than meets the eye.</p>
+</li>
+<li>
+<p class="programme">6:29PM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi explores Monts De Cristal National Park, and also learns about prehistoric settlements and Bwiti religion at Lope National Park</p>
+</li>
+<li>
+<p class="programme">7:00PM: Viajar Peru </p>
+<p>Scaling rocks and defying heights, Milagros finds herself suspended 1200 feet above the ground at the Sacred Valley of the Incas.</p>
+</li>
+<li>
+<p class="programme">7:31PM: World Heritage </p>
+<p>A tryst with the heritage of Cyprus unravels the stories of one of the oldest civilizations in the Mediterranean.</p>
+</li>
+<li>
+<p class="programme">8:00PM: 72 Hours Unplugged </p>
+<p>72 hours. One city that never sleeps. Pilar lets Hong Kong&#39;s chaos take the wheel - and it&#39;s one wild ride.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Taco To Tikka </p>
+<p>In Kolkata, India&#39;s &#34;City of Joy,&#34; Charlie dives headfirst into a gastronomic adventure that&#39;s as layered as the city itself.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Xplore Bulgaria </p>
+<p>On visiting the historic town of Nessebar, which is over 3000 years old, Catriona sees that there is much more to Sunny beach than meets the eye.</p>
+</li>
+<li>
+<p class="programme">9:29PM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi explores Monts De Cristal National Park, and also learns about prehistoric settlements and Bwiti religion at Lope National Park</p>
+</li>
+<li>
+<p class="programme">10:00PM: Viajar Peru </p>
+<p>Scaling rocks and defying heights, Milagros finds herself suspended 1200 feet above the ground at the Sacred Valley of the Incas.</p>
+</li>
+<li>
+<p class="programme">10:31PM: World Heritage </p>
+<p>A tryst with the heritage of Cyprus unravels the stories of one of the oldest civilizations in the Mediterranean.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 72 Hours Unplugged </p>
+<p>72 hours. One city that never sleeps. Pilar lets Hong Kong&#39;s chaos take the wheel - and it&#39;s one wild ride.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Taco To Tikka </p>
+<p>In Kolkata, India&#39;s &#34;City of Joy,&#34; Charlie dives headfirst into a gastronomic adventure that&#39;s as layered as the city itself.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Great World Hotels </p>
+<p>Contrasting nature with modernity, Amankora has an aura of peacefulness surrounded by pine forest and scenic views of mountains. Amankora has a sense of serenity and elegance with understated luxury.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Viajar Peru </p>
+<p>As Milagros delves deeper into the heart of the Amazonas, her journey takes a thrilling turn.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Unwind </p>
+<p>Indeya Passfield visits Vabbinfaru island, a hidden tropical gem just 20 minutes away from Male, the bustling capital of Maldives.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Taco To Tikka </p>
+<p>As Charlie explores Hyderabad&#39;s food scene, he unveils a gastronomic legacy forged by centuries of cultural exchange, royal dynasties, and migration.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Off The Grid Gabon </p>
+<p>In Libreville, Emeline Nsingi Nkosi tries bush meat, explores the local fashion at a vibrant market and hunts for souvenirs at an artisan village.</p>
+</li>
+<li>
+<p class="programme">2:30AM: 72 Hours Unplugged </p>
+<p>Baroque palaces, beer festivals, and Bavarian soul - Munich isn&#39;t just charming, it&#39;s unexpectedly deep.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Xplore Philippines </p>
+<p>The stone-walled dungeons of Fort Santiago, in Manila, were once witnesses of the most gruesome events in Philippine history.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Viajar Peru </p>
+<p>Milagros&#39;s first stop to showcase her country is at Ica on Peru&#39;s southern coast known for its vineyards and for the desert oasis, Huacachina.</p>
+</li>
+<li>
+<p class="programme">4:00AM: World Spas </p>
+<p>From an underwater therapy to a massage that detoxes internal organs, Jamie Srubis tries varied spa treatments at the Chiva Som resort in Thailand.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Taco To Tikka </p>
+<p>Charlie&#39;s Indian culinary escapade begins in Delhi, where the city&#39;s passion for food hits him from the get-go.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Off The Grid Lakshadweep </p>
+<p>Through adventures such as parasailing at Kavaratti and scuba diving at Bangaram, Alex discovers the beauty of Lakshadweep&#39;s coral islands.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 72 Hours Unplugged </p>
+<p>In 72 hours, Pilar dives into Amsterdam&#39;s playful canals and haunting past-only to find a city more unforgettable than she imagined.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Xplore Philippines </p>
+<p>Elisha heads to Bohol, in Philippines, to see the unique Chocolate Hills consisting of 1268 hills that are mysteriously identical in shape.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Viajar Peru </p>
+<p>In Arequipa, Milagros has set out to peel back the layers of her country&#39;s history.</p>
+</li>
+<li>
+<p class="programme">7:00AM: City Breaks </p>
+<p>From visiting the Baroque style Royal Palace to relishing churros at Chocolateria San Gines, Alex enjoys the city&#39;s liveliness wherever she goes.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Taco To Tikka </p>
+<p>Charlie&#39;s journey through Lucknow&#39;s kitchens takes him straight into the city&#39;s royal legacy.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Off The Grid Lakshadweep </p>
+<p>From swimming with century-old turtles to visiting a coconut factory, Alex has many offbeat experiences at Lakshadweep&#39;s islands.</p>
+</li>
+<li>
+<p class="programme">8:30AM: 50 States Alabama </p>
+<p>Rockets, riddles, and a city with a mischievous side, this is Alabama at its smartest and strangest.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Xplore Philippines </p>
+<p>The Boracay island of Philippines has all the right ingredients for a fun day: sugar-white beaches, water adventures and live Filipino music.</p>
+</li>
+<li>
+<p class="programme">9:28AM: Viajar Peru </p>
+<p>Amidst the sapphire expanse of Lake Titicaca, Milagros embarks on a journey of reconnecting with her roots.</p>
+</li>
+<li>
+<p class="programme">10:00AM: City Breaks </p>
+<p>Alex visits Valencia, Spain&#39;s third largest city, and discovers that it has the bones of a metropolis and the heart of a quaint seaside town.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Taco To Tikka </p>
+<p>In Varanasi, Charlie discovers the sacred intersection of faith and food, where spirituality shapes the city&#39;s distinctive cuisine.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Off The Grid Lakshadweep </p>
+<p>Alex sets out to explore the villages of the remote island of Minicoy and ends up at a local village feast.</p>
+</li>
+<li>
+<p class="programme">11:30AM: 50 States Alabama </p>
+<p>Think Birmingham and you might picture the one in England. But this Birmingham has steel in its bones, soul in its streets, and a story all its own.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Xplore Bulgaria </p>
+<p>On a tour to see Plovdiv&#39;s ancient monuments and ruins, Catriona realizes why the city is called the &#39;Eternal City&#39; of Bulgaria.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Viajar Peru </p>
+<p>Milagros visits the ancient city of Cusco just in time for the legendary Inti Raymi Festival, a gateway to the Inca empire&#39;s beliefs.</p>
+</li>
+<li>
+<p class="programme">1:00PM: World Heritage </p>
+<p>The Khajuraho group of temples have awed generations with their architectural brilliance, intricate carvings and their famous erotic sculptures.</p>
+</li>
+<li>
+<p class="programme">1:31PM: Taco To Tikka </p>
+<p>As Charlie explores Patna&#39;s culinary landscape, he&#39;s captivated by the city&#39;s authentically simple yet intensely flavorful cuisine.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi soaks in the stunning biodiversity of Loango National Park, while spotting wildlife.</p>
+</li>
+<li>
+<p class="programme">2:30PM: 50 States Alabama </p>
+<p>In Mobile, the party starts early with Mardi Gras roots, colourful streets, and the Gulf never too far away.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Xplore Bulgaria </p>
+<p>On visiting the historic town of Nessebar, which is over 3000 years old, Catriona sees that there is much more to Sunny beach than meets the eye.</p>
+</li>
+<li>
+<p class="programme">3:29PM: Viajar Peru </p>
+<p>Scaling rocks and defying heights, Milagros finds herself suspended 1200 feet above the ground at the Sacred Valley of the Incas.</p>
+</li>
+<li>
+<p class="programme">4:00PM: World Heritage </p>
+<p>A tryst with the heritage of Cyprus unravels the stories of one of the oldest civilizations in the Mediterranean.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Taco To Tikka </p>
+<p>In Kolkata, India&#39;s &#34;City of Joy,&#34; Charlie dives headfirst into a gastronomic adventure that&#39;s as layered as the city itself.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi explores Monts De Cristal National Park, and also learns about prehistoric settlements and Bwiti religion at Lope National Park</p>
+</li>
+<li>
+<p class="programme">5:30PM: 72 Hours Unplugged </p>
+<p>72 hours. One city that never sleeps. Pilar lets Hong Kong&#39;s chaos take the wheel - and it&#39;s one wild ride.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Xplore Bulgaria </p>
+<p>From Perperikon Fort to Boyana church, the monuments of Sofia are portals to different periods of its rich history.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi learns about the rare species of Lope National Park, and the research and conservation done to preserve them.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Viajar Peru </p>
+<p>Embarking on a homecoming adventure in the heart of the Peruvian Amazonas, Milagros explores her roots like never before.</p>
+</li>
+<li>
+<p class="programme">7:28PM: Unwind </p>
+<p>Indeya Passfield seeks local Maldivian experiences in Hadahaa, where she learns about the ecosystem, local traditions and cuisine.</p>
+</li>
+<li>
+<p class="programme">8:00PM: 72 Hours Unplugged </p>
+<p>Berlin doesn&#39;t care who you are - it only asks: can you keep up? Pilar&#39;s about to find out.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Taco To Tikka </p>
+<p>Charlie uncovers the hidden gems of Odia cuisine, a rich and distinct tradition often misunderstood as a variation of Bengali food.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Xplore Bulgaria </p>
+<p>From Perperikon Fort to Boyana church, the monuments of Sofia are portals to different periods of its rich history.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Off The Grid Gabon </p>
+<p>Emeline Nsingi Nkosi learns about the rare species of Lope National Park, and the research and conservation done to preserve them.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Viajar Peru </p>
+<p>Embarking on a homecoming adventure in the heart of the Peruvian Amazonas, Milagros explores her roots like never before.</p>
+</li>
+<li>
+<p class="programme">10:28PM: Unwind </p>
+<p>Indeya Passfield seeks local Maldivian experiences in Hadahaa, where she learns about the ecosystem, local traditions and cuisine.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 72 Hours Unplugged </p>
+<p>Berlin doesn&#39;t care who you are - it only asks: can you keep up? Pilar&#39;s about to find out.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Taco To Tikka </p>
+<p>Charlie uncovers the hidden gems of Odia cuisine, a rich and distinct tradition often misunderstood as a variation of Bengali food.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

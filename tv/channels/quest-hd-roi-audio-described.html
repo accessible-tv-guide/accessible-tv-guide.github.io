@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quest HD ROI audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Quest HD ROI audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="QuestHD.ie" data-remove="Remove Quest HD ROI from favourites">Add Quest HD ROI to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="quest-hd-roi-audio-described.docx">Word version</a></li>
+<li><a href="quest-hd-roi-audio-described.txt">Plain text version</a></li>
+<li><a href="quest-hd-roi.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00PM: The Hotel Inspector </p>
+<p>LG Thai Derm Spa &amp; Guest House. Alex Polizzi is at the LG Thai Derm Spa and Guest House in Loughborough, run by first-time hoteliers husband and wife, Hasmeeta and Bharat.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">6:00PM: The Yorkshire Auction House </p>
+<p>Selling Dad&#39;s Army. Angus helps two siblings clear their dad&#39;s collection of model soldiers, then helps a woman clear a collection of ornaments that threaten her health.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Yorkshire Auction House </p>
+<p>Wheels Of Fortune. Angus travels to Scotland to meet Norma, a widow struggling to let go of her late husband&#39;s much-loved possessions as she prepares to downsize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">7:00AM: Salvage Hunters </p>
+<p>Yorkshire Special. In Sheffield, Drew finds a stunning collection of antique cutler&#39;s stools. Later, he heads to Leeds where he finds some rare streetlights at a heritage railway and museum.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Salvage Hunters </p>
+<p>Drew is in Cheshire to scour a barn packed with items, from traditional antique furniture to taxidermy. And in Sheffield, he uncovers a collection of early 20th century glass eyes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Aussie Gold Hunters </p>
+<p>The Ferals lose a team member in the unforgiving outback. Plus, Shane gets an attractive offer that could break up his partnership with Russell.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Aussie Gold Hunters </p>
+<p>Jacqui and Andrews&#39; big gold dreams are stalled by communication issues. And, the Poseidon Crew battle wet weather to unearth a monster pay day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Yorkshire Auction House </p>
+<p>Who Dares Wins At Auction. A collectable Piggy Bank called Wesley goes under Angus&#39;s gavel. Plus, a family wants to sell a war hero relative&#39;s rare SAS badges.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:00AM: Wheeler Dealers </p>
+<p>Jensen Interceptor. Mike wants a classic Jensen Interceptor. New, the car costs as much as a house, so if he does find one for his £5000, Ed might struggle to make it roadworthy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Wheeler Dealers </p>
+<p>Ford Cosworth. Mike&#39;s after a Ford Sierra Cosworth, which looks like a family vehicle and runs like a race car. But with only £5000 to spend, is his plan about to stall?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Salvage Hunters </p>
+<p>In Dorset, Drew visits a showroom full of mid-20th century items, including a pair of 1960s Danish leather chairs. And, he visits an Austin Healey and Porsche classic car restorer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Salvage Hunters </p>
+<p>Drew is in Monmouthshire at the UK&#39;s largest stockist of antique railwayana, where he spots some amazing wagon signage. In Gloucestershire he finds a stunning Victorian card table.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Aussie Gold Hunters </p>
+<p>An armed trespasser threatens the Gold Devils&#39; exploration mission. Plus, the Ferals uncover the biggest gold nugget of their mining careers.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Aussie Gold Hunters </p>
+<p>New team, Alan and Salty, take the plunge in search of underwater nuggets. And, the Ferals hit a rich patch, but are forced to chase away thieves.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Yorkshire Auction House </p>
+<p>A Hoard Of Hidden Coins. Childhood toys and a coin collection need to be sold to pay for a widow&#39;s home costs. A downsize means some risqué art needs to go under the hammer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Yorkshire Auction House </p>
+<p>A Rootin&#39;-Tootin&#39; Auction. Angus needs to sell some wild west costumes. And a widower&#39;s unfashionable furniture needs to make big money so he can be reunited with his family.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:00AM: Wheeler Dealers </p>
+<p>VW T2 Panel Van. Mike hunts out a classic camper but impossibly high prices force him to settle for a less popular panel model. Can Edd realise the ambitious plans for its upgrade?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Wheeler Dealers </p>
+<p>BMW 840. It sounds like the ultimate 90s supercar bargain and Mike couldn&#39;t be more pleased with his V8, but when he sees the state of it, Edd doesn&#39;t feel as enthusiastic.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Salvage Hunters </p>
+<p>Cornwall. Drew and Tee head to Cornwall to visit a brewery in St Austell. Plus, they stop in Penzance and go for a surf in the sea during their South West adventure.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Salvage Hunters </p>
+<p>In the Cotswolds, Drew looks around an impressive manor house. Then, he visits a converted chapel in Burnley filled with incredible antiques and a car show room in Jersey.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Aussie Gold Hunters </p>
+<p>In the remote outback, Shane uses a clever bush fix to get himself out of a jam. Plus, the Gold Retrievers find a gold-rich quartz vein that could hold the motherlode.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Aussie Gold Hunters </p>
+<p>The Poseidon Crew battle challenging terrain in the mountains of High Country Victoria. Plus, promising signs could lead the Gold Devils to a million dollar pay day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Yorkshire Auction House </p>
+<p>A High Spirits Hoard. A cancer survivor wants to sell his beloved whisky collection for a good cause. And a huge decorative pot is the surprise draw on auction day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Yorkshire Auction House </p>
+<p>Norwegian Silver. Angus helps a lady part with her late husband&#39;s cherished medals. And a well-travelled woman sells her quirky items to fund a trip of a lifetime.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:00AM: Wheeler Dealers </p>
+<p>Triumph Stag. Mike tries to find a rust-free classic Stag, but it&#39;s harder than he thinks. Ed will have to keep costs super low for any chance of a profit on this one.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Wheeler Dealers </p>
+<p>Lotus Elan. The boys are challenged to find a Lotus Elan that hasn&#39;t been snapped up by restorers. Once they&#39;ve tracked one down, Mike falls in love after minutes behind the wheel.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Salvage Hunters </p>
+<p>Take A Chance. Drew visits a shop in Lincolnshire that is filled with a plethora of valuable treasures. Plus, he stops by at an impressive house in Yorkshire, but is anything for sale?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Salvage Hunters </p>
+<p>Drew and Tee scour the British coastline for treasure. On their 280-mile trek from North Wales to the Essex coast, they uncover a terrific triple sink and a bank of pine drawers.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Aussie Gold Hunters </p>
+<p>A concerning weigh-in forces Paul on a 1400km trek for new mining equipment. In the remote Pilbara region, mechanical issues cause tensions for the Ferals.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Aussie Gold Hunters </p>
+<p>Alan and Salty look for remote gold in Western Australia&#39;s wild Kimberley region. But they are left stranded when they reach an impassable ridge line.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Yorkshire Auction House </p>
+<p>Angus Pulls A Cracker. Angus uncovers an unopened bottle of 1940s whisky and some Victorian Christmas crackers. At auction it&#39;s chocks away for an old cabin crew uniform.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Yorkshire Auction House </p>
+<p>Selling Up Before Baby Comes. With just a month before her due date, Gem and Tom ask Angus to visit their 16th century Suffolk home. Plus, a retired couple needs help with a downsize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:00AM: Wheeler Dealers </p>
+<p>Bond Bug. Who said three-wheeled cars can&#39;t be desirable? Mike goes on the hunt for a truly iconic car - the 1970s Bond Bug. It&#39;s orange, has no doors and only three wheels.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Wheeler Dealers </p>
+<p>Land Rover Defender. Mike tries to find a V8-powered Land Rover Defender that Edd can turn into a cool urban cruiser. With just £5,000 can he find a decent car and spec it up?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Salvage Hunters </p>
+<p>Drew and Tee head to a salvage yard in Clacton-on-Sea and unearth a quirky enamel advertising sign. And, Drew nabs the deal of the century on a work of art in London.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Salvage Hunters </p>
+<p>Drew is thrilled to look through an oddball collection of military antiques in Nantes, France. Plus, he takes an interest in a de Sede sofa bed in the Netherlands.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Aussie Gold Hunters </p>
+<p>A series of setbacks threaten to ruin the Gold Devils&#39; recovery plants. Plus, the Ferals suffer a serious gold drought on Kim North&#39;s Mount Shovel lease.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Aussie Gold Hunters </p>
+<p>The Gold Devils leave their main base to return to an old lease. In Western Australia&#39;s tropical north, Alan and Salty push their off-road adventure to the limit.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Yorkshire Auction House </p>
+<p>The UK&#39;s Biggest Collection. A couple with a collection of dishes asks Angus to sell them to fund a trip to Australia. Plus, Angus finds a huge fire engine part in a living room.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Yorkshire Auction House </p>
+<p>Yorkshire Mice And Russian Dolls. Cancer survivor, Claire wants to downsize to free up some cash and have fun. Plus, Clive needs funding for his mum&#39;s care home costs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

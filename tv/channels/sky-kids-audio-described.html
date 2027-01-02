@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Kids audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Kids audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkyKids.uk" data-remove="Remove Sky Kids from favourites">Add Sky Kids to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-kids-audio-described.docx">Word version</a></li>
+<li><a href="sky-kids-audio-described.txt">Plain text version</a></li>
+<li><a href="sky-kids.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:20AM: Clifford </p>
+<p>Birdwell Backwards: Emily Elizabeth announces it&#39;s Backwards Day! She has all sorts of fun with Clifford - until they break a special model boat. Whoops! (Series 1, episode 50)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: Clifford </p>
+<p>Too Many Pets: Emily opens a day care and invites pets from all over town. Everything goes as planned, until the gang realise sometimes life is different to stories. (Series 1, episode 51)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: Clifford </p>
+<p>Clifford&#39;s on His Own: Samantha and Emily Elizabeth have their first sleepover, so must help Clifford realise that he can have fun on his own. (Series 1, episode 52)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Clifford </p>
+<p>The Birdwell Times: Emily Elizabeth and Samantha write their own newspaper and discover that the Island is filled with fun and interesting things to write about! (Series 1, episode 53)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20AM: Clifford </p>
+<p>Night at the Library: The library is having its annual Storytime Sleepover, but Pablo feels nervous without his nightlight. (Series 1, episode 54)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: 64 Zoo Lane </p>
+<p>The Elephant Bird: Nelson the Elephant feels like a change - he wants to be a bird. With a little help, he manages to take off into the air! (Series 1, episode 13)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: 64 Zoo Lane </p>
+<p>Toby the Tortoise: After the big storm, Toby&#39;s friends try to coax him from out of his shell. But hang on... is he even in there at all?! (Series 1, episode 14)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: 64 Zoo Lane </p>
+<p>Ronald and the Tic Tic Bird: The two best friends fall out only to find out - with a little helping hand from Audrey the agony ostrich! - that nobody else can quite compare. (Series 1, episode 15)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: 64 Zoo Lane </p>
+<p>Audrey&#39;s Egg: A series of irresponsible egg-sitters results in the disappearance of Audrey&#39;s egg, with a bulging slippery customer clearly to blame... or is he? (Series 1, episode 16)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 64 Zoo Lane </p>
+<p>Gary the Dromedary: After discovering that there is more to life than just sand, Gary brings back a few mementoes to show his stay-at-home uncle Dennis. (Series 1, episode 17)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: 64 Zoo Lane </p>
+<p>Molly and Nathalie: Nathalie dumps her best friend Molly before the dance competition, only to discover that partnerships are precious... and that Molly is an expert dancer! (Series 1, episode 18)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: 64 Zoo Lane </p>
+<p>Wally the Wombat: Old Wally teaches the mischievous young bush animals a thing or two about looking after precious things and dances up a storm. (Series 1, episode 19)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: 64 Zoo Lane </p>
+<p>The Jungle Clearing: Giggles and Tickles discover that there is a price to pay if you don&#39;t tidy up after yourself.. and you might miss out on all the fun! (Series 1, episode 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 64 Zoo Lane </p>
+<p>Melanie the Moose: Melanie&#39;s clumsiness upsets her friends and their harsh words send her off in a sulk. However, she saves the day on her return to a snow-bound forest. (Series 1, episode 21)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: 64 Zoo Lane </p>
+<p>Beverly Beaver: Beverly is obsessed with building dams and ignores her friends&#39; pleas to stop before disaster strikes - which it does! She later makes amends with their help. (Series 1, episode 22)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: FILM: The Amazing Maurice </p>
+<p>Cat Maurice comes up with a money-making scam when he meets a group of talking rats. Sky Original animation with the voices of Hugh Laurie and Emilia Clarke. (2022)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: In The Night Garden Specials </p>
+<p>Pontipines: The Pontipines can&#39;t sleep so the Zonk leads them to the ZonkyZoney. But disaster strikes as Mr Pontipine notices his moustache is missing! Whatever will he do?! (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: Ready Eddie Go! </p>
+<p>Community Litter Pick: Eddie joins a community litter pick at the park with Nina and Akil. He helps collect rubbish with a grabber and learns how teamwork helps the environment. (Series 2, episode 19)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Ready Eddie Go! </p>
+<p>Meeting a Baby: Eddie helps look after his baby cousin Toby. He discovers that feeding, playing with and soothing a baby is harder than it looks! (Series 2, episode 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Ready Eddie Go! </p>
+<p>Fire Alarm Test: Eddie prepares for a fire alarm test at school. With his ear defenders and learning the routine, he manages the loud noise bravely. (Series 2, episode 21)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40PM: Ready Eddie Go! </p>
+<p>Riding a Bike: Eddie learns to ride his bike. With lots of wobbling and help from his family and Scout, he gains confidence and pedals away happily. (Series 2, episode 22)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45PM: Ready Eddie Go! </p>
+<p>Lost and Found: Eddie and Nina search the house for Eddie&#39;s missing space shuttle toy, Discovery. After lots of searching, Scout finds it hiding under a rug. (Series 2, episode 23)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Ready Eddie Go! </p>
+<p>Hide and Seek: Grandpa teaches Eddie how to play hide and seek. After practising in the garden, Eddie joins a fun game with his friends at school. (Series 2, episode 24)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Isadora Moon </p>
+<p>Fly Isadora Fly!: Isadora&#39;s determined to fly to her Glow Sprite friend&#39;s home, Planet Aurelia. But it&#39;s harder than it looks even with fairy wings and vampire speed! (Series 1, episode 24)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10PM: Emerald </p>
+<p>Shelly&#39;s Award: Shelly wins an award but seems reluctant to accept it. Emerald and Delphina must learn why and get her there on time. (Series 1, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20PM: Emerald </p>
+<p>Lost Dolphin: Emerald finds a cheeky baby dolphin and must work out how to find his mum too. (Series 1, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35PM: The Brilliant World Of Tom Gates 1 </p>
+<p>What You Gonna Do?: A pesky fly takes a buzz around Tom&#39;s world. Tom shows you how to make a woolly monster. (Series 1, episode 11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Moominvalley </p>
+<p>The Invisible Child: The Moomin family&#39;s attempts to help a shy girl only make things worse. Can Moomintroll learn to listen long enough to understand what she really needs? (Series 1, episode 11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20PM: Moominvalley </p>
+<p>Midwinter Ancestor: Moomintroll faces his toughest challenge yet when he wakes up too early from hibernation. To survive the perils of winter, he must find his primal side. (Series 1, episode 12)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45PM: Clifford </p>
+<p>Samantha&#39;s Perfect Day: Emily Elizabeth, Pablo and Jack plan a surprise party for Samantha&#39;s birthday. (Series 1, episode 55)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Clifford </p>
+<p>Welcome Home, Natalie Chan: The author of Pablo&#39;s favourite comic book series is moving to Birdwell Island and he can&#39;t wait to meet her! (Series 1, episode 56)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Clifford </p>
+<p>All Grown Up: Emily Elizabeth and Clifford decide to be &#39;grown ups&#39;, but they soon start to miss acting like kids! (Series 1, episode 57)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Clifford </p>
+<p>Picture This: Emily Elizabeth, Clifford and friends set out on a journey across the island to help Samantha capture the perfect photo. (Series 1, episode 58)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45AM: Clifford </p>
+<p>Cool Clubhouse: Emily Elizabeth, Samantha and Pablo build a Clubhouse and realize the best &#39;nest&#39; is the one they build together. (Series 1, episode 59)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Clifford </p>
+<p>The Birdwell Islandeers: Emily Elizabeth, Clifford, Samantha, Pablo and Jack all set out on an adventure as the &#39;Birdwell Islandeers&#39;. (Series 1, episode 60)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: Clifford </p>
+<p>The Storm: When Hudson gets scared during a storm, Clifford and Bailey devise a way to turn the scary sounds into a fun symphony of music. (Series 1, episode 61)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: 64 Zoo Lane </p>
+<p>Doris the Duck: A game of make believe takes a twist when Princess Doris of the Zambam goes too far... that is until her chums Toby and Kevin teach her a lesson! (Series 1, episode 23)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: 64 Zoo Lane </p>
+<p>Esmerelda the Snake: A tidy snake regrets her kind offer of a shared burrow when Herbert the Warthog moves in. After a bump in the road, they appreciate what they had together. (Series 1, episode 24)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: 64 Zoo Lane </p>
+<p>Eddie&#39;s Big Adventure: Eddie&#39;s inquisitive nature leads him into all sorts of problems... and it&#39;s nearly curtains when help appears from an unexpected source. (Series 1, episode 25)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: 64 Zoo Lane </p>
+<p>Herbert&#39;s Birthday Party: Herbert the Warthog has a makeover in order to crash his own surprise party. His friends don&#39;t recognise him... until he returns to his normal self! (Series 1, episode 26)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 64 Zoo Lane </p>
+<p>The Story of Reginald&#39;s Big Sleep: Reginald creates a no-noise zone around him and finds the grass has literally grown under his feet. Normality is restored when he apologises. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: 64 Zoo Lane </p>
+<p>The Story of the Dawn Chorus: Doris thinks the normal Dawn Chorus is too disorganised. However, she finds being a maestro hard work, especially when the singers go off in a huff! (Series 2, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: 64 Zoo Lane </p>
+<p>The Story of Phoebe the Koala: Phoebe gets caught out when trying to take credit for someone else&#39;s work. However, she finds her artistic feet with help from Wally the Wombat. (Series 2, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: 64 Zoo Lane </p>
+<p>The Story of Hercule Moustache: Sidney and Snowbert show their guest Hercule all the sites. At first he&#39;s unimpressed and is even a bit rude - but the best is yet to come! (Series 2, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 64 Zoo Lane </p>
+<p>The Story of Kevin&#39;s Magic Trick: Kevin pretends he is magic and an impressed Doris makes him do a show. A special cloud comes to Kevin&#39;s aid and makes it a wonderful occasion. (Series 2, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: 64 Zoo Lane </p>
+<p>The Story of Isabel the Flamingo: Isabel gives Pauline a makeover, only for her to ruin it by helping her friends with messy chores. Isabel soon learns looks aren&#39;t everything. (Series 2, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: FILM: The Amazing Maurice </p>
+<p>Cat Maurice comes up with a money-making scam when he meets a group of talking rats. Sky Original animation with the voices of Hugh Laurie and Emilia Clarke. (2022)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: In The Night Garden Specials </p>
+<p>Haahoos: The Haahoos hop on board the the Zonky Flonk to ZonkyZoney for some shut-eye... but it suddenly begins to rain! Will they be too distracted to sleep? (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: Ready Eddie Go! </p>
+<p>Hide and Seek: Grandpa teaches Eddie how to play hide and seek. After practising in the garden, Eddie joins a fun game with his friends at school. (Series 2, episode 24)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Ready Eddie Go! </p>
+<p>Wobbly Tooth: Eddie has his first wobbly tooth. He learns about baby teeth and looks forward to a visit from the tooth fairy. (Series 2, episode 25)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Ready Eddie Go! </p>
+<p>Birthday Party: It&#39;s Nina&#39;s birthday party, where Eddie finds out how to play party games, eat party food and eventually birthday cake! (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40PM: Ready Eddie Go! </p>
+<p>Painting: Eddie is at school for art class, learning about coming up with ideas and how to turn a mistake into a masterpiece. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45PM: Ready Eddie Go! </p>
+<p>Board Games: Eddie plays a board game with best friends Nina and Akil, learning how to deal with feelings of impatience, winning and losing. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Ready Eddie Go! </p>
+<p>A Visit from Grandpa: Eddie prepares for Grandpa&#39;s visit by tidying up, greeting him, and finally dealing with having to let him go. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Isadora Moon </p>
+<p>Isadora Takes Charge: When Isadora&#39;s cousins try outdoing each other with magic, it scares away their pet dragon, so Isadora takes charge to rescue it. (Series 1, episode 25)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10PM: Emerald </p>
+<p>Theodore Has a Wobble: Theodore quits as Palace Shell Keeper and joins The Kelp Kitchen. It&#39;s chaos, so Emerald helps him realise where his talents truly lie. (Series 1, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20PM: Emerald </p>
+<p>We Got This: Emerald and Queen Coral run the palace for a day. It&#39;s harder than they thought, and Emerald must make bold decisions. (Series 1, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35PM: The Brilliant World Of Tom Gates 1 </p>
+<p>Fresh Air: Tom is on a hike for some fresh air but he&#39;s dreaming of snacks! Liz shows you how to doodle on a welly boot. (Series 1, episode 12)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Moominvalley </p>
+<p>The Spring Tune: Snufkin&#39;s return journey to Moominvalley is disrupted by an overly friendly forest creature. Is it time to hurry back and see his friend Moomintroll? (Series 1, episode 13)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20PM: Moominvalley </p>
+<p>Moomin&#39;s Winter Follies: When a charismatic winter sports champion arrives in the valley, Moomintroll struggles to win back Snorkmaiden&#39;s affections. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45PM: Clifford </p>
+<p>Officer Clifford: Clifford decides to create a K9 Safety Patrol Unit, but struggles to find the balance between safety and fun! (Series 1, episode 62)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Clifford </p>
+<p>The Dog Who Cried Bark!: Ms Ellerby gets help from Emily Elizabeth, Clifford and his friends getting the beach ready for a storm. (Series 1, episode 63)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Clifford </p>
+<p>Fort Box: Emily Elizabeth, Samantha, Pablo, and Jack turn a cardboard box into a fort, and it&#39;s the perfect place to play! (Series 1, episode 64)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Clifford </p>
+<p>The Fortune Teller: When Emily Elizabeth predicts that Clifford will lose something, he gets so worried about his future that he can no longer enjoy the present! (Series 1, episode 65)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45AM: Clifford </p>
+<p>The Goat Boat: Farmer Jones brings a few goats to the island to chew down the weeds. Do Emily Elizabeth and Clifford have what it takes to wrangle goats? (Series 1, episode 66)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Clifford </p>
+<p>Doggy Air Rangers!: When Aunt Violet the Pilot brings a kite to fly, Clifford gets a little carried away! (Series 1, episode 67)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: Clifford </p>
+<p>My Hero, Hero: Pablo&#39;s dog Hero wants to live up to his name and be a real hero like Clifford! (Series 1, episode 68)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: 64 Zoo Lane </p>
+<p>The Story of the Watermelon of Doom: Herbert&#39;s watermelon obsession provides Victor with the perfect tool for revenge on the animals at the waterhole. (Series 2, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: 64 Zoo Lane </p>
+<p>The Story of Alan the Aardvark: The animals send Alan on holiday due to his boring ant obsession. When the ants get out of control, he returns to save the day. Phew! (Series 2, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: 64 Zoo Lane </p>
+<p>The Story of the Important Visitor: The animals get excited by a rumour that a special guest is on her way, but their welcoming party gets ruined. What will the visitor think? (Series 2, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: 64 Zoo Lane </p>
+<p>The Story of the Puffins of Mossy Bay: A young puffin football team discover that it takes teamwork and training to be the best. Oh... and a grumpy Walrus coach helps, too! (Series 2, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 64 Zoo Lane </p>
+<p>The Story of Ronald and Rosie: Ronald&#39;s attempts to impress Rosie end in disaster. After she gets him out of a spot of bother, he finally plucks up the courage to ask her out. (Series 2, episode 11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: 64 Zoo Lane </p>
+<p>The Story of Nathalie&#39;s New Neighbours: Nathalie is pleased to see the back of neighbour Herbert, but a far worse bunch replace him. Funnily enough, Herbert finds a solution! (Series 2, episode 12)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: 64 Zoo Lane </p>
+<p>The Story of Casper the Chameleon: Casper misuses his colour-changing powers, leaving Toby in lots of trouble. Fortunately, he learns how to put his talents to good use! (Series 2, episode 13)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: 64 Zoo Lane </p>
+<p>The Story of Seamus the Stork: Seamus is Africa&#39;s best flyer and all the birds know it. However, they have to help out after he has an accident - and nature takes its course. (Series 2, episode 14)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 64 Zoo Lane </p>
+<p>The Story of Gary&#39;s Best Friend: Gary thinks Zed is brilliant... but Zed thinks Gary is cramping his style! When he later apologises, he learns that Gary is brilliant, too. (Series 2, episode 15)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: 64 Zoo Lane </p>
+<p>The Story of Georgina&#39;s Bumbleberry Soup: Georgina is proud of her soup, so there&#39;s trouble when something is added to the mix. She soon learns that, sometimes, simple is best! (Series 2, episode 16)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: In The Night Garden Specials </p>
+<p>Iggle Piggle: Igglepiggle can&#39;t sleep, so the Zonk takes him to the ZonkyZoney. But, as he lies down, Igglepiggle realizes he is missing his blanket! (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: 64 Zoo Lane </p>
+<p>The Story of Petula the Parrot: Petula is not pleased when she learns that Giggles and Tickles have eaten her party food. She soon hatches a plan that will teach them a lesson. (Series 2, episode 26)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Ready Eddie Go! </p>
+<p>Riding a Bike: Eddie learns to ride his bike. With lots of wobbling and help from his family and Scout, he gains confidence and pedals away happily. (Series 2, episode 22)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Ready Eddie Go! </p>
+<p>Lost and Found: Eddie and Nina search the house for Eddie&#39;s missing space shuttle toy, Discovery. After lots of searching, Scout finds it hiding under a rug. (Series 2, episode 23)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35PM: Ready Eddie Go! </p>
+<p>Hide and Seek: Grandpa teaches Eddie how to play hide and seek. After practising in the garden, Eddie joins a fun game with his friends at school. (Series 2, episode 24)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Emerald </p>
+<p>Mystery Seafood Snacker: Hamish&#39;s sea truffle vanishes. Emerald and Delphina chase the culprit through Scallop City. Will they get it back? (Series 1, episode 17)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10PM: Isadora Moon </p>
+<p>Mignonette Moves In: When Mignonette the fairy moves out of her home because of noisy neighbours, Isadora invites her to live with them, but she turns out to be noisy herself! (Series 2, episode 14)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25PM: The Brilliant World Of Tom Gates 2 </p>
+<p>Band Rehearsal: Tom shares his top five tips for an epic band practice. Liz shows how to draw Tom&#39;s band - Dog Zombies! (16 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35PM: The Brilliant World Of Tom Gates 2 </p>
+<p>Choir: Tom and Leroy join the choir to get out of a spelling test but end up in a singing contest! Liz draws Tom&#39;s teachers. (17 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10PM: Trolls: TrollsTopia </p>
+<p>Ready, Set, Calendar!/The Party Switcheroo: Poppy gets Holly Darlin&#39; and Guy Diamond involved in the first ever TrollsTopia calendar. Val and Smidge use the &#39;Party Switcheroo&#39;. (Series 2, episode 18)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45PM: Bea&#39;s Block </p>
+<p>Welcome to Bollywood / Playground Parkitects: Priya teaches Bea and Ty a Bollywood dance. Bea, Ty, and Danny help design a new inclusive playground that everyone can play on. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:20AM: Clifford </p>
+<p>The Halloween Costume Crisis: Clifford and Emily Elizabeth are really excited for Halloween, but Clifford&#39;s costume doesn&#39;t fit! (Series 1, episode 69)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: Clifford </p>
+<p>Clifford&#39;s Howl-o-ween!: Halloween Night has arrived and all of Birdwell Island is ready, except for Clifford! (Series 1, episode 70)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: Clifford </p>
+<p>Try a Little Yum Yum!: Clifford is excited for dog food delivery day. But when the boat docks with a new kind of dog food, Clifford panics! (Series 1, episode 71)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Clifford </p>
+<p>Come Back, Happy Jack!: Jack has officially outgrown his favourite tennis shoes and can&#39;t imagine life without them! (Series 1, episode 72)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20AM: Clifford </p>
+<p>When You Wish Upon a Cake: As Pablo blows out his birthday candles, he makes a wish for a baby sister - and his wish comes true! (Series 1, episode 73)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: 64 Zoo Lane </p>
+<p>The Story of Cousin Chuckles: Chuckles arrives and everyone expects lots of tricks and jokes... but he&#39;s no fun at all! He must learn some monkey lessons to cheer everyone up. (Series 2, episode 17)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: 64 Zoo Lane </p>
+<p>The Story of Joey&#39;s Camping Trip: Joey goes camping but he gets teased as his mum won&#39;t leave him alone. After a rescue mission, he proves he&#39;s not just a mummy&#39;s boy after all. (Series 2, episode 18)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: 64 Zoo Lane </p>
+<p>The Story of the Monster in the Forest: Jazz the Jaguar tries to scare Adam the Armadillo... but Adam&#39;s not afraid of anything! It also turns out he&#39;s pals with a scary monster! (Series 2, episode 19)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: 64 Zoo Lane </p>
+<p>The Story of Boris the Bear: Boris&#39; friends help him retrace his steps after he loses his honeycomb. Fortunately, things have a habit of turning up when you least expect them! (Series 2, episode 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 64 Zoo Lane </p>
+<p>The Story of Melanie&#39;s Birthday Present: Melanie&#39;s friends realise they got her birthday presents all wrong and go about making her the best gift ever. (Series 2, episode 21)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: 64 Zoo Lane </p>
+<p>The Story of Victor the Crocodile: Victor bans the others from using the waterhole. Will they let Victor visit them when the old waterhole dries up? If he apologises, maybe! (Series 2, episode 22)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: 64 Zoo Lane </p>
+<p>The Story of the Hyena&#39;s Holiday: Harry&#39;s family holiday goes from bad to worse as everyone does their own thing... but they learn being alone isn&#39;t such good fun after all! (Series 2, episode 23)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: 64 Zoo Lane </p>
+<p>The Story of Herbert&#39;s Peaceful Day: The animals challenge Herbert to stay silent for a whole day. Will he be able to keep it up and win the huge watermelon prize? (Series 2, episode 24)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 64 Zoo Lane </p>
+<p>The Story of Annie the Anaconda: Adam and Annie find a treasure trail. They&#39;re set a riddle as they reach the spot and Annie makes a suggestion so everyone can share the prize. (Series 2, episode 25)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: 64 Zoo Lane </p>
+<p>The Story of Petula the Parrot: Petula is not pleased when she learns that Giggles and Tickles have eaten her party food. She soon hatches a plan that will teach them a lesson. (Series 2, episode 26)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: In The Night Garden Specials </p>
+<p>Tombliboos: The Tombliboos can&#39;t sleep so the Zonk takes them to the ZonkyZoney, but they hear a bird chirping as they lie down. Will they be able to drift off for a zinkyzzonk? (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: 64 Zoo Lane </p>
+<p>The Story of Nelson&#39;s Nephew Nigel: Nigel stays with his uncle and the mischievous elephant causes chaos wherever he goes. Can the animals make him understand he&#39;s gone too far? (Series 3, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Ready Eddie Go! </p>
+<p>Wobbly Tooth: Eddie has his first wobbly tooth. He learns about baby teeth and looks forward to a visit from the tooth fairy. (Series 2, episode 25)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Ready Eddie Go! </p>
+<p>Birthday Party: It&#39;s Nina&#39;s birthday party, where Eddie finds out how to play party games, eat party food and eventually birthday cake! (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35PM: Ready Eddie Go! </p>
+<p>Painting: Eddie is at school for art class, learning about coming up with ideas and how to turn a mistake into a masterpiece. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Emerald </p>
+<p>Whistler Shells: Emerald buys King Auster whistler shells for his birthday. He won&#39;t try them, so she must solve the mystery and discover why. (Series 1, episode 18)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10PM: Isadora Moon </p>
+<p>Fairy Forest Ballet: Uncle Alvin is giving Isadora, Mirabelle and Primrose a ballet lesson to practice for a show, but these 3 cousins are tricky vampires, fairies and witches! (Series 2, episode 15)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25PM: The Brilliant World Of Tom Gates 2 </p>
+<p>Cinema: Tom tries to avoid being embarrassed by his mum on a trip to the cinema. Liz turns popcorn into an epic doodle! (18 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35PM: The Brilliant World Of Tom Gates 2 </p>
+<p>School Kit: It&#39;s sports day and Tom has to borrow shorts from the dreaded spare kit box! Liz shows us how to doodle on a kit bag. (19 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10PM: Trolls: TrollsTopia </p>
+<p>Keep It Up/Be My Val in Time: Everyone is having fun batting a balloon around, but Holly Darlin&#39; needs the game to end. Then, Val must travel back in time to save her plant. (Series 2, episode 19)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45PM: Bea&#39;s Block </p>
+<p>Blocketball Hero / Bea and the Chameleon: Bea and Ty create a practice camp for Sam when he gets angry at blocketball. When Bea discovers a lost chameleon in the Treehouse. (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:20AM: Clifford </p>
+<p>Red Beard the Pirate: Emily Elizabeth, Clifford, Bailey, and Tucker go on a pretend pirate adventure around Birdwell Island in search of treasure. What will they find? (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: Clifford </p>
+<p>The Space Race!: Astronauts Emily Elizabeth, Clifford and Samantha are journeying to Mars (the far side of Birdwell Island), but Pablo and Jack have had the same idea! (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: Clifford </p>
+<p>Get Along Little Kitties: A handful of kittens run amok on Birdwell Island. Will the duo be able to find all six kittens and herd them home? (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Clifford </p>
+<p>Very Big Red Riding Hood: Bailey is sick, so Clifford and Emily Elizabeth pack her up a basket of get-well treats. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20AM: Clifford </p>
+<p>The Hiccup Pup: The duo are close to breaking the world record for the tallest stack of doggy biscuits, when Clifford gets the hiccups and knocks the tower down! (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: 64 Zoo Lane </p>
+<p>The Story of Nelson&#39;s Nephew Nigel: Nigel stays with his uncle and the mischievous elephant causes chaos wherever he goes. Can the animals make him understand he&#39;s gone too far? (Series 3, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: 64 Zoo Lane </p>
+<p>The Story of Georgina Queen of Fashion: Georgina is truly a trendsetter but she realises she may have gone too far when the animals decide to hold an extravagant fashion show. (Series 3, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: 64 Zoo Lane </p>
+<p>The Story of Lily&#39;s Little Brother: Young ostrich Lily gets upset as she&#39;s upstaged by a new egg in the nest. It&#39;s only after trying to get rid of it that she learns to love it. (Series 3, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: 64 Zoo Lane </p>
+<p>The Story of the Big Billabong Wave: Joey and friends are keen to surf but there are no waves on the billabong. Can they hold out for the iconic wave that Wally told them about? (Series 3, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 64 Zoo Lane </p>
+<p>The Story of Toby&#39;s New House: It&#39;s spring cleaning time and Doris tries to persuade Toby to modernise his shell... before realising his old shell isn&#39;t so bad after all. (Series 3, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: 64 Zoo Lane </p>
+<p>The Story of Jamie the Littlest Puffin: Jamie, Mossy Bay Island&#39;s littlest puffin, often sucks his feather. Will the others be able to make him kick this habit? (Series 3, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: 64 Zoo Lane </p>
+<p>The Story of Ronald&#39;s Swimming Lesson: The animals must cross a river while on the hunt for a special fruit. Unfortunately, Ronald can&#39;t swim. How will his friends teach him? (Series 3, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: 64 Zoo Lane </p>
+<p>The Story of the Puffins&#39; Treasure: The puffins are confused as to why items appear and disappear on the beach. With Hercule Moustache&#39;s help, will they be able to understand? (Series 3, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 64 Zoo Lane </p>
+<p>The Story of Snowbert&#39;s New Friend: Snowbert builds a new friend to replace Sidney after an argument, but it turns out that a friend who always agrees with you isn&#39;t so much fun. (Series 3, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: 64 Zoo Lane </p>
+<p>The Story of the Play and Splash Pool: Jimmy, Phoebe and their friends destroy Joey&#39;s new play pool. What can they do to say sorry and make amends? (Series 3, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: In The Night Garden Specials </p>
+<p>Upsy Daisy: Zonk takes Upsy Daisy to the ZonkyZoney as she&#39;s struggling to drift off. But - oh no! - she realises she&#39;s missing her pillow. Will she be too distracted to sleep? (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: 64 Zoo Lane </p>
+<p>The Story of Georgina Queen of Fashion: Georgina is truly a trendsetter but she realises she may have gone too far when the animals decide to hold an extravagant fashion show. (Series 3, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Ready Eddie Go! </p>
+<p>Board Games: Eddie plays a board game with best friends Nina and Akil, learning how to deal with feelings of impatience, winning and losing. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Ready Eddie Go! </p>
+<p>A Visit from Grandpa: Eddie prepares for Grandpa&#39;s visit by tidying up, greeting him, and finally dealing with having to let him go. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35PM: Ready Eddie Go! </p>
+<p>Dressing Up: Eddie, Nina and Akil are dressing up for fun. Eddie imagines and creates a costume with the help of his friends. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Emerald </p>
+<p>Lights Out: Rudy&#39;s light goes out when he&#39;s grumpy. Emerald tries to cheer him up and make him shine again. (Series 1, episode 19)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10PM: Isadora Moon </p>
+<p>The Lost Crown: Isadora shape shifts into a mermaid to look for a lost crown under the sea. (Series 2, episode 16)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25PM: The Brilliant World Of Tom Gates 2 </p>
+<p>Washing the Car: Tom and Derek are washing Mr Fingle&#39;s car for pocket money, but Rooster makes a mess! Liz doodles on a washing up glove. (20 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35PM: The Brilliant World Of Tom Gates 3 </p>
+<p>Return of the Fly: Tom is trying to catch an annoying fly! Let&#39;s doodle a bothersome bug together. (1 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10PM: Trolls: TrollsTopia </p>
+<p>A Life Less Score-dinary/The Trolls-a-Thon: Poppy tries to make TrollsTopia more exciting by adding narration. Synth and Smidge struggle to train Minuet Sonata for a race. (Series 2, episode 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: Bea&#39;s Block </p>
+<p>Game Time / Babysitting Ricky: Bea, Ty and Sam challenge Gung Gung to a game. When Luisa has to do an important interview, Bea volunteers to babysit Ricky. (Series 1, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:20AM: Clifford </p>
+<p>Top of the Charts: When Emily Elizabeth decides she&#39;s going to write the happiest song ever, she forgets the most important part of making music - practice! (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: Clifford </p>
+<p>Knights of the Wobbly Table: Sir Emily the Brave and Sir Clifford the Red set off on an epic quest to find a missing library book! (Series 1, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: Clifford </p>
+<p>Don&#39;t Lead Me a Stray: Join Emily Elizabeth and Clifford as they help others find forever friends at the Pet Adoption Fair on Birdwell Island. (Series 1, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Clifford </p>
+<p>Things That Go Bump!: Things start to get a little spooky at a backyard campout, but Elizabeth, Clifford and their friends help each other face their fears. (Series 1, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20AM: Clifford </p>
+<p>Sherlock Bones: The town dog bowl is missing! Who could have taken it? Join the gang as they work together to find clues and solve the mystery. (Series 1, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: 64 Zoo Lane </p>
+<p>The Story of Melanie&#39;s Little Helpers: Melanie isn&#39;t the best at turning on her snowboard. Luckily, Randolph the Racoon concocts an ingenious plan to help her out. (Series 3, episode 11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: 64 Zoo Lane </p>
+<p>The Story of the Together Stones: Wally gives each animal a different stone to bring them together... but it just makes them argue. Thankfully, they soon realise he was right! (Series 3, episode 12)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: 64 Zoo Lane </p>
+<p>The Story of Victor&#39;s Bad Teeth Day: Victor refuses to brush his teeth. Eventually, the croc&#39;s mouth gets so dirty that the other animals join together to help him clean them. (Series 3, episode 13)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: 64 Zoo Lane </p>
+<p>The Story of Joey&#39;s Sleepover: For the first time, Joey heads to Phoebe&#39;s for a sleepover. It turns out adapting to other people&#39;s routines and ways of life isn&#39;t easy! (Series 3, episode 14)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 64 Zoo Lane </p>
+<p>The Story of the Jungle Pie: Kevin the crocodile is a very fussy eater so Georgina decides to make an amazing Jungle Pie to show him what he&#39;s missing. (Series 3, episode 15)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: 64 Zoo Lane </p>
+<p>The Story of Jazz the Carnival King: Jazz is too proud to admit he can&#39;t dance. Luckily, Adam and the others find a clever way to teach the stubborn jaguar some new moves. (Series 3, episode 16)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: 64 Zoo Lane </p>
+<p>The Story of Patsy the Porcupine: The animals take Patsy for granted as she is always tidying up after them. What happens when she has a fall and hurts herself? (Series 3, episode 17)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: 64 Zoo Lane </p>
+<p>The Story of Thelma the Whale: Jamie excitedly invites Thelma to play in Mossy Bay and the other puffins are less than impressed. They soon discover she&#39;s a great to play with! (Series 3, episode 18)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 64 Zoo Lane </p>
+<p>The Story of the Best Christmas Tree Ever: Melanie&#39;s pals are upset when she gives their Christmas tree away to a family of Bison, but they soon realise it&#39;s a time for sharing. (Series 3, episode 19)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: 64 Zoo Lane </p>
+<p>The Story of Alan&#39;s Catchy Tune: Zed, Herbert and Alan look for a new song to perform at the concert. Will a nervous Alan be able to get over his stage fright for the big show? (Series 3, episode 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: In The Night Garden Specials </p>
+<p>Pontipines: The Pontipines can&#39;t sleep so the Zonk leads them to the ZonkyZoney. But disaster strikes as Mr Pontipine notices his moustache is missing! Whatever will he do?! (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: 64 Zoo Lane </p>
+<p>The Story of Lily&#39;s Little Brother: Young ostrich Lily gets upset as she&#39;s upstaged by a new egg in the nest. It&#39;s only after trying to get rid of it that she learns to love it. (Series 3, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Ready Eddie Go! </p>
+<p>The Cinema: Eddie goes to the cinema with Akil and Nina, learning to enjoy himself even when it gets a little noisy. (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Ready Eddie Go! </p>
+<p>Washing hair: Eddie makes washing his hair fun by adding some thinking tricks to his bath time routine! (Series 1, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35PM: Ready Eddie Go! </p>
+<p>The Dentist: Eddie prepares for a visit to the dentist by learning all about the special tools, what the dentist does and how to relax in the big chair. (Series 1, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Emerald </p>
+<p>Emerald and the Shimmerlings: In a special double episode, Emerald and Delphina find rare Shimmerlings deep in the ocean who need their help. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25PM: Isadora Moon </p>
+<p>Isadora Goes to the Ballet: When Isadora goes to the theatre to see Tatiana Tutu, Pink Rabbit is equally as excited. But what happens when Tatiana is injured? (Series 2, episode 17)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40PM: The Brilliant World Of Tom Gates 3 </p>
+<p>Lift: Tom gets stuck in a lift with Marcus Meldrew! Doodle a grumpy Mr Fullerman and make a mini lift. (2 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:50PM: The Brilliant World Of Tom Gates 3 </p>
+<p>Band Wars: Tom is nervous about playing a gig with Florence and her super cool band the Smiley Faces. Doodle an epic band poster. (3 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25PM: Trolls: TrollsTopia </p>
+<p>Air Apparent/Under New Management: Cloud Guy tries to find someone else to annoy Branch while he is away. Val tries to replace Demo with a manager that better suits her needs. (Series 2, episode 21)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bea&#39;s Block </p>
+<p>Danny&#39;s Unicorn / Bea&#39;s Sick Day: Danny likes a unicorn toy at a yard sale. When Bea gets a cold and can&#39;t help paint a mural for Kindness Day, her friends work hard to help her. (Series 1, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:20AM: Clifford </p>
+<p>The Little Red Dream: After a wild day of mishaps leave him wishing he wasn&#39;t so big, Clifford dreams he is a little dog - and he loves it! (Series 1, episode 11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: Clifford </p>
+<p>The Mail Mix-Up: The gang delivers party invitations using the Big Red Delivery Service, but realise they are missing one, crucial invitation! (Series 1, episode 12)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: Clifford </p>
+<p>Coming Soon!: Pablo is devastated when his favourite author can&#39;t visit Birdwell Island, so the gang try to cheer him up with a performance of one of his comic books. (Series 1, episode 13)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Clifford </p>
+<p>Fire Dog Tucker: While trying to earn a Fire Dog Bravery Badge, Tucker learns that you can still be helpful, even when you&#39;re afraid. (Series 1, episode 14)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20AM: Clifford </p>
+<p>Muddy Buds Hit the Suds: The gang gear up for a day of racing in the mud, but Tucker&#39;s afraid of the bath. Can Clifford and his friends prove to Tucker that bathing can be fun? (Series 1, episode 15)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: 64 Zoo Lane </p>
+<p>The Story of the Baby Bison: Alfie and Charlie meet a lost baby bison and must solve a bunch of clues to help the youngster return home. (Series 3, episode 21)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: 64 Zoo Lane </p>
+<p>The Story of Tallulah the Toucan: Talullah always has to wear her favourite flower and she refuses to leave home her when it goes missing. Can Adam help her overcome her fears? (Series 3, episode 22)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: 64 Zoo Lane </p>
+<p>The Story of Herbert&#39;s Watermelons: Nigel offers to look after Herbert&#39;s precious watermelons. There is lots to do and remember... will the watermelons be safe in his care? (Series 3, episode 23)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: 64 Zoo Lane </p>
+<p>The Story of Doris&#39; Precious Things: Doris is determined to build Africa&#39;s biggest stash of precious objects, but is forced to choose between her collection and her friends. (Series 3, episode 24)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 64 Zoo Lane </p>
+<p>The Story of Leopoldo the Llama: Leopoldo suggests climbing a mountain, but nobody wants to join him. It soon becomes clear that sometimes you really do need your friends. (Series 3, episode 25)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: 64 Zoo Lane </p>
+<p>The Story of Zed the Hero of Africa: The volcano is threatening to erupt but the animals are don&#39;t want to leave their beautiful home. Can anybody come to the rescue? (Series 3, episode 26)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: 64 Zoo Lane </p>
+<p>The End of Rainy Season Clean: Herbert the Warthog can&#39;t bring himself to throw anything away and he can&#39;t find his musical rocks... so Doris encourages him to have a tidy up! (Series 4, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: 64 Zoo Lane </p>
+<p>The Story of the Flamingo Festival: Pauline is excited to hear that Isobel is this year&#39;s Flamingo Queen. When Isobel gets hurt in the build-up, a surprising understudy steps in. (Series 4, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 64 Zoo Lane </p>
+<p>The Story of the Whale Trip: The puffins go on a whale trip with Hercule, but repeatedly interrupt the poor walrus. They soon learn that it&#39;s important to listen to your elders! (Series 4, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: 64 Zoo Lane </p>
+<p>The Story of the Jimjameree Tree: Joey and his friends are devastated when lightning strikes their favourite tree. There are magical results when they work together to save it. (Series 4, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: In The Night Garden Specials </p>
+<p>Haahoos: The Haahoos hop on board the the Zonky Flonk to ZonkyZoney for some shut-eye... but it suddenly begins to rain! Will they be too distracted to sleep? (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: 64 Zoo Lane </p>
+<p>The Story of the Big Billabong Wave: Joey and friends are keen to surf but there are no waves on the billabong. Can they hold out for the iconic wave that Wally told them about? (Series 3, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Ready Eddie Go! </p>
+<p>Trying New Foods: Trying broccoli as a new food can be challenging, but Eddie learns how to overcome this by seeing, smelling, touching and finally trying! (Series 1, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Ready Eddie Go! </p>
+<p>Eddie&#39;s Haircut: Eddie prepares for his first haircut by discovering that all the sensory experiences at the hairdressers can be fun! (Series 1, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35PM: Ready Eddie Go! </p>
+<p>Musical Instruments: Eddie, Nina and Akil are exploring musical instruments. Eddie learns how to play the xylophone by looking, touching and finally playing music in a band! (Series 1, episode 11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Emerald </p>
+<p>Palace Pranksters: Strange things are happening in the palace and Emerald suspects Delphina. With Shelly&#39;s help, a trap is set. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10PM: Isadora Moon </p>
+<p>Brooms Behaving Badly: When Isadora&#39;s cousins come over, she surprises them by doing some advanced magic. But when things go wrong, can the girls reverse the magic? (Series 2, episode 18)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25PM: The Brilliant World Of Tom Gates 3 </p>
+<p>Homework: Tom gets distracted from his homework learning Leroy&#39;s latest magic trick. Make an amazing magic box. (4 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35PM: The Brilliant World Of Tom Gates 3 </p>
+<p>Bug Expert: A bug expert visits the school and Tom accidentally releases a mysterious creepy crawly! (5 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10PM: Trolls: TrollsTopia </p>
+<p>Give Me a Break/Once Bitten, Twice Guy: Minuet Sonata obsesses over an audition. Guy is bitten by a bat while preparing his Glitter Gala speech and turns into a glampire! (Series 2, episode 22)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45PM: Bea&#39;s Block </p>
+<p>Science Fair Meltdown / Sam and Mei: When Lexi accidentally ruins Bea&#39;s science project, the friends make her a new one. Sam is jealous when Gung Gung pays attention to Baby Mei. (Series 1, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

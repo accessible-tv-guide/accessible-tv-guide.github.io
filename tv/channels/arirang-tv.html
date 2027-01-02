@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arirang TV listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Arirang TV listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="ArirangTV.kr" data-remove="Remove Arirang TV from favourites">Add Arirang TV to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="arirang-tv.docx">Word version</a></li>
+<li><a href="arirang-tv.txt">Plain text version</a></li>
+<li><a href="arirang-tv-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Diplomat&#39;s Archive: Hidden Stories </p>
+<p>A documentary series that explores hidden stories and forgotten moments in the history of Korean diplomacy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: K-Popcon </p>
+<p>K-pop fans around the world, get up close and personal with this unique music programme!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Weekly News Highlights </p>
+<p>A weekend news program that summarizes the major issues of the current week and gives some expectations for the next week&#39;s events.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Pocket Soundtrack </p>
+<p>In this programme, music takes centre stage in an engaging blend of memorable melodies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Cop31: Turning Pledges To Progress </p>
+<p>At COP31, billions of dollars in climate financing have been pledged. But now, focus is turning to how that money can reach the communities that need it most. Moon Hye-ryeon takes a closer look.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Show K-Pop </p>
+<p>Live chart show hosted by ZEROBASEONE&#39;s Seok Matthew.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Exploring Korean Literature </p>
+<p>There is a growing interest in Korean literature among readers from around the world and so we bring Korean classics to Korean modern literature to viewers in this special series under three themes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: K-Culture Minutes: K-Now </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: K-Culture Minutes: K-Market </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: K-Culture Minutes: K-Stage </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Weekly News Highlights </p>
+<p>A weekend news program that summarizes the major issues of the current week and gives some expectations for the next week&#39;s events.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: K-Popcon </p>
+<p>K-pop fans around the world, get up close and personal with this unique music programme!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: SmartBiz Accelerators </p>
+<p>Business documentary series introducing a variety of domestic small and medium-sized companies that have achieved continuous growth based on the smart factory project provided by Samsung Electronics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Pocket Soundtrack </p>
+<p>In this programme, music takes centre stage in an engaging blend of memorable melodies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: PerformArts Reload </p>
+<p>A programme showing contemporary performances on stage; enjoy the full version of the newest dance and music performances originating from Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45PM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Diplomat&#39;s Archive: Hidden Stories </p>
+<p>A documentary series that explores hidden stories and forgotten moments in the history of Korean diplomacy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: The Making Of K-Pop </p>
+<p>A music talk show that covers the journey from the beginnings of Korean popular music to global K-POP.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Rewind It: I&#39;m Live </p>
+<p>A live concert programme featuring Korea&#39;s top musicians - musicians and fans interact with one another in close proximity, becoming one in the name of music.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Grand Heritage K-ASMR </p>
+<p>This programme presents the historical value and hidden stories of Korea&#39;s world-famous cultural heritage in an aesthetic format.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Fishing In The Museum </p>
+<p>This programme breaks down the boundaries of museums and brings traditional fishing gears to life by visiting the actual sites where they were once used.</p>
+</li>
+<li>
+<p class="programme">5:00PM: K-Culture Minutes: K-Now </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: K-Culture Minutes: K-Market </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: K-Culture Minutes: K-Stage </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: K-Popcon </p>
+<p>K-pop fans around the world, get up close and personal with this unique music programme!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Pocket Soundtrack </p>
+<p>In this programme, music takes centre stage in an engaging blend of memorable melodies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: PerformArts Reload </p>
+<p>A programme showing contemporary performances on stage; enjoy the full version of the newest dance and music performances originating from Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: I&#39;m Live </p>
+<p>&#39;I&#39;m Live&#39; introduces the authentic beauty of Korean contemporary music to the world by discovering genuine Korean musicians as well as their music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Cop31: Turning Pledges To Progress </p>
+<p>At COP31, billions of dollars in climate financing have been pledged. But now, focus is turning to how that money can reach the communities that need it most. Moon Hye-ryeon takes a closer look.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Making Of K-Pop </p>
+<p>A music talk show that covers the journey from the beginnings of Korean popular music to global K-POP.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Pocket Soundtrack </p>
+<p>In this programme, music takes centre stage in an engaging blend of memorable melodies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: K-Culture Minutes: K-Now </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: K-Culture Minutes: K-Market </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: Show K-Pop </p>
+<p>Live chart show hosted by ZEROBASEONE&#39;s Seok Matthew.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Weekly News Highlights </p>
+<p>A weekend news program that summarizes the major issues of the current week and gives some expectations for the next week&#39;s events.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: I&#39;m Live </p>
+<p>&#39;I&#39;m Live&#39; introduces the authentic beauty of Korean contemporary music to the world by discovering genuine Korean musicians as well as their music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: K-Popcon </p>
+<p>K-pop fans around the world, get up close and personal with this unique music programme!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Pocket Soundtrack </p>
+<p>In this programme, music takes centre stage in an engaging blend of memorable melodies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Diplomat&#39;s Archive: Hidden Stories </p>
+<p>A documentary series that explores hidden stories and forgotten moments in the history of Korean diplomacy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Weekly News Highlights </p>
+<p>A weekend news program that summarizes the major issues of the current week and gives some expectations for the next week&#39;s events.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: The Making Of K-Pop </p>
+<p>A music talk show that covers the journey from the beginnings of Korean popular music to global K-POP.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Premium Collection </p>
+<p>A documentary series comprising an eclectic selection of broad subjects.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: I&#39;m Live </p>
+<p>&#39;I&#39;m Live&#39; introduces the authentic beauty of Korean contemporary music to the world by discovering genuine Korean musicians as well as their music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: K-Popcon </p>
+<p>K-pop fans around the world, get up close and personal with this unique music programme!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Pocket Soundtrack </p>
+<p>In this programme, music takes centre stage in an engaging blend of memorable melodies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Gugak: The Music of Korea </p>
+<p>Professional traditional music companies perform high-quality gugak performances which are vividly captured and conveyed through this series.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Arirang Prime </p>
+<p>Arirang Prime showcases various social and cultural topics relevant to Korea and the international community.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Gugak: The Music of Korea </p>
+<p>Professional traditional music companies perform high-quality gugak performances which are vividly captured and conveyed through this series.</p>
+</li>
+<li>
+<p class="programme">5:00PM: K-Popcon </p>
+<p>K-pop fans around the world, get up close and personal with this unique music programme!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Making Of K-Pop </p>
+<p>A music talk show that covers the journey from the beginnings of Korean popular music to global K-POP.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Pocket Soundtrack </p>
+<p>In this programme, music takes centre stage in an engaging blend of memorable melodies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Premium Collection </p>
+<p>A documentary series comprising an eclectic selection of broad subjects.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: I&#39;m Live </p>
+<p>&#39;I&#39;m Live&#39; introduces the authentic beauty of Korean contemporary music to the world by discovering genuine Korean musicians as well as their music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Regional Tastes: Chungcheong </p>
+<p>An archive video produced to record the local foods in the region of Chungcheong.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: K-Arts Artists </p>
+<p>This programme is part of Arirang TV&#39;s efforts to promote Korean culture and provide a window into the country&#39;s dynamic art scene for a global audience.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: Heritage Walks With Little Friend </p>
+<p>A cultural heritage walk accompanied by Maltese Byeol-yi and Yorkshire Terrier Kka-mi.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: K-Culture Minutes: K-Now </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: SmartBiz Accelerators </p>
+<p>Business documentary series introducing a variety of domestic small and medium-sized companies that have achieved continuous growth based on the smart factory project provided by Samsung Electronics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: New Day at Arirang </p>
+<p>A special news programme.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: News Generation </p>
+<p>The news talk show covers recent trends and current affairs from people of the Millennium and the Zoomers generation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Culture Crunch </p>
+<p>Want to know more about K-culture? Crunch on a different flavour of K-culture every day with Su Jung on Culture Crunch!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Arirang News </p>
+<p>Arirang News provides up-to-the-minute, objective and in-depth coverage of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: SmartBiz Accelerators </p>
+<p>Business documentary series introducing a variety of domestic small and medium-sized companies that have achieved continuous growth based on the smart factory project provided by Samsung Electronics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: PerformArts Reload </p>
+<p>A programme showing contemporary performances on stage; enjoy the full version of the newest dance and music performances originating from Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: K-Culture Dive </p>
+<p>Welcome to &#39;K-Culture Dive&#39;, where we dive deeper into the heart of Korean culture with daily K-entertainment issues and AI culture news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: News Generation </p>
+<p>The news talk show covers recent trends and current affairs from people of the Millennium and the Zoomers generation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: K-Culture Minutes: K-Now </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Koreans Are Weird!? </p>
+<p>This programme looks at how, as more international visitors come to Korea, they encounter everyday customs that are both unfamiliar and fascinating.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: SmartBiz Accelerators </p>
+<p>Business documentary series introducing a variety of domestic small and medium-sized companies that have achieved continuous growth based on the smart factory project provided by Samsung Electronics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Daily Report </p>
+<p>A live programme bringing you the latest news and COVID-19 updates from both home and abroad.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Press Perspective </p>
+<p>Arirang TV presents an unbiased view and reliable information of Korea to the world through a wide range of programmes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: PerformArts Reload </p>
+<p>A programme showing contemporary performances on stage; enjoy the full version of the newest dance and music performances originating from Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Regional Tastes: Chungcheong </p>
+<p>An archive video produced to record the local foods in the region of Chungcheong.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: News Centre </p>
+<p>News Center provides up-to-the-minute, objective and in-depth coverage of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Within The Frame </p>
+<p>A news program that analyses issues in Korea and outside of it, such as economy, society, culture and politics, through conversations with experts from related fields.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: K-Culture Dive </p>
+<p>Welcome to &#39;K-Culture Dive&#39;, where we dive deeper into the heart of Korean culture with daily K-entertainment issues and AI culture news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: K-Culture Minutes: K-Now </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: Exploring Korean Literature </p>
+<p>There is a growing interest in Korean literature among readers from around the world and so we bring Korean classics to Korean modern literature to viewers in this special series under three themes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: SmartBiz Accelerators </p>
+<p>Business documentary series introducing a variety of domestic small and medium-sized companies that have achieved continuous growth based on the smart factory project provided by Samsung Electronics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Press Perspective </p>
+<p>Arirang TV presents an unbiased view and reliable information of Korea to the world through a wide range of programmes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Grand Heritage K-ASMR </p>
+<p>This programme presents the historical value and hidden stories of Korea&#39;s world-famous cultural heritage in an aesthetic format.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Koreans Are Weird!? </p>
+<p>This programme looks at how, as more international visitors come to Korea, they encounter everyday customs that are both unfamiliar and fascinating.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: News Generation </p>
+<p>The news talk show covers recent trends and current affairs from people of the Millennium and the Zoomers generation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: K-Culture Minutes: K-Now </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Heritage Walks With Little Friend </p>
+<p>A cultural heritage walk accompanied by Maltese Byeol-yi and Yorkshire Terrier Kka-mi.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+</li>
+<li>
+<p class="programme">5:00PM: PerformArts Reload </p>
+<p>A programme showing contemporary performances on stage; enjoy the full version of the newest dance and music performances originating from Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: K-Culture Dive </p>
+<p>Welcome to &#39;K-Culture Dive&#39;, where we dive deeper into the heart of Korean culture with daily K-entertainment issues and AI culture news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: SmartBiz Accelerators </p>
+<p>Business documentary series introducing a variety of domestic small and medium-sized companies that have achieved continuous growth based on the smart factory project provided by Samsung Electronics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Within The Frame </p>
+<p>A news program that analyses issues in Korea and outside of it, such as economy, society, culture and politics, through conversations with experts from related fields.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: K-Culture Minutes: K-Now </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Grand Heritage K-ASMR </p>
+<p>This programme presents the historical value and hidden stories of Korea&#39;s world-famous cultural heritage in an aesthetic format.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:50PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: PerformArts Reload </p>
+<p>A programme showing contemporary performances on stage; enjoy the full version of the newest dance and music performances originating from Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: With Science, We Live </p>
+<p>Science now shapes how we live each day and serves as a tool to help us navigate an uncertain future - Arirang TV presents a science lecture series.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: K-Arts Artists </p>
+<p>This programme is part of Arirang TV&#39;s efforts to promote Korean culture and provide a window into the country&#39;s dynamic art scene for a global audience.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: Heritage Walks With Little Friend </p>
+<p>A cultural heritage walk accompanied by Maltese Byeol-yi and Yorkshire Terrier Kka-mi.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Diplomat&#39;s Archive: Hidden Stories </p>
+<p>A documentary series that explores hidden stories and forgotten moments in the history of Korean diplomacy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: New Day at Arirang </p>
+<p>A special news programme.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: News Generation </p>
+<p>The news talk show covers recent trends and current affairs from people of the Millennium and the Zoomers generation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Culture Crunch </p>
+<p>Want to know more about K-culture? Crunch on a different flavour of K-culture every day with Su Jung on Culture Crunch!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Arirang News </p>
+<p>Arirang News provides up-to-the-minute, objective and in-depth coverage of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Diplomat&#39;s Archive: Hidden Stories </p>
+<p>A documentary series that explores hidden stories and forgotten moments in the history of Korean diplomacy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Gugak: The Music of Korea </p>
+<p>Professional traditional music companies perform high-quality gugak performances which are vividly captured and conveyed through this series.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: K-Culture Dive </p>
+<p>Welcome to &#39;K-Culture Dive&#39;, where we dive deeper into the heart of Korean culture with daily K-entertainment issues and AI culture news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: News Generation </p>
+<p>The news talk show covers recent trends and current affairs from people of the Millennium and the Zoomers generation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Koreans Are Weird!? </p>
+<p>This programme looks at how, as more international visitors come to Korea, they encounter everyday customs that are both unfamiliar and fascinating.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Diplomat&#39;s Archive: Hidden Stories </p>
+<p>A documentary series that explores hidden stories and forgotten moments in the history of Korean diplomacy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Daily Report </p>
+<p>A live programme bringing you the latest news and COVID-19 updates from both home and abroad.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Press Perspective </p>
+<p>Arirang TV presents an unbiased view and reliable information of Korea to the world through a wide range of programmes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Gugak: The Music of Korea </p>
+<p>Professional traditional music companies perform high-quality gugak performances which are vividly captured and conveyed through this series.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: With Science, We Live </p>
+<p>Science now shapes how we live each day and serves as a tool to help us navigate an uncertain future - Arirang TV presents a science lecture series.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: News Centre </p>
+<p>News Center provides up-to-the-minute, objective and in-depth coverage of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Within The Frame </p>
+<p>A news program that analyses issues in Korea and outside of it, such as economy, society, culture and politics, through conversations with experts from related fields.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: K-Culture Dive </p>
+<p>Welcome to &#39;K-Culture Dive&#39;, where we dive deeper into the heart of Korean culture with daily K-entertainment issues and AI culture news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Diplomat&#39;s Archive: Hidden Stories </p>
+<p>A documentary series that explores hidden stories and forgotten moments in the history of Korean diplomacy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Press Perspective </p>
+<p>Arirang TV presents an unbiased view and reliable information of Korea to the world through a wide range of programmes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Grand Heritage K-ASMR </p>
+<p>This programme presents the historical value and hidden stories of Korea&#39;s world-famous cultural heritage in an aesthetic format.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Koreans Are Weird!? </p>
+<p>This programme looks at how, as more international visitors come to Korea, they encounter everyday customs that are both unfamiliar and fascinating.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: News Generation </p>
+<p>The news talk show covers recent trends and current affairs from people of the Millennium and the Zoomers generation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Exploring Korean Literature </p>
+<p>There is a growing interest in Korean literature among readers from around the world and so we bring Korean classics to Korean modern literature to viewers in this special series under three themes.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Gugak: The Music of Korea </p>
+<p>Professional traditional music companies perform high-quality gugak performances which are vividly captured and conveyed through this series.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: K-Culture Dive </p>
+<p>Welcome to &#39;K-Culture Dive&#39;, where we dive deeper into the heart of Korean culture with daily K-entertainment issues and AI culture news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Diplomat&#39;s Archive: Hidden Stories </p>
+<p>A documentary series that explores hidden stories and forgotten moments in the history of Korean diplomacy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Within The Frame </p>
+<p>A news program that analyses issues in Korea and outside of it, such as economy, society, culture and politics, through conversations with experts from related fields.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:50PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Gugak: The Music of Korea </p>
+<p>Professional traditional music companies perform high-quality gugak performances which are vividly captured and conveyed through this series.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Premium Collection </p>
+<p>A documentary series comprising an eclectic selection of broad subjects.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: K-Arts Artists </p>
+<p>This programme is part of Arirang TV&#39;s efforts to promote Korean culture and provide a window into the country&#39;s dynamic art scene for a global audience.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: Heritage Walks With Little Friend </p>
+<p>A cultural heritage walk accompanied by Maltese Byeol-yi and Yorkshire Terrier Kka-mi.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: K-Culture Minutes: K-Market </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: New Day at Arirang </p>
+<p>A special news programme.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: News Generation </p>
+<p>The news talk show covers recent trends and current affairs from people of the Millennium and the Zoomers generation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Culture Crunch </p>
+<p>Want to know more about K-culture? Crunch on a different flavour of K-culture every day with Su Jung on Culture Crunch!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Arirang News </p>
+<p>Arirang News provides up-to-the-minute, objective and in-depth coverage of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: I&#39;m Live </p>
+<p>&#39;I&#39;m Live&#39; introduces the authentic beauty of Korean contemporary music to the world by discovering genuine Korean musicians as well as their music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: K-Stage Pan </p>
+<p>Showcasing Korean music played in various styles, and the history of Gugak music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: K-Culture Dive </p>
+<p>Welcome to &#39;K-Culture Dive&#39;, where we dive deeper into the heart of Korean culture with daily K-entertainment issues and AI culture news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: News Generation </p>
+<p>The news talk show covers recent trends and current affairs from people of the Millennium and the Zoomers generation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: K-Culture Minutes: K-Market </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Koreans Are Weird!? </p>
+<p>This programme looks at how, as more international visitors come to Korea, they encounter everyday customs that are both unfamiliar and fascinating.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Daily Report </p>
+<p>A live programme bringing you the latest news and COVID-19 updates from both home and abroad.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Press Perspective </p>
+<p>Arirang TV presents an unbiased view and reliable information of Korea to the world through a wide range of programmes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: I&#39;m Live </p>
+<p>&#39;I&#39;m Live&#39; introduces the authentic beauty of Korean contemporary music to the world by discovering genuine Korean musicians as well as their music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: K-Stage Pan </p>
+<p>Showcasing Korean music played in various styles, and the history of Gugak music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Premium Collection </p>
+<p>A documentary series comprising an eclectic selection of broad subjects.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: News Centre </p>
+<p>News Center provides up-to-the-minute, objective and in-depth coverage of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Within The Frame </p>
+<p>A news program that analyses issues in Korea and outside of it, such as economy, society, culture and politics, through conversations with experts from related fields.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: K-Culture Dive </p>
+<p>Welcome to &#39;K-Culture Dive&#39;, where we dive deeper into the heart of Korean culture with daily K-entertainment issues and AI culture news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: K-Culture Minutes: K-Market </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Press Perspective </p>
+<p>Arirang TV presents an unbiased view and reliable information of Korea to the world through a wide range of programmes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Koreans Are Weird!? </p>
+<p>This programme looks at how, as more international visitors come to Korea, they encounter everyday customs that are both unfamiliar and fascinating.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: News Generation </p>
+<p>The news talk show covers recent trends and current affairs from people of the Millennium and the Zoomers generation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Premium Collection </p>
+<p>A documentary series comprising an eclectic selection of broad subjects.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+</li>
+<li>
+<p class="programme">5:00PM: I&#39;m Live </p>
+<p>&#39;I&#39;m Live&#39; introduces the authentic beauty of Korean contemporary music to the world by discovering genuine Korean musicians as well as their music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: K-Stage Pan </p>
+<p>Showcasing Korean music played in various styles, and the history of Gugak music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: K-Culture Dive </p>
+<p>Welcome to &#39;K-Culture Dive&#39;, where we dive deeper into the heart of Korean culture with daily K-entertainment issues and AI culture news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Within The Frame </p>
+<p>A news program that analyses issues in Korea and outside of it, such as economy, society, culture and politics, through conversations with experts from related fields.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: K-Culture Minutes: K-Market </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:50PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: I&#39;m Live </p>
+<p>&#39;I&#39;m Live&#39; introduces the authentic beauty of Korean contemporary music to the world by discovering genuine Korean musicians as well as their music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: K-Stage Pan </p>
+<p>Showcasing Korean music played in various styles, and the history of Gugak music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Premium Collection </p>
+<p>A documentary series comprising an eclectic selection of broad subjects.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: K-Arts Artists </p>
+<p>This programme is part of Arirang TV&#39;s efforts to promote Korean culture and provide a window into the country&#39;s dynamic art scene for a global audience.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: Heritage Walks With Little Friend </p>
+<p>A cultural heritage walk accompanied by Maltese Byeol-yi and Yorkshire Terrier Kka-mi.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: K-Culture Minutes: K-Stage </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: 2026 Come Together Music Fest </p>
+<p>A support project and concert showcasing regional musicians (focusing on participants from local music creation) to help them expand from local scenes to global audiences.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: New Day at Arirang </p>
+<p>A special news programme.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: News Generation </p>
+<p>The news talk show covers recent trends and current affairs from people of the Millennium and the Zoomers generation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Culture Crunch </p>
+<p>Want to know more about K-culture? Crunch on a different flavour of K-culture every day with Su Jung on Culture Crunch!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Arirang News </p>
+<p>Arirang News provides up-to-the-minute, objective and in-depth coverage of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: 2026 Come Together Music Fest </p>
+<p>A support project and concert showcasing regional musicians (focusing on participants from local music creation) to help them expand from local scenes to global audiences.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: K-Popcon </p>
+<p>K-pop fans around the world, get up close and personal with this unique music programme!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: K-Culture Dive </p>
+<p>Welcome to &#39;K-Culture Dive&#39;, where we dive deeper into the heart of Korean culture with daily K-entertainment issues and AI culture news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: News Generation </p>
+<p>The news talk show covers recent trends and current affairs from people of the Millennium and the Zoomers generation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: K-Culture Minutes: K-Stage </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Koreans Are Weird!? </p>
+<p>This programme looks at how, as more international visitors come to Korea, they encounter everyday customs that are both unfamiliar and fascinating.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: 2026 Come Together Music Fest </p>
+<p>A support project and concert showcasing regional musicians (focusing on participants from local music creation) to help them expand from local scenes to global audiences.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Daily Report </p>
+<p>A live programme bringing you the latest news and COVID-19 updates from both home and abroad.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Press Perspective </p>
+<p>Arirang TV presents an unbiased view and reliable information of Korea to the world through a wide range of programmes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: K-Popcon </p>
+<p>K-pop fans around the world, get up close and personal with this unique music programme!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Premium Collection </p>
+<p>A documentary series comprising an eclectic selection of broad subjects.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: News Centre </p>
+<p>News Center provides up-to-the-minute, objective and in-depth coverage of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Within The Frame </p>
+<p>A news program that analyses issues in Korea and outside of it, such as economy, society, culture and politics, through conversations with experts from related fields.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: K-Culture Dive </p>
+<p>Welcome to &#39;K-Culture Dive&#39;, where we dive deeper into the heart of Korean culture with daily K-entertainment issues and AI culture news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: K-Culture Minutes: K-Stage </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: 2026 Come Together Music Fest </p>
+<p>A support project and concert showcasing regional musicians (focusing on participants from local music creation) to help them expand from local scenes to global audiences.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Press Perspective </p>
+<p>Arirang TV presents an unbiased view and reliable information of Korea to the world through a wide range of programmes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Koreans Are Weird!? </p>
+<p>This programme looks at how, as more international visitors come to Korea, they encounter everyday customs that are both unfamiliar and fascinating.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: News Generation </p>
+<p>The news talk show covers recent trends and current affairs from people of the Millennium and the Zoomers generation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Premium Collection </p>
+<p>A documentary series comprising an eclectic selection of broad subjects.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Re: Space </p>
+<p>This programme explores the hidden value of spaces by uncovering the stories, history, and people behind them.</p>
+</li>
+<li>
+<p class="programme">5:00PM: K-Popcon </p>
+<p>K-pop fans around the world, get up close and personal with this unique music programme!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: K-Culture Dive </p>
+<p>Welcome to &#39;K-Culture Dive&#39;, where we dive deeper into the heart of Korean culture with daily K-entertainment issues and AI culture news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: 2026 Come Together Music Fest </p>
+<p>A support project and concert showcasing regional musicians (focusing on participants from local music creation) to help them expand from local scenes to global audiences.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Within The Frame </p>
+<p>A news program that analyses issues in Korea and outside of it, such as economy, society, culture and politics, through conversations with experts from related fields.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: K-Culture Minutes: K-Stage </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:50PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Overdose On You </p>
+<p>A story of becoming addicted to the one person stronger than any pill.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15PM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: K-Arts Artists </p>
+<p>This programme is part of Arirang TV&#39;s efforts to promote Korean culture and provide a window into the country&#39;s dynamic art scene for a global audience.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: Heritage Walks With Little Friend </p>
+<p>A cultural heritage walk accompanied by Maltese Byeol-yi and Yorkshire Terrier Kka-mi.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: K-Culture Minutes: K-Now </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Making Of K-Pop </p>
+<p>A music talk show that covers the journey from the beginnings of Korean popular music to global K-POP.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Culture Crunch </p>
+<p>Want to know more about K-culture? Crunch on a different flavour of K-culture every day with Su Jung on Culture Crunch!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Arirang News </p>
+<p>Arirang News provides up-to-the-minute, objective and in-depth coverage of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10AM: K-Culture Minutes: K-Now </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: The Making Of K-Pop </p>
+<p>A music talk show that covers the journey from the beginnings of Korean popular music to global K-POP.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Simply K-Pop 2026 </p>
+<p>A music programme on Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: K-Culture Minutes: K-Now </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Koreans Are Weird!? </p>
+<p>This programme looks at how, as more international visitors come to Korea, they encounter everyday customs that are both unfamiliar and fascinating.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Making Of K-Pop </p>
+<p>A music talk show that covers the journey from the beginnings of Korean popular music to global K-POP.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Arirang News </p>
+<p>Arirang News provides up-to-the-minute, objective and in-depth coverage of news.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: K-Culture Minutes: K-Market </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: K-Culture Minutes: K-People </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Cop31: Turning Pledges To Progress </p>
+<p>At COP31, billions of dollars in climate financing have been pledged. But now, focus is turning to how that money can reach the communities that need it most. Moon Hye-ryeon takes a closer look.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: K-Culture Minutes: K-Now </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Making Of K-Pop </p>
+<p>A music talk show that covers the journey from the beginnings of Korean popular music to global K-POP.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Koreans Are Weird!? </p>
+<p>This programme looks at how, as more international visitors come to Korea, they encounter everyday customs that are both unfamiliar and fascinating.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Moo No Plan </p>
+<p>Moo No Plan is a real-life food and travel documentary series, hosted by Jun Hyun-moo and Kwak Joon-bin (KwakTube).</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: K-Stage Pan </p>
+<p>Showcasing Korean music played in various styles, and the history of Gugak music.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Drawing Diary </p>
+<p>Take a relaxed stroll around the neighbourhood with Drawing Diary. Exploring the history of familiar places and uncovering hidden gems, the programme captures the everyday scenery of Korea.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Fishing In The Museum </p>
+<p>This programme breaks down the boundaries of museums and brings traditional fishing gears to life by visiting the actual sites where they were once used.</p>
+</li>
+<li>
+<p class="programme">5:00PM: SmartBiz Accelerators </p>
+<p>Business documentary series introducing a variety of domestic small and medium-sized companies that have achieved continuous growth based on the smart factory project provided by Samsung Electronics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: I&#39;m Live </p>
+<p>&#39;I&#39;m Live&#39; introduces the authentic beauty of Korean contemporary music to the world by discovering genuine Korean musicians as well as their music.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Making Of K-Pop </p>
+<p>A music talk show that covers the journey from the beginnings of Korean popular music to global K-POP.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: K-Culture Minutes: K-Now </p>
+<p>Dive into Korean culture with Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50PM: Hello, K-Heritage </p>
+<p>Join two international influencers from different cultural backgrounds as they visit locations featured in K-content and explore Korea&#39;s national heritage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Countryside Escape </p>
+<p>A reality show that captures the growing trend of &#39;chon-cance&#39; - a countryside vacation enjoyed by international travellers living in cities across Korea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: K-Popcon </p>
+<p>K-pop fans around the world, get up close and personal with this unique music programme!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Pocket Soundtrack </p>
+<p>In this programme, music takes centre stage in an engaging blend of memorable melodies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: The Making Of K-Pop </p>
+<p>A music talk show that covers the journey from the beginnings of Korean popular music to global K-POP.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Arirang Special </p>
+<p>&#39;Arirang Special&#39; features a variety of unique and special programmes produced by Arirang TV.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

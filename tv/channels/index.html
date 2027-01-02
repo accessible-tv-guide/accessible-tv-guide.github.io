@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV listings by channel</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="../index.html">Back to TV listings</a></li>
+</ul>
+</nav>
+<main>
+<h1>TV listings by channel</h1>
+<p>Select a channel.</p>
+
+<section>
+<h2>Popular</h2>
+<ul role="list" class="links">
+<li><a href="popular.html">View all Popular channels</a></li>
+<li class="with-favourite"><a href="bbc-one-london-hd.html">BBC One London HD</a> <button type="button" class="favourite" data-channel="BBCOneLondonHD.uk" data-remove="Remove BBC One London HD from favourites">Add BBC One London HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-two-hd.html">BBC Two HD</a> <button type="button" class="favourite" data-channel="BBCTwoHD.uk" data-remove="Remove BBC Two HD from favourites">Add BBC Two HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-news-hd.html">BBC NEWS HD</a> <button type="button" class="favourite" data-channel="BBCNews.uk" data-remove="Remove BBC NEWS HD from favourites">Add BBC NEWS HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-three-hd.html">BBC Three HD</a> <button type="button" class="favourite" data-channel="BBCThreeHD.uk" data-remove="Remove BBC Three HD from favourites">Add BBC Three HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-four-hd.html">BBC Four HD</a> <button type="button" class="favourite" data-channel="BBCFourHD.uk" data-remove="Remove BBC Four HD from favourites">Add BBC Four HD to favourites</button></li>
+<li class="with-favourite"><a href="cbeebies.html">CBeebies</a> <button type="button" class="favourite" data-channel="CBeebies.uk" data-remove="Remove CBeebies from favourites">Add CBeebies to favourites</button></li>
+<li class="with-favourite"><a href="cbbc.html">CBBC</a> <button type="button" class="favourite" data-channel="CBBC.uk" data-remove="Remove CBBC from favourites">Add CBBC to favourites</button></li>
+<li class="with-favourite"><a href="itv1-london-hd.html">ITV1 London HD</a> <button type="button" class="favourite" data-channel="ITV1London.uk" data-remove="Remove ITV1 London HD from favourites">Add ITV1 London HD to favourites</button></li>
+<li class="with-favourite"><a href="itv2-hd.html">ITV2 HD</a> <button type="button" class="favourite" data-channel="ITV2.uk" data-remove="Remove ITV2 HD from favourites">Add ITV2 HD to favourites</button></li>
+<li class="with-favourite"><a href="itv3-hd.html">ITV3 HD</a> <button type="button" class="favourite" data-channel="ITV3.uk" data-remove="Remove ITV3 HD from favourites">Add ITV3 HD to favourites</button></li>
+<li class="with-favourite"><a href="itv4-hd.html">ITV4 HD</a> <button type="button" class="favourite" data-channel="ITV4.uk" data-remove="Remove ITV4 HD from favourites">Add ITV4 HD to favourites</button></li>
+<li class="with-favourite"><a href="channel-4-london-hd.html">Channel 4 London HD</a> <button type="button" class="favourite" data-channel="Channel4London.uk" data-remove="Remove Channel 4 London HD from favourites">Add Channel 4 London HD to favourites</button></li>
+<li class="with-favourite"><a href="e4-hd.html">E4 HD</a> <button type="button" class="favourite" data-channel="E4HD.uk" data-remove="Remove E4 HD from favourites">Add E4 HD to favourites</button></li>
+<li class="with-favourite"><a href="film4-hd.html">Film4 HD</a> <button type="button" class="favourite" data-channel="Film4HD.uk" data-remove="Remove Film4 HD from favourites">Add Film4 HD to favourites</button></li>
+<li class="with-favourite"><a href="more4-hd.html">More4 HD</a> <button type="button" class="favourite" data-channel="More4HD.uk" data-remove="Remove More4 HD from favourites">Add More4 HD to favourites</button></li>
+<li class="with-favourite"><a href="4seven.html">4Seven</a> <button type="button" class="favourite" data-channel="4seven.uk" data-remove="Remove 4Seven from favourites">Add 4Seven to favourites</button></li>
+<li class="with-favourite"><a href="5-hd.html">5 HD</a> <button type="button" class="favourite" data-channel="5.uk" data-remove="Remove 5 HD from favourites">Add 5 HD to favourites</button></li>
+<li class="with-favourite"><a href="5-usa.html">5 USA</a> <button type="button" class="favourite" data-channel="5USA.uk" data-remove="Remove 5 USA from favourites">Add 5 USA to favourites</button></li>
+<li class="with-favourite"><a href="5star.html">5STAR</a> <button type="button" class="favourite" data-channel="5Star.uk" data-remove="Remove 5STAR from favourites">Add 5STAR to favourites</button></li>
+<li class="with-favourite"><a href="5action.html">5ACTION</a> <button type="button" class="favourite" data-channel="5Action.uk" data-remove="Remove 5ACTION from favourites">Add 5ACTION to favourites</button></li>
+<li class="with-favourite"><a href="u-and-drama.html">U&amp;Drama</a> <button type="button" class="favourite" data-channel="UAndDrama.uk" data-remove="Remove U&amp;Drama from favourites">Add U&amp;Drama to favourites</button></li>
+<li class="with-favourite"><a href="u-and-dave.html">U&amp;Dave</a> <button type="button" class="favourite" data-channel="UAndDave.uk" data-remove="Remove U&amp;Dave from favourites">Add U&amp;Dave to favourites</button></li>
+<li class="with-favourite"><a href="quest-hd.html">Quest HD</a> <button type="button" class="favourite" data-channel="QuestHD.uk" data-remove="Remove Quest HD from favourites">Add Quest HD to favourites</button></li>
+<li class="with-favourite"><a href="sky-news-hd.html">Sky News HD</a> <button type="button" class="favourite" data-channel="SkyNews.uk" data-remove="Remove Sky News HD from favourites">Add Sky News HD to favourites</button></li>
+<li class="with-favourite"><a href="sky-mix-hd.html">Sky Mix HD</a> <button type="button" class="favourite" data-channel="SkyMix.uk" data-remove="Remove Sky Mix HD from favourites">Add Sky Mix HD to favourites</button></li>
+<li class="with-favourite"><a href="gb-news-hd.html">GB News HD</a> <button type="button" class="favourite" data-channel="GBNews.uk" data-remove="Remove GB News HD from favourites">Add GB News HD to favourites</button></li>
+<li class="with-favourite"><a href="talking-pictures-tv.html">Talking Pictures TV</a> <button type="button" class="favourite" data-channel="TalkingPicturesTV.uk" data-remove="Remove Talking Pictures TV from favourites">Add Talking Pictures TV to favourites</button></li>
+<li class="with-favourite"><a href="u-and-yesterday.html">U&amp;Yesterday</a> <button type="button" class="favourite" data-channel="UAndYesterday.uk" data-remove="Remove U&amp;Yesterday from favourites">Add U&amp;Yesterday to favourites</button></li>
+<li class="with-favourite"><a href="u-and-w.html">U&amp;W</a> <button type="button" class="favourite" data-channel="UAndW.uk" data-remove="Remove U&amp;W from favourites">Add U&amp;W to favourites</button></li>
+<li class="with-favourite"><a href="great-tv.html">GREAT! tv</a> <button type="button" class="favourite" data-channel="GreatTV.uk" data-remove="Remove GREAT! tv from favourites">Add GREAT! tv to favourites</button></li>
+<li class="with-favourite"><a href="sky-arts.html">Sky Arts</a> <button type="button" class="favourite" data-channel="SkyArts.uk" data-remove="Remove Sky Arts from favourites">Add Sky Arts to favourites</button></li>
+<li class="with-favourite"><a href="dmax.html">DMAX</a> <button type="button" class="favourite" data-channel="DMAX.uk" data-remove="Remove DMAX from favourites">Add DMAX to favourites</button></li>
+<li class="with-favourite"><a href="quest-red.html">Quest Red</a> <button type="button" class="favourite" data-channel="QuestRed.uk" data-remove="Remove Quest Red from favourites">Add Quest Red to favourites</button></li>
+<li class="with-favourite"><a href="legend.html">Legend</a> <button type="button" class="favourite" data-channel="Legend.uk" data-remove="Remove Legend from favourites">Add Legend to favourites</button></li>
+<li class="with-favourite"><a href="great-action.html">GREAT! action</a> <button type="button" class="favourite" data-channel="GreatAction.uk" data-remove="Remove GREAT! action from favourites">Add GREAT! action to favourites</button></li>
+<li class="with-favourite"><a href="really.html">Really</a> <button type="button" class="favourite" data-channel="Really.uk" data-remove="Remove Really from favourites">Add Really to favourites</button></li>
+<li class="with-favourite"><a href="challenge.html">Challenge</a> <button type="button" class="favourite" data-channel="Challenge.uk" data-remove="Remove Challenge from favourites">Add Challenge to favourites</button></li>
+<li class="with-favourite"><a href="great-mystery.html">GREAT! Mystery</a> <button type="button" class="favourite" data-channel="GreatMystery.uk" data-remove="Remove GREAT! Mystery from favourites">Add GREAT! Mystery to favourites</button></li>
+<li class="with-favourite"><a href="true-crime.html">True Crime</a> <button type="button" class="favourite" data-channel="TrueCrime.uk" data-remove="Remove True Crime from favourites">Add True Crime to favourites</button></li>
+</ul>
+</section>
+
+<section>
+<h2>Sky</h2>
+<ul role="list" class="links">
+<li><a href="sky.html">View all Sky channels</a></li>
+<li class="with-favourite"><a href="animal-planet.html">Animal Planet</a> <button type="button" class="favourite" data-channel="AnimalPlanet.uk" data-remove="Remove Animal Planet from favourites">Add Animal Planet to favourites</button></li>
+<li class="with-favourite"><a href="babytv.html">BabyTV</a> <button type="button" class="favourite" data-channel="BabyTV.uk" data-remove="Remove BabyTV from favourites">Add BabyTV to favourites</button></li>
+<li class="with-favourite"><a href="boomerang.html">Boomerang</a> <button type="button" class="favourite" data-channel="Boomerang.uk" data-remove="Remove Boomerang from favourites">Add Boomerang to favourites</button></li>
+<li class="with-favourite"><a href="cartoon-network.html">Cartoon Network</a> <button type="button" class="favourite" data-channel="CartoonNetwork.uk" data-remove="Remove Cartoon Network from favourites">Add Cartoon Network to favourites</button></li>
+<li class="with-favourite"><a href="cartoonito.html">Cartoonito</a> <button type="button" class="favourite" data-channel="Cartoonito.uk" data-remove="Remove Cartoonito from favourites">Add Cartoonito to favourites</button></li>
+<li class="with-favourite"><a href="cnn-hd.html">CNN HD</a> <button type="button" class="favourite" data-channel="CNNInternational.uk" data-remove="Remove CNN HD from favourites">Add CNN HD to favourites</button></li>
+<li class="with-favourite"><a href="comedy-central.html">Comedy Central</a> <button type="button" class="favourite" data-channel="ComedyCentral.uk" data-remove="Remove Comedy Central from favourites">Add Comedy Central to favourites</button></li>
+<li class="with-favourite"><a href="comedy-central-extra.html">Comedy Central Extra</a> <button type="button" class="favourite" data-channel="ComedyCentralExtra.uk" data-remove="Remove Comedy Central Extra from favourites">Add Comedy Central Extra to favourites</button></li>
+<li class="with-favourite"><a href="crime-plus-investigation.html">Crime+Investigation</a> <button type="button" class="favourite" data-channel="CrimeInvestigation.uk" data-remove="Remove Crime+Investigation from favourites">Add Crime+Investigation to favourites</button></li>
+<li class="with-favourite"><a href="discovery.html">Discovery</a> <button type="button" class="favourite" data-channel="Discovery.uk" data-remove="Remove Discovery from favourites">Add Discovery to favourites</button></li>
+<li class="with-favourite"><a href="discovery-history.html">Discovery History</a> <button type="button" class="favourite" data-channel="DiscoveryHistory.uk" data-remove="Remove Discovery History from favourites">Add Discovery History to favourites</button></li>
+<li class="with-favourite"><a href="discovery-science.html">Discovery Science</a> <button type="button" class="favourite" data-channel="DiscoveryScience.uk" data-remove="Remove Discovery Science from favourites">Add Discovery Science to favourites</button></li>
+<li class="with-favourite"><a href="discovery-turbo.html">Discovery Turbo</a> <button type="button" class="favourite" data-channel="DiscoveryTurbo.uk" data-remove="Remove Discovery Turbo from favourites">Add Discovery Turbo to favourites</button></li>
+<li class="with-favourite"><a href="disney-jr.html">Disney Jr.</a> <button type="button" class="favourite" data-channel="DisneyJr.uk" data-remove="Remove Disney Jr. from favourites">Add Disney Jr. to favourites</button></li>
+<li class="with-favourite"><a href="disney-plus-cinema.html">Disney+ Cinema</a> <button type="button" class="favourite" data-channel="DisneyPlusCinema.uk" data-remove="Remove Disney+ Cinema from favourites">Add Disney+ Cinema to favourites</button></li>
+<li class="with-favourite"><a href="investigation-discovery.html">Investigation Discovery</a> <button type="button" class="favourite" data-channel="InvestigationDiscovery.uk" data-remove="Remove Investigation Discovery from favourites">Add Investigation Discovery to favourites</button></li>
+<li class="with-favourite"><a href="movies24.html">Movies24</a> <button type="button" class="favourite" data-channel="Movies24.uk" data-remove="Remove Movies24 from favourites">Add Movies24 to favourites</button></li>
+<li class="with-favourite"><a href="movies24-plus.html">Movies24+</a> <button type="button" class="favourite" data-channel="Movies24Plus.uk" data-remove="Remove Movies24+ from favourites">Add Movies24+ to favourites</button></li>
+<li class="with-favourite"><a href="mtv.html">MTV</a> <button type="button" class="favourite" data-channel="MTV.uk" data-remove="Remove MTV from favourites">Add MTV to favourites</button></li>
+<li class="with-favourite"><a href="mysteryx.html">MysteryX</a> <button type="button" class="favourite" data-channel="MysteryX.uk" data-remove="Remove MysteryX from favourites">Add MysteryX to favourites</button></li>
+<li class="with-favourite"><a href="national-geographic.html">National Geographic</a> <button type="button" class="favourite" data-channel="NationalGeographic.uk" data-remove="Remove National Geographic from favourites">Add National Geographic to favourites</button></li>
+<li class="with-favourite"><a href="national-geographic-wild.html">National Geographic Wild</a> <button type="button" class="favourite" data-channel="NationalGeographicWild.uk" data-remove="Remove National Geographic Wild from favourites">Add National Geographic Wild to favourites</button></li>
+<li class="with-favourite"><a href="nick-jr.html">Nick Jr.</a> <button type="button" class="favourite" data-channel="NickJr.uk" data-remove="Remove Nick Jr. from favourites">Add Nick Jr. to favourites</button></li>
+<li class="with-favourite"><a href="nick-jr-too.html">Nick Jr. Too</a> <button type="button" class="favourite" data-channel="NickJrToo.uk" data-remove="Remove Nick Jr. Too from favourites">Add Nick Jr. Too to favourites</button></li>
+<li class="with-favourite"><a href="nickelodeon.html">Nickelodeon</a> <button type="button" class="favourite" data-channel="Nickelodeon.uk" data-remove="Remove Nickelodeon from favourites">Add Nickelodeon to favourites</button></li>
+<li class="with-favourite"><a href="nicktoons.html">Nicktoons</a> <button type="button" class="favourite" data-channel="Nicktoons.uk" data-remove="Remove Nicktoons from favourites">Add Nicktoons to favourites</button></li>
+<li class="with-favourite"><a href="premier-sports-1.html">Premier Sports 1</a> <button type="button" class="favourite" data-channel="PremierSports1.uk" data-remove="Remove Premier Sports 1 from favourites">Add Premier Sports 1 to favourites</button></li>
+<li class="with-favourite"><a href="premier-sports-2.html">Premier Sports 2</a> <button type="button" class="favourite" data-channel="PremierSports2.uk" data-remove="Remove Premier Sports 2 from favourites">Add Premier Sports 2 to favourites</button></li>
+<li class="with-favourite"><a href="sky-atlantic.html">Sky Atlantic</a> <button type="button" class="favourite" data-channel="SkyAtlantic.uk" data-remove="Remove Sky Atlantic from favourites">Add Sky Atlantic to favourites</button></li>
+<li class="with-favourite"><a href="sky-cinema-action.html">Sky Cinema Action</a> <button type="button" class="favourite" data-channel="SkyCinemaAction.uk" data-remove="Remove Sky Cinema Action from favourites">Add Sky Cinema Action to favourites</button></li>
+<li class="with-favourite"><a href="sky-cinema-animation.html">Sky Cinema Animation</a> <button type="button" class="favourite" data-channel="SkyCinemaAnimation.uk" data-remove="Remove Sky Cinema Animation from favourites">Add Sky Cinema Animation to favourites</button></li>
+<li class="with-favourite"><a href="sky-cinema-christmas.html">Sky Cinema Christmas</a> <button type="button" class="favourite" data-channel="SkyCinemaChristmas.uk" data-remove="Remove Sky Cinema Christmas from favourites">Add Sky Cinema Christmas to favourites</button></li>
+<li class="with-favourite"><a href="sky-cinema-comedy.html">Sky Cinema Comedy</a> <button type="button" class="favourite" data-channel="SkyCinemaComedy.uk" data-remove="Remove Sky Cinema Comedy from favourites">Add Sky Cinema Comedy to favourites</button></li>
+<li class="with-favourite"><a href="sky-cinema-family.html">Sky Cinema Family</a> <button type="button" class="favourite" data-channel="SkyCinemaFamily.uk" data-remove="Remove Sky Cinema Family from favourites">Add Sky Cinema Family to favourites</button></li>
+<li class="with-favourite"><a href="sky-cinema-favourites.html">Sky Cinema Favourites</a> <button type="button" class="favourite" data-channel="SkyCinemaFavourites.uk" data-remove="Remove Sky Cinema Favourites from favourites">Add Sky Cinema Favourites to favourites</button></li>
+<li class="with-favourite"><a href="sky-cinema-hallmark-plus.html">Sky Cinema Hallmark+</a> <button type="button" class="favourite" data-channel="SkyCinemaHallmarkPlus.uk" data-remove="Remove Sky Cinema Hallmark+ from favourites">Add Sky Cinema Hallmark+ to favourites</button></li>
+<li class="with-favourite"><a href="sky-cinema-premiere.html">Sky Cinema Premiere</a> <button type="button" class="favourite" data-channel="SkyCinemaPremiere.uk" data-remove="Remove Sky Cinema Premiere from favourites">Add Sky Cinema Premiere to favourites</button></li>
+<li class="with-favourite"><a href="sky-cinema-sci-fi-and-horror.html">Sky Cinema Sci-Fi &amp; Horror</a> <button type="button" class="favourite" data-channel="SkyCinemaSciFiHorror.uk" data-remove="Remove Sky Cinema Sci-Fi &amp; Horror from favourites">Add Sky Cinema Sci-Fi &amp; Horror to favourites</button></li>
+<li class="with-favourite"><a href="sky-cinema-thriller.html">Sky Cinema Thriller</a> <button type="button" class="favourite" data-channel="SkyCinemaThriller.uk" data-remove="Remove Sky Cinema Thriller from favourites">Add Sky Cinema Thriller to favourites</button></li>
+<li class="with-favourite"><a href="sky-comedy.html">Sky Comedy</a> <button type="button" class="favourite" data-channel="SkyComedy.uk" data-remove="Remove Sky Comedy from favourites">Add Sky Comedy to favourites</button></li>
+<li class="with-favourite"><a href="sky-crime.html">Sky Crime</a> <button type="button" class="favourite" data-channel="SkyCrime.uk" data-remove="Remove Sky Crime from favourites">Add Sky Crime to favourites</button></li>
+<li class="with-favourite"><a href="sky-documentaries.html">Sky Documentaries</a> <button type="button" class="favourite" data-channel="SkyDocumentaries.uk" data-remove="Remove Sky Documentaries from favourites">Add Sky Documentaries to favourites</button></li>
+<li class="with-favourite"><a href="sky-history.html">Sky History</a> <button type="button" class="favourite" data-channel="SkyHistory.uk" data-remove="Remove Sky History from favourites">Add Sky History to favourites</button></li>
+<li class="with-favourite"><a href="sky-kids.html">Sky Kids</a> <button type="button" class="favourite" data-channel="SkyKids.uk" data-remove="Remove Sky Kids from favourites">Add Sky Kids to favourites</button></li>
+<li class="with-favourite"><a href="sky-nature.html">Sky Nature</a> <button type="button" class="favourite" data-channel="SkyNature.uk" data-remove="Remove Sky Nature from favourites">Add Sky Nature to favourites</button></li>
+<li class="with-favourite"><a href="sky-one.html">Sky One</a> <button type="button" class="favourite" data-channel="SkyOne.uk" data-remove="Remove Sky One from favourites">Add Sky One to favourites</button></li>
+<li class="with-favourite"><a href="sky-sci-fi.html">Sky Sci-Fi</a> <button type="button" class="favourite" data-channel="SkySciFi.uk" data-remove="Remove Sky Sci-Fi from favourites">Add Sky Sci-Fi to favourites</button></li>
+<li class="with-favourite"><a href="sky-sports-cricket.html">Sky Sports Cricket</a> <button type="button" class="favourite" data-channel="SkySportsCricket.uk" data-remove="Remove Sky Sports Cricket from favourites">Add Sky Sports Cricket to favourites</button></li>
+<li class="with-favourite"><a href="sky-sports-darts.html">Sky Sports Darts</a> <button type="button" class="favourite" data-channel="SkySportsDarts.uk" data-remove="Remove Sky Sports Darts from favourites">Add Sky Sports Darts to favourites</button></li>
+<li class="with-favourite"><a href="sky-sports-football.html">Sky Sports Football</a> <button type="button" class="favourite" data-channel="SkySportsFootball.uk" data-remove="Remove Sky Sports Football from favourites">Add Sky Sports Football to favourites</button></li>
+<li class="with-favourite"><a href="sky-sports-golf.html">Sky Sports Golf</a> <button type="button" class="favourite" data-channel="SkySportsGolf.uk" data-remove="Remove Sky Sports Golf from favourites">Add Sky Sports Golf to favourites</button></li>
+<li class="with-favourite"><a href="sky-sports-main-event.html">Sky Sports Main Event</a> <button type="button" class="favourite" data-channel="SkySportsMainEvent.uk" data-remove="Remove Sky Sports Main Event from favourites">Add Sky Sports Main Event to favourites</button></li>
+<li class="with-favourite"><a href="sky-sports-mix.html">Sky Sports Mix</a> <button type="button" class="favourite" data-channel="SkySportsMix.uk" data-remove="Remove Sky Sports Mix from favourites">Add Sky Sports Mix to favourites</button></li>
+<li class="with-favourite"><a href="sky-sports-news.html">Sky Sports News</a> <button type="button" class="favourite" data-channel="SkySportsNews.uk" data-remove="Remove Sky Sports News from favourites">Add Sky Sports News to favourites</button></li>
+<li class="with-favourite"><a href="sky-sports-nfl.html">Sky Sports NFL</a> <button type="button" class="favourite" data-channel="SkySportsNFL.uk" data-remove="Remove Sky Sports NFL from favourites">Add Sky Sports NFL to favourites</button></li>
+<li class="with-favourite"><a href="sky-sports-premier-league.html">Sky Sports Premier League</a> <button type="button" class="favourite" data-channel="SkySportsPremierLeague.uk" data-remove="Remove Sky Sports Premier League from favourites">Add Sky Sports Premier League to favourites</button></li>
+<li class="with-favourite"><a href="sky-sports-racing.html">Sky Sports Racing</a> <button type="button" class="favourite" data-channel="SkySportsRacing.uk" data-remove="Remove Sky Sports Racing from favourites">Add Sky Sports Racing to favourites</button></li>
+<li class="with-favourite"><a href="sky-sports-tennis.html">Sky Sports Tennis</a> <button type="button" class="favourite" data-channel="SkySportsTennis.uk" data-remove="Remove Sky Sports Tennis from favourites">Add Sky Sports Tennis to favourites</button></li>
+<li class="with-favourite"><a href="sky-sports-plus.html">Sky Sports+</a> <button type="button" class="favourite" data-channel="SkySportsPlus.uk" data-remove="Remove Sky Sports+ from favourites">Add Sky Sports+ to favourites</button></li>
+<li class="with-favourite"><a href="sky-witness.html">Sky Witness</a> <button type="button" class="favourite" data-channel="SkyWitness.uk" data-remove="Remove Sky Witness from favourites">Add Sky Witness to favourites</button></li>
+<li class="with-favourite"><a href="tnt-sports-1.html">TNT Sports 1</a> <button type="button" class="favourite" data-channel="TNTSports1.uk" data-remove="Remove TNT Sports 1 from favourites">Add TNT Sports 1 to favourites</button></li>
+<li class="with-favourite"><a href="tnt-sports-2.html">TNT Sports 2</a> <button type="button" class="favourite" data-channel="TNTSports2.uk" data-remove="Remove TNT Sports 2 from favourites">Add TNT Sports 2 to favourites</button></li>
+<li class="with-favourite"><a href="tnt-sports-3.html">TNT Sports 3</a> <button type="button" class="favourite" data-channel="TNTSports3.uk" data-remove="Remove TNT Sports 3 from favourites">Add TNT Sports 3 to favourites</button></li>
+<li class="with-favourite"><a href="tnt-sports-4.html">TNT Sports 4</a> <button type="button" class="favourite" data-channel="TNTSports4.uk" data-remove="Remove TNT Sports 4 from favourites">Add TNT Sports 4 to favourites</button></li>
+<li class="with-favourite"><a href="u-and-alibi.html">U&amp;Alibi</a> <button type="button" class="favourite" data-channel="UAndAlibi.uk" data-remove="Remove U&amp;Alibi from favourites">Add U&amp;Alibi to favourites</button></li>
+<li class="with-favourite"><a href="u-and-gold.html">U&amp;Gold</a> <button type="button" class="favourite" data-channel="UAndGold.uk" data-remove="Remove U&amp;Gold from favourites">Add U&amp;Gold to favourites</button></li>
+</ul>
+</section>
+
+<section>
+<h2>Regional</h2>
+<ul role="list" class="links">
+<li><a href="regional.html">View all Regional channels</a></li>
+<li class="with-favourite"><a href="bbc-alba-hd.html">BBC ALBA HD</a> <button type="button" class="favourite" data-channel="BBCAlba.uk" data-remove="Remove BBC ALBA HD from favourites">Add BBC ALBA HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-ci-hd.html">BBC One CI HD</a> <button type="button" class="favourite" data-channel="BBCOneChannelIslands.uk" data-remove="Remove BBC One CI HD from favourites">Add BBC One CI HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-east-hd.html">BBC One East HD</a> <button type="button" class="favourite" data-channel="BBCOneEast.uk" data-remove="Remove BBC One East HD from favourites">Add BBC One East HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-east-midlands-hd.html">BBC One East Midlands HD</a> <button type="button" class="favourite" data-channel="BBCOneEastMidlands.uk" data-remove="Remove BBC One East Midlands HD from favourites">Add BBC One East Midlands HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-ni-hd.html">BBC One NI HD</a> <button type="button" class="favourite" data-channel="BBCOneNorthernIreland.uk" data-remove="Remove BBC One NI HD from favourites">Add BBC One NI HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-north-east-hd.html">BBC One North East HD</a> <button type="button" class="favourite" data-channel="BBCOneNorthEastCumbria.uk" data-remove="Remove BBC One North East HD from favourites">Add BBC One North East HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-north-west-hd.html">BBC One North West HD</a> <button type="button" class="favourite" data-channel="BBCOneNorthWest.uk" data-remove="Remove BBC One North West HD from favourites">Add BBC One North West HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-scotland-hd.html">BBC One Scotland HD</a> <button type="button" class="favourite" data-channel="BBCOneScotHD.uk" data-remove="Remove BBC One Scotland HD from favourites">Add BBC One Scotland HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-south-east-hd.html">BBC One South East HD</a> <button type="button" class="favourite" data-channel="BBCOneSouthEast.uk" data-remove="Remove BBC One South East HD from favourites">Add BBC One South East HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-south-hd.html">BBC One South HD</a> <button type="button" class="favourite" data-channel="BBCOneSouth.uk" data-remove="Remove BBC One South HD from favourites">Add BBC One South HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-south-west-hd.html">BBC One South West HD</a> <button type="button" class="favourite" data-channel="BBCOneSouthWest.uk" data-remove="Remove BBC One South West HD from favourites">Add BBC One South West HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-wales-hd.html">BBC One Wales HD</a> <button type="button" class="favourite" data-channel="BBCOneWalesHD.uk" data-remove="Remove BBC One Wales HD from favourites">Add BBC One Wales HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-west-hd.html">BBC One West HD</a> <button type="button" class="favourite" data-channel="BBCOneWest.uk" data-remove="Remove BBC One West HD from favourites">Add BBC One West HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-west-midlands-hd.html">BBC One West Midlands HD</a> <button type="button" class="favourite" data-channel="BBCOneWestMidlands.uk" data-remove="Remove BBC One West Midlands HD from favourites">Add BBC One West Midlands HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-yorks-and-lincs-hd.html">BBC One Yorks &amp; Lincs HD</a> <button type="button" class="favourite" data-channel="BBCOneYorksLincs.uk" data-remove="Remove BBC One Yorks &amp; Lincs HD from favourites">Add BBC One Yorks &amp; Lincs HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-one-yorkshire-hd.html">BBC One Yorkshire HD</a> <button type="button" class="favourite" data-channel="BBCOneYorkshire.uk" data-remove="Remove BBC One Yorkshire HD from favourites">Add BBC One Yorkshire HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-scotland-hd.html">BBC Scotland HD</a> <button type="button" class="favourite" data-channel="BBCScotland.uk" data-remove="Remove BBC Scotland HD from favourites">Add BBC Scotland HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-two-ni-hd.html">BBC Two NI HD</a> <button type="button" class="favourite" data-channel="BBCTwoNorthernIreland.uk" data-remove="Remove BBC Two NI HD from favourites">Add BBC Two NI HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-two-wales-hd.html">BBC Two Wales HD</a> <button type="button" class="favourite" data-channel="BBCTwoWales.uk" data-remove="Remove BBC Two Wales HD from favourites">Add BBC Two Wales HD to favourites</button></li>
+<li class="with-favourite"><a href="challenge-roi.html">Challenge ROI</a> <button type="button" class="favourite" data-channel="Challenge.ie" data-remove="Remove Challenge ROI from favourites">Add Challenge ROI to favourites</button></li>
+<li class="with-favourite"><a href="channel-4-midlands-hd.html">Channel 4 Midlands HD</a> <button type="button" class="favourite" data-channel="Channel4Midlands.uk" data-remove="Remove Channel 4 Midlands HD from favourites">Add Channel 4 Midlands HD to favourites</button></li>
+<li class="with-favourite"><a href="channel-4-north-hd.html">Channel 4 North HD</a> <button type="button" class="favourite" data-channel="Channel4North.uk" data-remove="Remove Channel 4 North HD from favourites">Add Channel 4 North HD to favourites</button></li>
+<li class="with-favourite"><a href="channel-4-roi-hd.html">Channel 4 ROI HD</a> <button type="button" class="favourite" data-channel="Channel4ROI.uk" data-remove="Remove Channel 4 ROI HD from favourites">Add Channel 4 ROI HD to favourites</button></li>
+<li class="with-favourite"><a href="channel-4-scotland-hd.html">Channel 4 Scotland HD</a> <button type="button" class="favourite" data-channel="Channel4Scotland.uk" data-remove="Remove Channel 4 Scotland HD from favourites">Add Channel 4 Scotland HD to favourites</button></li>
+<li class="with-favourite"><a href="channel-4-south-hd.html">Channel 4 South HD</a> <button type="button" class="favourite" data-channel="Channel4South.uk" data-remove="Remove Channel 4 South HD from favourites">Add Channel 4 South HD to favourites</button></li>
+<li class="with-favourite"><a href="channel-4-ulster-hd.html">Channel 4 Ulster HD</a> <button type="button" class="favourite" data-channel="Channel4Ulster.uk" data-remove="Remove Channel 4 Ulster HD from favourites">Add Channel 4 Ulster HD to favourites</button></li>
+<li class="with-favourite"><a href="channel-4-plus-1-london.html">Channel 4+1 London</a> <button type="button" class="favourite" data-channel="Channel4Plus1London.uk" data-remove="Remove Channel 4+1 London from favourites">Add Channel 4+1 London to favourites</button></li>
+<li class="with-favourite"><a href="channel-4-plus-1-north.html">Channel 4+1 North</a> <button type="button" class="favourite" data-channel="Channel4Plus1North.uk" data-remove="Remove Channel 4+1 North from favourites">Add Channel 4+1 North to favourites</button></li>
+<li class="with-favourite"><a href="channel-4-plus-1-roi.html">Channel 4+1 ROI</a> <button type="button" class="favourite" data-channel="Channel4Plus1ROI.uk" data-remove="Remove Channel 4+1 ROI from favourites">Add Channel 4+1 ROI to favourites</button></li>
+<li class="with-favourite"><a href="channel-4-plus-1-scotland.html">Channel 4+1 Scotland</a> <button type="button" class="favourite" data-channel="Channel4Plus1Scotland.uk" data-remove="Remove Channel 4+1 Scotland from favourites">Add Channel 4+1 Scotland to favourites</button></li>
+<li class="with-favourite"><a href="channel-4-plus-1-south.html">Channel 4+1 South</a> <button type="button" class="favourite" data-channel="Channel4Plus1South.uk" data-remove="Remove Channel 4+1 South from favourites">Add Channel 4+1 South to favourites</button></li>
+<li class="with-favourite"><a href="dmax-roi.html">DMAX ROI</a> <button type="button" class="favourite" data-channel="DMAX.ie" data-remove="Remove DMAX ROI from favourites">Add DMAX ROI to favourites</button></li>
+<li class="with-favourite"><a href="e4-roi.html">E4 ROI</a> <button type="button" class="favourite" data-channel="E4.ie" data-remove="Remove E4 ROI from favourites">Add E4 ROI to favourites</button></li>
+<li class="with-favourite"><a href="film4-roi.html">Film4 ROI</a> <button type="button" class="favourite" data-channel="Film4.ie" data-remove="Remove Film4 ROI from favourites">Add Film4 ROI to favourites</button></li>
+<li class="with-favourite"><a href="food-network-roi.html">Food Network ROI</a> <button type="button" class="favourite" data-channel="FoodNetwork.ie" data-remove="Remove Food Network ROI from favourites">Add Food Network ROI to favourites</button></li>
+<li class="with-favourite"><a href="itv-plus-1-granada.html">ITV+1 Granada</a> <button type="button" class="favourite" data-channel="ITV1Plus1Granada.uk" data-remove="Remove ITV+1 Granada from favourites">Add ITV+1 Granada to favourites</button></li>
+<li class="with-favourite"><a href="itv-plus-1-london.html">ITV+1 London</a> <button type="button" class="favourite" data-channel="ITV1Plus1London.uk" data-remove="Remove ITV+1 London from favourites">Add ITV+1 London to favourites</button></li>
+<li class="with-favourite"><a href="itv-plus-1-meridian.html">ITV+1 Meridian</a> <button type="button" class="favourite" data-channel="ITV1Plus1Meridian.uk" data-remove="Remove ITV+1 Meridian from favourites">Add ITV+1 Meridian to favourites</button></li>
+<li class="with-favourite"><a href="itv-plus-1-midlands.html">ITV+1 Midlands</a> <button type="button" class="favourite" data-channel="ITV1Plus1Midlands.uk" data-remove="Remove ITV+1 Midlands from favourites">Add ITV+1 Midlands to favourites</button></li>
+<li class="with-favourite"><a href="itv1-anglia-west-hd.html">ITV1 Anglia (West) HD</a> <button type="button" class="favourite" data-channel="ITV1AngliaWest.uk" data-remove="Remove ITV1 Anglia (West) HD from favourites">Add ITV1 Anglia (West) HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-anglia-hd.html">ITV1 Anglia HD</a> <button type="button" class="favourite" data-channel="ITV1Anglia.uk" data-remove="Remove ITV1 Anglia HD from favourites">Add ITV1 Anglia HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-border-hd.html">ITV1 Border HD</a> <button type="button" class="favourite" data-channel="ITV1Border.uk" data-remove="Remove ITV1 Border HD from favourites">Add ITV1 Border HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-central-east-hd.html">ITV1 Central (East) HD</a> <button type="button" class="favourite" data-channel="ITV1CentralE.uk" data-remove="Remove ITV1 Central (East) HD from favourites">Add ITV1 Central (East) HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-central-west-hd.html">ITV1 Central (West) HD</a> <button type="button" class="favourite" data-channel="ITV1CentralW.uk" data-remove="Remove ITV1 Central (West) HD from favourites">Add ITV1 Central (West) HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-granada-hd.html">ITV1 Granada HD</a> <button type="button" class="favourite" data-channel="ITV1Granada.uk" data-remove="Remove ITV1 Granada HD from favourites">Add ITV1 Granada HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-meridian-east-hd.html">ITV1 Meridian (East) HD</a> <button type="button" class="favourite" data-channel="ITV1MeridianE.uk" data-remove="Remove ITV1 Meridian (East) HD from favourites">Add ITV1 Meridian (East) HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-meridian-north-hd.html">ITV1 Meridian (North) HD</a> <button type="button" class="favourite" data-channel="ITV1MeridianN.uk" data-remove="Remove ITV1 Meridian (North) HD from favourites">Add ITV1 Meridian (North) HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-meridian-south-hd.html">ITV1 Meridian (South) HD</a> <button type="button" class="favourite" data-channel="ITV1MeridianS.uk" data-remove="Remove ITV1 Meridian (South) HD from favourites">Add ITV1 Meridian (South) HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-north-hd.html">ITV1 North HD</a> <button type="button" class="favourite" data-channel="ITV1North.uk" data-remove="Remove ITV1 North HD from favourites">Add ITV1 North HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-tyne-tees-hd.html">ITV1 Tyne Tees HD</a> <button type="button" class="favourite" data-channel="ITV1TyneTees.uk" data-remove="Remove ITV1 Tyne Tees HD from favourites">Add ITV1 Tyne Tees HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-wales-hd.html">ITV1 Wales HD</a> <button type="button" class="favourite" data-channel="ITV1Wales.uk" data-remove="Remove ITV1 Wales HD from favourites">Add ITV1 Wales HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-west-country-hd.html">ITV1 West Country HD</a> <button type="button" class="favourite" data-channel="ITV1WestCountry.uk" data-remove="Remove ITV1 West Country HD from favourites">Add ITV1 West Country HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-west-hd.html">ITV1 West HD</a> <button type="button" class="favourite" data-channel="ITV1West.uk" data-remove="Remove ITV1 West HD from favourites">Add ITV1 West HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-yorkshire-east-hd.html">ITV1 Yorkshire (East) HD</a> <button type="button" class="favourite" data-channel="ITV1YorkshireEast.uk" data-remove="Remove ITV1 Yorkshire (East) HD from favourites">Add ITV1 Yorkshire (East) HD to favourites</button></li>
+<li class="with-favourite"><a href="itv1-yorkshire-hd.html">ITV1 Yorkshire HD</a> <button type="button" class="favourite" data-channel="ITV1YorkshireWest.uk" data-remove="Remove ITV1 Yorkshire HD from favourites">Add ITV1 Yorkshire HD to favourites</button></li>
+<li class="with-favourite"><a href="london-tv.html">London TV</a> <button type="button" class="favourite" data-channel="LondonTV.uk" data-remove="Remove London TV from favourites">Add London TV to favourites</button></li>
+<li class="with-favourite"><a href="more4-roi.html">More4 ROI</a> <button type="button" class="favourite" data-channel="More4.ie" data-remove="Remove More4 ROI from favourites">Add More4 ROI to favourites</button></li>
+<li class="with-favourite"><a href="quest-hd-roi.html">Quest HD ROI</a> <button type="button" class="favourite" data-channel="QuestHD.ie" data-remove="Remove Quest HD ROI from favourites">Add Quest HD ROI to favourites</button></li>
+<li class="with-favourite"><a href="quest-red-roi.html">Quest Red ROI</a> <button type="button" class="favourite" data-channel="QuestRed.ie" data-remove="Remove Quest Red ROI from favourites">Add Quest Red ROI to favourites</button></li>
+<li class="with-favourite"><a href="really-roi.html">Really ROI</a> <button type="button" class="favourite" data-channel="Really.ie" data-remove="Remove Really ROI from favourites">Add Really ROI to favourites</button></li>
+<li class="with-favourite"><a href="s4c.html">S4C</a> <button type="button" class="favourite" data-channel="S4C.uk" data-remove="Remove S4C from favourites">Add S4C to favourites</button></li>
+<li class="with-favourite"><a href="sky-arts-roi.html">Sky Arts ROI</a> <button type="button" class="favourite" data-channel="SkyArts.ie" data-remove="Remove Sky Arts ROI from favourites">Add Sky Arts ROI to favourites</button></li>
+<li class="with-favourite"><a href="sky-mix-hd-roi.html">Sky Mix HD ROI</a> <button type="button" class="favourite" data-channel="SkyMix.ie" data-remove="Remove Sky Mix HD ROI from favourites">Add Sky Mix HD ROI to favourites</button></li>
+<li class="with-favourite"><a href="stv-central-plus-1.html">STV Central +1</a> <button type="button" class="favourite" data-channel="STVCentralPlus1.uk" data-remove="Remove STV Central +1 from favourites">Add STV Central +1 to favourites</button></li>
+<li class="with-favourite"><a href="stv-central-hd.html">STV Central HD</a> <button type="button" class="favourite" data-channel="STVCentral.uk" data-remove="Remove STV Central HD from favourites">Add STV Central HD to favourites</button></li>
+<li class="with-favourite"><a href="stv-north-plus-1.html">STV North +1</a> <button type="button" class="favourite" data-channel="STVNorthPlus1.uk" data-remove="Remove STV North +1 from favourites">Add STV North +1 to favourites</button></li>
+<li class="with-favourite"><a href="stv-north-hd.html">STV North HD</a> <button type="button" class="favourite" data-channel="STVNorth.uk" data-remove="Remove STV North HD from favourites">Add STV North HD to favourites</button></li>
+<li class="with-favourite"><a href="utv.html">UTV</a> <button type="button" class="favourite" data-channel="UTV.uk" data-remove="Remove UTV from favourites">Add UTV to favourites</button></li>
+</ul>
+</section>
+
+<section>
+<h2>Everything else</h2>
+<ul role="list" class="links">
+<li><a href="everything-else.html">View all Everything else channels</a></li>
+<li class="with-favourite"><a href="5-plus-1.html">5+1</a> <button type="button" class="favourite" data-channel="5Plus1.uk" data-remove="Remove 5+1 from favourites">Add 5+1 to favourites</button></li>
+<li class="with-favourite"><a href="5drama.html">5Drama</a> <button type="button" class="favourite" data-channel="5Drama.uk" data-remove="Remove 5Drama from favourites">Add 5Drama to favourites</button></li>
+<li class="with-favourite"><a href="5star-plus-1.html">5STAR+1</a> <button type="button" class="favourite" data-channel="5StarPlus1.uk" data-remove="Remove 5STAR+1 from favourites">Add 5STAR+1 to favourites</button></li>
+<li class="with-favourite"><a href="5usa-plus-1.html">5USA+1</a> <button type="button" class="favourite" data-channel="5USAPlus1.uk" data-remove="Remove 5USA+1 from favourites">Add 5USA+1 to favourites</button></li>
+<li class="with-favourite"><a href="al-jazeera-arabic.html">Al Jazeera Arabic</a> <button type="button" class="favourite" data-channel="AlJazeeraArabic.qa" data-remove="Remove Al Jazeera Arabic from favourites">Add Al Jazeera Arabic to favourites</button></li>
+<li class="with-favourite"><a href="al-jazeera-hd.html">Al Jazeera HD</a> <button type="button" class="favourite" data-channel="AlJazeeraEnglish.qa" data-remove="Remove Al Jazeera HD from favourites">Add Al Jazeera HD to favourites</button></li>
+<li class="with-favourite"><a href="arirang-tv.html">Arirang TV</a> <button type="button" class="favourite" data-channel="ArirangTV.kr" data-remove="Remove Arirang TV from favourites">Add Arirang TV to favourites</button></li>
+<li class="with-favourite"><a href="arise-news.html">Arise News</a> <button type="button" class="favourite" data-channel="AriseNews.uk" data-remove="Remove Arise News from favourites">Add Arise News to favourites</button></li>
+<li class="with-favourite"><a href="bbc-parliament-hd.html">BBC Parliament HD</a> <button type="button" class="favourite" data-channel="BBCParliament.uk" data-remove="Remove BBC Parliament HD from favourites">Add BBC Parliament HD to favourites</button></li>
+<li class="with-favourite"><a href="bbc-red-button-1.html">BBC Red Button 1</a> <button type="button" class="favourite" data-channel="BBCRedButton1.uk" data-remove="Remove BBC Red Button 1 from favourites">Add BBC Red Button 1 to favourites</button></li>
+<li class="with-favourite"><a href="best-direct.html">Best Direct</a> <button type="button" class="favourite" data-channel="BestDirect.uk" data-remove="Remove Best Direct from favourites">Add Best Direct to favourites</button></li>
+<li class="with-favourite"><a href="blaze.html">Blaze</a> <button type="button" class="favourite" data-channel="Blaze.uk" data-remove="Remove Blaze from favourites">Add Blaze to favourites</button></li>
+<li class="with-favourite"><a href="bloomberg-hd.html">Bloomberg HD</a> <button type="button" class="favourite" data-channel="BloombergTVEurope.uk" data-remove="Remove Bloomberg HD from favourites">Add Bloomberg HD to favourites</button></li>
+<li class="with-favourite"><a href="channels-24.html">Channels 24</a> <button type="button" class="favourite" data-channel="Channels24.ng" data-remove="Remove Channels 24 from favourites">Add Channels 24 to favourites</button></li>
+<li class="with-favourite"><a href="clubland-tv.html">Clubland TV</a> <button type="button" class="favourite" data-channel="ClublandTV.uk" data-remove="Remove Clubland TV from favourites">Add Clubland TV to favourites</button></li>
+<li class="with-favourite"><a href="cna.html">CNA</a> <button type="button" class="favourite" data-channel="CNAInternational.sg" data-remove="Remove CNA from favourites">Add CNA to favourites</button></li>
+<li class="with-favourite"><a href="cnbc-hd.html">CNBC HD</a> <button type="button" class="favourite" data-channel="CNBCEurope.uk" data-remove="Remove CNBC HD from favourites">Add CNBC HD to favourites</button></li>
+<li class="with-favourite"><a href="dm-news-english.html">DM News English</a> <button type="button" class="favourite" data-channel="DMNewsEnglish.uk" data-remove="Remove DM News English from favourites">Add DM News English to favourites</button></li>
+<li class="with-favourite"><a href="dmax-plus-1.html">DMAX+1</a> <button type="button" class="favourite" data-channel="DMAXUKPlus1.uk" data-remove="Remove DMAX+1 from favourites">Add DMAX+1 to favourites</button></li>
+<li class="with-favourite"><a href="e4.html">E4</a> <button type="button" class="favourite" data-channel="E4.uk" data-remove="Remove E4 from favourites">Add E4 to favourites</button></li>
+<li class="with-favourite"><a href="e4-plus-1.html">E4 +1</a> <button type="button" class="favourite" data-channel="E4Plus1.uk" data-remove="Remove E4 +1 from favourites">Add E4 +1 to favourites</button></li>
+<li class="with-favourite"><a href="e4-extra.html">E4 Extra</a> <button type="button" class="favourite" data-channel="E4Extra.uk" data-remove="Remove E4 Extra from favourites">Add E4 Extra to favourites</button></li>
+<li class="with-favourite"><a href="euronews.html">Euronews</a> <button type="button" class="favourite" data-channel="EuronewsEnglish.fr" data-remove="Remove Euronews from favourites">Add Euronews to favourites</button></li>
+<li class="with-favourite"><a href="film-4-plus-1.html">Film 4+1</a> <button type="button" class="favourite" data-channel="Film4Plus1.uk" data-remove="Remove Film 4+1 from favourites">Add Film 4+1 to favourites</button></li>
+<li class="with-favourite"><a href="film4.html">Film4</a> <button type="button" class="favourite" data-channel="Film4.uk" data-remove="Remove Film4 from favourites">Add Film4 to favourites</button></li>
+<li class="with-favourite"><a href="food-network.html">Food Network</a> <button type="button" class="favourite" data-channel="FoodNetwork.uk" data-remove="Remove Food Network from favourites">Add Food Network to favourites</button></li>
+<li class="with-favourite"><a href="food-network-plus-1.html">Food Network+1</a> <button type="button" class="favourite" data-channel="FoodNetworkPlus1.uk" data-remove="Remove Food Network+1 from favourites">Add Food Network+1 to favourites</button></li>
+<li class="with-favourite"><a href="france-24-hd.html">France 24 HD</a> <button type="button" class="favourite" data-channel="France24English.fr" data-remove="Remove France 24 HD from favourites">Add France 24 HD to favourites</button></li>
+<li class="with-favourite"><a href="gemporia-tv.html">Gemporia TV</a> <button type="button" class="favourite" data-channel="GemsTV.uk" data-remove="Remove Gemporia TV from favourites">Add Gemporia TV to favourites</button></li>
+<li class="with-favourite"><a href="gigs.html">GIGS</a> <button type="button" class="favourite" data-channel="GIGS.uk" data-remove="Remove GIGS from favourites">Add GIGS to favourites</button></li>
+<li class="with-favourite"><a href="great-action-plus-1.html">GREAT! action+1</a> <button type="button" class="favourite" data-channel="GreatActionPlus1.uk" data-remove="Remove GREAT! action+1 from favourites">Add GREAT! action+1 to favourites</button></li>
+<li class="with-favourite"><a href="great-christmas.html">GREAT! Christmas</a> <button type="button" class="favourite" data-channel="GreatChristmas.uk" data-remove="Remove GREAT! Christmas from favourites">Add GREAT! Christmas to favourites</button></li>
+<li class="with-favourite"><a href="great-christmas-plus-1.html">GREAT! Christmas +1</a> <button type="button" class="favourite" data-channel="GreatChristmasPlus1.uk" data-remove="Remove GREAT! Christmas +1 from favourites">Add GREAT! Christmas +1 to favourites</button></li>
+<li class="with-favourite"><a href="great-mystery-plus-1.html">GREAT! Mystery +1</a> <button type="button" class="favourite" data-channel="GreatMysteryPlus1.uk" data-remove="Remove GREAT! Mystery +1 from favourites">Add GREAT! Mystery +1 to favourites</button></li>
+<li class="with-favourite"><a href="great-tv-plus-1.html">GREAT! tv+1</a> <button type="button" class="favourite" data-channel="GreatTVPlus1.uk" data-remove="Remove GREAT! tv+1 from favourites">Add GREAT! tv+1 to favourites</button></li>
+<li class="with-favourite"><a href="high-street-tv-1.html">High Street TV 1</a> <button type="button" class="favourite" data-channel="HighStreetTV1.uk" data-remove="Remove High Street TV 1 from favourites">Add High Street TV 1 to favourites</button></li>
+<li class="with-favourite"><a href="high-street-tv-2.html">High Street TV 2</a> <button type="button" class="favourite" data-channel="HighStreetTV2.uk" data-remove="Remove High Street TV 2 from favourites">Add High Street TV 2 to favourites</button></li>
+<li class="with-favourite"><a href="hobby-maker-hd.html">Hobby Maker HD</a> <button type="button" class="favourite" data-channel="HobbyMaker.uk" data-remove="Remove Hobby Maker HD from favourites">Add Hobby Maker HD to favourites</button></li>
+<li class="with-favourite"><a href="ideal-world-hd.html">Ideal World HD</a> <button type="button" class="favourite" data-channel="IdealWorld.uk" data-remove="Remove Ideal World HD from favourites">Add Ideal World HD to favourites</button></li>
+<li class="with-favourite"><a href="itv-quiz.html">ITV Quiz</a> <button type="button" class="favourite" data-channel="ITVQuiz.uk" data-remove="Remove ITV Quiz from favourites">Add ITV Quiz to favourites</button></li>
+<li class="with-favourite"><a href="itv2-plus-1.html">ITV2+1</a> <button type="button" class="favourite" data-channel="ITV2Plus1.uk" data-remove="Remove ITV2+1 from favourites">Add ITV2+1 to favourites</button></li>
+<li class="with-favourite"><a href="itv3-plus-1.html">ITV3+1</a> <button type="button" class="favourite" data-channel="ITV3Plus1.uk" data-remove="Remove ITV3+1 from favourites">Add ITV3+1 to favourites</button></li>
+<li class="with-favourite"><a href="itv4-plus-1.html">ITV4+1</a> <button type="button" class="favourite" data-channel="ITV4Plus1.uk" data-remove="Remove ITV4+1 from favourites">Add ITV4+1 to favourites</button></li>
+<li class="with-favourite"><a href="jewellery-maker.html">Jewellery Maker</a> <button type="button" class="favourite" data-channel="JewelleryMaker.uk" data-remove="Remove Jewellery Maker from favourites">Add Jewellery Maker to favourites</button></li>
+<li class="with-favourite"><a href="legend-xtra.html">Legend Xtra</a> <button type="button" class="favourite" data-channel="LegendXtra.uk" data-remove="Remove Legend Xtra from favourites">Add Legend Xtra to favourites</button></li>
+<li class="with-favourite"><a href="legend-xtra-plus-1.html">Legend Xtra+1</a> <button type="button" class="favourite" data-channel="LegendXtraPlus1.uk" data-remove="Remove Legend Xtra+1 from favourites">Add Legend Xtra+1 to favourites</button></li>
+<li class="with-favourite"><a href="more4.html">More4</a> <button type="button" class="favourite" data-channel="More4.uk" data-remove="Remove More4 from favourites">Add More4 to favourites</button></li>
+<li class="with-favourite"><a href="more4-plus-1.html">More4+1</a> <button type="button" class="favourite" data-channel="More4Plus1.uk" data-remove="Remove More4+1 from favourites">Add More4+1 to favourites</button></li>
+<li class="with-favourite"><a href="must-have-ideas.html">Must Have Ideas</a> <button type="button" class="favourite" data-channel="MustHaveIdeas.uk" data-remove="Remove Must Have Ideas from favourites">Add Must Have Ideas to favourites</button></li>
+<li class="with-favourite"><a href="ndtv-world.html">NDTV World</a> <button type="button" class="favourite" data-channel="NDTVWorld.in" data-remove="Remove NDTV World from favourites">Add NDTV World to favourites</button></li>
+<li class="with-favourite"><a href="newsmax.html">Newsmax</a> <button type="button" class="favourite" data-channel="NewsmaxTV.uk" data-remove="Remove Newsmax from favourites">Add Newsmax to favourites</button></li>
+<li class="with-favourite"><a href="nhk-world-hd.html">NHK World HD</a> <button type="button" class="favourite" data-channel="NHKWorldJapan.jp" data-remove="Remove NHK World HD from favourites">Add NHK World HD to favourites</button></li>
+<li class="with-favourite"><a href="now-70s.html">Now 70s</a> <button type="button" class="favourite" data-channel="Now70s.uk" data-remove="Remove Now 70s from favourites">Add Now 70s to favourites</button></li>
+<li class="with-favourite"><a href="now-80s.html">Now 80s</a> <button type="button" class="favourite" data-channel="Now80s.uk" data-remove="Remove Now 80s from favourites">Add Now 80s to favourites</button></li>
+<li class="with-favourite"><a href="now-90s-and-00s.html">Now 90s &amp; 00s</a> <button type="button" class="favourite" data-channel="Now90s.uk" data-remove="Remove Now 90s &amp; 00s from favourites">Add Now 90s &amp; 00s to favourites</button></li>
+<li class="with-favourite"><a href="now-rock.html">Now Rock</a> <button type="button" class="favourite" data-channel="NowRock.uk" data-remove="Remove Now Rock from favourites">Add Now Rock to favourites</button></li>
+<li class="with-favourite"><a href="pbs-america.html">PBS America</a> <button type="button" class="favourite" data-channel="PBSAmerica.uk" data-remove="Remove PBS America from favourites">Add PBS America to favourites</button></li>
+<li class="with-favourite"><a href="pop.html">Pop</a> <button type="button" class="favourite" data-channel="Pop.uk" data-remove="Remove Pop from favourites">Add Pop to favourites</button></li>
+<li class="with-favourite"><a href="pop-up.html">Pop Up</a> <button type="button" class="favourite" data-channel="PopUp.uk" data-remove="Remove Pop Up from favourites">Add Pop Up to favourites</button></li>
+<li class="with-favourite"><a href="quest-red-plus-1.html">Quest Red+1</a> <button type="button" class="favourite" data-channel="QuestRedPlus1.uk" data-remove="Remove Quest Red+1 from favourites">Add Quest Red+1 to favourites</button></li>
+<li class="with-favourite"><a href="quest-plus-1.html">QUEST+1</a> <button type="button" class="favourite" data-channel="QuestPlus1.uk" data-remove="Remove QUEST+1 from favourites">Add QUEST+1 to favourites</button></li>
+<li class="with-favourite"><a href="qvc.html">QVC</a> <button type="button" class="favourite" data-channel="QVC.uk" data-remove="Remove QVC from favourites">Add QVC to favourites</button></li>
+<li class="with-favourite"><a href="qvc-2.html">QVC 2</a> <button type="button" class="favourite" data-channel="QVC2.uk" data-remove="Remove QVC 2 from favourites">Add QVC 2 to favourites</button></li>
+<li class="with-favourite"><a href="qvc-beauty.html">QVC Beauty</a> <button type="button" class="favourite" data-channel="QVCBeauty.uk" data-remove="Remove QVC Beauty from favourites">Add QVC Beauty to favourites</button></li>
+<li class="with-favourite"><a href="qvc-extra.html">QVC Extra</a> <button type="button" class="favourite" data-channel="QVCExtra.uk" data-remove="Remove QVC Extra from favourites">Add QVC Extra to favourites</button></li>
+<li class="with-favourite"><a href="qvc-style.html">QVC Style</a> <button type="button" class="favourite" data-channel="QVCStyle.uk" data-remove="Remove QVC Style from favourites">Add QVC Style to favourites</button></li>
+<li class="with-favourite"><a href="really-plus-1.html">Really +1</a> <button type="button" class="favourite" data-channel="ReallyPlus1.uk" data-remove="Remove Really +1 from favourites">Add Really +1 to favourites</button></li>
+<li class="with-favourite"><a href="rewind-tv.html">Rewind TV</a> <button type="button" class="favourite" data-channel="RewindTV.uk" data-remove="Remove Rewind TV from favourites">Add Rewind TV to favourites</button></li>
+<li class="with-favourite"><a href="rte-kidsjr.html">RTÉ KIDSjr</a> <button type="button" class="favourite" data-channel="RTEKidsJr.ie" data-remove="Remove RTÉ KIDSjr from favourites">Add RTÉ KIDSjr to favourites</button></li>
+<li class="with-favourite"><a href="rte-news.html">RTÉ News</a> <button type="button" class="favourite" data-channel="RTENews.ie" data-remove="Remove RTÉ News from favourites">Add RTÉ News to favourites</button></li>
+<li class="with-favourite"><a href="rte-one-plus-1.html">RTÉ One +1</a> <button type="button" class="favourite" data-channel="RTEOnePlus1.ie" data-remove="Remove RTÉ One +1 from favourites">Add RTÉ One +1 to favourites</button></li>
+<li class="with-favourite"><a href="rte-one-hd.html">RTÉ One HD</a> <button type="button" class="favourite" data-channel="RTEOne.ie" data-remove="Remove RTÉ One HD from favourites">Add RTÉ One HD to favourites</button></li>
+<li class="with-favourite"><a href="rte2-plus-1.html">RTÉ2 +1</a> <button type="button" class="favourite" data-channel="RTE2Plus1.ie" data-remove="Remove RTÉ2 +1 from favourites">Add RTÉ2 +1 to favourites</button></li>
+<li class="with-favourite"><a href="rte2-hd.html">RTÉ2 HD</a> <button type="button" class="favourite" data-channel="RTE2.ie" data-remove="Remove RTÉ2 HD from favourites">Add RTÉ2 HD to favourites</button></li>
+<li class="with-favourite"><a href="shop-unlimited.html">Shop Unlimited</a> <button type="button" class="favourite" data-channel="ShopUnlimited.uk" data-remove="Remove Shop Unlimited from favourites">Add Shop Unlimited to favourites</button></li>
+<li class="with-favourite"><a href="sky-news-arabia.html">Sky News Arabia</a> <button type="button" class="favourite" data-channel="SkyNewsArabia.uk" data-remove="Remove Sky News Arabia from favourites">Add Sky News Arabia to favourites</button></li>
+<li class="with-favourite"><a href="tbn-uk.html">TBN UK</a> <button type="button" class="favourite" data-channel="TBN.uk" data-remove="Remove TBN UK from favourites">Add TBN UK to favourites</button></li>
+<li class="with-favourite"><a href="tg4.html">TG4</a> <button type="button" class="favourite" data-channel="TG4.ie" data-remove="Remove TG4 from favourites">Add TG4 to favourites</button></li>
+<li class="with-favourite"><a href="thats-60s.html">That&#39;s 60s</a> <button type="button" class="favourite" data-channel="Thats60s.uk" data-remove="Remove That&#39;s 60s from favourites">Add That&#39;s 60s to favourites</button></li>
+<li class="with-favourite"><a href="thats-tv.html">That&#39;s TV</a> <button type="button" class="favourite" data-channel="ThatsTV.uk" data-remove="Remove That&#39;s TV from favourites">Add That&#39;s TV to favourites</button></li>
+<li class="with-favourite"><a href="thats-tv-2.html">That&#39;s TV 2</a> <button type="button" class="favourite" data-channel="ThatsTV2.uk" data-remove="Remove That&#39;s TV 2 from favourites">Add That&#39;s TV 2 to favourites</button></li>
+<li class="with-favourite"><a href="tiny-pop.html">Tiny Pop</a> <button type="button" class="favourite" data-channel="TinyPop.uk" data-remove="Remove Tiny Pop from favourites">Add Tiny Pop to favourites</button></li>
+<li class="with-favourite"><a href="tjc-hd.html">TJC HD</a> <button type="button" class="favourite" data-channel="TJC.uk" data-remove="Remove TJC HD from favourites">Add TJC HD to favourites</button></li>
+<li class="with-favourite"><a href="tlc.html">TLC</a> <button type="button" class="favourite" data-channel="TLC.uk" data-remove="Remove TLC from favourites">Add TLC to favourites</button></li>
+<li class="with-favourite"><a href="tlc-plus-1.html">TLC+1</a> <button type="button" class="favourite" data-channel="TLCPlus1.uk" data-remove="Remove TLC+1 from favourites">Add TLC+1 to favourites</button></li>
+<li class="with-favourite"><a href="together-tv.html">Together TV</a> <button type="button" class="favourite" data-channel="TogetherTV.uk" data-remove="Remove Together TV from favourites">Add Together TV to favourites</button></li>
+<li class="with-favourite"><a href="together-tv-plus-1.html">Together TV +1</a> <button type="button" class="favourite" data-channel="TogetherTVPlus1.uk" data-remove="Remove Together TV +1 from favourites">Add Together TV +1 to favourites</button></li>
+<li class="with-favourite"><a href="travelxp.html">Travelxp</a> <button type="button" class="favourite" data-channel="Travelxp.in" data-remove="Remove Travelxp from favourites">Add Travelxp to favourites</button></li>
+<li class="with-favourite"><a href="trt-world.html">TRT World</a> <button type="button" class="favourite" data-channel="TRTWorld.tr" data-remove="Remove TRT World from favourites">Add TRT World to favourites</button></li>
+<li class="with-favourite"><a href="true-crime-xtra.html">True Crime Xtra</a> <button type="button" class="favourite" data-channel="TrueCrimeXtra.uk" data-remove="Remove True Crime Xtra from favourites">Add True Crime Xtra to favourites</button></li>
+<li class="with-favourite"><a href="true-crime-plus-1.html">True Crime+1</a> <button type="button" class="favourite" data-channel="TrueCrimePlus1.uk" data-remove="Remove True Crime+1 from favourites">Add True Crime+1 to favourites</button></li>
+<li class="with-favourite"><a href="tv-warehouse.html">TV Warehouse</a> <button type="button" class="favourite" data-channel="TVWarehouse.uk" data-remove="Remove TV Warehouse from favourites">Add TV Warehouse to favourites</button></li>
+<li class="with-favourite"><a href="tvc-news.html">TVC News</a> <button type="button" class="favourite" data-channel="TVCNews.ng" data-remove="Remove TVC News from favourites">Add TVC News to favourites</button></li>
+<li class="with-favourite"><a href="u-and-dave-ja-vu.html">U&amp;Dave ja vu</a> <button type="button" class="favourite" data-channel="UAndDavejavu.uk" data-remove="Remove U&amp;Dave ja vu from favourites">Add U&amp;Dave ja vu to favourites</button></li>
+<li class="with-favourite"><a href="u-and-drama-plus-1.html">U&amp;Drama+1</a> <button type="button" class="favourite" data-channel="UAndDramaPlus1.uk" data-remove="Remove U&amp;Drama+1 from favourites">Add U&amp;Drama+1 to favourites</button></li>
+<li class="with-favourite"><a href="u-and-eden.html">U&amp;Eden</a> <button type="button" class="favourite" data-channel="UAndEden.uk" data-remove="Remove U&amp;Eden from favourites">Add U&amp;Eden to favourites</button></li>
+<li class="with-favourite"><a href="u-and-eden-plus-1.html">U&amp;Eden+1</a> <button type="button" class="favourite" data-channel="UAndEdenPlus1.uk" data-remove="Remove U&amp;Eden+1 from favourites">Add U&amp;Eden+1 to favourites</button></li>
+<li class="with-favourite"><a href="u-and-w-plus-1.html">U&amp;W+1</a> <button type="button" class="favourite" data-channel="UAndWPlus1.uk" data-remove="Remove U&amp;W+1 from favourites">Add U&amp;W+1 to favourites</button></li>
+<li class="with-favourite"><a href="u-and-yesterday-plus-1.html">U&amp;Yesterday+1</a> <button type="button" class="favourite" data-channel="UAndYesterdayPlus1.uk" data-remove="Remove U&amp;Yesterday+1 from favourites">Add U&amp;Yesterday+1 to favourites</button></li>
+<li class="with-favourite"><a href="virgin-media-four.html">Virgin Media Four</a> <button type="button" class="favourite" data-channel="VirginMediaFour.ie" data-remove="Remove Virgin Media Four from favourites">Add Virgin Media Four to favourites</button></li>
+<li class="with-favourite"><a href="virgin-media-one.html">Virgin Media One</a> <button type="button" class="favourite" data-channel="VirginMediaOne.ie" data-remove="Remove Virgin Media One from favourites">Add Virgin Media One to favourites</button></li>
+<li class="with-favourite"><a href="virgin-media-one-plus-1.html">Virgin Media One +1</a> <button type="button" class="favourite" data-channel="VirginMediaOnePlus1.ie" data-remove="Remove Virgin Media One +1 from favourites">Add Virgin Media One +1 to favourites</button></li>
+<li class="with-favourite"><a href="virgin-media-three.html">Virgin Media Three</a> <button type="button" class="favourite" data-channel="VirginMediaThree.ie" data-remove="Remove Virgin Media Three from favourites">Add Virgin Media Three to favourites</button></li>
+<li class="with-favourite"><a href="virgin-media-two.html">Virgin Media Two</a> <button type="button" class="favourite" data-channel="VirginMediaTwo.ie" data-remove="Remove Virgin Media Two from favourites">Add Virgin Media Two to favourites</button></li>
+<li class="with-favourite"><a href="wedotv-movies-uk.html">wedotv Movies UK</a> <button type="button" class="favourite" data-channel="WeDoTVMovies.uk" data-remove="Remove wedotv Movies UK from favourites">Add wedotv Movies UK to favourites</button></li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartoon Network listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Cartoon Network listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="CartoonNetwork.uk" data-remove="Remove Cartoon Network from favourites">Add Cartoon Network to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="cartoon-network.docx">Word version</a></li>
+<li><a href="cartoon-network.txt">Plain text version</a></li>
+<li><a href="cartoon-network-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">2:40AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">4:19AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Regular Show </p>
+<p>The Dream Warrior; The Brain of Evil; The guys help Pops overcome his nightmares.; Mordecai and Rigby accidentally release an evil brain that has stolen the park dome from the space shuttle.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Clarence </p>
+<p>Stump Brothers; Sneaky Peeky; Clarence and Sumo cause a power outage in Sumo&#39;s home.; The trio devises a plan to sneak into the theater.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teen Titans Go! </p>
+<p>Intro; Wishbone; Control Freak leads the Titans on a chase through various cartoon intro sequences.</p>
+</li>
+<li>
+<p class="programme">7:31AM: Adventure Time: Christmas </p>
+<p>Holly Jolly Secrets Part 1; Holly Jolly Secrets Part 2; Finn and Jake stumble across Ice King&#39;s video diary.; Finn and Jake continue to uncover Ice King&#39;s secrets.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Wonderfully Weird World of Gumball </p>
+<p>The Portrait; The Traffic; Nicole wants a new family portrait where everyone&#39;s entire face is in the photo and they&#39;re all smiling.</p>
+</li>
+<li>
+<p class="programme">8:31AM: The Amazing World of Gumball </p>
+<p>The Oracle; The Safety; Banana Barbara has made a prophecy which Gumball simply cannot accept.; Darwin watches a Health and Safety video and gets carried away.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teen Titans Go! </p>
+<p>Adventures of Robin, Cyborg, Starfire, Raven and Beast Boy. They are superheroes who save the day, but what happens when they&#39;re not fighting crime?</p>
+</li>
+<li>
+<p class="programme">10:00AM: Clarence </p>
+<p>Clarence is an enthusiastic 9-year-old boy, who sees the good in everything and everyone and wants to try it all because everything is amazing!</p>
+</li>
+<li>
+<p class="programme">11:00AM: Regular Show: The Lost Tapes </p>
+<p>Fix That Tape; Skips&#39; Luau; A broken VHS tape needs to be fixed.; Mordecai and Rigby want a burger with a special ingredient.</p>
+</li>
+<li>
+<p class="programme">11:31AM: Adventure Time: Side Quests </p>
+<p>The Candy Spirit; Game Night; After startling a mythical beast, Finn and Jake unleash Candy Ragnarok and must save the Kingdom from total ruin.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Wonderfully Weird World of Gumball </p>
+<p>The App; The Gut; Gumball and Darwin must stop an evil social media app from turning every kid in Elmore into mindless internet-trend-following drone.</p>
+</li>
+<li>
+<p class="programme">12:31PM: The Amazing World of Gumball </p>
+<p>The Friend; The Saint; Anais throws a party but no-one shows up as she has no friends or social skills.; Alan is so good-natured that Gumball feels compelled to make him lose his temper.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Teen Titans Go! </p>
+<p>Adventures of Robin, Cyborg, Starfire, Raven and Beast Boy. They are superheroes who save the day, but what happens when they&#39;re not fighting crime?</p>
+</li>
+<li>
+<p class="programme">2:00PM: Clarence </p>
+<p>Clarence is an enthusiastic 9-year-old boy, who sees the good in everything and everyone and wants to try it all because everything is amazing!</p>
+</li>
+<li>
+<p class="programme">3:00PM: Regular Show: The Lost Tapes </p>
+<p>Blade Games; Nap Spot; Benson learns a better way to motivate.; A secret nap spot causes major problems.</p>
+</li>
+<li>
+<p class="programme">3:31PM: Adventure Time: Side Quests </p>
+<p>Punchy; Key Quest; Finn and Jake stow away on PB&#39;s self-driving robot, PUNCHY. When PUNCHY gets confused by unforeseen obstacles, Finn suspects PUNCHY&#39;s gone traitor!</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Wonderfully Weird World of Gumball </p>
+<p>The Gourmet; The Teacher; After tasting Masami&#39;s gourmet, double-truffle mac-n-cheese at lunch, Gumball decides to do whatever it takes to get a full serving of the delicious meal.</p>
+</li>
+<li>
+<p class="programme">4:31PM: The Amazing World of Gumball </p>
+<p>The Society; The Spoiler; Gumball is convinced there is a Secret Society in school and he wants in.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Teen Titans Go! </p>
+<p>Adventures of Robin, Cyborg, Starfire, Raven and Beast Boy. They are superheroes who save the day, but what happens when they&#39;re not fighting crime?</p>
+</li>
+<li>
+<p class="programme">6:00PM: Clarence </p>
+<p>Clarence is an enthusiastic 9-year-old boy, who sees the good in everything and everyone and wants to try it all because everything is amazing!</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Wonderfully Weird World of Gumball: Christmas </p>
+<p>The Cheapmas; After finding out Christmas is cancelled because Elmore is broke, Gumball and Darwin vow to save Christmas.</p>
+</li>
+<li>
+<p class="programme">7:15PM: The Amazing World of Gumball: Christmas </p>
+<p>Christmas; The Wattersons run over Santa Claus and must save Christmas.</p>
+</li>
+<li>
+<p class="programme">7:31PM: Clarence </p>
+<p>Ice Cream Hunt; Company Man; Clarence enlists the help of his eccentric neighbour Larry to take the trio out for ice cream, and the ride of their lives!; Clarence loses the ball during a soccer game.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Amazing World of Gumball </p>
+<p>The Sale; The Routine; Gumball and Darwin are devastated to learn that Mr. Robinson - their favourite person in the world - is selling his house and leaving town.</p>
+</li>
+<li>
+<p class="programme">8:31PM: Teen Titans Go! </p>
+<p>Hey Pizza!; Gorilla; Beast Boy and Cyborg try their best to slow the pizza delivery boy so they can get free pizza.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">2:40AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">4:19AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Regular Show </p>
+<p>Fries Night; Spacey McSpaceTree; Benson wants some french fries to overcome his depression.; Rigby has to pass a safety test.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Clarence </p>
+<p>The Tales Of Mardrynia; Game Show; Clarence is inspired to round up local animals.; Clarence discovers Breehn hiding in a clothes rack.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teen Titans Go! </p>
+<p>The Ranch; TV Knight 9; The Titans must help the crew of Teen Titans Go! move to their new offices.</p>
+</li>
+<li>
+<p class="programme">7:31AM: Regular Show: Christmas </p>
+<p>Celebrate the festive season with a Regular Show Christmas special.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Wonderfully Weird World of Gumball </p>
+<p>The Climb; The Entrance; Gumball must face his demons and overcome an embarrassing incident from his past if he wants to finally summit the dreaded rock-climbing wall in gym class.</p>
+</li>
+<li>
+<p class="programme">8:31AM: The Amazing World of Gumball </p>
+<p>The Countdown; The Nobody; Gumball and Darwin hit snooze too much on their alarm clock and miss the school-bus.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Teen Titans Go! </p>
+<p>Adventures of Robin, Cyborg, Starfire, Raven and Beast Boy. They are superheroes who save the day, but what happens when they&#39;re not fighting crime?</p>
+</li>
+<li>
+<p class="programme">10:00AM: Clarence </p>
+<p>Clarence is an enthusiastic 9-year-old boy, who sees the good in everything and everyone and wants to try it all because everything is amazing!</p>
+</li>
+<li>
+<p class="programme">11:00AM: Regular Show: The Lost Tapes </p>
+<p>Coffee Shop Wars; Boba or Bo-Bust; A rival coffee shop moves into town.; Mordecai and Rigby have to unload a lot of boba.</p>
+</li>
+<li>
+<p class="programme">11:31AM: Adventure Time: Side Quests </p>
+<p>Love Bugs; Re-run Dungeon; BMO tries to play matchmaker to two bugs but Finn and Jake crash the plan with their own ideas about romance, putting the budding love story at risk.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Wonderfully Weird World of Gumball </p>
+<p>The Wrinkle; The Pool; Anais starts aging prematurely due to the stress and pressure of looking out for the rest of her stupid family.</p>
+</li>
+<li>
+<p class="programme">12:31PM: The Amazing World of Gumball </p>
+<p>The Downer; The Egg; Gumball is in a funk that is proving hard to shake, he refuses to get out of bed.; To impress the mother of Anais&#39; playdate Nicole forces her family to get classy.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Teen Titans Go! </p>
+<p>Adventures of Robin, Cyborg, Starfire, Raven and Beast Boy. They are superheroes who save the day, but what happens when they&#39;re not fighting crime?</p>
+</li>
+<li>
+<p class="programme">2:00PM: Clarence </p>
+<p>Clarence is an enthusiastic 9-year-old boy, who sees the good in everything and everyone and wants to try it all because everything is amazing!</p>
+</li>
+<li>
+<p class="programme">3:00PM: Regular Show: The Lost Tapes </p>
+<p>Corpse Flower; Beginson; Some flowers smell really bad.; Benson gets booted out of Heir to the Throne.</p>
+</li>
+<li>
+<p class="programme">3:31PM: Adventure Time: Side Quests </p>
+<p>The Prophecy; Car Wars; Finn and Jake are duped into thinking they are long-prophesized gnome heroes in their first encounter with the &#34;King of Ooo.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Wonderfully Weird World of Gumball </p>
+<p>The Amadain; The Re-write; Gumball vows to wear a shell and partake in strange Fitzgerald traditions, in order to help Penny get through a tense family birthday party with ease.</p>
+</li>
+<li>
+<p class="programme">4:31PM: The Amazing World of Gumball </p>
+<p>The Triangle; The Money; Gumball is jealous when Darwin discovers a musical talent and he may not be the only one.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Teen Titans Go! </p>
+<p>Adventures of Robin, Cyborg, Starfire, Raven and Beast Boy. They are superheroes who save the day, but what happens when they&#39;re not fighting crime?</p>
+</li>
+<li>
+<p class="programme">6:00PM: Clarence </p>
+<p>Clarence is an enthusiastic 9-year-old boy, who sees the good in everything and everyone and wants to try it all because everything is amazing!</p>
+</li>
+<li>
+<p class="programme">7:00PM: Teen Titans Go! Christmas </p>
+<p>The True Meaning of Christmas; Christmas Crusaders; Fed up with never getting presents from Santa, the Titans head to the north pole to take themselves off the &#34;Naughty List&#34;...</p>
+</li>
+<li>
+<p class="programme">7:31PM: Clarence </p>
+<p>Stump Brothers; Sneaky Peeky; Clarence and Sumo cause a power outage in Sumo&#39;s home.; The trio devises a plan to sneak into the theater.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Amazing World of Gumball </p>
+<p>The Parking; The Upgrade; The Watterson family&#39;s search for a parking space at the mall takes a little longer than expected.</p>
+</li>
+<li>
+<p class="programme">8:31PM: Teen Titans Go! </p>
+<p>You&#39;re Fired; Girls&#39; Night Out; Beast Boy gets fired from the team and the Wonder Twins take his place.; When the guys plan a guys night out Starfire drags Raven out on a wild adventure of their own.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">2:40AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">4:19AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Regular Show </p>
+<p>Can You Ear Me Now?; Stuck in an Elevator; Mordecai and Rigby offend some people.; Mordecai and Rigby want to go to a reunion concert.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Adventure Time </p>
+<p>Slumber Party Panic; Trouble In Lumpy Space; Princess Bubblegum and Finn are doing experiments in a graveyard when they accidentally create candy zombies.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teen Titans Go! </p>
+<p>Cat&#39;s Fancy; Leg Day; Robin decides to become a cat so that Starfire will finally love him.</p>
+</li>
+<li>
+<p class="programme">7:31AM: The Wonderfully Weird World of Gumball </p>
+<p>The Burger; The Assistant; Gumball and Darwin want to find a heathy dinner option, but an evil food consortium has monopolized the food industry.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Adventure Time: Side Quests </p>
+<p>Car Wars; The Prophecy; Finn and Jake find a go-kart with no engine, so Jake becomes the engine, but his abilities are taken to the limit in a race with a taunting Marauder.</p>
+</li>
+<li>
+<p class="programme">8:31AM: Clarence </p>
+<p>The Interrogation; Bird Boy Man; Mr. Reese discovers his car smeared with meatball sauce.; Sumo discovers an injured roadrunner.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Teen Titans Go! </p>
+<p>Adventures of Robin, Cyborg, Starfire, Raven and Beast Boy. They are superheroes who save the day, but what happens when they&#39;re not fighting crime?</p>
+</li>
+<li>
+<p class="programme">11:00AM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">1:00PM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Adventure Time </p>
+<p>Loyalty To The King; Blood Under The Skin; Finn and Jake must rescue yet another princess from the Ice King.</p>
+</li>
+<li>
+<p class="programme">2:31PM: Regular Show </p>
+<p>Ello Gov&#39;Nor; It&#39;s Time; Mordecai and Rigby watch an old British horror movie, Ello Gov&#39;nor, featuring an evil ghost taxi.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Clarence </p>
+<p>Man of the House; Zoo; Clarence&#39;s first night home alone spirals out of control, forcing Clarence and his pals to wage war against their own home security measures.</p>
+</li>
+<li>
+<p class="programme">3:31PM: Adventure Time: Side Quests </p>
+<p>Car Wars; The Prophecy; Finn and Jake find a go-kart with no engine, so Jake becomes the engine, but his abilities are taken to the limit in a race with a taunting Marauder.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Amazing World of Gumball </p>
+<p>The Lady; The Sucker; When Gumball and Darwin see a mysterious lady leaving their house, they follow her to find out who she is.</p>
+</li>
+<li>
+<p class="programme">4:31PM: Teen Titans Go! </p>
+<p>Pig in a Poke; P.P.; The Titans are worried when Starfire says she has sent all of her money to a prince online, especially when it could be the clown prince himself.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Adventure Time </p>
+<p>Slumber Party Panic; Trouble In Lumpy Space; Princess Bubblegum and Finn are doing experiments in a graveyard when they accidentally create candy zombies.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Regular Show: The Lost Tapes </p>
+<p>Fix That Tape; Skips&#39; Luau; A broken VHS tape needs to be fixed.; Mordecai and Rigby want a burger with a special ingredient.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Wonderfully Weird World of Gumball </p>
+<p>The Amadain; The Climb; Gumball vows to wear a shell and partake in strange Fitzgerald traditions, in order to help Penny get through a tense family birthday party with ease.</p>
+</li>
+<li>
+<p class="programme">6:31PM: Teen Titans Go! </p>
+<p>A Little Help Please; Marv Wolfman &amp; George Perez; When they receive a distress call from the TTG animators and artists, the Titans must tone down their actions and avoid big adventures.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Adventure Time: Side Quests </p>
+<p>The Prophecy; The Island of Shame; Finn and Jake are duped into thinking they are long-prophesized gnome heroes in their first encounter with the &#34;King of Ooo.</p>
+</li>
+<li>
+<p class="programme">7:31PM: Clarence </p>
+<p>Officer Moody; Gilben&#39;s Different; Pieces of Mr. Reese&#39;s past are revealed when his old partner on the police force, Officer Moody, visits Aberdale Elementary.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Amazing World of Gumball </p>
+<p>The Lady; The Sucker; When Gumball and Darwin see a mysterious lady leaving their house, they follow her to find out who she is.</p>
+</li>
+<li>
+<p class="programme">8:31PM: Teen Titans Go! </p>
+<p>Cy &amp; Beasty; T is for Titans; Cyborg and Beast Boy can&#39;t agree on the better character, Tom or Jerry, so they play a little game of cat and mouse.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">2:40AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">4:19AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Regular Show </p>
+<p>The Space Race; Operation: Hear No Evil; The guys race in space.; Mordecai and Rigby want to avoid spoilers of their favourite TV show.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Adventure Time </p>
+<p>The Enchiridion; The Jiggler; Princess Bubblegum tells Finn about a book for heroes, they embark on a quest for the book.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teen Titans Go! </p>
+<p>Dignity of Teeth; Croissant; Beast Boy gets a stack of cash from the Tooth Fairy.</p>
+</li>
+<li>
+<p class="programme">7:31AM: The Wonderfully Weird World of Gumball </p>
+<p>The Distance; The Butts; Gumball must find a way to save his relationship with Darwin after the boys are forced to live in separate rooms.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Adventure Time: Side Quests </p>
+<p>Re-run Dungeon; Love Bugs; When Finn brings Jake to his favorite childhood dungeon and they&#39;re underwhelmed, Jake tries to make it as thrilling as Finn remembered.</p>
+</li>
+<li>
+<p class="programme">8:31AM: Clarence </p>
+<p>Plane Excited; Ren Faire; Clarence is all excited to visit his grandma.; Clarence confuses a medieval play for reality.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Teen Titans Go! </p>
+<p>Adventures of Robin, Cyborg, Starfire, Raven and Beast Boy. They are superheroes who save the day, but what happens when they&#39;re not fighting crime?</p>
+</li>
+<li>
+<p class="programme">11:00AM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">1:00PM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Adventure Time </p>
+<p>It Came From The Nightosphere; The Eyes; In an attempt to help reconcile their rocky relationship, Finn is able to conjure Marceline&#39;s father the Lord of Evil.</p>
+</li>
+<li>
+<p class="programme">2:31PM: Regular Show </p>
+<p>Appreciation Day; Peeps; Everyone at the park receives appreciation plaques except Mordecai and Rigby, so Mordecai and Rigby decide to write false stories.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Clarence </p>
+<p>Rise And Shine; Puddle Eyes; A glimpse at the wild, secret adventures Clarence undertakes each day before the rest of us, and the sun, get up!</p>
+</li>
+<li>
+<p class="programme">3:31PM: Adventure Time: Side Quests </p>
+<p>Re-run Dungeon; Love Bugs; When Finn brings Jake to his favorite childhood dungeon and they&#39;re underwhelmed, Jake tries to make it as thrilling as Finn remembered.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Amazing World of Gumball </p>
+<p>The Cage; The Rival; Gumball and Darwin discover that their teacher, Mr Corneille, has a secret life as a fighter.; The Watterson&#39;s look back on Anais&#39; first days in the Watterson house.</p>
+</li>
+<li>
+<p class="programme">4:31PM: Teen Titans Go! </p>
+<p>Creative Geniuses; Manor and Mannerisms; The Titans visit the Jump City Comic Book Con where they meet Marv Wolfman and George Perez, but also tangle with Control Freak over an exclusive toy.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Adventure Time </p>
+<p>The Enchiridion; The Jiggler; Princess Bubblegum tells Finn about a book for heroes, they embark on a quest for the book.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Regular Show: The Lost Tapes </p>
+<p>Blade Games; Nap Spot; Benson learns a better way to motivate.; A secret nap spot causes major problems.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Wonderfully Weird World of Gumball </p>
+<p>The Portrait; The Pool; Nicole wants a new family portrait where everyone&#39;s entire face is in the photo and they&#39;re all smiling.</p>
+</li>
+<li>
+<p class="programme">6:31PM: Teen Titans Go! </p>
+<p>Trans Oceanic Magical Cruise; Polly Ethylene and Tara Phthalate; It&#39;s fun on the high seas as the Titans enjoy a cruise filled with dangerous missions, fast cars, and alien attacks.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Adventure Time: Side Quests </p>
+<p>The Candy Spirit; Son Of The Goblin Queen; After startling a mythical beast, Finn and Jake unleash Candy Ragnarok and must save the Kingdom from total ruin.</p>
+</li>
+<li>
+<p class="programme">7:31PM: Clarence </p>
+<p>Cool Guy Clarence; Just Wait in the Car; Clarence meets JT the kid who mows their lawn.; Clarence waits in the car and struggles to fight boredom.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Amazing World of Gumball </p>
+<p>The Cage; The Rival; Gumball and Darwin discover that their teacher, Mr Corneille, has a secret life as a fighter.; The Watterson&#39;s look back on Anais&#39; first days in the Watterson house.</p>
+</li>
+<li>
+<p class="programme">8:31PM: Teen Titans Go! </p>
+<p>EEBows; Batman&#39;s Birthday Gift; Tired of getting pinched, the Titans&#39; elbows rebel and soon bend the very fabric of time and space.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">2:40AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">4:19AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Regular Show </p>
+<p>Space Escape; New Beds; The guys have to escape from someone bad.; The guys get new beds.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Adventure Time </p>
+<p>Prisoners Of Love; Tree Trunks; Finn and Jake are kidnapped by the Ice King!; Kindly elephant Tree Trunks joins Finn and Jake on a noble quest for the crystal apple.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teen Titans Go! </p>
+<p>Spice Game; I&#39;m the Sauce; Tired of Robin&#39;s bland cooking, the other Titans try their hand at spicing up their food.</p>
+</li>
+<li>
+<p class="programme">7:31AM: The Wonderfully Weird World of Gumball </p>
+<p>The Thing; The Cheerleader; To save Nicole&#39;s family dinner, Richard must retrace his day and uncover what &#34;the thing&#34; is before disaster strikes again.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Adventure Time: Side Quests </p>
+<p>Key Quest; Punchy; Finn and Jake must help Ice King find his spare castle key after they accidentally teleport him into the treehouse while he is naked.</p>
+</li>
+<li>
+<p class="programme">8:31AM: Clarence </p>
+<p>Anywhere But Sumo; Escape From Beyond The Cosmic; Clarence realizes Sumo has made a new group of friends.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Teen Titans Go! </p>
+<p>Adventures of Robin, Cyborg, Starfire, Raven and Beast Boy. They are superheroes who save the day, but what happens when they&#39;re not fighting crime?</p>
+</li>
+<li>
+<p class="programme">11:00AM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">1:00PM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Adventure Time </p>
+<p>Storytelling; Slow Love; When Jake gets sick he asks Finn to go out and find him a really good story.; A very lonely snail crashes into the treehouse and asks Finn and Jake for help finding love.</p>
+</li>
+<li>
+<p class="programme">2:31PM: Regular Show </p>
+<p>Dizzy; My Mom; Mordecai and Rigby help Pops get over his fear of public speaking.; Mordecai and Rigby are forced to work under Muscle Man and must endure his infuriating and repetitive jokes.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Clarence </p>
+<p>Nature Clarence; Dream Boat; Clarence, Sumo and Jeff&#39;s nature hike veers off course courtesy of their under-qualified, overwhelmed guide Josh, prompting Clarence to take the lead.</p>
+</li>
+<li>
+<p class="programme">3:31PM: Adventure Time: Side Quests </p>
+<p>Key Quest; Punchy; Finn and Jake must help Ice King find his spare castle key after they accidentally teleport him into the treehouse while he is naked.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Amazing World of Gumball </p>
+<p>The One; The Vegging; Gumball is surprised by how upset he is when Tobias makes fun of him, tries to figure out why he feels Tobias doesn&#39;t have the right.</p>
+</li>
+<li>
+<p class="programme">4:31PM: Teen Titans Go! </p>
+<p>What a Boy Wonders; Doomsday Preppers; Robin forms a book club to debut his new autobiography, but the Titans would rather discuss other books.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Adventure Time </p>
+<p>Prisoners Of Love; Tree Trunks; Finn and Jake are kidnapped by the Ice King!; Kindly elephant Tree Trunks joins Finn and Jake on a noble quest for the crystal apple.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Regular Show: The Lost Tapes </p>
+<p>Coffee Shop Wars; Boba or Bo-Bust; A rival coffee shop moves into town.; Mordecai and Rigby have to unload a lot of boba.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Wonderfully Weird World of Gumball </p>
+<p>The Gourmet; The Wrinkle; After tasting Masami&#39;s gourmet, double-truffle mac-n-cheese at lunch, Gumball decides to do whatever it takes to get a full serving of the delicious meal.</p>
+</li>
+<li>
+<p class="programme">6:31PM: Teen Titans Go! </p>
+<p>Fat Cats; Jam; After winning a huge cash prize, the Titans learn about the IRS and taxes.; Harley Quinn, Poison Ivy, and Catwoman recruit Starfire and Raven for their roller derby team.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Adventure Time: Side Quests </p>
+<p>Smell Detective; Rescue Princess; Jake&#39;s new ghost-sensing power puts him in danger, and Finn must race to catch up before a ghost kid steals him away.</p>
+</li>
+<li>
+<p class="programme">7:31PM: Clarence </p>
+<p>Pool&#39;s Out For Summer; Karate Mom; The boys go to the Aberdale Community Pool for a day of fun!</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Amazing World of Gumball </p>
+<p>The One; The Vegging; Gumball is surprised by how upset he is when Tobias makes fun of him, tries to figure out why he feels Tobias doesn&#39;t have the right.</p>
+</li>
+<li>
+<p class="programme">8:31PM: Teen Titans Go! </p>
+<p>DC; Breakfast; It&#39;s Wonder Woman&#39;s 80th birthday, so the Titans head to DC Headquarters for the party.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">2:40AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">4:19AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Regular Show </p>
+<p>Mordeby and Rigbecai; Alpha Dome; Mordecai and Rigby mess about with a teleportation machine, and it isn&#39;t hard to imagine how this one goes.; The guys confront some people.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Adventure Time </p>
+<p>Ricardio The Heart Guy; Business Time; There&#39;s a new guy in the Candy Kingdom and his name is Ricardio.; When a group of businessmen wash ashore, Jake convinces Finn to take them under their wing.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teen Titans Go! </p>
+<p>Accept the Next Proposition You Hear; Hey You, Don&#39;t Forget About Me in Your Memory; Robin refuses to give the Titans any more orders so that they&#39;ll learn to think for themselves.</p>
+</li>
+<li>
+<p class="programme">7:31AM: The Wonderfully Weird World of Gumball </p>
+<p>The Astrological; The Letter; Gumball and Penny must stay together all day to prove their bond, defying Mr. Small&#39;s astrological prediction.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Adventure Time: Side Quests </p>
+<p>Game Night; The Candy Spirit; Lady Rainicorn seeks to spice up game night for Princess Bubblegum, Marceline and Lumpy Space Princess by leading them on an epic RPG quest.</p>
+</li>
+<li>
+<p class="programme">8:31AM: Clarence </p>
+<p>Time Crimes; Lost Playground; When Clarence is convinced he has the power to manipulate time he vows to only use his &#34;abilities&#34; for good.; Aberdale Elementary&#39;s playground equipment is replaced.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Teen Titans Go! </p>
+<p>Adventures of Robin, Cyborg, Starfire, Raven and Beast Boy. They are superheroes who save the day, but what happens when they&#39;re not fighting crime?</p>
+</li>
+<li>
+<p class="programme">11:00AM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">1:00PM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Adventure Time </p>
+<p>Power Animal; Crystals Have Power; A group of evil gnomes have kidnapped Finn, now it&#39;s up to Jake to find Finn and save him.; Finn and Jake are attacked by Crystal men from a different dimension.</p>
+</li>
+<li>
+<p class="programme">2:31PM: Regular Show </p>
+<p>High Score; Rage Against The TV; Mordecai and Rigby need to find a new TV in order to defeat the hardest video game ever.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Clarence </p>
+<p>Lizard Day Afternoon; Average Jeff; Clarence and Sumo chase a lizard to unexpected rewards as Jeff jockeys for playing time on Belson&#39;s spectacular new gaming system.</p>
+</li>
+<li>
+<p class="programme">3:31PM: Adventure Time: Side Quests </p>
+<p>Game Night; The Candy Spirit; Lady Rainicorn seeks to spice up game night for Princess Bubblegum, Marceline and Lumpy Space Princess by leading them on an epic RPG quest.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Amazing World of Gumball </p>
+<p>The Father; The Cringe; The kids try to help Dad bond with Frankie.</p>
+</li>
+<li>
+<p class="programme">4:31PM: Teen Titans Go! </p>
+<p>Captain Cool; Glunkakakakah; The Titans&#39; antics with their imaginary friend Captain Cool annoy Robin until make-believe starts becoming real.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Adventure Time </p>
+<p>Ricardio The Heart Guy; Business Time; There&#39;s a new guy in the Candy Kingdom and his name is Ricardio.; When a group of businessmen wash ashore, Jake convinces Finn to take them under their wing.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Regular Show: The Lost Tapes </p>
+<p>Corpse Flower; Beginson; Some flowers smell really bad.; Benson gets booted out of Heir to the Throne.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Wonderfully Weird World of Gumball </p>
+<p>The Gut; The Letter; Anais&#39;s science project creates a genius version of Richard&#39;s gut, forcing her to choose between it and her real dad.</p>
+</li>
+<li>
+<p class="programme">6:31PM: Teen Titans Go! </p>
+<p>Control Freak; The Drip; When the Titans run amok in the Tower&#39;s evidence room, Robin does everything he can to keep things under control.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Adventure Time: Side Quests </p>
+<p>Re-run Dungeon; Punchy; When Finn brings Jake to his favorite childhood dungeon and they&#39;re underwhelmed, Jake tries to make it as thrilling as Finn remembered.</p>
+</li>
+<li>
+<p class="programme">7:31PM: Clarence </p>
+<p>Public Radio; Big Trouble In Little Aberdale; Clarence is inspired to record a radio interview of his own.; Clarence Jeff and Sumo decide to take the new kid out.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Amazing World of Gumball </p>
+<p>The Father; The Cringe; The kids try to help Dad bond with Frankie.</p>
+</li>
+<li>
+<p class="programme">8:31PM: Teen Titans Go! </p>
+<p>Standards &amp; Practices; Belly Math; The Titans&#39; negative behavior is giving superheroes a bad name, so they must learn proper conduct to be good role models for kids.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">2:40AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">4:19AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Regular Show </p>
+<p>The Ice Tape; The Key to the Universe; The guys need to play a very special VHS tape.; The guys learn something super important.</p>
+</li>
+<li>
+<p class="programme">6:31AM: Adventure Time </p>
+<p>My Two Favorite People; Memories Of Boom Boom Mountain; Jake tries to get Lady Rainicorn and Finn to become friends so he doesn&#39;t have to split his time.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teen Titans Go! </p>
+<p>The Fourth Wall; 40%, 40%, 20%; Control Freak informs the Titans that they are on a TV show he created and demands they earn him an award.</p>
+</li>
+<li>
+<p class="programme">7:31AM: The Wonderfully Weird World of Gumball </p>
+<p>The Boring; The Portrait; Gumball and Darwin use Molly&#39;s time-halting power (because she&#39;s so boring) to avoid an after school beatdown by Tina.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Adventure Time: Side Quests </p>
+<p>The Island of Shame; Joey Waffles; Following a big embarrassment, Finn flees society and lands on an island where he&#39;s taken in by a clan obsessed with their own shame.</p>
+</li>
+<li>
+<p class="programme">8:31AM: Clarence </p>
+<p>Saturday School; Attack The Block Party; Clarence Jeff and Sumo are forced to come to school.; Clarence is a spirited, quirky boy who sees the best in all things.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Teen Titans Go! </p>
+<p>Adventures of Robin, Cyborg, Starfire, Raven and Beast Boy. They are superheroes who save the day, but what happens when they&#39;re not fighting crime?</p>
+</li>
+<li>
+<p class="programme">11:00AM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">1:00PM: Mr Bean: The Animated Series </p>
+<p>Join the strange but hilariously funny Mr Bean and his stuffed teddy on adventures such as avoiding an irate landlady or an evil one-eyed cat.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Adventure Time </p>
+<p>Her Parents; To Cut A Woman&#39;s Hair; Jake wants Lady&#39;s parents to like him, so he pretends to be a rainicorn to impress them.; Jake is in trouble, he needs Finn to find a princess.</p>
+</li>
+<li>
+<p class="programme">2:31PM: Regular Show </p>
+<p>Party Pete; Benson Be Gone; Mordecai and Rigby look for help when their awesome house party turns lame.; Benson gets demoted and has to work with Mordecai and Rigby.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Clarence </p>
+<p>Too Gross For Comfort; Pilot Expansion; Clarence&#39;s innocent attempt to ingratiate Chelsea, a girl, into a boys only tree fort puts Sumo in charge of an effort to gross Chelsea out!</p>
+</li>
+<li>
+<p class="programme">3:31PM: Adventure Time: Side Quests </p>
+<p>The Island of Shame; Joey Waffles; Following a big embarrassment, Finn flees society and lands on an island where he&#39;s taken in by a clan obsessed with their own shame.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Amazing World of Gumball </p>
+<p>The Neighbor; The Pact; The kids realise that they&#39;ve never known their neighbour&#39;s name, and they&#39;re way past the window where they can ask.</p>
+</li>
+<li>
+<p class="programme">4:31PM: Teen Titans Go! </p>
+<p>Free Perk; Go!; Robin teaches the Titans all about health insurance.; Robin struggles to lead the Titans after finding out that his catchphrase &#34;GO!&#34; is trademarked by another team.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Adventure Time </p>
+<p>My Two Favorite People; Memories Of Boom Boom Mountain; Jake tries to get Lady Rainicorn and Finn to become friends so he doesn&#39;t have to split his time.</p>
+</li>
+<li>
+<p class="programme">5:31PM: Regular Show: The Lost Tapes </p>
+<p>Good Mitch Spiking; Stilt Walkers; Muscle Man reveals his secret past.; Rigby want this photo to be taken, seriously.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Wonderfully Weird World of Gumball </p>
+<p>The Entrance; The Cheapmas; Gumball and Darwin attempt to make a big impression at the coolest party of the year with the most praise-worthy entrance the world has ever seen.</p>
+</li>
+<li>
+<p class="programme">6:31PM: Teen Titans Go! </p>
+<p>Finding Aquaman; Whodundidit?; While searching for a missing Aquaman, the Titans find themselves at the mercy of Black Manta.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Adventure Time: Side Quests </p>
+<p>Love Bugs; Let It Roll; BMO tries to play matchmaker to two bugs but Finn and Jake crash the plan with their own ideas about romance, putting the budding love story at risk.</p>
+</li>
+<li>
+<p class="programme">7:31PM: Clarence </p>
+<p>The Big Game; The Boxcurse Children; Chad takes Clarence to his first big game!; Clarence Jeff and Sumo stumble upon a mysterious box.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Amazing World of Gumball </p>
+<p>The Neighbor; The Pact; The kids realise that they&#39;ve never known their neighbour&#39;s name, and they&#39;re way past the window where they can ask.</p>
+</li>
+<li>
+<p class="programme">8:31PM: Teen Titans Go! </p>
+<p>Sweet Revenge; Porch Pirates; Robin starts working at an ice cream shop to get revenge on Joker&#39;s Gelato for denying him a free birthday scoop.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Amazing World of Gumball </p>
+<p>Meet the Wattersons: Mum, Dad, Anais, Darwin and of course Gumball, the 12-year-old cat with a flair for misadventure!</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

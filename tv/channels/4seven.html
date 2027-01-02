@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4Seven listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>4Seven listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="4seven.uk" data-remove="Remove 4Seven from favourites">Add 4Seven to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="4seven.docx">Word version</a></li>
+<li><a href="4seven.txt">Plain text version</a></li>
+<li><a href="4seven-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: The Adjustment Bureau </p>
+<p>(2011) Romance meets sci-fi thriller. Matt Damon and Emily Blunt star as a politician and a dancer who begin to suspect that a shadowy group of men are interfering with their lives.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: Sleepless in Seattle </p>
+<p>(1993) Romantic comedy starring Tom Hanks and Meg Ryan. A bereaved man gets another chance at love when his son puts him on a radio talk show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: Gogglebox Festive Special </p>
+<p>The Goggleboxers check out 2026&#39;s Christmas telly, from Bake Off to The Masked Singer, The 1% Club, Adrian Mole, Onwards and Sideways, Fall 2, Only Connect and Dynamo vs Houdini.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Find It, Fix It, Flog It </p>
+<p>In Sussex, Simon uses coloured resins to create a table from aluminium panels, and Henry upcycles unwanted office chairs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: A Place in the Sun </p>
+<p>Terry and Jen are celebrating their engagement by buying a holiday home on south Tenerife. Jonnie Irwin finds five great options for their £150k, but will they say &#39;I do&#39; to any of them?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: A Place in the Sun </p>
+<p>Helen and Kevin look for their dream holiday home in and around Roquetas de Mar. Will a penthouse apartment with SEVEN pools make them splash their £300k?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Come Dine with Me </p>
+<p>Bournemouth. Bar manager and musician Adie plans a night of fun, laughter and music, with trumpets and drums. But his tricky crustaceans prove hard for some of his guests to crack. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40AM: Come Dine with Me </p>
+<p>Bournemouth. Aristocratic vet Sir Henry hopes to charm his way to the prize with fine wine and good conversation, which is probably just as well, as his food is a bit forgettable... (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Come Dine with Me </p>
+<p>Bournemouth. Country tweed-loving Pippa serves up a seafood-inspired menu. Hopefully her &#39;strawberry fish&#39; dessert tastes better than it sounds. Will her night sink or swim? (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40PM: Come Dine with Me </p>
+<p>Bournemouth. Spiritual Simone spices up the competition with a Bajan menu. But there&#39;s tension when Pippa probes Simone about the colour scheme in her student digs. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Come Dine with Me </p>
+<p>Bournemouth. Flamboyant charity manager Jacqueline hopes to steal the show with her Michelin star-style partridge and black pudding Scotch eggs. (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: The Great New Year Bake Off </p>
+<p>Ring in the new year with some Bake Off cheer as teams of Bake Off besties compete for the coveted cake stand. Who&#39;ll rise to the occasion to be crowned the winners?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Spartacus </p>
+<p>(1960) &#39;I&#39;m Spartacus!&#39; Stanley Kubrick&#39;s Oscar-winning historical epic starring Kirk Douglas as the storied slave-cum-gladiator who takes on the might of imperial Rome. With Tony Curtis.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35PM: The Theory of Everything </p>
+<p>(2014) Oscar-winning Eddie Redmayne portrays Stephen Hawking in James Marsh&#39;s biopic of the world-famous astrophysicist, best-selling author and long-time survivor of motor neurone disease.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: A Man Called Otto </p>
+<p>(2022) Darkly-tinged but ultimately feel-good comedy starring Tom Hanks as a grumpy misanthrope who spends his time badgering people into following society&#39;s rules. But why is he like this?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25PM: Anna </p>
+<p>(2019) Luc Besson&#39;s action-thriller about a young Russian assassin, with Sasha Luss. A scout offers Anna an opportunity to become a model in Paris, but can she escape her links to the KGB?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:25PM the day before: Anna </p>
+<p>(2019) Luc Besson&#39;s action-thriller about a young Russian assassin, with Sasha Luss. A scout offers Anna an opportunity to become a model in Paris, but can she escape her links to the KGB?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45AM: The Piano at Christmas </p>
+<p>Claudia, Mika, Jamie Cullum and much-loved familiar pianists light up King&#39;s Cross. Plus: Lang Lang returns, and the station comes together for a joyous Santa Claus Is Coming to Town.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: A Place in the Sun </p>
+<p>Ryan and Steve want a holiday home in their favourite resort of Maspalomas on Gran Canaria, for the beaches, shopping and nightlife. Jean Johansson shows them what their £150k can buy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: Gogglebox Festive Special </p>
+<p>The Goggleboxers check out 2026&#39;s Christmas telly, from Bake Off to The Masked Singer, The 1% Club, Adrian Mole, Onwards and Sideways, Fall 2, Only Connect and Dynamo vs Houdini.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Four in a Bed </p>
+<p>This week&#39;s competition kicks off in Falkirk, with mum and daughter Melissa and Fiona hosting at their cosy pub. Will a fridge-less room be their downfall?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Four in a Bed </p>
+<p>At Cliff and Monika&#39;s place in the countryside near Loch Lomond, one B&amp;Ber learns that maybe too much nature can be a bad thing in their jungle-themed room.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Four in a Bed </p>
+<p>Brothers John and Andrew host the week&#39;s third visit, at the glampsite on their family farm in Dumfries and Galloway, where things get heated with saunas and hot tubs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Four in a Bed </p>
+<p>Sue hosts the week&#39;s final visit, at her Victorian townhouse B&amp;B in Penrith, where a marmalade tasting is followed by some bittersweet discussion of payment day.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Four in a Bed </p>
+<p>On payment day, a number of B&amp;Bers are certain that their competitors have been doing some tit-for-tat marking. When the dust settles, who&#39;ll win the week?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Four in a Bed </p>
+<p>Louise and Daga offer breathtaking views at their place in Cornwall. But forget what&#39;s out the window - the B&amp;Bers are preoccupied with their tellies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Four in a Bed </p>
+<p>Visit two is to twins Sara and Paula&#39;s hotel in Devon. After an afternoon on the lash at a local vineyard, are there sour grapes in the feedback?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Four in a Bed </p>
+<p>Delightful décor, stunning views, sumptuous sausages and proper milk await the B&amp;Bers at Simon and Vanessa&#39;s coastal guesthouse in Weymouth.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Four in a Bed </p>
+<p>The week&#39;s final visit is to Jordan and Robin&#39;s country pub in Somerset. But with one B&amp;Ber dreading the potential of stale ale smell, the hosts have their work cut out.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Four in a Bed </p>
+<p>It&#39;s payment day: a chance for the B&amp;Bers to complain about specks of dust that they&#39;ve somehow found after trawling their rooms with a high-powered magnifying glass.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Grand Designs </p>
+<p>In Dunstable, John and his wife Helen demolish an old, dilapidated house and in its place build a million-pound, high-tech, accessible glass pavilion, complete with wildlife garden.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: A Place in the Sun </p>
+<p>Paul and Tracy are looking for their dream holiday home near Lake Vinuela in southern Spain, for Tracy&#39;s 50th birthday. Can Danni Menzies find the perfect present for their £150k?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: A Place in the Sun </p>
+<p>Geoff wants a holiday home near the coastal town of Adra in Spain that strikes a balance between his love of the sea and the mountains. Laura Hamilton shows him what his £120,000 can buy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Men in Black: International </p>
+<p>(2019) Fourth instalment of the sci-fi comedy franchise with Chris Hemsworth, Tessa Thompson and Liam Neeson. An alien-obsessed rookie joins London&#39;s Men in Black team.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: A Place in the Sun </p>
+<p>Helen and Kevin look for their dream holiday home in and around Roquetas de Mar. Will a penthouse apartment with SEVEN pools make them splash their £300k?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Dog House </p>
+<p>White husky Olaf wows brothers Ben and Harry. High-energy spaniel Storm needs a playmate who can keep up with him. Could Macie be the answer?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Green Mile </p>
+<p>(1999) Drama with Tom Hanks and Michael Clarke Duncan. Strange events occur when a man convicted of raping and murdering two young girls arrives on death row in a Louisiana prison.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">9:00PM the day before: The Green Mile </p>
+<p>(1999) Drama with Tom Hanks and Michael Clarke Duncan. Strange events occur when a man convicted of raping and murdering two young girls arrives on death row in a Louisiana prison.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40AM: Rise of the Planet of the Apes </p>
+<p>(2011) Sci-fi action reboot starring James Franco and Andy Serkis. A scientist seeking a cure for Alzheimer&#39;s bestows super-intelligence on a chimpanzee and endangers all mankind.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40AM: Junior Bake Off </p>
+<p>A new series, a new format, new bakers and a new judge! There&#39;s monster-themed mayhem from the get-go, as the junior bakers make a truckload of cakes and an army of mini rolls.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:40AM: Junior Bake Off </p>
+<p>Monster mayhem continues as the bakers&#39; skills are tested with a &#39;Dreaded Breaded Dragon&#39;. Whose bread scoring sends them soaring and whose nightmare of going first comes true?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:10AM: A Place in the Sun </p>
+<p>Laura Hamilton helps Helyn and Kamil find their perfect holiday home in Granada&#39;s beautiful Lecrín Valley, where they can relax and unwind. Can their £200k budget buy their dream bolthole?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Festive Pottery Throw Down 2026 </p>
+<p>Prepare for a &#39;clayride&#39; as Gareth Malone, John Thomson, Mutya Buena and Sally Phillips make elf workshops and Christmas pudding bowls. Who&#39;ll sleigh the clay to be crowned winner?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Find It, Fix It, Flog It </p>
+<p>Simon O&#39;Brien and Max McMurdo head to Surrey to meet upcycler Rob, who has a range of sheds a few miles from Gatwick Airport.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: A Place in the Sun </p>
+<p>Sean and Ian dream of owning a holiday home in Vecindario on Gran Canaria, close to all the action and with space to entertain friends. Laura Hamilton shows them what their £125k can buy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: A Place in the Sun </p>
+<p>With retirement approaching, Penny and Jon can&#39;t wait to buy a holiday home on Spain&#39;s Costa Almería that they can escape to in winter. Ben Hillman shows them what their £100k can buy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: A Place in the Sun </p>
+<p>Helen and Kevin look for their dream holiday home in and around Roquetas de Mar. Will a penthouse apartment with SEVEN pools make them splash their £300k?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Kirstie and Phil&#39;s Love It or... </p>
+<p>...List It: Brilliant Builds: Kirstie and Phil look back on clever builds. Can Kirstie help Pippa fall back in love with her &#39;tatty little bungalow&#39; in Surrey?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Come Dine with Me </p>
+<p>Swansea. Performing arts director Anthony pulls up the curtain on his theatre-themed menu. But will a revelation from straight-talking Tula steal the show? (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Come Dine with Me </p>
+<p>Swansea. Salesman Ross thinks his guests lack class, so he plans a night of culinary sophistication. But he cooks everything to his own taste, including a very rare beef Wellington. (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Come Dine with Me </p>
+<p>Swansea. Social carer Kola hopes to bring some high-class hip-hop swagger to the competition, with a red-carpet welcome, his mum&#39;s Nigerian recipes and a very peculiar dessert. (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Come Dine with Me </p>
+<p>Swansea. Triathlete Tula brings a taste of the Costa Brava to Wales, with a Spanish menu and dress code. Will there be a punch-up over the paella? (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Come Dine with Me </p>
+<p>Swansea. Social worker Julie hosts a chilled-out slumber party for the final night. But she struggles to prepare - and pronounce - some of her ingredients. (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: A Place in the Sun </p>
+<p>Sara Damergi helps Bernie and Vernon find a holiday home on Fuerteventura, even though Vernon&#39;s never been there! Can they find the perfect place for their £150k?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Grand Designs </p>
+<p>In Dunstable, John and his wife Helen demolish an old, dilapidated house and in its place build a million-pound, high-tech, accessible glass pavilion, complete with wildlife garden.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45PM: The Great New Year Bake Off </p>
+<p>Ring in the new year with some Bake Off cheer as teams of Bake Off besties compete for the coveted cake stand. Who&#39;ll rise to the occasion to be crowned the winners?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: A Haunting in Venice </p>
+<p>(2023) Spooky murder mystery starring Kenneth Branagh as detective Hercule Poirot. The famous sleuth attends a séance, in a crumbling Venetian palazzo, on a dark and stormy night...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: Apocalypse Now </p>
+<p>(1979) Final cut of Coppola&#39;s award-laden take on the Vietnam War, with Martin Sheen and Marlon Brando. An assassin travels upriver to terminate a renegade colonel with extreme prejudice.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: Apocalypse Now </p>
+<p>(1979) Final cut of Coppola&#39;s award-laden take on the Vietnam War, with Martin Sheen and Marlon Brando. An assassin travels upriver to terminate a renegade colonel with extreme prejudice.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40AM: Gogglebox 2026 </p>
+<p>A bumper edition at Christmas with the biggest TV of the year, from Celebrity Traitors to Bradley Walsh&#39;s Million Pound Shot, Prince William on Graham Norton, and much more.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35AM: Sunday Brunch </p>
+<p>Tim Lovejoy and Simon Rimmer chat to astronaut Tim Peake, in a highlight from Sunday Brunch.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Countdown: Champion of Champions </p>
+<p>Colin Murray, Rachel Riley and Susie Dent host the sixth round of Champion of Champions, with Pam Ayres in Dictionary Corner.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: American Pickers </p>
+<p>Alien vs. Picker: Expert buyers Mike Wolfe and Frank Fritz hunt down hidden relics and treasures across the USA. In Memphis, can the guys make a deal with eccentric Prince Mongo?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Find It, Fix It, Flog It </p>
+<p>On the Isle of Wight, Henry Cole turns tank parts into hanging baskets, while Simon O&#39;Brien transforms old insulators into trendy lighting.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: A Place in the Sun </p>
+<p>Claire and Gary want a dream property near the buzzing town of Corralejo on Fuerteventura, where they can create new memories. Can Jasmine Harman find the one for their £200k budget?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: A Place in the Sun </p>
+<p>Jo and Denzil scour the Costa Blanca for the perfect holiday home for their £110k. Will a townhouse giving all the family feels or a wow-factor villa win them over?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: A Place in the Sun </p>
+<p>Ben Hillman shows Mandy and Mick what the Costa Blanca has to offer for £240k, from beautiful balustrades to vivacious villas. But when each place surpasses the last, how will they choose?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Kirstie and Phil&#39;s Love It or... </p>
+<p>...List It: Brilliant Builds: Kirstie Allsopp and Phil Spencer look back on Sarah and Ian Renard&#39;s two-bed rural renovation in Brixworth that didn&#39;t compromise on character.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Come Dine with Me </p>
+<p>Essex and Suffolk. The first host, 29-year-old entrepreneur Chris, hopes to impress his guests with a night of French fine dining - and showing off his six pack. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Come Dine with Me </p>
+<p>Essex and Suffolk. Salon owner Sam opts for a simple, good-looking menu, on a night of bling, laughter and chest waxing. But is it all style and no substance? (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Come Dine with Me </p>
+<p>Essex and Suffolk. Claire lays on a lavish East End feast. But is Sam out for vengeance? And will Joanna&#39;s shock proposition to heart-throb Chris take the shine off Claire&#39;s night? (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Come Dine with Me </p>
+<p>Essex and Suffolk. Polish party lover Joanna offers her guests a taste of her homeland, with some rather unusual flavour combinations. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Come Dine with Me </p>
+<p>Essex and Suffolk. Former police officer Mark plans to surprise his guests with some homemade favourites on the final night. And how will Chris respond to Joanna&#39;s proposition? (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: A Place in the Sun </p>
+<p>Janet and Paul look for the perfect holiday home on the Costa del Sol for £270k. A tear-jerking treat hits the spot from the off, but will a last-minute head-turner steal their hearts?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: A Place in the Sun </p>
+<p>Tony and Hendrik hunt for their dream holiday home on Portugal&#39;s Setúbal Peninsula, for £330k. Can Danni Menzies find the perfect place for all their family to enjoy?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Great Pottery Throw Down </p>
+<p>The battle of the clay returns! The potters make a baking set and olive bowls that must survive the bucket of doom. Who bowls the judges over, and who&#39;ll be the first to leave?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: 24 Hours in A&amp;E </p>
+<p>A pedestrian is rushed to A&amp;E with multiple life-threatening injuries after a hit-and-run. An acrobat has a damaged wrist. And a 93-year-old has a broken leg.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: 24 Hours in Police Custody </p>
+<p>The Death of Adolescence: The three-part story of the murder of 17-year-old Thomas Taylor - with his death revealing the devastating combined impact of knife crime and social media. (Episode 1 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: East Is East </p>
+<p>(1999) Comedy with Jimi Mistry and Om Puri. A Pakistani chippy owner tries to raise his kids amid cultural tensions in 1970s Salford.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: East Is East </p>
+<p>(1999) Comedy with Jimi Mistry and Om Puri. A Pakistani chippy owner tries to raise his kids amid cultural tensions in 1970s Salford.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: The Great New Year Bake Off </p>
+<p>Ring in the new year with some Bake Off cheer as teams of Bake Off besties compete for the coveted cake stand. Who&#39;ll rise to the occasion to be crowned the winners?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: Junior Bake Off </p>
+<p>A new series, a new format, new bakers and a new judge! There&#39;s monster-themed mayhem from the get-go, as the junior bakers make a truckload of cakes and an army of mini rolls.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05AM: Junior Bake Off </p>
+<p>Monster mayhem continues as the bakers&#39; skills are tested with a &#39;Dreaded Breaded Dragon&#39;. Whose bread scoring sends them soaring and whose nightmare of going first comes true?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10AM: What Not to Eat </p>
+<p>Professor Tim Spector and Dr Kandi Ejiofor help us navigate the world of ultra-processed foods. They help Sharon and Nathan join the dots between their diet and overall wellbeing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Countdown: Champion of Champions </p>
+<p>Colin Murray, Rachel Riley and Susie Dent host the seventh round of Champion of Champions, with Pam Ayres in Dictionary Corner.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: American Pickers </p>
+<p>Raze the Roof: With the roof caving in on his family stockpile, a Kentucky collector is keen to sell whatever he can before it&#39;s too late. Which is great news for Mike and Frank!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Find It, Fix It, Flog It </p>
+<p>In Cumbria, Henry Cole and Simon O&#39;Brien visit collector Paula, who needs some cash to fix her leaking roof. They restore a Morris Minor and turn unwanted wood into furniture.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: A Place in the Sun </p>
+<p>Paul and Julia can&#39;t wait to buy a holiday home on the Costa Adeje on Tenerife, where they can enjoy the great outdoor lifestyle. Can Laura Hamilton find their perfect place for £180k?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: A Place in the Sun </p>
+<p>Sally and Leonie, who&#39;ve been best friends for 45 years, want to buy a Costa Dorada holiday house together for £280k. Will a place with a secret James Bond basement be for their eyes only?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: A Place in the Sun </p>
+<p>Janet and Paul look for the perfect holiday home on the Costa del Sol for £270k. A tear-jerking treat hits the spot from the off, but will a last-minute head-turner steal their hearts?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Kirstie and Phil&#39;s Love It or... </p>
+<p>...List It: Brilliant Builds: Kirstie and Phil look back at how Carol and Andrew balanced house and garden to create a multigenerational space in their troublesome three-bed in Harrogate.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Come Dine with Me </p>
+<p>Edinburgh. The first host, Canadian comedian Larah, plans a night of fine dining. Can an entertaining evening featuring wonderful wigs and celebrity selfies bag her the grand? (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Come Dine with Me </p>
+<p>Edinburgh. Café owner Nutan hopes to impress her guests with her happy-go-lucky attitude and authentic north Indian menu. But eagle-eyed Sindiso scrutinises her food. (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Come Dine with Me </p>
+<p>Edinburgh. South African-born family man Sindiso hosts the third night. Can his spicy chakalaka make up for the criticism he dished out earlier in the week? (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Come Dine with Me </p>
+<p>Edinburgh. Security company manager Anne plans to calm the simmering tension with a homely, relaxed atmosphere, on a night featuring strange collections and weird celebrity crushes. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Come Dine with Me </p>
+<p>Edinburgh. Pilot James hopes that a touch of sophistication in his high-flying menu will land him safely in first place. But can he keep the peace between his guests? (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: A Place in the Sun </p>
+<p>Sharon and Andrew see what £165k can buy in Famagusta on Cyprus. Will a house with a Narnia-inspired en-suite open the door to their new chapter?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Jamie&#39;s Feasts for a Fiver </p>
+<p>Jamie Oliver shows us how to deliver big, beautiful flavour without the hefty price tag, from a cosy chicken hotpot and crowd-pleasing curry to French toast crumpets and a tasty cake. (Episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Jamie&#39;s Budget Friendly Feasts </p>
+<p>Jamie Oliver makes flavoursome fare that doesn&#39;t break the bank. He rustles up cosy chicken in cider, transforms a classic risotto and bigs up tinned fruit in an apricot cake. (Episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: 24 Hours in Police Custody </p>
+<p>The Death of Adolescence: The three-part story of the murder of 17-year-old Thomas Taylor - with his death revealing the devastating combined impact of knife crime and social media. (Episode 1 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Taskmaster&#39;s New Year Treat </p>
+<p>Alison Hammond, Chesney Hawkes, Francis Bourgeois, Maryam Moshiri and Rob Rinder are in for a New Year Treat! Alex Horne chases them around like a lost puppy with a clipboard. (Episode 1 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: Taskmaster&#39;s New Year Treat </p>
+<p>The battle heats up as Little Alex Horne receives a playful slap from little Chesney Hawkes, and Francis Bourgeois reveals his love of dog poo bags... But who&#39;ll bag Greg&#39;s brows? (Episode 2 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: Taskmaster&#39;s New Year Treat </p>
+<p>The battle heats up as Little Alex Horne receives a playful slap from little Chesney Hawkes, and Francis Bourgeois reveals his love of dog poo bags... But who&#39;ll bag Greg&#39;s brows? (Episode 2 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: Big Fat Quiz of the Year 2026 </p>
+<p>Jimmy Carr tests Richard Ayoade, Katherine Ryan, Roisin Conaty, Phil Wang, Sophie Willan and Sam Campbell on all things 2026, from Erling Haaland and Brooklyn Beckham to a viral orangutan.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: 24 Hours in A&amp;E </p>
+<p>Milky comes to A&amp;E with possible life-changing injuries after a road crash. Shaun has had a bad parachute landing. And a six-year-old has an unknown object stuck in his throat.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05AM: Gogglebox </p>
+<p>The Goggleboxers watch Bridgerton, The Apprentice, Secret Genius, Pole to Pole with Will Smith and Motorway Cops: Catching Britain&#39;s Speeders.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05AM: Millionaire Hoarders </p>
+<p>Katie helps Denise and Brett, whose French chateau is full of chandeliers, suits of armour, books and jewellery. And Anita has one of the greatest royal collections in the world.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Countdown: Champion of Champions </p>
+<p>Colin Murray, Rachel Riley and Susie Dent host the eighth round of Champion of Champions, with Pam Ayres in Dictionary Corner.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: American Pickers </p>
+<p>Big Boy Toys: Mike&#39;s like a kid in a toy store when he spots a retro boat and a BMW micro car that could be worth some serious coin. And the deals heat up at a rad radiator shop.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Find It, Fix It, Flog It </p>
+<p>In Suffolk, Henry Cole and Simon O&#39;Brien meet former agony aunt Janet, whose garden shed is crammed with goodies, including some rare furniture and a vintage tram bench.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: A Place in the Sun </p>
+<p>Sue and Ali are relocating from Weston-super-Mare to the whitewashed towns and villages of Almería. Can Ben Hillman find their perfect place with plenty of land for £70,000?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: A Place in the Sun </p>
+<p>Annette and Graham explore Spain&#39;s northern Costa Blanca to find their dream bolthole for £220k. After a rocky start, is the grass really greener? And will they find their perfect place?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: A Place in the Sun </p>
+<p>Sharon and Andrew see what £165k can buy in Famagusta on Cyprus. Will a house with a Narnia-inspired en-suite open the door to their new chapter?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Kirstie and Phil&#39;s Love It or </p>
+<p>List It: Brilliant Builds: Kirstie and Phil look back at one of their biggest builds - Paul and Dawn&#39;s higgledy-piggledy Huddersfield home - where Kirstie got the sledgehammer out!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Come Dine with Me </p>
+<p>Leeds area. Digital account manager Alice hosts her first ever dinner party, featuring gobsmacking revelations, cringeworthy party tricks and a giant pavlova. (Episode 1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Come Dine with Me </p>
+<p>Leeds area. Company director Andy serves up fancy restaurant-inspired fare. But Alice and Danielle are more impressed by his Ferrari than his food. (Episode 2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Come Dine with Me </p>
+<p>Leeds area. Fun-loving student Danielle serves up a hearty menu - and dons her wedding dress to present her pyramid of desserts. (Episode 3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Come Dine with Me </p>
+<p>Leeds area. Theatre technician Matt plays it safe with tried-and-tested family favourites. But despite Matt&#39;s juggling skills, Andy declares it the worst night of the week. (Episode 4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Come Dine with Me </p>
+<p>Leeds area. Jeweller Lynne goes for gold on the final night, with a menu of her own creations and a sparkling karaoke performance. (Episode 5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: A Place in the Sun </p>
+<p>Frances and Jim look for a place in Torrevieja for £68k. Will a bungalow brimming with potential or appetising apartments appeal enough for them to make an offer?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Kirstie and Phil&#39;s Love It or... </p>
+<p>...List It: In Romiley, Rob wants a bigger home but Eleanor wants to stay put. Can Kirstie make it work for them or can Phil tempt with a £600k stunner?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Dog House </p>
+<p>Frankie the Chihuahua plays it cool when he meets best friends Paulette and Jackie. And can glamorous poodle cross Lola live up to five-year-old Violet&#39;s expectations?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Great Pottery Throw Down </p>
+<p>The battle of the clay returns! The potters make a baking set and olive bowls that must survive the bucket of doom. Who bowls the judges over, and who&#39;ll be the first to leave?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35PM: Madame Web </p>
+<p>(2024) Marvel adventure starring Dakota Johnson. A New York paramedic suddenly develops spidery abilities. Can she use them to save three teens from a ceiling-crawling supervillain?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:35PM the day before: Madame Web </p>
+<p>(2024) Marvel adventure starring Dakota Johnson. A New York paramedic suddenly develops spidery abilities. Can she use them to save three teens from a ceiling-crawling supervillain?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: 24 Hours in Police Custody </p>
+<p>The Death of Adolescence: The three-part story of the murder of 17-year-old Thomas Taylor - whose death reveals the devastating impact of knife crime and social media. (Episode 1 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: 999: On the Front Line </p>
+<p>A young woman&#39;s hand is shaking and her speech is slightly slurred. A former nurse is living with extreme dizziness. And a pregnant woman has chest pains.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: Gogglebox Festive Special </p>
+<p>The Goggleboxers check out 2026&#39;s Christmas telly, from Bake Off to The Masked Singer, The 1% Club, Adrian Mole, Onwards and Sideways, Fall 2, Only Connect and Dynamo vs Houdini.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: Kirstie and Phil&#39;s Love It or </p>
+<p>List It: Brilliant Builds: Kirstie and Phil look back at one of their biggest builds - Paul and Dawn&#39;s higgledy-piggledy Huddersfield home - where Kirstie got the sledgehammer out!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Countdown: Champion of Champions </p>
+<p>Colin Murray, Rachel Riley and Susie Dent host the first quarter-final of Champion of Champions, with Pam Ayres in Dictionary Corner.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: American Pickers </p>
+<p>Plymouth Rocks: Mike falls hard for a 100-year-old turbocharged hotrod. A gigantic garage serves up some sweet deals. And Frank rescues a vintage muscle car from a rusty demise.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Find It, Fix It, Flog It </p>
+<p>On the sunny Isle of Wight, Henry Cole and Simon O&#39;Brien find an unusual three-wheeled motorbike and unearth an old projector screen that Simon wants to turn into a work of art.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: A Place in the Sun </p>
+<p>Kay and Barry have decided it&#39;s time to fulfil their dream of buying a holiday home in the historic city of Jerez in Spain. Can Jasmine Harman find their perfect apartment for £105,000?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: A Place in the Sun </p>
+<p>Phil and Paula scour Barcelona to bag a beloved bolthole. After viewing a place with the smallest sink in Spain, will they throw the kitchen sink at a place that feels like home?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: A Place in the Sun </p>
+<p>Frances and Jim look for a place in Torrevieja for £68k. Will a bungalow brimming with potential or appetising apartments appeal enough for them to make an offer?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Kirstie and Phil&#39;s Love It or... </p>
+<p>...List It: Brilliant Builds: Kirstie and Phil look back at Catherine and Nigel&#39;s dated, 70s-style bungalow in Larne. Was the addition of a garage a love-it game changer?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Come Dine with Me </p>
+<p>Belfast area. Chatty PR manager Claire plans a menu of her restaurant favourites. But she has a challenge on her hands, as she&#39;s never plucked a pheasant before... (Episode 1 of 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Come Dine with Me </p>
+<p>Belfast area. Carpenter Neil takes his guests on a weird and wonderful visit to the countryside, featuring country-style cuisine, farmyard animals and a &#39;head in a jar&#39;. (Episode 2 of 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Come Dine with Me </p>
+<p>Belfast area. Debonair window-cleaning business owner Paul plans an evening of fancy food and fine dining. For some of his guests, it&#39;s uncharted territory. (Episode 3 of 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Come Dine with Me </p>
+<p>Belfast area. DJ and events organiser Ryan hosts an evening of fun, with a hipster band playing in his living room and several crises in the kitchen. (Episode 4 of 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Come Dine with Me </p>
+<p>Belfast area. Final host Cailin throws a Eurovision extravaganza, with dishes from across Europe and full-on fancy dress. Can she walk away with the money, money, money? (Episode 5 of 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: A Place in the Sun </p>
+<p>Jenny and her dad Dimitri are returning to their Greek roots and buying a place on Rhodes for £300k. After a vivacious villa makes a splash, will an over-budget beauty create more waves?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: What Not to Eat </p>
+<p>Professor Tim Spector and Dr Kandi Ejiofor help us navigate the world of ultra-processed foods. They help Sharon and Nathan join the dots between their diet and overall wellbeing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Hormone Fix with Davinia... </p>
+<p>...Taylor: Stress, cravings, bad sleep, low mood: could modern life be messing with our hormones? Davinia Taylor tests the latest science to discover the impact on our internal chemistry.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Gogglebox Festive Special </p>
+<p>The Goggleboxers check out 2026&#39;s Christmas telly, from Bake Off to The Masked Singer, The 1% Club, Adrian Mole, Onwards and Sideways, Fall 2, Only Connect and Dynamo vs Houdini.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35PM: 8 Out of 10 Cats Does Countdown </p>
+<p>Jimmy Carr&#39;s at the helm as Jon Richardson and Sophie Willan take on Rob Beckett and Judi Love, while Josh Jones and Paddy Young join Susie Dent and Rachel Riley.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35PM: 24 Hours in A&amp;E </p>
+<p>In Nottingham, David&#39;s collapsed at home with a suspected stroke. Cecil&#39;s in A&amp;E after his motorbike crashed at 130mph. And Tanya&#39;s had a possible seizure on a night out.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

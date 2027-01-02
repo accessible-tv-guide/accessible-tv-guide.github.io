@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comedy Central listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Comedy Central listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="ComedyCentral.uk" data-remove="Remove Comedy Central from favourites">Add Comedy Central to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="comedy-central.docx">Word version</a></li>
+<li><a href="comedy-central.txt">Plain text version</a></li>
+<li><a href="comedy-central-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Airplane II: The Sequel </p>
+<p>A faulty computer causes a passenger space shuttle to head straight for the Sun. Can Ted Striker save the day and get the shuttle back on track - again? Rip Torn and William Shatner feature. (1982)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40AM: Al Murray: Barrel Of Fun - Live Uncut </p>
+<p>The Pub Landlord is back to serve up his unique, special brew of bar-room banter. The Guv tackles everything from global warming and a PC-world gone mad, to debt and the financial crisis!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20AM: Kevin Bridges: A Whole Different Story </p>
+<p>Scottish comedian Kevin Bridges muses on economic theory, art history and diet tips on stage in front of 12,000 fans at the SSE Hydro in Glasgow.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10AM: South Park: Fan Favourites </p>
+<p>Goth Kids 3 - Dawn of the Posers: The Goth kids smell something fishy when their brethren return from Troubled Acres acting all &#39;emo&#39; - the truth of the matter might just shock them! (Series 17, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: South Park: Fan Favourites </p>
+<p>C**k Magic: The boys become embroiled in the world of competitive &#39;Magic: The Gathering&#39; fighting, and things get a little too &#34;hardcore&#34;! Randy shows them another world of magic tricks! (Series 18, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: The Comedy Central Chart Show </p>
+<p>Bosski: Grime artist Bosski (Kiell Smith-Bynoe) raps about his Day One Man Dem - his ever-present crew. But does he actually know any of them? (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05AM: The Comedy Central Chart Show </p>
+<p>Jammy Joe&#39;s (AKA KG Tha Comedian) OldSchool RnB Track: Old-school RnB artist Jammy Joe hasn&#39;t fully got over his ex-girlfriend yet - but should he be following her around this much? (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10AM: The Comedy Central Chart Show </p>
+<p>A Pop Megastar (AKA Jamie-Lee O&#39;Donnell): It doesn&#39;t matter what you&#39;re into, pop megastar Lexi Rich has got something for literally everyone. Literally. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: Michael McIntyre&#39;s Big Show </p>
+<p>Bradley Walsh is rudely awakened in The Midnight Gameshow, footballing legend Frank Lampard surprises the Unexpected Star of Show, and Katherine Ryan hands over her phone in Send to All. (Series 7, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Michael McIntyre&#39;s The Wheel </p>
+<p>Michael McIntyre hosts as celeb experts Chris McCausland, Gabby Logan, GK Barry, Iain Stirling, Liza Tarbuck, Rachel Riley &amp; Trevor Nelson try to help contestants win a fortune. (Series 4, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Michael McIntyre&#39;s The Wheel </p>
+<p>Michael McIntyre hosts as Dermot O&#39;Leary, Dame Jessica Ennis-Hill, Roman Kemp, Adam Kay, Angela Scanlon, Kay Burley &amp; Alex Brooker try to help the contestants answer their way to a fortune. (Series 4, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Michael McIntyre&#39;s The Wheel </p>
+<p>Michael McIntyre hosts as celeb experts Russell T Davies, AJ Odudu, Deborah Meaden, Lucy Beaumont, Harry Redknapp &amp; William Hanson try to help the contestants answer their way to a fortune. (Series 4, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Michael McIntyre&#39;s The Wheel </p>
+<p>Michael McIntyre hosts as Katherine Ryan, Asim Chaudhry, Vanessa Feltz, Steve Pemberton, Kate Garraway, Ainsley Harriott &amp; Phil Tufnell try to help contestants answer their way to a fortune. (Series 4, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Everybody Loves Raymond </p>
+<p>Home From School: When Michael stays home from school for two days in a row for no obvious reason, Ray makes Michael spend the day without television, games or comics to teach him a lesson. (Series 8, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Everybody Loves Raymond </p>
+<p>Thank You Notes: Robert and Amy are back from the honeymoon, and Marie tries to guilt Amy into writing thank you notes. When Amy answers back and Marie leaves, fuming. (Series 8, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Everybody Loves Raymond </p>
+<p>Angry Sex: When Debra and Marie have a big fight, Ray is struck with worry when he thinks Debra&#39;s anger will cause her to forget about their sex that night. (Series 9, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Everybody Loves Raymond </p>
+<p>P.T. &amp; A.: After being chided for wearing a shoddy shirt and getting stains on it, Ray lies and tells Debra that members of the PTA called her outfit &#34;trampy&#34;. (Series 9, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Everybody Loves Raymond </p>
+<p>Debra&#39;s Parents: Debra invites her divorced parents, Warren and Lois, to the family Thanksgiving. Ray walks in on them having sex. Debra thinks that they are getting back together. (Series 9, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Everybody Loves Raymond </p>
+<p>A Job For Robert: Marie is extra nice to Robert and Amy. Robert is happy until he discovers that Marie has been trying to manipulate him and Amy into having children. (Series 9, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Mr. Bean </p>
+<p>Mr. Bean sits a maths exam and is confident until he realises he&#39;s studied the wrong equations. Then, Mr. Bean tries to discreetly change into his swimming trunks at the beach. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Mr. Bean </p>
+<p>Mr. Bean goes shopping at a department store. Afterwards, he goes to a fancy restaurant where he tries to dispose of his awful-tasting meal, and gets into mischief at a royal greeting. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Mr. Bean </p>
+<p>Mr. Bean tries to navigate through the various challenges of everyday life. This time, he takes a plunge at the swimming pool, has trouble in a car park and gets a fright at the cinema. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Mr. Bean </p>
+<p>Mr Bean unsuccessfully tries out his new technology. Later, Bean&#39;s night out spells disaster for a stage magician, and he shows off his dancing skills at Club Phut. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Michael McIntyre&#39;s The Wheel </p>
+<p>Michael McIntyre hosts as celeb experts Chris McCausland, Gabby Logan, GK Barry, Iain Stirling, Liza Tarbuck, Rachel Riley &amp; Trevor Nelson try to help contestants win a fortune. (Series 4, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Michael McIntyre&#39;s The Wheel </p>
+<p>Michael McIntyre hosts as Dermot O&#39;Leary, Dame Jessica Ennis-Hill, Roman Kemp, Adam Kay, Angela Scanlon, Kay Burley &amp; Alex Brooker try to help the contestants answer their way to a fortune. (Series 4, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Michael McIntyre&#39;s The Wheel </p>
+<p>Michael McIntyre hosts as celeb experts Russell T Davies, AJ Odudu, Deborah Meaden, Lucy Beaumont, Harry Redknapp &amp; William Hanson try to help the contestants answer their way to a fortune. (Series 4, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Michael McIntyre&#39;s The Wheel </p>
+<p>Michael McIntyre hosts as Katherine Ryan, Asim Chaudhry, Vanessa Feltz, Steve Pemberton, Kate Garraway, Ainsley Harriott &amp; Phil Tufnell try to help contestants answer their way to a fortune. (Series 4, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: My Cousin Vinny </p>
+<p>Two pals on a road trip are mistakenly accused of murder. Luckily there&#39;s a lawyer in the family - cousin Vinny (Joe Pesci), who barely passed the bar exam! Marisa Tomei, Ralph Macchio co-star. (1992)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Kevin Bridges: A Whole Different Story </p>
+<p>Scottish comedian Kevin Bridges muses on economic theory, art history and diet tips on stage in front of 12,000 fans at the SSE Hydro in Glasgow.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:30PM the day before: Kevin Bridges: A Whole Different Story </p>
+<p>Scottish comedian Kevin Bridges muses on economic theory, art history and diet tips on stage in front of 12,000 fans at the SSE Hydro in Glasgow.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Kevin Bridges: The Brand New Tour </p>
+<p>...Live. Kevin giving his take on the modern world, social media, anxiety, religion, waiting for fast food, and comparing Trump to a Glasgow taxi driver.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: The Naked Gun... Police Squad! </p>
+<p>Ring of Fear (A Dangerous Assignment): The show that spawned the Naked Gun franchise. Frank goes undercover to infiltrate a criminal gang &amp; inadvertently gets involved in a kidnapping plot. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: South Park: Fan Favourites </p>
+<p>Raising The Bar: Cartman finally accepts he&#39;s more than just &#34;big boned&#34;, entering the world of the obese and reality TV. Can James Cameron save us all from this lowering of standards? (Series 16, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35AM: South Park: Fan Favourites </p>
+<p>A Nightmare On FaceTime: Randy is excited to buy the bargain of the century - a Blockbuster video rental store for $10,000! But all is not as it seems at this isolated, wintry place. (Series 16, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: South Park: Fan Favourites </p>
+<p>Grounded Vindaloop: Butters becomes convinced he is in an Oculus Rift virtual reality world thanks to Cartman - but who&#39;s really tricking who? Best ask the customer service call centre. (S18. E07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: Michael McIntyre&#39;s The Wheel </p>
+<p>Michael McIntyre hosts as celeb experts Chris McCausland, Gabby Logan, GK Barry, Iain Stirling, Liza Tarbuck, Rachel Riley &amp; Trevor Nelson try to help contestants win a fortune. (Series 4, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10AM: Michael McIntyre&#39;s The Wheel </p>
+<p>Michael McIntyre hosts as Dermot O&#39;Leary, Dame Jessica Ennis-Hill, Roman Kemp, Adam Kay, Angela Scanlon, Kay Burley &amp; Alex Brooker try to help the contestants answer their way to a fortune. (Series 4, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Michael McIntyre&#39;s The Wheel </p>
+<p>Michael McIntyre hosts as Dermot O&#39;Leary, Dame Jessica Ennis-Hill, Roman Kemp, Adam Kay, Angela Scanlon, Kay Burley &amp; Alex Brooker try to help the contestants answer their way to a fortune. (Series 4, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Rosie Jones Tries To Help </p>
+<p>Rosie and Harry Hill try a number of techniques to help single men move past the dating apps and find true love. The men are put through their paces with a lie detector test &amp; blind dating. (Series 2, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Rosie Jones Tries To Help </p>
+<p>It&#39;s back to school for Rosie as she tries to teach kids how to perform stand up. She enlists Ivo Graham&#39;s help - but it becomes apparent that the pair have very different teaching styles. (Series 2, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Michael McIntyre&#39;s The Wheel </p>
+<p>Michael McIntyre hosts as celeb experts Russell T Davies, AJ Odudu, Deborah Meaden, Lucy Beaumont, Harry Redknapp &amp; William Hanson try to help the contestants answer their way to a fortune. (Series 4, episode 9)</p>
+</li>
+<li>
+<p class="programme">10:40AM: Michael McIntyre&#39;s The Wheel </p>
+<p>Michael McIntyre hosts as Katherine Ryan, Asim Chaudhry, Vanessa Feltz, Steve Pemberton, Kate Garraway, Ainsley Harriott &amp; Phil Tufnell try to help contestants answer their way to a fortune. (Series 4, episode 10)</p>
+</li>
+<li>
+<p class="programme">12:00PM: Mr. Bean </p>
+<p>Mr Bean, late for his dental appointment, tries to get dressed and clean his teeth on the way. After the dentist, Bean visits the park, where he tangles with a pesky fly and a toy boat. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Mr. Bean </p>
+<p>Mr. Bean hits the road! At a bus stop, Bean tries his best to revive a heart attack victim. Later, Bean packs for a holiday, and attempts to entertain a sick boy on a plane. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Mr. Bean </p>
+<p>Enjoy the Christmas adventures of Mr Bean! He visits town for a chaotic shopping trip, and tries to host a romantic Christmas for his girlfriend whilst preparing a disastrous festive feast. (Series 1, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Mr. Bean </p>
+<p>Mr. Bean causes trouble at a hotel and gets competitive with his hotel neighbour. After eating some spoiled oysters, he wakes up at night to some loud noises and gets locked out of his room. (Series 1, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Mr. Bean </p>
+<p>While visiting the seaside, Bean accidentally becomes lumbered with a baby. So he does the honourable thing of treating it to a day at the fun fair. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Mr. Bean </p>
+<p>While visiting the seaside, Bean accidentally becomes lumbered with a baby. So he does the honourable thing of treating it to a day at the fun fair. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Mr. Bean </p>
+<p>Mr Bean attends a school open day and unleashes his usual brand of chaos in various classes. Bean&#39;s day takes a somber turn when he discovers that his cherished Mini is not where he left it. (Series 1, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Mr. Bean </p>
+<p>After some laundry chaos, Bean tries his hand at Krazy Golf. But after being told he can only touch the ball with the club, Bean&#39;s poor aim leads him on an elaborate tour around town. (Series 1, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: Mr. Bean </p>
+<p>Mr. Bean goes to hospital after his hand gets stuck in a kettle, but faces a long wait in A&amp;E. Bean decorates a British guard so he can take a picture, and tries to cure his own insomnia. (Series 1, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05PM: Mr. Bean </p>
+<p>Bean holds the fort at a barbershop, resulting in some terrible haircuts. Later, Bean cheats at village fête games, and tries to sneak past a ticket inspector after a train journey. (Series 1, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: Mr Bean - The Best of... </p>
+<p>Mr Bean and Teddy remember past experiences, like Bean&#39;s unfortunate trip to the dentist, his sleepy time in church, the Christmas turkey disaster, and even the demise of his beloved Mini.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Bend It Like Beckham </p>
+<p>For Jess, her Indian family&#39;s ideals of marriage and good cooking take a backseat to football star David Beckham. Then she meets Jules, a tomboy who convinces her to tryout for a women&#39;s club. (2002)</p>
+</li>
+<li>
+<p class="programme">9:00PM: Working Girl </p>
+<p>When a savvy secretary&#39;s (Melanie Griffith) idea is stolen by her boss (Sigourney Weaver), she seizes a chance to steal it back by pretending she has her boss&#39;s job. Harrison Ford co-stars. (1988)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20PM: Airplane II: The Sequel </p>
+<p>A faulty computer causes a passenger space shuttle to head straight for the Sun. Can Ted Striker save the day and get the shuttle back on track - again? Rip Torn and William Shatner feature. (1982)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:20PM the day before: Airplane II: The Sequel </p>
+<p>A faulty computer causes a passenger space shuttle to head straight for the Sun. Can Ted Striker save the day and get the shuttle back on track - again? Rip Torn and William Shatner feature. (1982)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Naked Gun... Police Squad! </p>
+<p>Ring of Fear (A Dangerous Assignment): The show that spawned the Naked Gun franchise. Frank goes undercover to infiltrate a criminal gang &amp; inadvertently gets involved in a kidnapping plot. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Al Murray: One Man, One Guvnor </p>
+<p>To celebrate 20 years of embarking on his one man mission to hold back a tide of bottled beer and ninny state nonsense, Al Murray The Pub Landlord brings you this monumental show!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Al Murray: Barrel Of Fun - Live </p>
+<p>The Pub Landlord is back to serve up his unique, special brew of bar-room banter. The Guv tackles everything from global warming and a PC-world gone mad, to debt and the financial crisis!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: Ardal O&#39;Hanlon Comedy Central Live </p>
+<p>Ardal O&#39;Hanlon examines the differences between Americans and the Irish, explains why dogs are the best drug smugglers, and compares the absorbency of barnyard animals.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Mr. Bean </p>
+<p>Bean holds the fort at a barbershop, resulting in some terrible haircuts. Later, Bean cheats at village fête games, and tries to sneak past a ticket inspector after a train journey. (Series 1, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: Everybody Loves Raymond </p>
+<p>Home From School: When Michael stays home from school for two days in a row for no obvious reason, Ray makes Michael spend the day without television, games or comics to teach him a lesson. (Series 8, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35AM: Everybody Loves Raymond </p>
+<p>Thank You Notes: Robert and Amy are back from the honeymoon, and Marie tries to guilt Amy into writing thank you notes. When Amy answers back and Marie leaves, fuming. (Series 8, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Sabrina The Teenage Witch </p>
+<p>Cat Showdown: Salem enters a cat show to make some fast cash, but Sabrina uncovers a fur-raising scandal. (Series 1, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Sabrina The Teenage Witch </p>
+<p>Meeting Dad&#39;s Girlfriend: Love definitely isn&#39;t in the air when Sabrina meets her dad&#39;s new girlfriend. (Series 1, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sabrina The Teenage Witch </p>
+<p>As Westbridge Turns: Sinister plots, tumultuous romance, danger, and intrigue - just another day at Westbridge High, after Sabrina casts a spell wishing for more excitement. (Series 1, episode 21)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Sabrina The Teenage Witch </p>
+<p>The Great Mistake: Sabrina finds herself in a little trouble when she sneaks out of the house after being grounded. (Series 1, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: 8 Simple Rules </p>
+<p>Pilot: Cate decides to return back to work while Paul tends with the family. Paul discovers that his oldest daughter, Bridget, is dating his co-worker&#39;s Tommy&#39;s son Kyle. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: 8 Simple Rules </p>
+<p>Wall of Shame: Cate attends a seminar, while Paul stays home to watching the big game. Bridget is accused of shoplifting, while Kerry is upset over the treatment of circus animals. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Last Man Standing </p>
+<p>Pilot: Mike returns home to his family after a catalogue shoot in Alaska for his company, Outdoor Man. Vanessa is offered a promotion; Mike tells her he will help out more with the kids. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Last Man Standing </p>
+<p>Last Baby Proofing Standing: Mike suggests Mandy get a part-time job. Kristin declares that the house needs baby-proofing. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Last Man Standing </p>
+<p>Grandparents Day: Vanessa reminds Mike about attending grandson Boyd&#39;s Grandparents Day at his preschool, but Mike tries to get out of it. Vanessa is befriended by an older woman there. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Last Man Standing </p>
+<p>Last Halloween Standing: Mike feels let down when his daughters aren&#39;t into celebrating Halloween with him anymore. He decides that his two-year-old grandson will be his partner-in-crime. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: New: According to Jim </p>
+<p>Pilot: Cheryl and Jim share Ruby&#39;s separation anxiety when she enters Kindergarten. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">1:30PM: New: According to Jim </p>
+<p>The Cat Came Back: Cheryl mourns the loss of her cat, Mr Feeney, while Jim mourns the loss of his &#39;Football Sunday.&#39; (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">2:00PM: 8 Simple Rules </p>
+<p>Pilot: Cate decides to return back to work while Paul tends with the family. Paul discovers that his oldest daughter, Bridget, is dating his co-worker&#39;s Tommy&#39;s son Kyle. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: 8 Simple Rules </p>
+<p>Wall of Shame: Cate attends a seminar, while Paul stays home to watching the big game. Bridget is accused of shoplifting, while Kerry is upset over the treatment of circus animals. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Everybody Loves Raymond </p>
+<p>Angry Sex: When Debra and Marie have a big fight, Ray is struck with worry when he thinks Debra&#39;s anger will cause her to forget about their sex that night. (Series 9, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Everybody Loves Raymond </p>
+<p>P.T. &amp; A.: After being chided for wearing a shoddy shirt and getting stains on it, Ray lies and tells Debra that members of the PTA called her outfit &#34;trampy&#34;. (Series 9, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Everybody Loves Raymond </p>
+<p>Italy (2): Stefania&#39;s father dislikes Robert, and orders him to stay away from her. Ray has finally gotten in the swing of the holiday, and gets romantic with Debra. (Series 5, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Everybody Loves Raymond </p>
+<p>Wallpaper: Marie drives Frank&#39;s car backwards through Ray&#39;s front door, crushing the house. Debra is mad and insists that Frank pay to repair everything that was damaged. (Series 5, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Everybody Loves Raymond </p>
+<p>Meant To Be: Robert has been seeing his ex-wife Joanne, so now with her, Amy and Stefania, three women are interested in Robert. Ray and Frank tell him he has to choose. Who will he pick? (Series 5, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Everybody Loves Raymond </p>
+<p>Pet Cemetery: Ally&#39;s hamster, Pumpernickel, passes away due to Ray&#39;s carelessness (he accidentally freezes him to death). Ray tries to fool Ally and replace him with a new hamster. (Series 5, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Last Man Standing </p>
+<p>Pilot: Mike returns home to his family after a catalogue shoot in Alaska for his company, Outdoor Man. Vanessa is offered a promotion; Mike tells her he will help out more with the kids. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Last Man Standing </p>
+<p>Last Baby Proofing Standing: Mike suggests Mandy get a part-time job. Kristin declares that the house needs baby-proofing. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Last Man Standing </p>
+<p>Grandparents Day: Vanessa reminds Mike about attending grandson Boyd&#39;s Grandparents Day at his preschool, but Mike tries to get out of it. Vanessa is befriended by an older woman there. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Last Man Standing </p>
+<p>Last Halloween Standing: Mike feels let down when his daughters aren&#39;t into celebrating Halloween with him anymore. He decides that his two-year-old grandson will be his partner-in-crime. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Monk </p>
+<p>Mr Monk And The Candidate: Monk investigates an assassination attempt on Mayoral Candidate Warren St. Claire and learns there&#39;s more at play than meets the eye. Part 1 of 2.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Mr. Bean </p>
+<p>Mr. Bean sits a maths exam and is confident until he realises he&#39;s studied the wrong equations. Then, Mr. Bean tries to discreetly change into his swimming trunks at the beach. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Mr. Bean </p>
+<p>Mr. Bean goes shopping at a department store. Afterwards, he goes to a fancy restaurant where he tries to dispose of his awful-tasting meal, and gets into mischief at a royal greeting. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Kevin Bridges: The Brand New Tour - Uncut </p>
+<p>Kevin giving his take on the modern world, social media, anxiety, religion, waiting for fast food, and comparing Trump to a Glasgow taxi driver.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: Stupid Central </p>
+<p>Comedian Babatunde Aléshé delivers a new batch of the funniest clips out there. In this episode&#39;s family-friendly fails: driving disasters and the internet&#39;s cringiest influencers. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Stupid Central </p>
+<p>Comedian Babatunde Aléshé delivers a new batch of the funniest clips out there. In this episode&#39;s family-friendly fails: driving disasters and the internet&#39;s cringiest influencers. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Stupid Central </p>
+<p>Comedian Babatunde Aléshé delivers a new batch of the funniest clips out there. In this episode&#39;s fails, expect badly-behaved dogs, door-cam disasters, and how not to look cool. (Series 2, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: New: According to Jim </p>
+<p>No Nookie: Jim and Cheryl try to get the romance back in their love life. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">1:30AM: South Park </p>
+<p>Cartman Gets An Anal Probe: Cartman dreams he has a close encounter with an alien. The other boys are convinced the dream was real, and that he has been the victim of an alien anal probe. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: South Park </p>
+<p>Weight Gain 4000: Cartman wins a school essay competition by cheating and decides to buff up before receiving his award from Kathy Lee Gifford. Mr. Garrison and Mr. Hat plot to kill her! (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: South Park </p>
+<p>Volcano: The boys go on a hunting trip with Stan&#39;s Uncle Jimbo to find the famous Scuzzlebutt. They are unaware that the mountain they are hunting on is a volcano on the verge of erupting! (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: South Park </p>
+<p>Big Gay Al&#39;s Big Gay Boat Ride: When the boys tease Stan about his dog being gay, Sparky runs away and finds sanctuary with animal loving Big Gay Al. George Clooney guest barks. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: Rosie Jones Tries To Help </p>
+<p>Rosie and Harry Hill try a number of techniques to help single men move past the dating apps and find true love. The men are put through their paces with a lie detector test &amp; blind dating. (Series 2, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Al Murray: One Man, One Guvnor </p>
+<p>To celebrate 20 years of embarking on his one man mission to hold back a tide of bottled beer and ninny state nonsense, Al Murray The Pub Landlord brings you this monumental show!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: According to Jim </p>
+<p>Pilot: Cheryl and Jim share Ruby&#39;s separation anxiety when she enters Kindergarten. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">4:35AM: According to Jim </p>
+<p>The Cat Came Back: Cheryl mourns the loss of her cat, Mr Feeney, while Jim mourns the loss of his &#39;Football Sunday.&#39; (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Sabrina The Teenage Witch </p>
+<p>The Crucible: Sabrina is put on trial for witchcraft when her class visits historical Salem, Massachusetts. (Series 1, episode 23)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Sabrina The Teenage Witch </p>
+<p>The Troll Bride: When Sabrina is tricked into marrying a troll, only a prince - a.k.a. Harvey - can save her. (Series 1, episode 24)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sabrina The Teenage Witch </p>
+<p>Sabrina Gets Her License (Part 1): Sabrina&#39;s 17th birthday turns stressful when she has to start studying for her witch&#39;s license. (Series 2, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Sabrina The Teenage Witch </p>
+<p>Sabrina Gets Her License (Part 2): Sabrina learns about the responsibilities that come with using magic when she earns her witch&#39;s learner&#39;s permit. (Series 2, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: 8 Simple Rules </p>
+<p>Bridget&#39;s First Job: Paul suggests Bridget get a job to learn how to be fiscally responsible. But Paul and Cate worry when she lands a job at a trendy mall clothing store. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: 8 Simple Rules </p>
+<p>Wings: Paul&#39;s worried about Bridget wanting to take a driver&#39;s test, and Kerry, at his urging, enters an art competition with an unusual entry. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Last Man Standing </p>
+<p>Good Cop, Bad Cop: Mandy wants to audition for the &#34;America&#39;s Next Hot Teen Model&#34; contest. Mike and Kristin have their own battles to face when they attempt to assert themselves at work. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Last Man Standing </p>
+<p>Home Security: After a neighbor&#39;s home is broken into, Mike installs a security system in his home. At the store Mike and Ed prepare for a meeting with a vendor. (Series 1, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Last Man Standing </p>
+<p>House Rules: Kyle&#39;s innocent sleepover in Kristin&#39;s room prompts Mike&#39;s uncharacteristic parental rules. (Series 1, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Last Man Standing </p>
+<p>Guess Who&#39;s Coming To Dinner: When Vanessa invited the new neighbors to dinner, she didn&#39;t realize they were a lesbian couple. Travis tells Mandy he is staying in for the night. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: New: According to Jim </p>
+<p>Anniversary: Cheryl discovers that Jim is not the thoughtful gift-giver she believed he was on their tenth wedding anniversary. (Series 1, episode 4)</p>
+</li>
+<li>
+<p class="programme">1:30PM: New: According to Jim </p>
+<p>Unruly Spirits: Gracie misbehaves and Cheryl needs Jim to enforce her rules. (Series 1, episode 5)</p>
+</li>
+<li>
+<p class="programme">2:00PM: 8 Simple Rules </p>
+<p>Bridget&#39;s First Job: Paul suggests Bridget get a job to learn how to be fiscally responsible. But Paul and Cate worry when she lands a job at a trendy mall clothing store. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: 8 Simple Rules </p>
+<p>Wings: Paul&#39;s worried about Bridget wanting to take a driver&#39;s test, and Kerry, at his urging, enters an art competition with an unusual entry. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Monk </p>
+<p>Mr Monk And The Candidate: Monk investigates an assassination attempt on Mayoral Candidate Warren St. Claire and learns there&#39;s more at play than meets the eye. Part 1 of 2.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Everybody Loves Raymond </p>
+<p>The Author: Ray&#39;s dreams of writing a sports book get squashed when the publishing company takes a pass on it, just when Robert is promoted, which places the family in a dilemma. (Series 5, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Everybody Loves Raymond </p>
+<p>The Walk To The Door: At a wedding, Ray reunites with the first woman he dated. He tells the family about the time he didn&#39;t walk her to the door. (Series 5, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Everybody Loves Raymond </p>
+<p>Young Girl: Robert dates a 22-year-old girl named Erica. Ray and Frank are excited to meet her, but Debra and Marie are annoyed. Ray, Debra, Robert and Erica go out for dinner. (Series 5, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Everybody Loves Raymond </p>
+<p>Fighting In-Laws: Debra&#39;s parents drop in for Thanksgiving dinner. Late in the night, Ray goes downstairs into the kitchen and accidentally overhears that they are having marital troubles. (Series 5, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Last Man Standing </p>
+<p>Good Cop, Bad Cop: Mandy wants to audition for the &#34;America&#39;s Next Hot Teen Model&#34; contest. Mike and Kristin have their own battles to face when they attempt to assert themselves at work. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Last Man Standing </p>
+<p>Home Security: After a neighbor&#39;s home is broken into, Mike installs a security system in his home. At the store Mike and Ed prepare for a meeting with a vendor. (Series 1, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Last Man Standing </p>
+<p>House Rules: Kyle&#39;s innocent sleepover in Kristin&#39;s room prompts Mike&#39;s uncharacteristic parental rules. (Series 1, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35PM: Last Man Standing </p>
+<p>Guess Who&#39;s Coming To Dinner: When Vanessa invited the new neighbors to dinner, she didn&#39;t realize they were a lesbian couple. Travis tells Mandy he is staying in for the night. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Monk </p>
+<p>Mr Monk And The Candidate: Monk investigates an assassination attempt on Mayoral Candidate Warren St. Claire and learns there&#39;s more at play than meets the eye. Part 2 of 2. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">9:00PM: My Cousin Vinny </p>
+<p>Two pals on a road trip are mistakenly accused of murder. Luckily there&#39;s a lawyer in the family - cousin Vinny (Joe Pesci), who barely passed the bar exam! Marisa Tomei, Ralph Macchio co-star. (1992)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Jimmy Carr&#39;s Am I the A******? </p>
+<p>Jimmy Carr, GK Barry and Jamali Maddix are seeking out a****** behaviour. There&#39;s a woman who lied about a dog&#39;s ashes and someone who believes they&#39;re the reincarnation of Princess Diana. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:30PM the day before: Jimmy Carr&#39;s Am I the A******? </p>
+<p>Jimmy Carr, GK Barry and Jamali Maddix are seeking out a****** behaviour. There&#39;s a woman who lied about a dog&#39;s ashes and someone who believes they&#39;re the reincarnation of Princess Diana. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Stupid Central </p>
+<p>Comedian Babatunde Aléshé delivers a new batch of the funniest clips out there. In this episode&#39;s fails, we bring you work-outs gone wrong, flukiest trick-shots, and adults versus kids! (Series 2, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Stupid Central </p>
+<p>Comedian Babatunde Aléshé delivers a new batch of the funniest clips out there. In this episode&#39;s fails: Hide-and-seek gone wrong, people falling downstairs, and top 5 worst ever dancers. (Series 2, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: South Park </p>
+<p>An Elephant Makes Love To A Pig: Kyle calls in genetic engineer Dr. Mephisto to crossbreed his pet elephant and Cartman&#39;s pot-bellied pig in a bid to win a science competition. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: South Park </p>
+<p>Death: Stan&#39;s ancient grandfather attempts to trick the boys into killing him. Meanwhile, the parents of South Park lobby a TV network to rid the airwaves of Terrance and Phillip. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20AM: Kevin Bridges: The Brand New Tour </p>
+<p>...Live. Kevin giving his take on the modern world, social media, anxiety, religion, waiting for fast food, and comparing Trump to a Glasgow taxi driver.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: New: The Daily Show </p>
+<p>Brand new and exclusive. Join The Daily Show team as they take a satirical sideswipe at the latest in news and current affairs. Emmy Award winning irreverence from Comedy Central.</p>
+</li>
+<li>
+<p class="programme">4:15AM: According to Jim </p>
+<p>Anniversary: Cheryl discovers that Jim is not the thoughtful gift-giver she believed he was on their tenth wedding anniversary. (Series 1, episode 4)</p>
+</li>
+<li>
+<p class="programme">4:35AM: According to Jim </p>
+<p>Unruly Spirits: Gracie misbehaves and Cheryl needs Jim to enforce her rules. (Series 1, episode 5)</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Sabrina The Teenage Witch </p>
+<p>Dummy for Love: Sabrina takes advantage of Vice Principal Kraft&#39;s attraction to Aunt Hilda. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Sabrina The Teenage Witch </p>
+<p>Dante&#39;s Inferno: Sabrina learns not to date outside of her realm after a bad evening with a witch boy. (Series 2, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sabrina The Teenage Witch </p>
+<p>A Doll&#39;s Story: Babysitting becomes a test of ingenuity when Sabrina&#39;s bratty little cousin turns her into a doll. (Series 2, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Sabrina The Teenage Witch </p>
+<p>Sabrina, the Boy: The mysteries of men are revealed when Sabrina poses as a boy to figure out how they think. (Series 2, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: 8 Simple Rules </p>
+<p>Son-in-Law: Paul is ecstatic when Bridget&#39;s boyfriend turns out to be &#34;Michigan sports&#39; royalty&#34;. Kerry is upset when she thinks her father trusts her because she&#39;s not sexy. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: 8 Simple Rules </p>
+<p>Cheerleader: Bridget is jealous when Kerry gets chosen for the cheerleading team. Paul tries in vain to wean Rory off video games. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Last Man Standing </p>
+<p>Last Christmas Standing: Boyd&#39;s father, Ryan, returns to town, which puts a kink in the Baxter family&#39;s Christmas. Mandy takes a job at Outdoor Man as a Christmas elf to Ed&#39;s Santa Claus. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Last Man Standing </p>
+<p>The Passion Of The Mandy: As Mike and Ed ponder the imminent demise of Murphy&#39;s Barbershop due to waning clientele, Mandy&#39;s blog regarding the establishment sparks an unexpected result. (Series 1, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Last Man Standing </p>
+<p>Moon Over Kenya: Vanessa wonders if Mike is feeling tied down now that he spends more time at home. Meanwhile, Kristin and Eve think Mandy&#39;s decision to become a vegan is another phase. (Series 1, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Last Man Standing </p>
+<p>Take Your Daughter To Work: Ed has hired his daughter, Gabriella, to replace him as the new marketing consultant of Outdoor Man. Mike and Eve bring home a stray dog. (Series 1, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: New: According to Jim </p>
+<p>Cheryl&#39;s Old Flame: Jim gives the girls their own TV and Andy tries therapy to boost his ego. (Series 1, episode 6)</p>
+</li>
+<li>
+<p class="programme">1:30PM: New: According to Jim </p>
+<p>The Crush: Jim finds a date for Dana and even Cheryl has a crush on the new man. (Series 1, episode 7)</p>
+</li>
+<li>
+<p class="programme">2:00PM: 8 Simple Rules </p>
+<p>Son-in-Law: Paul is ecstatic when Bridget&#39;s boyfriend turns out to be &#34;Michigan sports&#39; royalty&#34;. Kerry is upset when she thinks her father trusts her because she&#39;s not sexy. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: 8 Simple Rules </p>
+<p>Cheerleader: Bridget is jealous when Kerry gets chosen for the cheerleading team. Paul tries in vain to wean Rory off video games. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Monk </p>
+<p>Mr Monk And The Candidate: Monk investigates an assassination attempt on Mayoral Candidate Warren St. Claire and learns there&#39;s more at play than meets the eye. Part 2 of 2. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">4:00PM: Everybody Loves Raymond </p>
+<p>The Sneeze: Ray is sneezed on in the airport rest room. He becomes obsessed with it and thinks he is getting sick. Marie pampers him and puts him to bed. Debra is annoyed by the mothering. (Series 5, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Everybody Loves Raymond </p>
+<p>Christmas Present: Ray buys Debra an elaborate Christmas gift in the hope that she will be so impressed she will let him go on a weekend golf trip. His plan backfires. (Series 5, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Everybody Loves Raymond </p>
+<p>What Good Are You: Debra starts to choke on a piece of orange, but Ray does nothing. When she accuses him of being useless during emergencies, he talks to his mother. Marie agrees. (Series 5, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Everybody Loves Raymond </p>
+<p>Super Bowl: Ray gets two tickets to the Super Bowl and he chooses Gianni to go with him. Frank, Robert, and Debra get very upset, each wanting to be his companion. (Series 5, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Last Man Standing </p>
+<p>Last Christmas Standing: Boyd&#39;s father, Ryan, returns to town, which puts a kink in the Baxter family&#39;s Christmas. Mandy takes a job at Outdoor Man as a Christmas elf to Ed&#39;s Santa Claus. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Last Man Standing </p>
+<p>The Passion Of The Mandy: As Mike and Ed ponder the imminent demise of Murphy&#39;s Barbershop due to waning clientele, Mandy&#39;s blog regarding the establishment sparks an unexpected result. (Series 1, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Last Man Standing </p>
+<p>Moon Over Kenya: Vanessa wonders if Mike is feeling tied down now that he spends more time at home. Meanwhile, Kristin and Eve think Mandy&#39;s decision to become a vegan is another phase. (Series 1, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Last Man Standing </p>
+<p>Take Your Daughter To Work: Ed has hired his daughter, Gabriella, to replace him as the new marketing consultant of Outdoor Man. Mike and Eve bring home a stray dog. (Series 1, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Monk </p>
+<p>Mr Monk And The Psychic: Everyone believes psychic Dolly has accomplished the impossible when she discovers the body of the former Police Commissioner&#39;s missing wife. Everyone except Monk. (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">9:00PM: Michael McIntyre&#39;s Big Show </p>
+<p>British pop royalty Ellie Goulding hands Michael her phone in Send To All, and two brothers visit a relaxing spa but get the shock of their lives! (Series 5, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: 8 Out Of 10 Cats - Bumper Edition </p>
+<p>Panel show based on the weird world of statistics and polls, hosted by Jimmy Carr. Team captains are Sean Lock and Jon Richardson; guests incl. Amir Khan, Richard Ayoade &amp; Holly Walsh. (Series 12, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: 8 Out Of 10 Cats - Bumper Edition </p>
+<p>Panel show based on the weird world of statistics and polls, hosted by Jimmy Carr. Team captains are Sean Lock &amp; Jon Richardson; guests incl. Sarah Millican, Nick Grimshaw &amp; Joe Wilkinson. (Series 12, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35PM: Stupid Central </p>
+<p>Babatunde Aléshé delivers the funniest clips out there. In this episode&#39;s family-friendly fails, expect super-cute babies, skateboarding disasters, and our top 5 wardrobe malfunctions. (Series 2, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:35PM the day before: Stupid Central </p>
+<p>Babatunde Aléshé delivers the funniest clips out there. In this episode&#39;s family-friendly fails, expect super-cute babies, skateboarding disasters, and our top 5 wardrobe malfunctions. (Series 2, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: Stupid Central </p>
+<p>Babatunde Aléshé delivers the funniest clips out there. In this episode&#39;s family-friendly fails, expect super-cute babies, skateboarding disasters, and our top 5 wardrobe malfunctions. (Series 2, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40AM: South Park </p>
+<p>Pink Eye: It&#39;s Halloween and Kenny is killed by a falling space station and turned into a zombie by some embalming fluid contaminated with Worcester sauce. The zombie disease spreads. (Series 1, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: South Park </p>
+<p>Starvin&#39; Marvin: During a Terrance &amp; Phillip ad-break the boys decide to adopt an Ethiopian child, swayed by the promise of a free digital watch. Mobs of wild turkeys rampage through town! (Series 1, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40AM: South Park </p>
+<p>Mr Hankey, The Christmas Poo: The Mayor decides to impose a holiday theme which won&#39;t offend anybody. Kyle tries to convince everyone that Mr Hankey (a singing Christmas poo) exists. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: South Park </p>
+<p>Damien: The new kid in class persuades Jesus to do battle with his father, Satan, in the final battle of good versus evil. Cartman is livid to learn the bout clashes with his birthday. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40AM: South Park </p>
+<p>Tom&#39;s Rhinoplasty: The boys become lesbians to impress a new teacher, making Wendy jealous. Also, to his delight, Mr. Garrison&#39;s plastic surgery leaves him looking like David Hasselhoff. (Series 1, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05AM: Michael McIntyre&#39;s Big Show </p>
+<p>British pop royalty Ellie Goulding hands Michael her phone in Send To All, and two brothers visit a relaxing spa but get the shock of their lives! (Series 5, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: New: The Daily Show </p>
+<p>Brand new and exclusive. Join The Daily Show team as they take a satirical sideswipe at the latest in news and current affairs. Emmy Award winning irreverence from Comedy Central.</p>
+</li>
+<li>
+<p class="programme">4:15AM: According to Jim </p>
+<p>Cheryl&#39;s Old Flame: Jim gives the girls their own TV and Andy tries therapy to boost his ego. (Series 1, episode 6)</p>
+</li>
+<li>
+<p class="programme">4:40AM: According to Jim </p>
+<p>The Crush: Jim finds a date for Dana and even Cheryl has a crush on the new man. (Series 1, episode 7)</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Sabrina The Teenage Witch </p>
+<p>A River of Candy Corn Runs Through It: Halloween is a scary night indeed when Sabrina and her aunts try to throw a normal party. (Series 2, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Sabrina The Teenage Witch </p>
+<p>Inna Gadda Sabrina: A time ball sends the town of Westbridge grooving back to the 1960s. (Series 2, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sabrina The Teenage Witch </p>
+<p>Witch Trash: A family feud erupts when hillbilly cousins (Loni Anderson and Alice Ghostley) arrive from the Other Realm. (Series 2, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Sabrina The Teenage Witch </p>
+<p>To Tell a Mortal: It&#39;s Friday the 13th, and for one day only, Sabrina can tell her friends she&#39;s a witch. (Series 2, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: 8 Simple Rules </p>
+<p>Trick-or-Treehouse: Paul&#39;s wish to have the family get together for one last Halloween campout in the old treehouse may turn out to be the biggest nightmare of the evening... (Series 1, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: 8 Simple Rules </p>
+<p>By the Book: Paul finds out Bridget and Kerry are lying about their sleepovers to go to a concert and uses a parenting book&#39;s advice to try to get the girls to feel guilty and stay home. (Series 1, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Last Man Standing </p>
+<p>Odd Couple Out: Vanessa finds out that she and Mike weren&#39;t invited to a neighbour&#39;s party. Meanwhile, the underage Eve accidentally dents Mandy&#39;s car. (Series 1, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Last Man Standing </p>
+<p>House of Spirits: Vanessa and Mike discover that a woman who once lived in their house over 100 years ago, died upstairs. Meanwhile, Ed claims to never have cash on him. (Series 1, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Last Man Standing </p>
+<p>Tree of Strife: When the overzealous Mandy gets the chance to meet her idol, things don&#39;t go exactly as planned. Mike doesn&#39;t want &#34;The Man&#34; ordering him to cut down a damaged tree. (Series 1, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Last Man Standing </p>
+<p>Baxter &amp; Sons: When Mike&#39;s younger brother Jim and father Bud visit, a sibling rivalry ensues; Eve, Mandy and Kristin try to help Bud find a girlfriend. (Series 1, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: New: According to Jim </p>
+<p>The Turkey Bowl : Cheryl prepares a Thanksgiving feast while Jim attempts to bowl a perfect game. (Series 1, episode 8)</p>
+</li>
+<li>
+<p class="programme">1:30PM: New: According to Jim </p>
+<p>Andy&#39;s Girlfriend: Andy&#39;s new girlfriend causes quite a stir in Jim&#39;s household. (Series 1, episode 9)</p>
+</li>
+<li>
+<p class="programme">2:00PM: 8 Simple Rules </p>
+<p>By the Book: Paul finds out Bridget and Kerry are lying about their sleepovers to go to a concert and uses a parenting book&#39;s advice to try to get the girls to feel guilty and stay home. (Series 1, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: 8 Simple Rules </p>
+<p>By the Book: Paul finds out Bridget and Kerry are lying about their sleepovers to go to a concert and uses a parenting book&#39;s advice to try to get the girls to feel guilty and stay home. (Series 1, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Monk </p>
+<p>Mr Monk And The Psychic: Everyone believes psychic Dolly has accomplished the impossible when she discovers the body of the former Police Commissioner&#39;s missing wife. Everyone except Monk. (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">4:00PM: Everybody Loves Raymond </p>
+<p>Ray&#39;s Journal: Ray discovers Marie read his diary during middle and high school, and Marie makes him feel guilty for writing the things he did in it for her own interests. (Series 5, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Everybody Loves Raymond </p>
+<p>Silent Partners: After an uncomfortable meal at the restaurant, Ray and Debra discover they have nothing to say to each other anymore. They decide to take interest in each other&#39;s life. (Series 5, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Everybody Loves Raymond </p>
+<p>Fairies: The twins play fairies in the school play. Ray is initially fine with the twins playing the parts, until he realizes Debra specifically signed them up as fairies. (Series 5, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Everybody Loves Raymond </p>
+<p>Stefania Arrives: Stefania, Robert&#39;s Italian girlfriend visits from Italy with her father. Robert initially likes it, but then realizes that she is annoying and breaks up with her. (Series 5, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Last Man Standing </p>
+<p>Odd Couple Out: Vanessa finds out that she and Mike weren&#39;t invited to a neighbour&#39;s party. Meanwhile, the underage Eve accidentally dents Mandy&#39;s car. (Series 1, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Last Man Standing </p>
+<p>House of Spirits: Vanessa and Mike discover that a woman who once lived in their house over 100 years ago, died upstairs. Meanwhile, Ed claims to never have cash on him. (Series 1, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Last Man Standing </p>
+<p>Tree of Strife: When the overzealous Mandy gets the chance to meet her idol, things don&#39;t go exactly as planned. Mike doesn&#39;t want &#34;The Man&#34; ordering him to cut down a damaged tree. (Series 1, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Last Man Standing </p>
+<p>Baxter &amp; Sons: When Mike&#39;s younger brother Jim and father Bud visit, a sibling rivalry ensues; Eve, Mandy and Kristin try to help Bud find a girlfriend. (Series 1, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Monk </p>
+<p>Mr Monk Meets Dale The Whale: An 800-pound recluse, aka Dale the Whale, is the number one suspect in a murder case. But how can a man who can&#39;t fit through his bedroom door be a murderer? (Series 1, episode 4)</p>
+</li>
+<li>
+<p class="programme">9:00PM: Working Girl </p>
+<p>When a savvy secretary&#39;s (Melanie Griffith) idea is stolen by her boss (Sigourney Weaver), she seizes a chance to steal it back by pretending she has her boss&#39;s job. Harrison Ford co-stars. (1988)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20PM: Iain Stirling&#39;s Roast The Internet </p>
+<p>Iain is joined by Joel Dommett, Stevie Martin and Desiree Burch to ruthlessly mock internet nonsense from bizarre trends to wild opinions. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:20PM the day before: Iain Stirling&#39;s Roast The Internet </p>
+<p>Iain is joined by Joel Dommett, Stevie Martin and Desiree Burch to ruthlessly mock internet nonsense from bizarre trends to wild opinions. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20AM: Stupid Central </p>
+<p>Comedian Babatunde Aléshé delivers a new batch of the funniest clips out there. In this episode&#39;s fails: viral trends gone wrong, summer holidays from hell, and a whole bunch of flatulence! (Series 2, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: Stupid Central </p>
+<p>Comedian Babatunde Aléshé delivers a new batch of the funniest clips out there. In this episode&#39;s fails, expect super-talented dogs, cake disasters, and a whole load of people slipping over. (Series 2, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20AM: South Park </p>
+<p>Mecha-Streisand: Cartman and Kyle fall out over a magic triangle they un-earth on an archaeological dig. The triangle yields the power to turn Barbra Streisand into a terrible monster. (Series 1, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: South Park </p>
+<p>Cartman&#39;s Mum Is A Dirty S**t (1): Dr. Mephisto helps Cartman un-cover the truth about his dad&#39;s identity. The spotlight is on quite a few of South Park&#39;s male residents. Who could it be? (Series 1, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20AM: South Park </p>
+<p>Cartman&#39;s Mum Is Still A Dirty S**t (2): Dr Mephisto is shot before he reveals who Cartman&#39;s father is. Who exactly shot him? Meanwhile, the rest of the town try to deal with a blizzard. (Series 2, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: Rosie Jones Tries To Help </p>
+<p>Rosie ropes Jayde Adams into helping cheer up commuters and make their daily slog more enjoyable. From a guided meditation on a train, to a hot tub ride home - can Rosie bring some smiles? (Series 2, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Al Murray: Barrel Of Fun - Live </p>
+<p>The Pub Landlord is back to serve up his unique, special brew of bar-room banter. The Guv tackles everything from global warming and a PC-world gone mad, to debt and the financial crisis!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: New: The Daily Show </p>
+<p>Brand new and exclusive. Join The Daily Show team as they take a satirical sideswipe at the latest in news and current affairs. Emmy Award winning irreverence from Comedy Central.</p>
+</li>
+<li>
+<p class="programme">4:15AM: According to Jim </p>
+<p>The Turkey Bowl : Cheryl prepares a Thanksgiving feast while Jim attempts to bowl a perfect game. (Series 1, episode 8)</p>
+</li>
+<li>
+<p class="programme">4:40AM: According to Jim </p>
+<p>Andy&#39;s Girlfriend: Andy&#39;s new girlfriend causes quite a stir in Jim&#39;s household. (Series 1, episode 9)</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise holiday is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Sabrina The Teenage Witch </p>
+<p>Oh What a Tangled Spell She Weaves: Sabrina&#39;s lack of attention with detail causes bad side effects to her magic. (Series 2, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Sabrina The Teenage Witch </p>
+<p>Sabrina Claus: A special visitor from the Other Realm helps Sabrina recapture the true spirit of Christmas. (Series 2, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sabrina The Teenage Witch </p>
+<p>Little Big Kraft: Tired of Mr Kraft&#39;s harsh rules, Sabrina concocts a potion to make him act like a teenager. (Series 2, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Sabrina The Teenage Witch </p>
+<p>5 Easy Pieces of Libby: Libby is even harder to figure out after Sabrina accidentally turns her into a jigsaw puzzle. (Series 2, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: 8 Simple Rules </p>
+<p>Two Boys for Every Girl: Paul&#39;s plan backfires when his advice to Bridget causes Kyle to break up with her. Kerry&#39;s first date turns out to be a dream... or was it? (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: 8 Simple Rules </p>
+<p>Give It Up: When no one can agree on family vacation plans, Paul challenges the Hennessy clan to give up their bad habits for a week, and the winner gets to choose the vacation spot. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Last Man Standing </p>
+<p>Ding Dong Ditch: The Baxters are constantly awakened by an early morning prankster who rings their doorbell and then runs away. Also, single working mum Kristin starts college. (Series 1, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Last Man Standing </p>
+<p>Animal Wrongs: Mandy&#39;s new boyfriend turns out to be an animal rights activist. Kyle discovers through an online site that, like Ed, he is Basque, and Ed embraces him as his &#34;brother.&#34; (Series 1, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Last Man Standing </p>
+<p>This Bud&#39;s For You: When Mike&#39;s dad, Bud, moves to town to be the builder on the new Outdoor Man store, Vanessa is concerned that some of Bud&#39;s ways might elevate Mike&#39;s high blood pressure. (Series 1, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Last Man Standing </p>
+<p>The Spotlight: Mike realizes he unintentionally upstaged Vanessa&#39;s announcement about being nominated as the top volunteer school parent. Eve is afraid she won&#39;t fit in at high school. (Series 1, episode 23)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: New: According to Jim </p>
+<p>An According to Jiminy Christmas: Cheryl is hurt when her mother gives Dana a cherished heirloom for Christmas, and Ruby and Gracie think Andy, decked out as Santa, is the real thing. (Series 1, episode 10)</p>
+</li>
+<li>
+<p class="programme">1:30PM: New: According to Jim </p>
+<p>The Bad Word: While watching a Bears game Jim blurts out profanity, which is repeated by a little friend of Ruby and Gracie&#39;s and then later by both girls. (Series 1, episode 11)</p>
+</li>
+<li>
+<p class="programme">2:00PM: 8 Simple Rules </p>
+<p>Two Boys for Every Girl: Paul&#39;s plan backfires when his advice to Bridget causes Kyle to break up with her. Kerry&#39;s first date turns out to be a dream... or was it? (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: 8 Simple Rules </p>
+<p>Give It Up: When no one can agree on family vacation plans, Paul challenges the Hennessy clan to give up their bad habits for a week, and the winner gets to choose the vacation spot. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Monk </p>
+<p>Mr Monk Meets Dale The Whale: An 800-pound recluse, aka Dale the Whale, is the number one suspect in a murder case. But how can a man who can&#39;t fit through his bedroom door be a murderer? (Series 1, episode 4)</p>
+</li>
+<li>
+<p class="programme">3:55PM: Everybody Loves Raymond </p>
+<p>Humm Vac: Ray buys a new vacuum cleaner, which cleans well and makes Debra happy. When she realizes that Marie had sent over the salesgirl, Debra tries to find dirt in Marie&#39;s house. (Series 5, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Everybody Loves Raymond </p>
+<p>The Canister: Marie asks Debra to return a canister she borrowed, but Debra says she already has. They argue and Debra eventually convinces Marie that she is wrong, which astonishes Ray. (Series 5, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Everybody Loves Raymond </p>
+<p>Net Worth: Debra becomes angry when, without her knowledge, Ray contributes $1,000 to his friends&#39; scheme to open a go-cart business. When he says that it&#39;s his money, Debra gets upset. (Series 5, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Everybody Loves Raymond </p>
+<p>Let&#39;s Fix Robert: When Robert hears that Stefania and Amy have met, he is shocked. Marie hears about it and calls a meeting of Stefania, Amy and Judy to find out what&#39;s wrong with Robert. (Series 5, episode 21)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Last Man Standing </p>
+<p>Ding Dong Ditch: The Baxters are constantly awakened by an early morning prankster who rings their doorbell and then runs away. Also, single working mum Kristin starts college. (Series 1, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Last Man Standing </p>
+<p>Animal Wrongs: Mandy&#39;s new boyfriend turns out to be an animal rights activist. Kyle discovers through an online site that, like Ed, he is Basque, and Ed embraces him as his &#34;brother.&#34; (Series 1, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Last Man Standing </p>
+<p>This Bud&#39;s For You: When Mike&#39;s dad, Bud, moves to town to be the builder on the new Outdoor Man store, Vanessa is concerned that some of Bud&#39;s ways might elevate Mike&#39;s high blood pressure. (Series 1, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Last Man Standing </p>
+<p>The Spotlight: Mike realizes he unintentionally upstaged Vanessa&#39;s announcement about being nominated as the top volunteer school parent. Eve is afraid she won&#39;t fit in at high school. (Series 1, episode 23)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Monk </p>
+<p>Mr Monk Goes To The Carnival: Monk, who suffers from vertigo, investigates the death of a police detective murdered on a Ferris wheel. (Series 1, episode 5)</p>
+</li>
+<li>
+<p class="programme">9:00PM: Bradley Walsh &amp; Son: Breaking Dad </p>
+<p>The duo begin their trip by picking up their 36-foot, 7.5 tonne RV from their starting point in the city of Los Angeles. They travel straight to Venice Beach and then on to Muscle Beach. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Bradley Walsh &amp; Son: Breaking Dad </p>
+<p>Barney and Bradley head into the Mojave Desert towards Arizona, arriving at the famous Route 66. On the way, they stop by at Roy&#39;s Café to have their picture taken with the café&#39;s sign. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Kumail Nanjiani - Beta Male </p>
+<p>Kumail Nanjiani (&#39;Silicon Valley&#39;) tells you about all the things that terrify him completely.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 8 Out Of 10 Cats - Bumper Edition </p>
+<p>Panel show based on the weird world of statistics and polls, hosted by Jimmy Carr. Team captains are Sean Lock and Jon Richardson; guests incl. Amir Khan, Richard Ayoade &amp; Holly Walsh. (Series 12, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50PM: 8 Out Of 10 Cats - Bumper Edition </p>
+<p>Panel show based on the weird world of statistics and polls, hosted by Jimmy Carr. Team captains are Sean Lock &amp; Jon Richardson; guests incl. Sarah Millican, Nick Grimshaw &amp; Joe Wilkinson. (Series 12, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

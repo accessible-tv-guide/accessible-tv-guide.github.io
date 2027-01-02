@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITV3+1 listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>ITV3+1 listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="ITV3Plus1.uk" data-remove="Remove ITV3+1 from favourites">Add ITV3+1 to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="itv3-plus-1.docx">Word version</a></li>
+<li><a href="itv3-plus-1.txt">Plain text version</a></li>
+<li><a href="itv3-plus-1-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: Agatha Christie&#39;s Poirot </p>
+<p>Murder on the Orient Express: When a ruthless American businessman is found dead on the Orient Express from Istanbul, Poirot investigates and makes a life-changing decision.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: The Road to Coronation Street </p>
+<p>The astonishing story of how the genius and passion of young scriptwriter Tony Warren gave birth to Coronation Street, the longest-running drama in British television history.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40AM: On the Buses </p>
+<p>Foggy Night: Enduring &#39;70s sitcom about a chirpy bus driver and his conductor. Stan has to pull off the road when freezing fog blankets the Home Counties and makes visibility nil.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10AM: The Upper Hand </p>
+<p>Just the Job: An ex-footballer leaves London with his daughter to start a new life in the country, keeping house for a female executive with a son.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: Unwind with ITV </p>
+<p>Your daily escape designed to calm the mind and encourage relaxation and reflection.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Carry on Laughing </p>
+<p>And in My Lady&#39;s Chamber: A hilarious series of 13 original half-hour comedies told in the Carry On style.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Carry on Laughing </p>
+<p>Short Knight - Long Daze: A hilarious series of 13 original half-hour comedies told in the Carry On style.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: The Darling Buds of May </p>
+<p>Cast Not Your Pearls Before Swine - Part One: Pop Larkin buys 200 pigs while thinking that he&#39;s on to a good deal, but he&#39;s up to his neck in it before he knows what&#39;s what.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: The Darling Buds of May </p>
+<p>Cast Not Your Pearls Before Swine - Part Two: Comedy-drama series. Primrose pursues her new love Roger when he returns to Liverpool, and Pop&#39;s new business acquaintance disappears.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: Holiday On the Buses </p>
+<p>British comedy spin-off film sequel starring Reg Varney, 1973. When Stan and Jack are sacked by the bus company for two crashes, they seek fun new employment at a holiday camp.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Carry On Cowboy </p>
+<p>Classic British comedy film starring Sid James and Jim Dale, 1965. When Stodge City is terrorised by a lawless rogue, only one sanitation engineer can be called on to save the day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Agatha Christie&#39;s Marple </p>
+<p>The Blue Geranium: Did a woman really die of shock when the geranium in her wallpaper turned blue, and can Miss Marple stop a trial before the wrong person is found guilty of murder?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Midsomer Murders </p>
+<p>Faithful Unto Death: Barnaby is called to the village of Morton Fendle after the wife of the local craft centre&#39;s owner goes missing and a neighbour is murdered.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Midsomer Murders </p>
+<p>Death in Disguise: When the founder of a nearby commune is murdered, DCI Barnaby is faced with an eccentric cast of suspects including a psychic and a boy who has lost his tongue.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Midsomer Murders </p>
+<p>Death&#39;s Shadow: The inhabitants of a sleepy village are shocked when a local property developer who was recently diagnosed with a malignant brain tumour is brutally murdered.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Midsomer Murders </p>
+<p>Strangler&#39;s Wood: Detective series based on the novels by Caroline Graham. Inspector Barnaby investigates murder mysteries in Middle England.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00PM the day before: Midsomer Murders </p>
+<p>Strangler&#39;s Wood: Detective series based on the novels by Caroline Graham. Inspector Barnaby investigates murder mysteries in Middle England.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: Vera </p>
+<p>Inside: Vera nets two cases when an ex-prisoner&#39;s body is discovered on the banks of the Tyne - has our former inmate been served cold justice, or does his death run deeper?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: Judi Dench&#39;s Wild Borneo Adventure </p>
+<p>National treasure Judi Dench sets out on a trip of a lifetime to Malaysian Borneo - in this first episode, she learns how orangutans help prevent global warming.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: The Upper Hand </p>
+<p>Briefless Encounter: Caroline is impressed with Charlie&#39;s work around the house, but he finds more than he bargained for in her bathroom.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: The Upper Hand </p>
+<p>Dinner for Two: Caroline prepares dinner for a friend, but her plans go to waste when he finds himself stuck in Brussels.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Carry on Laughing </p>
+<p>The Case of the Coughing Parrot: A hilarious series of 13 original half-hour comedies told in the Carry On style.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Carry on Laughing </p>
+<p>Who Needs Kitchener?: A hilarious series of 13 original half-hour comedies told in the Carry On style.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: The Darling Buds of May </p>
+<p>Climb the Greasy Pole - Part One: Classic drama series based on the books of HE Bates. A seat becomes vacant on the Rural District Council and Pop decides to stand for election.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: The Darling Buds of May </p>
+<p>Climb the Greasy Pole - Part Two: Classic drama series. Pop becomes the target of a dirty tricks campaign, and Mariette is convinced that Charley is having an affair.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: Man About the House (1974) </p>
+<p>British comedy film based on the hit sitcom starring Richard O&#39;Sullivan, 1974. Robin, Chrissy, Jo and the Ropers battle an unscrupulous property developer threatening their homes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Carry On Dick </p>
+<p>Bawdy British comedy film starring Sid James and Barbara Windsor, 1974. 1750 - a newly-formed police force attempt to catch Dick Turpin, the most notorious of all highwaymen.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Agatha Christie&#39;s Marple </p>
+<p>The Mirror Crack&#39;d From Side to Side: A fan dies after drinking a poisoned cocktail at a Hollywood star&#39;s party, but for whom was the fatal concoction really intended?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Midsomer Murders </p>
+<p>Dead Man&#39;s Eleven: Feature-length drama. DCI Barnaby is enmeshed in a succession of calculated murders when the wife of a wealthy landowner is bludgeoned to death with a cricket bat.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Midsomer Murders </p>
+<p>Blood Will Out: Barnaby and Troy are called in to investigate when a local magistrate and principal adversary of two groups of travellers is found dead at his home in Martyr Warren.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Midsomer Murders </p>
+<p>Death of a Stranger: Feature-length police drama. DI Barnaby realises that there is more to a case than first appears when the father of a man jailed for murder is himself killed.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Midsomer Murders </p>
+<p>Death of a Hollow Man: An elderly resident in a rural village is found drowned after a violent attack as a local amateur dramatic production reveals a new meaning to corpsing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00PM the day before: Midsomer Murders </p>
+<p>Death of a Hollow Man: An elderly resident in a rural village is found drowned after a violent attack as a local amateur dramatic production reveals a new meaning to corpsing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: Vera </p>
+<p>The Dark Wives: A missing girl and a student killed and dumped at the foot of three mythical monoliths set Vera on an investigation that triggers memories from her own childhood.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: Judi Dench&#39;s Wild Borneo Adventure </p>
+<p>Judi joins a crocodile hunt with a difference and learns how scientists are helping animals in an environment devastated by timber logging and harvesting of palm oil.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: The Upper Hand </p>
+<p>The Old Girl Network: Caroline&#39;s university reunion brings a visit from her old rival - who helps herself to whatever she fancies.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: The Upper Hand </p>
+<p>Caroline&#39;s First Fight: Caroline disapproves of Charlie&#39;s attitude towards the children&#39;s fighting, but a traumatic day forces her to eat her words.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Darling Buds of May </p>
+<p>The Happiest Day of Your Life - Part One: Zinnia and Petunia face the threat of boarding school, Primrose takes a shine to a builder, and Mariette and Charley try to earn extra cash.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: The Darling Buds of May </p>
+<p>The Happiest Day of Your Life - Part Two: The twins are found safe and sound after running away, Pop gets involved with the school&#39;s renovation, and Primrose asks Charley for advice.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: The Darling Buds of May </p>
+<p>Cast Not Your Pearls Before Swine - Part One: Pop Larkin buys 200 pigs while thinking that he&#39;s on to a good deal, but he&#39;s up to his neck in it before he knows what&#39;s what.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20AM: The Darling Buds of May </p>
+<p>Cast Not Your Pearls Before Swine - Part Two: Comedy-drama series. Primrose pursues her new love Roger when he returns to Liverpool, and Pop&#39;s new business acquaintance disappears.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Rosemary and Thyme </p>
+<p>And No Birds Sing: Drama series about two gardening enthusiasts turned amateur sleuths. A series of mysterious accidents befalls associates of Laura Thyme&#39;s estranged husband.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Lewis </p>
+<p>Reputation: Feature-length drama following on from the Inspector Morse series. Inspector Lewis investigates the death of a brilliant young maths student at Oxford University.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35PM: Midsomer Murders </p>
+<p>The Killings at Badger&#39;s Drift: The very first case of the mystery series. The calm of the village of Badger&#39;s Drift is shattered when one of its elderly residents is found murdered.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Classic Emmerdale </p>
+<p>Nikhil and Jai clash when they hold interviews at the sweet factory, Gennie resolves to make her date with Jamie a success, and Ryan asks Katie out for a spin in his new car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Classic Emmerdale </p>
+<p>Jamie is devastated when Gennie reveals that she slept with Bob, Chas has second thoughts about living at Mill Cottage, and Katie suspects Ryan&#39;s motives when his car breaks down.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Classic Coronation Street </p>
+<p>Fiz is forced to choose between her brother and the man she loves, while Luke realises he has been set up and tries to explain to Michelle why Rosie is half-naked in his flat.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Classic Coronation Street </p>
+<p>Fiz tries to persuade Chesney to give his blessing to her marriage. Luke fires Rosie, who threatens to take him to a tribunal, and Teresa tells Amber why Darryl is going to Spain.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Heartbeat </p>
+<p>Baby Blues: Drama series. Nick investigates the case of a baby stolen from its pram outside a shop where the prime suspects are a group of hippies who were busking nearby.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Heartbeat </p>
+<p>Wall of Silence: Nick investigates an apparent crime wave in Aidensfield after a mysterious spate of burglaries, and the Assistant Chief Constable is due to visit Lord Ashfordly&#39;s.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Midsomer Murders </p>
+<p>Judgement Day: Rural police drama. When a thief is stabbed to death with a pitchfork and two villagers are murdered, DI Tom Barnaby has to find the killer before they strike again.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: McDonald and Dodds </p>
+<p>The very first episode of the detective drama series. Newly-arrived DCI McDonald and DS Dodds try to identity a man shot dead in a mansion.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: McDonald and Dodds </p>
+<p>The very first episode of the detective drama series. Newly-arrived DCI McDonald and DS Dodds try to identity a man shot dead in a mansion.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: DCI Banks </p>
+<p>Aftermath - Part One: The first part of a two-part crime thriller. A routine domestic call-out to a house leads to a policeman&#39;s murder and a shocking discovery for DCI Alan Banks. Ep1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: DCI Banks </p>
+<p>Aftermath - Part Two: Conclusion of the two-part pilot case. DCI Banks and DS Annie Cabbot have to find the killer&#39;s accomplice and locate a missing girl, but time is against them. Ep2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: The Upper Hand </p>
+<p>Who&#39;s Who: Caroline and Charlie are the victims of mistaken identity - but the duo fail to correct their respective dates.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: The Upper Hand </p>
+<p>Growing Pains: Charlie feels excluded when Caroline and Laura step in to help his daughter, Jo, cope with the problems of growing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Classic Emmerdale </p>
+<p>Nikhil and Jai clash when they hold interviews at the sweet factory, Gennie resolves to make her date with Jamie a success, and Ryan asks Katie out for a spin in his new car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Classic Emmerdale </p>
+<p>Jamie is devastated when Gennie reveals that she slept with Bob, Chas has second thoughts about living at Mill Cottage, and Katie suspects Ryan&#39;s motives when his car breaks down.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Classic Coronation Street </p>
+<p>Fiz is forced to choose between her brother and the man she loves, while Luke realises he has been set up and tries to explain to Michelle why Rosie is half-naked in his flat.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Classic Coronation Street </p>
+<p>Fiz tries to persuade Chesney to give his blessing to her marriage. Luke fires Rosie, who threatens to take him to a tribunal, and Teresa tells Amber why Darryl is going to Spain.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Heartbeat </p>
+<p>Baby Blues: Drama series. Nick investigates the case of a baby stolen from its pram outside a shop where the prime suspects are a group of hippies who were busking nearby.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Heartbeat </p>
+<p>Wall of Silence: Nick investigates an apparent crime wave in Aidensfield after a mysterious spate of burglaries, and the Assistant Chief Constable is due to visit Lord Ashfordly&#39;s.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Rosemary and Thyme </p>
+<p>Arabica and the Early Spider: Light-hearted drama series. Rosemary and Laura get involved in a mystery from years before when they are hired to create a garden for a pop star.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20PM: Lewis </p>
+<p>Old School Ties: Lewis and Hathaway investigate when an ambitious Oxford student is found dead in her hotel room after inviting a reformed computer hacker to speak at the Union.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Midsomer Murders </p>
+<p>Painted in Blood: Joyce Barnaby uncovers a nest of plots and double-dealings when she finds a woman stabbed to death while painting watercolours of picturesque Midsomer Florey.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Classic Emmerdale </p>
+<p>Aaron finds everything has changed upon his return from Ibiza, Gennie is devastated when Jamie refuses to give her a second chance and Bob panics that Viv will find out his secret.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Classic Emmerdale </p>
+<p>Faye uses Cain to make Mark jealous, Chas tells Carl she is uncertain about the future of their relationship, and Jamie holds back from telling Viv that Bob was unfaithful to her.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Classic Coronation Street </p>
+<p>Fiz considers leaving Weatherfield to escape the sniping and gossip about John. Dev and Darryl each try to regain Amber&#39;s trust, and Eileen realises Jesse fancies Julie.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Classic Coronation Street </p>
+<p>Chesney&#39;s fury leaves Fiz even more depressed and she breaks down on a visit to John. Molly and Kevin admit the extent of their feelings, and Julie refuses to be sacked.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Heartbeat </p>
+<p>Missing: Drama series set in the 1960s. The annual funfair comes to Aidensfield and causes much excitement - but some ill feeling too - before a five-year-old boy goes missing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Heartbeat </p>
+<p>Speed Kills: Drama series. A break-in at the surgery heralds the beginning of a serious investigation for Nick, and Kate discovers the cause of a patient&#39;s previous miscarriage.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Vera </p>
+<p>Old Wounds: Vera and her team find themselves investigating a 30-year-old mystery when the remains of a teenage girl are found half-buried in a Northumberland wood.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: McDonald and Dodds </p>
+<p>Detective drama series. Deception and disguise plague DCI McDonald and DS Dodds as they investigate the death of a wealthy patient at a private clinic.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: McDonald and Dodds </p>
+<p>Detective drama series. Deception and disguise plague DCI McDonald and DS Dodds as they investigate the death of a wealthy patient at a private clinic.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: DCI Banks </p>
+<p>Playing with Fire - Part One: Detective drama series. DCI Banks is called in to investigate a fire that appears to be linked to an art forgery scam.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: DCI Banks </p>
+<p>Playing with Fire - Part Two: Detective drama series. Banks focuses his investigation on the art forgery scam&#39;s ringleader and worries about Annie&#39;s relationship with Mark Keane.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: The Upper Hand </p>
+<p>Paint Your Wagon: Caroline is upset when Charlie takes it upon himself to change the colour she has chosen to have her Jaguar sprayed.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: The Upper Hand </p>
+<p>Welcome Home: Part 1: Charlie finds himself in the way when Caroline&#39;s adventurer husband returns from the jungle.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Classic Emmerdale </p>
+<p>Aaron finds everything has changed upon his return from Ibiza, Gennie is devastated when Jamie refuses to give her a second chance and Bob panics that Viv will find out his secret.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Classic Emmerdale </p>
+<p>Faye uses Cain to make Mark jealous, Chas tells Carl she is uncertain about the future of their relationship, and Jamie holds back from telling Viv that Bob was unfaithful to her.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Classic Coronation Street </p>
+<p>Fiz considers leaving Weatherfield to escape the sniping and gossip about John. Dev and Darryl each try to regain Amber&#39;s trust, and Eileen realises Jesse fancies Julie.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Classic Coronation Street </p>
+<p>Chesney&#39;s fury leaves Fiz even more depressed and she breaks down on a visit to John. Molly and Kevin admit the extent of their feelings, and Julie refuses to be sacked.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Heartbeat </p>
+<p>Missing: Drama series set in the 1960s. The annual funfair comes to Aidensfield and causes much excitement - but some ill feeling too - before a five-year-old boy goes missing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Heartbeat </p>
+<p>Speed Kills: Drama series. A break-in at the surgery heralds the beginning of a serious investigation for Nick, and Kate discovers the cause of a patient&#39;s previous miscarriage.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Rosemary and Thyme </p>
+<p>The Language of Flowers: Light-hearted drama series about two amateur sleuths. Laura and Rosemary are doing restoration work at a health spa when the owner is found strangled.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20PM: Lewis </p>
+<p>Expiation: Feature-length drama. Lewis and Hathaway unearth a far darker case than an initial suicide verdict suggests when an Oxford housewife is found hanged in her home.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Midsomer Murders </p>
+<p>Faithful Unto Death: Barnaby is called to the village of Morton Fendle after the wife of the local craft centre&#39;s owner goes missing and a neighbour is murdered.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Classic Emmerdale </p>
+<p>Faye&#39;s delight in making Mark jealous is cut short when Cain warns her never to use him again. Chas tries to speak to Aaron, and Gennie begs Jamie to give her another chance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Classic Emmerdale </p>
+<p>Mark&#39;s feelings of jealousy over Faye are laid bare after a confrontation with Cain in the Woolpack, and Debbie arranges a secret meeting with Michael in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Classic Coronation Street </p>
+<p>Sally is incensed when everyone receives letters from John asking for their support. Kevin arranges a romantic break with Molly, and frustration gets the better of Ashley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Classic Coronation Street </p>
+<p>Fiz stands up to Sally at the residents&#39; meeting and tries to persuade her neighbours to show compassion. An embarrassing discovery almost stops Kevin and Molly in their tracks.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Heartbeat </p>
+<p>Riders of the Storm: Nick hears that a violent criminal is to be released from prison and may be heading his way, and a snowstorm leaves Kate cut off with a heavily pregnant woman.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Heartbeat </p>
+<p>Dead Ringer: Nick is put in a difficult position when a colleague falls under suspicion for a robbery, and Kate notices Greengrass&#39;s unusual interest in a villager&#39;s greyhound.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Midsomer Murders </p>
+<p>Beyond the Grave: Barnaby and Troy try to find out whether mysterious events in Aspern Tallow and the discovery of a body are supernatural or if there is a rational explanation.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Grace </p>
+<p>Not Dead Enough: Crime drama series. Months on from his last investigation, Roy must prove that a wealthy Brighton businessman has brutally murdered his wife in an impossible case.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Grace </p>
+<p>Not Dead Enough: Crime drama series. Months on from his last investigation, Roy must prove that a wealthy Brighton businessman has brutally murdered his wife in an impossible case.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: DCI Banks </p>
+<p>Friend of the Devil - Part One: Annie looks into a paralysed and disfigured woman&#39;s murder, but her first case as senior investigating officer is a tough one.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: DCI Banks </p>
+<p>Friend of the Devil - Part Two: Detective drama series. The case turns personal for Banks and the team after DC Kevin Templeton becomes the second alleyway murder victim.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: The Upper Hand </p>
+<p>Welcome Home: Part 2: The romantic bliss between Caroline and Michael is wearing thin, and although Charlie&#39;s new job is perfect, something is missing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: The Upper Hand </p>
+<p>Just Like Charlie: When Tom is pursued by the police for stealing a hub cap, Caroline believes her son has been influenced by a story Charlie told him about his youth.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Classic Emmerdale </p>
+<p>Faye&#39;s delight in making Mark jealous is cut short when Cain warns her never to use him again. Chas tries to speak to Aaron, and Gennie begs Jamie to give her another chance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Classic Emmerdale </p>
+<p>Mark&#39;s feelings of jealousy over Faye are laid bare after a confrontation with Cain in the Woolpack, and Debbie arranges a secret meeting with Michael in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Classic Coronation Street </p>
+<p>Sally is incensed when everyone receives letters from John asking for their support. Kevin arranges a romantic break with Molly, and frustration gets the better of Ashley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Classic Coronation Street </p>
+<p>Fiz stands up to Sally at the residents&#39; meeting and tries to persuade her neighbours to show compassion. An embarrassing discovery almost stops Kevin and Molly in their tracks.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Heartbeat </p>
+<p>Riders of the Storm: Nick hears that a violent criminal is to be released from prison and may be heading his way, and a snowstorm leaves Kate cut off with a heavily pregnant woman.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Heartbeat </p>
+<p>Dead Ringer: Nick is put in a difficult position when a colleague falls under suspicion for a robbery, and Kate notices Greengrass&#39;s unusual interest in a villager&#39;s greyhound.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Rosemary and Thyme </p>
+<p>Sweet Angelica: Light-hearted drama series about a couple of amateur sleuths. Rosemary and Laura are not convinced by police theories when two bodies are found at a language school.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20PM: Lewis </p>
+<p>And the Moonbeams Kiss the Sea: When a man is found dead at the Bodleian Library, Lewis investigates a link between the death and an intruder on a local professor&#39;s property.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Midsomer Murders </p>
+<p>Death in Disguise: When the founder of a nearby commune is murdered, DCI Barnaby is faced with an eccentric cast of suspects including a psychic and a boy who has lost his tongue.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Classic Emmerdale </p>
+<p>Paddy is incredulous as to why Aaron wants to move back in with him and takes his frustration out on the youngster. Maisie urges Katie to give Ryan another chance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Classic Emmerdale </p>
+<p>Debbie is devastated when she learns Michael is engaged to another woman, and Ryan struggles to remain aloof when Katie apologises to him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Classic Coronation Street </p>
+<p>Kevin makes his excuses as he and Molly extend their stay away from Weatherfield. Chesney relents in his threat to leave home when John moves in, and Leanne resigns from the job.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Classic Coronation Street </p>
+<p>Kevin is haunted by the lies he is telling Sally and Sophie, while Molly accuses Tyrone of being pathetic for missing her so much. Peter shocks Leanne with a business proposition.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Heartbeat </p>
+<p>Going Home: Nick unearths a dark secret from a local landowner&#39;s past after an attempted murder, and Kate discusses the reasons behind Dr Ferrenby&#39;s increasingly erratic behaviour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Heartbeat </p>
+<p>A Chilly Reception: When a relative brings important news, Nick is puzzled that Kate seems upset to see her - meanwhile, a family&#39;s wedding plans are disrupted following a death.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Vera </p>
+<p>Muddy Waters: Crime drama series. DCI Vera Stanhope and her team investigate the mysterious death of an unidentified man who is found floating in the slurry pit of a remote farm.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Grace </p>
+<p>Dead Man&#39;s Footsteps: Crime drama series. A sinister inquiry into skeletal remains found in a forgotten Brighton storm drain takes Grace down a labyrinthine trail through the past.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Grace </p>
+<p>Dead Man&#39;s Footsteps: Crime drama series. A sinister inquiry into skeletal remains found in a forgotten Brighton storm drain takes Grace down a labyrinthine trail through the past.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: DCI Banks </p>
+<p>Cold is the Grave - Part One: Detective drama. DCI Banks is drawn into the criminal underworld of Soho when he reluctantly accepts a request from Chief Superintendent Rydell.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: DCI Banks </p>
+<p>Cold is the Grave - Part Two: Conclusion of a two-part story. Banks finds himself at the heart of a murder investigation with any number of suspects and many unanswered questions.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: The Upper Hand </p>
+<p>First Kiss: When Caroline Wheatley wants to hire a housekeeper, the last thing she expects is for a man to apply for the job. Popular, long-running sitcom.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: The Upper Hand </p>
+<p>Christmas Special: Requiem: Charlie seems distracted, and Caroline wonders whether he is hiding a girlfriend. However, she later discovers it has something to do with memories of his father.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Classic Emmerdale </p>
+<p>Paddy is incredulous as to why Aaron wants to move back in with him and takes his frustration out on the youngster. Maisie urges Katie to give Ryan another chance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Classic Emmerdale </p>
+<p>Debbie is devastated when she learns Michael is engaged to another woman, and Ryan struggles to remain aloof when Katie apologises to him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Classic Coronation Street </p>
+<p>Kevin makes his excuses as he and Molly extend their stay away from Weatherfield. Chesney relents in his threat to leave home when John moves in, and Leanne resigns from the job.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Classic Coronation Street </p>
+<p>Kevin is haunted by the lies he is telling Sally and Sophie, while Molly accuses Tyrone of being pathetic for missing her so much. Peter shocks Leanne with a business proposition.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Heartbeat </p>
+<p>Going Home: Nick unearths a dark secret from a local landowner&#39;s past after an attempted murder, and Kate discusses the reasons behind Dr Ferrenby&#39;s increasingly erratic behaviour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Heartbeat </p>
+<p>A Chilly Reception: When a relative brings important news, Nick is puzzled that Kate seems upset to see her - meanwhile, a family&#39;s wedding plans are disrupted following a death.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Rosemary and Thyme </p>
+<p>A Simple Plot: Light-hearted drama series about two amateur sleuths. Rosemary and Laura get caught up in dangerous high finance dealings when an elderly blind man is found dead.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20PM: Lewis </p>
+<p>Music to Die For: Lewis and Hathaway investigate a link between the murder of a professor of German history and the recent winner of a local underground boxing bout.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Midsomer Murders </p>
+<p>Death&#39;s Shadow: The inhabitants of a sleepy village are shocked when a local property developer who was recently diagnosed with a malignant brain tumour is brutally murdered.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Classic Emmerdale </p>
+<p>Debbie orders Michael to prove his love for her by calling off his impending wedding, and Ryan desperately tries to win a date with Katie.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Classic Emmerdale </p>
+<p>Michael decides to call off his wedding to be with Debbie, and at the Woolpack, Gennie and Maisie are delighted when Ryan and Katie finally give in to their feelings.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Classic Coronation Street </p>
+<p>Kevin is forced to think on his feet to explain why he is missing from the photos of the Glasgow run, and Peter&#39;s relatives are unable to share his enthusiasm for the new bar.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Classic Coronation Street </p>
+<p>An embarrassed Lloyd tries to hide his night with Teresa from Liz. Tyrone asks Kevin for advice about Molly, while Peter and Leanne&#39;s plans leave several residents displeased.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Heartbeat </p>
+<p>The Frighteners: Drama. Nick is called in when Greengrass attempts to take the law into his own hands, and Kate asks her husband for advice about a patient who is being threatened.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Heartbeat </p>
+<p>Father&#39;s Day: Drama series set in the 1960s about a policeman in Yorkshire. A late-night encounter in a graveyard leaves Nick with a headache.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Doc Martin </p>
+<p>Nowt So Queer: Comedy-drama series. The village is buzzing with news of the engagement of Martin and Louisa, and Al decides to take action to save his dad Bert&#39;s restaurant business.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Doc Martin </p>
+<p>Happily Ever After: Comedy-drama series about a doctor who moves to a small Cornish town. Martin and Louisa&#39;s wedding day arrives, but the day is plagued by all sorts of disasters.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Grace </p>
+<p>Dead Tomorrow: Crime drama series. A body dredged up from the seabed of the English Channel forces Grace to ask himself just how far anyone might go to save the ones they love.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

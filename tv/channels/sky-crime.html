@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Crime listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Crime listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkyCrime.uk" data-remove="Remove Sky Crime from favourites">Add Sky Crime to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-crime.docx">Word version</a></li>
+<li><a href="sky-crime.txt">Plain text version</a></li>
+<li><a href="sky-crime-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Bambers: Murder At The Farm </p>
+<p>Bamber is imprisoned for life, but decides to challenge his verdict and clear his name. A band of campaigners and internet sleuths support him. (4 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: How I Caught The Killer </p>
+<p>Delgado - Poisonous Possession: Documentary lifting the lid on police investigations into some of the most incredible murder cases in criminal history. (Series 3, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Murders That Shocked The Nation S3 </p>
+<p>The A6 Murderer: Fred Dinenage investigates the story of the alleged A6 murderer James Hanratty and explores the arguments for and against his conviction.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Brit Cops: Law &amp; Disorder </p>
+<p>Documentary series charting the exploits of the City of London police, charged with safeguarding the Square Mile at the heart of the crime-ridden capital. (Series 4, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Send In The Dogs UK </p>
+<p>Documentary following the work of Britain&#39;s police dogs in real operations, sniffing out everything from drugs and weapons to counterfeit money. Ken Stott narrates. (Series 1, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Road Wars </p>
+<p>Documentary highlighting the fast thinking and hard work it takes to police the front line of crime in the UK. Strong language. (Series 6, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Highway Cops </p>
+<p>Documentary following the men and women who help keep motorists safe on some of the most perilous highways and byways of New Zealand. (Series 9, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Highway Cops </p>
+<p>Documentary following the men and women who help keep motorists safe on some of the most perilous highways and byways of New Zealand. (Series 9, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Highway Cops </p>
+<p>Documentary following the men and women who help keep motorists safe on some of the most perilous highways and byways of New Zealand. (Series 9, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Highway Cops </p>
+<p>Documentary following the men and women who help keep motorists safe on some of the most perilous highways and byways of New Zealand. (Series 9, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Caught On Dashcam </p>
+<p>Buckle up for shocking crashes, miraculous escapes, and COVID nightmares from all four corners of the globe, all caught on camera. (Series 2, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Caught On Dashcam </p>
+<p>Get ready for crazy police chases, hilarious stunts that go wrong, snow and ice causing mayhem, and heroic acts of rescue, all caught on camera. (Series 2, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Caught Red Handed </p>
+<p>A burglar torments a couple two nights in a row. Meanwhile, a woman and her husband set up a risky stakeout when they suspect her aunt is being targeted by a thief. (Series 5, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Caught Red Handed </p>
+<p>An armed robber fires point blank at a teenage shop assistant in a terrifying attack, but the brave young man fights back. A rubbish dumper gets caught in his dirty act. (Series 5, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Caught Red Handed </p>
+<p>A barman gets the shock of a lifetime when three armed men enter his club and demand access to the safe. Meanwhile, a local thief steals someone&#39;s garden bench. (Series 5, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Murders At The Boarding House </p>
+<p>The story of Dorothea Puente, the owner of a boarding house for the elderly, whose secret life as a serial killer emerges when a body is found in her backyard. (1 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Murders At The Boarding House </p>
+<p>The story of Dorothea Puente, the owner of a boarding house for the elderly, whose secret life as a serial killer emerges when a body is found in her backyard. (2 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Murderer &amp; Me: Joanna Dennehy </p>
+<p>The daughter of one of Britain&#39;s most dangerous women reveals how her mother&#39;s brutal murder spree has affected her life. (1 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Killer In My Village </p>
+<p>Vikki Thompson: When a young mother was bludgeoned to death in Oxfordshire, the hunt to bring her killer to justice would take more than 15 years.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Britain&#39;s Most Evil Killers </p>
+<p>Vincent Tabak: A chilling look at the man responsible for one of the biggest police investigations in Bristol - the cold-blooded murder of Joanna Yeates.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Britain&#39;s Most Evil Killers </p>
+<p>Christopher Halliwell: A look at the convicted double-murderer responsible for taking the lives of Becky Godden-Edwards in 2007 and Sian O&#39;Callaghan in 2011.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Forensics: Catching The... </p>
+<p>The Head on the Beach Murder: When body parts wash up on a beach in Arbroath, forensic investigators must unravel the disturbing truth behind a woman&#39;s death. (Series 2, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Forensics: Catching The... </p>
+<p>The Murder with No Body: The tragic case of 22-year-old Helen McCourt, who got off a bus one night in her hometown but never arrived at her nearby home. (Series 2, episode 11)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Murder Of Grace Millane </p>
+<p>Sky Original true-crime documentary on the murder of Grace Millane following a Tinder date in 2018, a case that held a mirror up to a society with a problem of violence towards women.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50PM: The Vanishing Of Debbie Griggs </p>
+<p>New &amp; Exclusive: When a young mother vanishes, detectives piece together her final hours. They have a suspect, but with no body, they can&#39;t prove he&#39;s guilty. (1 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: The Vanishing Of Debbie Griggs </p>
+<p>New &amp; Exclusive: New evidence brings a conviction but not closure. A body has never been found until startling information leads detectives to a gruesome discovery. (2 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: The Vanishing Of Debbie Griggs </p>
+<p>New &amp; Exclusive: New evidence brings a conviction but not closure. A body has never been found until startling information leads detectives to a gruesome discovery. (2 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Murders That Shocked The Nation </p>
+<p>George Joseph Smith - Brides in the Bath: Fred Dinenage examines the crimes of George Joseph Smith, who drowned his three wives between 1912 and 1914. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Britain&#39;s Most Evil Killers </p>
+<p>Lawrence Bierton: Released after serving time for two murders, a convicted killer struck again, brutally murdering his elderly neighbour in her own home. (Series 11, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: How I Caught The Killer </p>
+<p>Jealousy is Murder: Detectives look back on the case of Elijah Butler, murdered four days after he married his wife - by her long-term stalker.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: A1: Highway Patrol </p>
+<p>A suspected stolen vehicle leads police to pull a driver who is found to be over the drink drive limit. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Brit Cops: Law &amp; Disorder </p>
+<p>Documentary series charting the exploits of the City of London police, charged with safeguarding the Square Mile at the heart of the crime-ridden capital. (Series 4, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Highway Cops </p>
+<p>Documentary following the men and women who help keep motorists safe on some of the most perilous highways and byways of New Zealand. (Series 9, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Highway Cops </p>
+<p>Documentary following the men and women who help keep motorists safe on some of the most perilous highways and byways of New Zealand. (Series 9, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Highway Cops </p>
+<p>Documentary following the men and women who help keep motorists safe on some of the most perilous highways and byways of New Zealand. (Series 9, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Highway Cops </p>
+<p>Documentary following the men and women who help keep motorists safe on some of the most perilous highways and byways of New Zealand. (Series 9, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Caught On Dashcam </p>
+<p>Get ready for jaw-dropping crashes, sporting wipeouts and hilarious moments on public transport, all caught on camera. (Series 2, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Caught On Dashcam </p>
+<p>From explosive driving mayhem to dare-devil bikers, and even chaotic landslides, we&#39;ve got it all caught on camera. (Series 2, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Caught On Dashcam </p>
+<p>Buckle up for shocking wipe-outs, spectacular crash landings, animal road rage, and hilariously embarrassing moments, all caught on camera. (Series 2, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Caught On Dashcam </p>
+<p>Buckle up for shocking crashes, miraculous escapes and COVID nightmares from all four corners of the globe, all caught on camera. (Series 3, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Caught Red Handed </p>
+<p>A shop manager takes on a super-strong burglar, and over a hundred businesses are targeted by a team of organised criminals. (Series 5, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40PM: Caught Red Handed </p>
+<p>A ruthless gang of robbers target a pregnant shop assistant. Meanwhile, a mysterious figure strikes a centre for adults with learning disabilities in the night. (Series 5, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: Caught Red Handed </p>
+<p>A teenager gets a fright when she walks in on a burglar in her home. Meanwhile, a shop owner goes head-to-head with some crafty thieves. (Series 5, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Caught On Dashcam </p>
+<p>We bring you action packed rescues, not-so smooth criminals, and some of the most extraordinary and downright spooky moments ever caught on film. (Series 3, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Killer In My Village </p>
+<p>Yang Liu: An obsessive gambler murders his wealthy friend before adopting his identity to fund his extravagant lifestyle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Britain&#39;s Most Evil Killers </p>
+<p>Harold Shipman: A profile of one of the most prolific serial killers in history. With an estimated victim-count of 250, what drove his horrific crimes?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Britain&#39;s Most Evil Killers </p>
+<p>Dale Cregan: A profile of the serial killer who was sentenced to life in prison after the senseless murders of two men and two police officers in 2012.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Forensics: Catching The... </p>
+<p>The Body Under the Stairs: A woman&#39;s killer remains at large for more than 30 years, until forensic investigators track him down with a tiny clue at the scene. (Series 2, episode 12)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Forensics: Catching The Killer </p>
+<p>The Mum Who Never Came Home: After Michelle Gunshon disappeared, police found CCTV footage showing her with a mystery man. They tracked him down, but where was she? (Series 3, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Crime Scene Raw </p>
+<p>Aaron Friar: When an Oregon father vanishes, detectives suspect kidnapping. The truth is far darker, leading to a shocking betrayal close to home. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Six Silent Killings: Ireland&#39;s Vanishing Triangle </p>
+<p>Between 1993 and 1998, six women vanished in a small area near Dublin, shaking a community to its core. Part one of this gripping two-part docuseries. (1 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Six Silent Killings: Ireland&#39;s Vanishing Triangle </p>
+<p>Between 1993 and 1998, six women vanished in a small area near Dublin, shaking a community to its core. Part two of this gripping two-part docuseries. (2 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: Catching A Serial Killer:... </p>
+<p>Journalist Beth Karas follows America&#39;s most prolific serial killer. With over 90 victims, how did this vicious predator evade capture for so long?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: Catching A Serial Killer:... </p>
+<p>Journalist Beth Karas follows America&#39;s most prolific serial killer. With over 90 victims, how did this vicious predator evade capture for so long?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Murders That Shocked The Nation </p>
+<p>John Christie - 10 Rillington Place: The extraordinary tale of compulsive liar John Christie, who murdered six women and stored them in his home in Rillington Place. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: New: Britain&#39;s Most Evil Killers </p>
+<p>Steven Sansom &amp; Gemma Watts: The discovery of dismembered remains in a London park exposed a couple whose shared fantasies of murder became a horrifying reality. (Series 11, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: The Real CSI: Miami </p>
+<p>The Catch: Crime scene investigators use cutting-edge data forensic techniques to solve a double homicide that shattered a community in the Florida Keys. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: A1: Highway Patrol </p>
+<p>A runaway van causes gridlock when it careers down an embankment and police race to a multiple car crash near Newcastle. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Brit Cops: Law &amp; Disorder </p>
+<p>Documentary series charting the exploits of the City of London police, charged with safeguarding the Square Mile at the heart of the crime-ridden capital. (Series 4, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Motorway Patrol </p>
+<p>Documentary series from New Zealand following the madness and mayhem faced by intrepid officers as they pull over motorists for a variety of suspected offences. (Series 18, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Motorway Patrol </p>
+<p>Documentary series from New Zealand following the madness and mayhem faced by intrepid officers as they pull over motorists for a variety of suspected offences. (Series 18, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Brit Cops: Law &amp; Disorder </p>
+<p>Documentary series charting the exploits of the City of London police, charged with safeguarding the Square Mile at the heart of the crime-ridden capital. (Series 4, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: A1: Highway Patrol </p>
+<p>Police race to a lorry engulfed in flames which is threatening to close the road. (Series 2, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Road Wars </p>
+<p>Road Wars skids to a halt in this action-packed, adrenaline fuelled finale. Tonight&#39;s endeavours include a high-speed pursuit and a dodgy drug stakeout. (Series 6, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Police 24/7 </p>
+<p>A stolen truck leads police on a dangerous high-speed chase, a speeder gives the police an earful, and a disgruntled mom picks up her drunk son. Flashing images. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Caught On Dashcam </p>
+<p>From blockbuster smashes and explosive road rage, to crazy police chases and thieving animals - it&#39;s all Caught on Dashcam in this epic series finale! (Series 5, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Murder Uncut </p>
+<p>Ashley&#39;s Last Date: Ashley and her mother Kristine are meeting to co-sign a lease for an apartment, but alarms are raised when Ashley never shows. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Killer In My Village </p>
+<p>Marion Price: The story of 63-year-old Marion Price, who was brutally shot and killed by her estranged husband in Northamptonshire in 2019.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: How I Caught The Killer </p>
+<p>Masud - Unrequited Love: After ending her relationship, 15-year-old Maleha Masud pays the ultimate price when her ex-boyfriend starts a lethal blaze at her home. (Series 3, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Murders That Shocked The Nation </p>
+<p>Patrick Mackay: The Psychopath: Fred Dinenage asks whether authorities could have prevented 70s serial killer Patrick Mackay from committing three murders. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Forensics: Catching The... </p>
+<p>Murder in the Woods: When 13 year-old Lucy is reported missing by her mother, police and forensic investigators begin the painstaking search for the truth. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Crime Scene Raw </p>
+<p>Amato Family: When three family members are found dead, investigators uncover a complex case involving obsession, deception and a web of digital clues. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: World&#39;s Most Evil Killers </p>
+<p>Lonnie Franklin - The Grim Sleeper: The story of the brutal Los Angeles serial killer. Nine innocent women and a teenage girl lost their lives at his hands.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Britain&#39;s Most Evil Killers </p>
+<p>Sarah Williams &amp; Katrina Walsh: The story of two friends who carried out the evil, jealousy-fuelled murder of businesswoman Sadie Hartley.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Forensics: Catching The... </p>
+<p>The Disappearance of Margaret Gardiner: In 2004, Margaret vanished from her home. Her husband claimed she had left him. However, inconsistencies in his story raised suspicions. (Series 5, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Britain&#39;s Most Evil Killers </p>
+<p>Steven Sansom &amp; Gemma Watts: The discovery of dismembered remains in a London park exposed a couple whose shared fantasies of murder became a horrifying reality. (Series 11, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Kemper On Kemper: Inside... </p>
+<p>...The Mind Of A Serial Killer. A former FBI agent details his interviews with Ed Kemper, a vicious murderer whose victims included his own mother. Graphic violence and distressing scenes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40PM: What The Killer Did Next </p>
+<p>Megan Newton - The Opportunist Murder: After a teenager is murdered in her flat, police try to find her killer, starting with a set of bloodstained keys.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:40PM the day before: What The Killer Did Next </p>
+<p>Megan Newton - The Opportunist Murder: After a teenager is murdered in her flat, police try to find her killer, starting with a set of bloodstained keys.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: How I Caught The Killer </p>
+<p>51 Days of Fear - Howell Donaldson III: The Tampa area of Seminole Heights is gripped by terror after shootings claim the lives of four innocent victims. (Series 4, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Murders That Shocked The Nation S3 </p>
+<p>Jack The Ripper: Fred Dinenage speaks to Ripperologists about the continuing fascination with the Jack the Ripper mystery.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Brit Cops: Law &amp; Disorder </p>
+<p>Documentary series charting the exploits of the City of London police, charged with safeguarding the Square Mile at the heart of the crime-ridden capital. (Series 4, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Motorway Patrol </p>
+<p>Documentary series from New Zealand following the madness and mayhem faced by intrepid officers as they pull over motorists for a variety of suspected offences. (Series 17, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Stop Search Seize </p>
+<p>Join Ireland&#39;s Customs teams as they, with the help of the Irish police, try to stop organised smugglers from bringing drugs, cars and even exotic animals into the country. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Road Wars </p>
+<p>Conrad and Simon close in on one of Thames Valley&#39;s &#39;Most Wanted&#39;, but will the fugitive come quietly? A helicopter tracks the movements of a slippery character. Strong language. (Series 6, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Motorway Patrol </p>
+<p>Documentary series from New Zealand following the madness and mayhem faced by intrepid officers as they pull over motorists for a variety of suspected offences. (Series 18, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Motorway Patrol </p>
+<p>Documentary series from New Zealand following the madness and mayhem faced by intrepid officers as they pull over motorists for a variety of suspected offences. (Series 18, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Brit Cops: Law &amp; Disorder </p>
+<p>Documentary series charting the exploits of the City of London police, charged with safeguarding the Square Mile at the heart of the crime-ridden capital. (Series 4, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: A1: Highway Patrol </p>
+<p>Traffic cops box clever to catch a motorist red-handed. A distressing crash leaves drivers in shock and two film-loving newlyweds take the A1 high road for a bit of movie magic. (Series 2, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Road Wars </p>
+<p>Action-packed exploits include the high-speed pursuit of a drug-dealer and a confrontation with joy-riders. Strong language. (Series 7, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Police 24/7 </p>
+<p>Get an intimate look at the men and women working in law enforcement across the country as they attempt to keep the streets safe from crime. Flashing images. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Caught On Dashcam </p>
+<p>Buckle up! It&#39;s time for a new series of Caught on Dashcam. The show that brings you the thrills and spills from the world of driving - all caught on camera! (Series 6, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Murder Uncut </p>
+<p>A Wife&#39;s Secret: Nikki Sue Entzel dials 911 to report a fire at her home, but the supposed accidental house fire turns into a murder investigation. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Killer In My Village </p>
+<p>Connor Lyons: As the body of teenager Connor Lyons is found in the River Hull, police realise his death may be connected to the sale of a bike on social media.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: How I Caught The Killer </p>
+<p>Sievers - A Murder for Hire: Documentary lifting the lid on police investigations into some of the most incredible murder cases in criminal history. (Series 3, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Murders That Shocked The Nation </p>
+<p>Archibald Hall - Monster Butler: Fred Dinenage investigates the Scottish murderer and confidence trickster Archibald Hall, who posed as a butler to steal from his employers. (Series 2, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Forensics: Catching The... </p>
+<p>The Minicab Murders: Years after the crime, see how forensics helped solve the murder of Becky Godden-Edwards, finding a killer who had sadly murdered again. (Series 2, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Crime Scene Raw </p>
+<p>Rosalyn Lewis &amp; Shawndell McLeod: A dying woman&#39;s final words spark an investigation that uncovers chilling connections to another unsolved disappearance. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: World&#39;s Most Evil Killers </p>
+<p>Cesar Barone: A profile of the serial killer who took the lives of four innocent women before being handed the death sentence.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Britain&#39;s Most Evil Killers </p>
+<p>Geoffrey Evans &amp; John Shaw: The story of serial killer Geoffrey Evans and his accomplice John Shaw, who hit headlines in 1976 after the murders of two women in Ireland.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Forensics: Catching The... </p>
+<p>Unlocking the Truth: In 1998, 22-year-old Jenny went out, looking forward to an evening with friends. That night would end in tragedy, as she never returned home. (Series 5, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Crime Scene Raw </p>
+<p>Aaron Friar: When an Oregon father vanishes, detectives suspect kidnapping. The truth is far darker, leading to a shocking betrayal close to home. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Rifkin On Rifkin:... </p>
+<p>...Private Confessions of a Serial Killer. New &amp; Exclusive. Through newly revealed, no-holds-barred interviews, delve deep into the mind of New York&#39;s most prolific serial killer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40PM: What The Killer Did Next </p>
+<p>Nadine Aburas: When a woman is found dead in a hotel, police realise that an apparent suicide is not what it seems, leading to a manhunt that crosses borders.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:40PM the day before: What The Killer Did Next </p>
+<p>Nadine Aburas: When a woman is found dead in a hotel, police realise that an apparent suicide is not what it seems, leading to a manhunt that crosses borders.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: How I Caught The Killer </p>
+<p>Tears of a Clown - Gordon Wardell: After Gordon Wardell makes an emotional appeal to find his wife&#39;s killers, police soon realise they must look closer to home. (Series 4, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Murders That Shocked The Nation S3 </p>
+<p>Babes in the Woods: For 26 years the public believed that two children found dead in Epping Forest in 1970 had died of exposure. But in 1996 the truth finally came out.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Brit Cops: Law &amp; Disorder </p>
+<p>Documentary series charting the exploits of the City of London police, charged with safeguarding the Square Mile at the heart of the crime-ridden capital. (Series 4, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Motorway Patrol </p>
+<p>Documentary series from New Zealand following the madness and mayhem faced by intrepid officers as they pull over motorists for a variety of suspected offences. (Series 17, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Stop Search Seize </p>
+<p>Join Ireland&#39;s Customs teams as they, with the help of the Irish police, try to stop organised smugglers from bringing drugs, cars and even exotic animals into the country. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Road Wars </p>
+<p>More full-throttle action in the fly-on-the-wall series. In tonight&#39;s instalment: a nasty gang mugging, a high-speed pursuit and a mouthy youth. Strong language. (Series 6, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Motorway Patrol </p>
+<p>Documentary series from New Zealand following the madness and mayhem faced by intrepid officers as they pull over motorists for a variety of suspected offences. (Series 18, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Motorway Patrol </p>
+<p>Documentary series from New Zealand following the madness and mayhem faced by intrepid officers as they pull over motorists for a variety of suspected offences. (Series 18, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Brit Cops: Law &amp; Disorder </p>
+<p>Documentary series charting the exploits of the City of London police, charged with safeguarding the Square Mile at the heart of the crime-ridden capital. (Series 4, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: A1: Highway Patrol </p>
+<p>Sprotbrough traffic officers respond to a nine-vehicle pile-up caused by an abandoned car. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Road Wars </p>
+<p>Dog handler Darryl attempts to defuse a pub fight, the Tactical Aid Group execute two flat raids and the Road Crime Unit are in hot pursuit of a dangerous driver. (Series 7, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Police 24/7 </p>
+<p>A call to a shooting leads to a scuffle and a lost gun and an officer must clear squatters from an abandoned house. Flashing images. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Caught On Dashcam </p>
+<p>From distracted drivers to animals on the attack and an unmissable heroic rescue - join us for a brand-new episode of Caught on Dashcam. (Series 6, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Murder Uncut </p>
+<p>The Sergeant&#39;s Wife: When Kemia Hassel calls 911 cradling her dying husband, detectives have no idea that they&#39;ll soon unravel a sinister murder-for-hire plot. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Killer In My Village </p>
+<p>David Twigg: After a man is locked in a storeroom in a burning building, the race is on to identify those who started the blaze. But a closer look uncovers bigger issues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: How I Caught The Killer </p>
+<p>Carlson - The Stranger in The Night: Documentary lifting the lid on police investigations into some of the most incredible murder cases in criminal history. (Series 3, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Murders That Shocked The Nation </p>
+<p>The Missing Earl: Fred Dinenage delves into the gripping case and mysterious sightings of Lord Lucan, who vanished after killing his children&#39;s nanny in 1975. (Series 2, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Forensics: Catching The... </p>
+<p>Killed for being Kind: A woman dies in an apparently accidental house fire, but one police officer spots signs that something more sinister is at play. (Series 2, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Crime Scene Raw </p>
+<p>Aaron Friar: When an Oregon father vanishes, detectives suspect kidnapping. The truth is far darker, leading to a shocking betrayal close to home. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: World&#39;s Most Evil Killers </p>
+<p>John Allen and Lee Malvo: The story of the Beltway sniper attacks. John Allen and his teenage accomplice carried out the brutal series of shootings that killed 10.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Britain&#39;s Most Evil Killers </p>
+<p>Mark Martin: The Sneinton Strangler: The chilling story of Mark Martin, who murdered three homeless women in his quest to become Nottingham&#39;s first serial killer.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Forensics: Catching The... </p>
+<p>Murder in the Woods: When 13 year-old Lucy is reported missing by her mother, police and forensic investigators begin the painstaking search for the truth. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Suzy Lamplugh Mystery </p>
+<p>Documentary exploring one of the most baffling cases in recent history: the mysterious 1986 disappearance of estate agent Suzy Lamplugh from Fulham, London. (1 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Suzy Lamplugh Mystery </p>
+<p>Part two of the documentary exploring one of the most baffling cases in recent history: the mysterious 1986 disappearance of London estate agent Suzy Lamplugh. (2 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Murder In Slow Motion: The Shana Grice Story </p>
+<p>The story of 18-year-old Shana Grice, who was murdered by her ex-boyfriend after months of persistent and terrifying stalking.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: What The Killer Did Next </p>
+<p>Debbie Starbuck: A woman heads off on an extended honeymoon but her out-of-character contact worries her friends, resulting in a tragic discovery.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: How I Caught The Killer </p>
+<p>Opportunity For Riches - Steven Sidebottom: Initially deemed accidental, handyman Brian McKandie&#39;s death was soon considered murder due to his severe injuries. (Series 4, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Moors Murders: Murders That... </p>
+<p>Moors Murders: Fred Dinenage reexamines the Moors Murders, one of the most infamous murder cases of the 20th century.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Brit Cops: Law &amp; Disorder </p>
+<p>Documentary series charting the exploits of the City of London police, charged with safeguarding the Square Mile at the heart of the crime-ridden capital. (Series 4, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Stop Search Seize </p>
+<p>Join Ireland&#39;s Customs teams as they, with the help of the Irish police, try to stop organised smugglers from bringing drugs, cars and even exotic animals into the country. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Road Wars </p>
+<p>Brimming with real-life thrills and spills, Road Wars provides an exclusive insight into the admirable efforts of the Proactive Unit in their war against crime. Strong language. (Series 6, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Motorway Patrol </p>
+<p>Documentary series from New Zealand following the madness and mayhem faced by intrepid officers as they pull over motorists for a variety of suspected offences. (Series 18, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Motorway Patrol </p>
+<p>Documentary series from New Zealand following the madness and mayhem faced by intrepid officers as they pull over motorists for a variety of suspected offences. (Series 18, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Brit Cops: Law &amp; Disorder </p>
+<p>Documentary series charting the exploits of the City of London police, charged with safeguarding the Square Mile at the heart of the crime-ridden capital. (Series 4, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: A1: Highway Patrol </p>
+<p>A city centre bus collision leaves a pedestrian fighting for her life. Freezing temperatures turn an A1 slip road into an ice rink. (Series 3, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Road Wars </p>
+<p>A car thief causes chaos in Torquay, the Road Crime Unit track a Mercedes Benz loaded with cocaine in Plymouth, and it&#39;s training day for the Tactical Aid Group. (Series 7, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Police 24/7 </p>
+<p>A double killing at a hotel has officers searching for a suspect on the loose and a woman stuck in Florida tries to find her way back to New York. Flashing images. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Caught On Dashcam </p>
+<p>Strap in for a brand-new episode of Caught on Dashcam, with more thrills and spills from the world of driving - all caught on camera! (Series 6, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Murder Uncut </p>
+<p>The Stepmom: Letecia Stauch reported that her 11-year-old stepson hadn&#39;t come home, but what followed was a trial of deceit, secrets and murder. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Killer In My Village </p>
+<p>Laureline Garcia-Bertaux: Friends of French filmmaker Laureline Garcia-Bertaux become concerned after she fails to turn up to work.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: How I Caught The Killer </p>
+<p>Marriott - Amnesia, Meth and Murder: Documentary lifting the lid on police investigations into some of the most incredible murder cases in criminal history. (Series 3, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Murders That Shocked The Nation </p>
+<p>John Straffen: Longest Serving Prisoner: Child killer John Straffen was spared the noose in 1951 because of his low IQ. He later escaped Broadmoor and struck again. (Series 2, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Forensics: Catching The... </p>
+<p>The Shoe Fetish Murder: The investigation of a murder of a mother in her home in 1994, as police used forensic clues to find an appalling killer. (Series 2, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Crime Scene Raw </p>
+<p>Clifford Jones &amp; Joseph Celestine: A young man is found dead in his girlfriend&#39;s apartment, Texas detectives uncover a chilling case of revenge, mistaken identity and murder. (Series 1, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: World&#39;s Most Evil Killers </p>
+<p>Sean Vincent Gillis: The story of the serial killer, who brutally snatched away the lives of eight innocent women during a decade-long killing spree in Louisiana.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Britain&#39;s Most Evil Killers </p>
+<p>Malcolm Green: The story of Malcolm Green, who was jailed for life for the brutal murder of a Cardiff prostitute, only to kill again when he was released after 18 years.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Forensics: Catching The... </p>
+<p>The Minicab Murders: Years after the crime, see how forensics helped solve the murder of Becky Godden-Edwards, finding a killer who had sadly murdered again. (Series 2, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Murder Next Door </p>
+<p>The Hunt for My Sister&#39;s Killer: When a young girl is murdered yards from home and her justice denied, one family&#39;s fight to expose the truth sends shockwaves through a community. (1 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Murder Next Door </p>
+<p>The Girl in the Water: A girl is found murdered in the river near her home. For years, the community live in fear of a killer among them until a boy helps police crack the case. (2 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: What The Killer Did Next </p>
+<p>Peter McMahon: An evil web of lies and deceit confronts detectives after they discover the body of grandfather Peter McMahon in a freezer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: How I Caught The Killer </p>
+<p>The Highway Hunter - Adam Leroy Lane: When police find the body of Monica Massaro in her home with 17 stab wounds, they&#39;re led to serial killer Adam Leroy Lane. (Series 4, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Murders That Shocked The Nation S3 </p>
+<p>Josef Fritzl: The actions of Austrian family captor and rapist Josef Fritzl, who held his daughter in his cellar for more than two decades, fathering seven of her children.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Brit Cops: Law &amp; Disorder </p>
+<p>Documentary series charting the exploits of the City of London police, charged with safeguarding the Square Mile at the heart of the crime-ridden capital. (Series 4, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Stop Search Seize </p>
+<p>Join Ireland&#39;s Customs teams as they, with the help of the Irish police, try to stop organised smugglers from bringing drugs, cars and even exotic animals into the country. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Road Wars </p>
+<p>While the Thames Valley Police provide a fascinating insight into car crime and its prevention, video footage captures dangerous drivers in action. Contains strong language. (Series 6, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Motorway Patrol </p>
+<p>Documentary series from New Zealand following the madness and mayhem faced by intrepid officers as they pull over motorists for a variety of suspected offences. (Series 18, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Motorway Patrol </p>
+<p>Documentary series from New Zealand following the madness and mayhem faced by intrepid officers as they pull over motorists for a variety of suspected offences. (Series 18, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Brit Cops: Law &amp; Disorder </p>
+<p>Documentary series charting the exploits of the City of London police, charged with safeguarding the Square Mile at the heart of the crime-ridden capital. (Series 4, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: A1: Highway Patrol </p>
+<p>Scottish police deal with a terrifying caravan crash. Sprotbrough traffic officers can&#39;t believe their eyes. And it is one L of a day for one learner driver. (Series 3, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Road Wars </p>
+<p>Put your seatbelt on and accompany Britain&#39;s elite as they take to the road, applying the brakes to motorists with relaxed attitudes to the law. (Series 7, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Police 24/7 </p>
+<p>An officer must clear squatters from an abandoned house and an angry passenger does not appreciate getting a ride home. Flashing images. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Caught On Dashcam </p>
+<p>From crazed drivers and ferocious tornadoes to out-of-control driverless cars - join us for a brand-new episode of Caught on Dashcam! (Series 6, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Murder Uncut </p>
+<p>Murder in a Pandemic: Gretchen Anthony&#39;s family grow suspicious when they receive odd texts from her phone, before things take an incredibly sinister turn. (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Killer In My Village </p>
+<p>Terry Edmonds: When a teenager disappears without trace at a Kent train station, painstaking forensic evidence is used to unmask her killer.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: How I Caught The Killer </p>
+<p>Swope - Deadly Greed: Documentary lifting the lid on police investigations into some of the most incredible murder cases in criminal history. (Series 3, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Murders That Shocked The Nation S3 </p>
+<p>The Richardson Gang: Charlie Richardson and his associates reveal to Fred Dinenage the full story about the infamous &#39;Torture Gang&#39; of the 1960s.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Forensics: Catching The... </p>
+<p>The Head on the Beach Murder: When body parts wash up on a beach in Arbroath, forensic investigators must unravel the disturbing truth behind a woman&#39;s death. (Series 2, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Crime Scene Raw </p>
+<p>Steven Riley: A North Dakota man&#39;s sudden death exposes a deadly scheme driven by greed, centred on a multimillion-dollar fortune that never existed. (Series 1, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: World&#39;s Most Evil Killers </p>
+<p>Don Miller: The story of a terrifying killer who snatched away the lives of four victims before being caught while trying to claim his fifth.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Britain&#39;s Most Evil Killers </p>
+<p>Trimaan Harry Dhillon: The story of the killer who attacked his ex-girlfriend in a jealous frenzy and committed a brutal murder after a campaign of harassment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Forensics: Catching The... </p>
+<p>Killed for being Kind: A woman dies in an apparently accidental house fire, but one police officer spots signs that something more sinister is at play. (Series 2, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Murder In The Valleys </p>
+<p>Series exploring one of Wales&#39; most controversial murders. What begins as a routine call to a house fire becomes the biggest murder investigation in Welsh history. (1 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Murder In The Valleys </p>
+<p>The police must figure out how to investigate not one, but three of their own when it emerges the prime suspect is a very well-connected former officer. (2 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Murder In The Valleys </p>
+<p>A new suspect emerges and with his chequered past, the police are convinced they&#39;ve got their man. But the community isn&#39;t so sure. (3 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

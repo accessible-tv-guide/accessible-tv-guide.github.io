@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>National Geographic Wild listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>National Geographic Wild listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="NationalGeographicWild.uk" data-remove="Remove National Geographic Wild from favourites">Add National Geographic Wild to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="national-geographic-wild.docx">Word version</a></li>
+<li><a href="national-geographic-wild.txt">Plain text version</a></li>
+<li><a href="national-geographic-wild-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: When Sharks Attack </p>
+<p>Cape Jaws: With 600 sightings and four attacks, the peaceful tourist destination of Cape Cod suddenly becomes a hot spot for terrifying shark encounters. 12+ (Series 3, episode 1)</p>
+</li>
+<li>
+<p class="programme">1:00AM: World&#39;s Weirdest </p>
+<p>Survival of the Weirdest: Playing dead, playing offense, even playing house - these creatures prepare for just about anything in some of the world&#39;s weirdest ways. 7+ (Series 4, episode 8)</p>
+</li>
+<li>
+<p class="programme">2:00AM: The Incredible Dr. Pol </p>
+<p>Albert En-Swine: As Thanksgiving draws near, Dr Pol cooks up a plan to make a huge feast for the hardworking staff of Pol Veterinary Services. (Series 6, episode 7)</p>
+</li>
+<li>
+<p class="programme">3:00AM: Yukon Vet: Running with Reindeer </p>
+<p>Running with Reindeer: Dr. Oakley participates in a race pitting human runners against reindeer. Meanwhile, five muskox undergo pregnancy tests. (Series 7, episode 8)</p>
+</li>
+<li>
+<p class="programme">4:00AM: When Sharks Attack </p>
+<p>Australia&#39;s Deadliest Coast: After years of harmony with humans, sharks struck Western Australia&#39;s coast in 2010. What caused such a sudden change in behaviour? Experts dive in. (Series 5, episode 8)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Europe&#39;s Great Wilderness </p>
+<p>Life Below Zero: A look at Europe&#39;s incredibly diverse landscape and wildlife, including the resilient creatures that thrive in the continent&#39;s subzero temperatures. (2 of 3) 7+</p>
+</li>
+<li>
+<p class="programme">9:00AM: Europe&#39;s Great Wilderness </p>
+<p>Europe&#39;s Green Heart: A look at Europe&#39;s diverse landscape and wildlife, including its forests which form some of the planet&#39;s most secret, complex and beautiful habitats. (1 of 3) 7+</p>
+</li>
+<li>
+<p class="programme">10:00AM: Europe&#39;s Great Wilderness </p>
+<p>Europe&#39;s Living Waters: The series concludes with a look at the incredible array of wildlife living along Europe&#39;s coastlines, as well as in its lakes, streams and wetlands. (Series 1, episode 3) 7+</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Incredible Dr. Pol </p>
+<p>Boot-Scootin&#39; Boogie: Sporting a newly replaced ankle, Dr Pol whizzes around the clinic, recruits Charles as his physician&#39;s assistant and perfects the art of coffee talk. (Series 9, episode 1) 7+</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Incredible Dr. Pol </p>
+<p>North Pol Express: Dr Pol finds two chickens suffering from bare bums. While Dr Emily and Dr Nicole team up to visit a cow with a retained placenta - or so they think. (Series 9, episode 2)</p>
+</li>
+<li>
+<p class="programme">1:00PM: Savage Kingdom </p>
+<p>On a forsaken ridge of sand that skirts the edge of the Savage Kingdom, a hyena queen, Zalika, plots her revenge on the Marsh Lions who keep her in exile.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Savage Kingdom </p>
+<p>Not all lions in the Savage Kingdom are born equal while the Marsh Pride dominates the beating heart of the realm.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Ice Road Rescue </p>
+<p>Test of Mettle: Thord and Bjoern battle one of Norway&#39;s biggest storms in a decade as they try to rescue a truck loaded with steel girders. 7+ (Series 7, episode 2)</p>
+</li>
+<li>
+<p class="programme">4:00PM: Ice Road Rescue </p>
+<p>Roadblock Emergency: Bjoern is put under pressure when a head-on collision between two trucks blocks an ambulance on an emergency call-out. (Series 7, episode 3) 7+</p>
+</li>
+<li>
+<p class="programme">5:00PM: Ice Road Rescue </p>
+<p>Absolute Destruction: Thord and Bjoern face the ultimate rescue challenge when a truck is destroyed after crashing 40 metres down a mountainside. (Series 7, episode 4) 7+</p>
+</li>
+<li>
+<p class="programme">6:00PM: Ice Road Rescue </p>
+<p>Blizzard Showdown: When a mountain blizzard causes a double accident, Bjoern is forced to call his rivals for help. (Series 7, episode 5) 7+</p>
+</li>
+<li>
+<p class="programme">7:00PM: Secrets Of The Zoo: Tampa </p>
+<p>Bear Necessities: It&#39;s spring at Zoo Tampa, and the alligators, skunks and bears are emerging from hibernation. (Series 1, episode 1) 7+</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Hidden Kingdoms Of China </p>
+<p>Empire of Giants: Head inside China&#39;s bamboo forests for an up-close look at the giant panda, red panda and Tibetan macaque. Plus, there are bamboo bats and moustached toads, too. (1 of 5)</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Hidden Kingdoms Of China </p>
+<p>Forests of the Golden Monkey: See life through the eyes of a baby snub-nosed monkey as she explores the forests of central China: a world covered in snow for 4 months each year. (2 of 5) 7+</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Hidden Kingdoms Of China </p>
+<p>Ghosts of the Mountain: Follow a fiercely determined snow leopard as she teaches her cubs vital life lessons. Meanwhile, a Tibetan fox family faces a formidable feline hunter. (3 of 5) 7+</p>
+</li>
+<li>
+<p class="programme">11:00PM: Something Bit Me </p>
+<p>This Is Not a Deer!: A sudden strike leads to a race against death, and a personal trainer becomes the victim of an apex predator. 12+ (Series 1, episode 1)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Shark Attack 360 </p>
+<p>Bites in the Shallows: The team investigates a flurry of shark bites off the coast of Long Island, as Diva calls upon local experts and takes a dive in search of answers. 12+. (Series 2, episode 3)</p>
+</li>
+<li>
+<p class="programme">1:00AM: Shark Attack 360 </p>
+<p>Coming In Hot: Diva uncovers a mysterious cluster of winter shark bites in California, before scouring the world for help understanding the encounters. 12+. (Series 2, episode 4)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Alaska Animal Rescue </p>
+<p>Fly Like an Eagle: Dr. Vic climbs a 75-foot ladder to rescue a bald eagle skewered through the wing. Meanwhile, Pat the octopus is causing mischief in her tank. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">3:00AM: Alaska Animal Rescue </p>
+<p>Wolf Watch: Unexplained injuries shake up the wolf pack, spelling trouble for the Conservation Centre. At the Raptor Centre, a bald eagle needs an unusual operation. (Series 1, episode 5)</p>
+</li>
+<li>
+<p class="programme">4:00AM: Yukon Vet </p>
+<p>Steer Clear: It&#39;s a tough day at the clinic for all-species vet Dr Michelle Oakley. Plus, when a string of house visits get scary, two people wind up in hospital. (Series 3, episode 3)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Critter Fixers: Country Vets </p>
+<p>Some Bunny to Love: The Docs help a koi fish with skin cancer and clean up a rescued bunny that has some pets of its own, while performing a second surgery on a Doberman. (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Ice Road Rescue </p>
+<p>Ferry Go Round: Thord is faced with an extremely challenging rescue that leaves the whole community blocked in by a huge eight-wheel trailer. (Series 2, episode 3) 7+</p>
+</li>
+<li>
+<p class="programme">10:00AM: Ice Road Rescue </p>
+<p>Crime Scene Rescue: Thord becomes part of a crime scene investigation, rookie Andrej is faced with an overloaded car, and Bjørn keeps the Nordic mountains safe. (Series 2, episode 4) 7+</p>
+</li>
+<li>
+<p class="programme">11:00AM: Ice Road Rescue </p>
+<p>Winter Woes: Thord is called out to rescue a trailer and prevent it flooding the roads with its milky cargo. Lone wolf Bjørn has a bad day. (Series 2, episode 5) 7+</p>
+</li>
+<li>
+<p class="programme">12:00PM: Raging Bull Shark </p>
+<p>Discover more about the bull shark. As climate change warms the world&#39;s waters, and its territory begins to spread, the bull shark is fast becoming the planet&#39;s most dangerous. 7+</p>
+</li>
+<li>
+<p class="programme">1:00PM: Sharks Of The North </p>
+<p>Alanna Canaran embarks on a mission to unravel the enigmas surrounding these magnificent creatures and is determined to dispel fear of sharks in Nova Scotians. 7+</p>
+</li>
+<li>
+<p class="programme">2:00PM: World&#39;s Biggest Mako </p>
+<p>World&#39;s Biggest Mako: Scientists search New Zealand&#39;s waters for giant mako sharks, uncovering signs the endangered predators may be making a comeback. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hammerhead Sharks Up Close With Bertie Gregory </p>
+<p>Bertie Gregory is back and this time, he&#39;s searching for one of the world&#39;s most distinctive sharks, the hammerhead. 7+</p>
+</li>
+<li>
+<p class="programme">4:00PM: Baby Animals Down Under </p>
+<p>Forest Babies: Journey into Australia&#39;s forests as koalas, cassowaries, tree kangaroos and more take their first steps through a wild and wondrous world. 7+ (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">5:00PM: Baby Animals Down Under </p>
+<p>Island Babies: Journey to Australia&#39;s islands, where sea turtles, quokkas, penguins and more learn to survive in spectacular wild habitats. 7+ (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">6:00PM: New: Heartland Docs </p>
+<p>Mini Miracles: Drs. Erin and Ben care for some adorable baby animals, from a Corgi needing an emergency C-section to a baby donkey battling pneumonia. Can they help? (Series 3, episode 1)</p>
+</li>
+<li>
+<p class="programme">7:00PM: Secrets Of The Elephants </p>
+<p>Desert: Discover the secret lives of Namibia&#39;s last remaining desert elephants, whose shared knowledge, passed down from generation to generation, has allowed them to survive. 7+ (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">8:00PM: Secrets Of The Elephants </p>
+<p>Savanna: Big families and strong relationships are the secret of success for Savanna elephants. The emotional bonds and wisdom of the herd help them navigate a changing world. 7+ (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">9:00PM: Ten Deadliest Snakes </p>
+<p>Philippines: Nigel&#39;s countdown takes him to the Philippines, where he seeks out a sea serpent with a deadly bite and the world&#39;s most venomous cobra. (1 of 4) 7+</p>
+</li>
+<li>
+<p class="programme">10:00PM: Northwoods Survival </p>
+<p>Running Low: In winter&#39;s depths, Margot hunts fur while Billy attempts to build a hot water heating system to survive the frigid Northwoods. 7+ (Series 1, episode 5)</p>
+</li>
+<li>
+<p class="programme">11:00PM: Life Below Zero: Next Generation </p>
+<p>Turning Point: The Rowlands must cross a frozen river to secure resources essential to survival, while Mario and Clare build a shed to protect their generators. (Series 6, episode 5)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Fish Tank Kings </p>
+<p>Go Fish!: The Living Color team create a clever interactive tank they hope will inspire local school children. However, disaster strikes when they load it onto the truck. (Series 3, episode 13) 7+</p>
+</li>
+<li>
+<p class="programme">1:00AM: Fish Tank Kings </p>
+<p>Secret Crystal Cave Fish Palace: The team put their reputation on the line when they agree to build a tank like no other for a restaurant on the cutting edge of design. (Series 3, episode 14) 7+</p>
+</li>
+<li>
+<p class="programme">2:00AM: Lawless Island </p>
+<p>Eyes of the Forest: Gary takes to the forest to acquire valuable marten furs, while Sam and Dave install trail cameras. (Series 2, episode 6)</p>
+</li>
+<li>
+<p class="programme">3:00AM: Lawless Island </p>
+<p>New Blood: As winter looms in Port Protection, its residents both young and old must prepare for the harsh days ahead or face dire consequences. 7+ (Series 2, episode 7)</p>
+</li>
+<li>
+<p class="programme">4:00AM: Yukon Vet </p>
+<p>Taming Of The Wolverine: Dr Michelle Oakley makes her annual 500-mile trek to help Alaska&#39;s newborn reindeer and moose. She also takes on a ferocious wolverine. (Series 3, episode 4) 7+</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Zoo: Disney&#39;s Animal Kingdom </p>
+<p>Giraffic Jam: As some pesky giraffes cause a traffic jam, an elderly turtle has a health scare, a hippo seeks acceptance and a lemur celebrates a birthday! 7+ (S2 1/10)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Critter Fixers: Country Vets </p>
+<p>That&#39;s a Moray!: The doctors at Critter Fixer operate on an Eel and perform a snake c-section. (S5, 1/12) 7+</p>
+</li>
+<li>
+<p class="programme">10:00AM: Yukon Vet </p>
+<p>Right in the Sniffer: The team treat a dog with nose bleeds, Woody Island&#39;s new calves, a gagging cat and an aging bald eagle. Dr Oakley is roped into a cowboy competition. (Series 11, episode 18) 7+</p>
+</li>
+<li>
+<p class="programme">11:00AM: Yukon Vet </p>
+<p>Pura Vida: At a wildlife sanctuary in Costa Rica, the team assess a pair of jaguars and a three-toed sloth, plus they treat a black river turtle and a tayra. (Series 11, episode 19) 7+</p>
+</li>
+<li>
+<p class="programme">12:00PM: Casey &amp; Brutus: Grizzly Encounters </p>
+<p>Project Kodiak: Casey immerses himself in grizzly life on Alaska&#39;s Kodiak Island, hoping for some top salmon fishing tips. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">1:00PM: Secrets Of The Zoo: Columbus </p>
+<p>The Otter Limits: Baby otters learn how to swim as they become the Zoo&#39;s newest ambassadors and have their TV debut. Meanwhile, Clark the Cougar&#39;s future gets brighter. 7+ (Series 2, episode 19)</p>
+</li>
+<li>
+<p class="programme">2:00PM: Heartland Docs </p>
+<p>Mini Miracles: Drs. Erin and Ben care for some adorable baby animals, from a Corgi needing an emergency C-section to a baby donkey battling pneumonia. Can they help? (Series 3, episode 1)</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hostile Planet </p>
+<p>Jungles: Survival has never been tougher in the rainforests, where only the most resilient triumph. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">4:00PM: Incredible Animal Journeys </p>
+<p>Ocean Odysseys: From humpbacks to green turtles, join the dedicated mums who have been embarking on great ocean odysseys since before our time. (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">5:00PM: Ultimate Airport Dubai </p>
+<p>Customs officers uncover what could be their biggest drugs haul in 10 years. An engineer races the clock when a fault is found on a plane two hours before take-off. (Series 2, episode 3) 7+</p>
+</li>
+<li>
+<p class="programme">6:00PM: Yukon Vet </p>
+<p>Reindeer Rodeo: Dr Oakley gets more than she bargained for when she checks on a herd of reindeer. Plus, 2 foxes get their jabs and a moose&#39;s big belly gives cause for concern. 7+(Series 5, episode 8)</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Strange Nature: Fish Freaks </p>
+<p>In the depths of rivers and seas, bizarre fish defy belief. From electric eels to walking catfish, these creatures have evolved to survive.</p>
+</li>
+<li>
+<p class="programme">8:00PM: World&#39;s Weirdest </p>
+<p>In the wild world of nature&#39;s oddballs, the deadly and devious often come out on top. Survival favours those who think outside the box. 7+</p>
+</li>
+<li>
+<p class="programme">9:00PM: Amazonia&#39;s Giant Jaws </p>
+<p>Deep in the heart of the Amazon, an uncharted lake emerges every dry season when the floodwaters start to recede. Uncover the deadly reptiles that inhabit the murky waters. 7+</p>
+</li>
+<li>
+<p class="programme">10:00PM: Python Hunters </p>
+<p>Death By Viper: The hunters return to tangle with Costa Rica&#39;s deadliest snakes, and wade through murky, chest-deep water in order to net a huge and dangerous crocodile. (Series 3, episode 1) 7+</p>
+</li>
+<li>
+<p class="programme">11:00PM: Lawless Island </p>
+<p>It Gets Shallow Fast: With winter on its way, Sam and Squibb band together to build Curly a hoist but struggle to lift a massive piece of steel into place. (Series 6, episode 9)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: When Sharks Attack </p>
+<p>Nightmare Island: Despite the Bahamas being home to 40 species of shark attacks on humans were rare: until 2002. What caused the increase that left 36 people maimed or dead? 12+ (Series 3, episode 2)</p>
+</li>
+<li>
+<p class="programme">1:00AM: Wild Hunters </p>
+<p>Cats: Of all of nature&#39;s hunters, the big cats are undoubtedly the elite. Super fast and incredibly powerful, they are true athletes of the hunt. (Series 1, episode 1) 7+</p>
+</li>
+<li>
+<p class="programme">2:00AM: The Incredible Dr. Pol </p>
+<p>One Great Dane: It&#39;s an emotional time as the team say farewell to their beloved Great Dane, Frija. Plus, the vets treat an uncooperative German shepherd and an adorable kitten. (Series 6, episode 8)</p>
+</li>
+<li>
+<p class="programme">3:00AM: Yukon Vet </p>
+<p>The Miracle Dog: Dr Oakley checks on newborn reindeer calves, only to find that one of them is seriously ill. At the clinic, the team must perform an eye-opening surgery. (Series 7, episode 9)</p>
+</li>
+<li>
+<p class="programme">4:00AM: When Sharks Attack </p>
+<p>Fear on Fire Island: Experts race for answers when sharks strike two children within one hour on Fire Island. They are the first shark attacks in New York in more than 60 years. (Series 5, episode 9)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Zoo: Disney&#39;s Animal Kingdom </p>
+<p>Sea You Later, Turtles!: Two elephants go on a date, a pony makes a bride&#39;s dreams come true, tiny turtles hatch at the beach and a gorilla battles ill health. 7+ (2/10)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Critter Fixers: Country Vets </p>
+<p>Bladder Stone Bonanza: The Docs at Critter Fixer save a dog from the brink of disaster and remove an incredible record number of kidney stones from another. 7+ (S5, 2/12)</p>
+</li>
+<li>
+<p class="programme">10:00AM: Yukon Vet </p>
+<p>Hold the Cheese, Please: Dr Oakley treats a bulldog and an elk and moves three baby bison to their new home. The team meets a veteran and their beloved therapy reindeer. 7+ (Series 11, episode 21)</p>
+</li>
+<li>
+<p class="programme">11:00AM: Yukon Vet </p>
+<p>Twinkie Twinkie Little Pig: The team treat an elk calf&#39;s limp, an ox&#39;s dental emergency, a porcupine&#39;s swollen eye, a husky&#39;s shocking problem and give a pig a roadside pedicure.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Casey &amp; Brutus: Grizzly Encounters </p>
+<p>Project Wolves: Casey examines the controversial wolf reintroduction at Yellowstone Park and ventures &#39;inside the pack&#39; to create an intriguing profile of the park&#39;s apex predator.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Secrets Of The Zoo: Columbus </p>
+<p>Big Bear Theory: After a series of mishaps, Sloth Bear Heidi Rose is ready to find a mate. Plus, the team helps a Three Banded Armadillo het his groove back. (Series 2, episode 20) 7+</p>
+</li>
+<li>
+<p class="programme">2:00PM: Strange Nature: Fish Freaks </p>
+<p>In the depths of rivers and seas, bizarre fish defy belief. From electric eels to walking catfish, these creatures have evolved to survive.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hostile Planet </p>
+<p>Grasslands: From cheetahs in Kenya to America&#39;s blizzard-battling bison, grasslands life gets harder as the seasons grow more extreme. With Bear Grylls. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">4:00PM: Incredible Animal Journeys </p>
+<p>Chasing the African Rains: Join the animals learning to live life on the move as they chase the rains across the African savannah.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Ultimate Airport Dubai </p>
+<p>Stress levels rise when an emergency landing threatens to shut down one of the world&#39;s busiest airports. At customs, officers uncover a whopping 2.1kg of crystal meth. (Series 2, episode 4) 7+</p>
+</li>
+<li>
+<p class="programme">6:00PM: Yukon Vet </p>
+<p>Bison Business: Dr Oakley races the clock to wrangle a herd of bison. She also treats a bald eagle with a blow to the head and a cat with a confusing case of curled claws. (Series 6, episode 1)</p>
+</li>
+<li>
+<p class="programme">7:00PM: Secrets Of The Zoo: Columbus </p>
+<p>Run Cheetah Run: There&#39;s drama behind the scenes at The Columbus Zoo and Aquarium as a cheetah goes under the knife. Plus, twin polar bear cubs jump in at the deep end. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">8:00PM: Europe&#39;s Wild Marvels </p>
+<p>One Continent, Five Worlds: Packed with spectacular imagery and new-to-science behaviour, Europe is one of the most ambitious wildlife series ever made. (Series 1, episode 1) 7+</p>
+</li>
+<li>
+<p class="programme">9:00PM: Europe&#39;s Wild Marvels </p>
+<p>Mountains: Packed with spectacular imagery and new-to-science behaviour, Europe is one of the most ambitious wildlife series ever made. 7+ (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">10:00PM: Python Hunters </p>
+<p>Amazon Anaconda: During a risky off-road search for the mighty green anaconda, the hunters stumble on one of the largest vipers they have ever seen. (Series 3, episode 2) 7+</p>
+</li>
+<li>
+<p class="programme">11:00PM: Lawless Island </p>
+<p>Treasure &amp; Hunters: Sam and Troy embark on a treasure dive as Mary stalks a buck and Oliver quests for firewood. (Series 6, episode 10)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: When Sharks Attack </p>
+<p>Carolina Chaos: In 2015, a family vacation hot spot along the Carolina coast became a shark attack hell. What led to this sudden surge in vicious attacks? 12+ (Series 3, episode 3)</p>
+</li>
+<li>
+<p class="programme">1:00AM: Wild Hunters </p>
+<p>Reptiles: They might look ancient but, when it comes to killing, reptiles are just like their dinosaur ancestors - deadly. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">2:00AM: The Incredible Dr. Pol </p>
+<p>Show Me the Bunny: Broken toes, worm infestations and nursing puppies create a whirlwind of patients at Pol Vet this week, but the team are short-handed. (Series 6, episode 9)</p>
+</li>
+<li>
+<p class="programme">3:00AM: Yukon Vet </p>
+<p>Porcupine Posse: Dr Oakley checks up on Bindi&#39;s pups to get them ready for adoption. Plus there&#39;s a problem infesting the reindeer at the AWCC. (Series 7, episode 10)</p>
+</li>
+<li>
+<p class="programme">4:00AM: When Sharks Attack </p>
+<p>Nightmare on the Cape: In the summers of 2017 and 2018, Cape Cod was struck by three shark attacks, including Massachusetts&#39; first fatality in 80 years. Experts investigate why. (Series 5, episode 10)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Zoo: Disney&#39;s Animal Kingdom </p>
+<p>Sea Turtle SOS: Some wild sea turtles arrive in need of urgent care, a young rhino cracks his horn, the lions enjoy a new chew toy and a zebra gives birth! 7+ (S2 3/10)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Critter Fixers: Country Vets </p>
+<p>Ready, Vet, Go!: The docs at Critter Fixer attempt to help a llama get over an illness, remove a tumour from a dog&#39;s leg and embark on a new vet national tour. (S5, 3/12) 7+</p>
+</li>
+<li>
+<p class="programme">10:00AM: Yukon Vet </p>
+<p>Fly Like An Eagle: Follow veterinarian Dr Michelle Oakley as she tends to a diverse range of animals across Canada&#39;s Yukon territory, beginning with an injured owl. (Series 1, episode 1) 7+</p>
+</li>
+<li>
+<p class="programme">11:00AM: Yukon Vet </p>
+<p>Reindeer Pains: Dr Oakley vaccinates lynx kittens at the Yukon Nature Reserve. She also drives to the rescue of a sickly reindeer, a hungry moose and an injured deer. (Series 1, episode 2) 7+</p>
+</li>
+<li>
+<p class="programme">12:00PM: Casey &amp; Brutus: Grizzly Encounters </p>
+<p>Yellowstone Winter: With winter looming, Casey Anderson treks deep into Yellowstone to witness how the park&#39;s wildlife adapts to the unforgiving conditions. (Series 2, episode 1)</p>
+</li>
+<li>
+<p class="programme">1:00PM: Secrets Of The Zoo: Columbus </p>
+<p>Duckumentary: Star performer Rory the Duck&#39;s swollen leg has kept him out of show business for way too long. Meanwhile, two endangered species are given a new lease of life. (Series 2, episode 22) 7+</p>
+</li>
+<li>
+<p class="programme">2:00PM: Galapagos: Enchanted Isle </p>
+<p>A few species managed to thrive in isolation on the Galapagos Islands. As a result, the islands are a true evolutionary playground. 7+</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hostile Planet </p>
+<p>Polar: Polar bears and arctic foxes are Earth&#39;s ultimate survivors. But as the ice breaks beneath their paws, even their resilience is tested to the extreme. With Bear Grylls. (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">4:00PM: Incredible Animal Journeys </p>
+<p>Alaska&#39;s River Race: Witness Alaska&#39;s great salmon run like never before: leap with a salmon trying to spawn, soar with a bald eagle and trek with a first-time brown bear mum. 7+</p>
+</li>
+<li>
+<p class="programme">5:00PM: Ultimate Airport Dubai </p>
+<p>Faulty planes, awkward cargo and missing passengers cause havoc for staff working the hectic night shift at Dubai International, when up to 34 planes can land every hour. (Series 2, episode 5) 7+</p>
+</li>
+<li>
+<p class="programme">6:00PM: Yukon Vet </p>
+<p>The Riddle of the Lynx: Dr Oakley treats a lynx. She also pulls an all-nighter to give a dog an emergency caesarean. But getting the puppies out is just the beginning... (Series 6, episode 2)</p>
+</li>
+<li>
+<p class="programme">7:00PM: Secrets Of The Zoo: Columbus </p>
+<p>Stand by your Manatee: Tiger cubs explore their new habitat at the zoo and an orphaned manatee is rescued from the wild. Plus, there are laughs at hyena feeding time. 7+ (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">8:00PM: Wild Arctic: Kingdom Of Ice </p>
+<p>From the Arctic Islands to the vast snow forests of the Taiga, journey to the very top of our planet to see the world&#39;s toughest creatures in their spectacular habitats.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Wild Alaska </p>
+<p>Beautifully-shot documentary capturing the incredible animals that endure the harsh reality of Alaska&#39;s freezing temperatures, dramatic seasons and rugged terrain.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Python Hunters </p>
+<p>Rattlesnake Roundup: The team embark on a risky hunt for a dusky pigmy rattlesnake. One of Florida&#39;s most common snakes, its victims can easily lose a finger... or a limb. (Series 3, episode 4) 7+</p>
+</li>
+<li>
+<p class="programme">11:00PM: Lawless Island </p>
+<p>Apex Predator: Residents race to complete projects before winter. Curly constructs a duck blind. Oliver and Breanna try to load up on crab. 12+. (Series 6, episode 11)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: When Sharks Attack </p>
+<p>World&#39;s Deadliest Beach: Dubbed the world&#39;s deadliest beach, Port St Johns in South Africa has seen ten shark attacks in eight years. Experts investigate the mysterious spate. 12+ Series 4, episode 1</p>
+</li>
+<li>
+<p class="programme">1:00AM: Wild Hunters </p>
+<p>Snakes: Armed with mortal venom or a suffocating embrace, snakes are up there with Earth&#39;s most lethal creatures. One bite from a Gaboon viper can kill an elephant - quickly. (Series 1, episode 3) 7+</p>
+</li>
+<li>
+<p class="programme">2:00AM: The Incredible Dr. Pol </p>
+<p>Oh, Pol-Y Night: It&#39;s Christmas season in Michigan and Dr Pol and his team treat Tink and Lola, two dogs who are desperately in need of help. (Series 6, episode 10)</p>
+</li>
+<li>
+<p class="programme">3:00AM: Yukon Vet </p>
+<p>Squawk Off!: Dr Oakley travels off grid and checks on a prickly peacock. Back at the clinic, the team need to remove a warped horn from Gimli the goat. (Series 7, episode 11)</p>
+</li>
+<li>
+<p class="programme">4:00AM: When Sharks Attack </p>
+<p>Four Strike Summer: After four shark attacks leave locals and vacationers in shock, experts hunt for clues that could reveal the cause of these tragic events. 12+ (Series 6, episode 1)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Zoo: Disney&#39;s Animal Kingdom </p>
+<p>Okapi Bundle of Joy: A pregnant okapi gives birth, a raven takes to the stage and a new resident arrives at Animal Kingdom&#39;s female mandrill retirement home. 7+ (S2 4/10)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Critter Fixers: Country Vets </p>
+<p>Feeling Lucky: The docs tackle high-stakes challenges, while lighter visits include a puppy&#39;s first exam, a constipated tortoise and a bearded dragon gender reveal party! (S5, 4/12) 7+</p>
+</li>
+<li>
+<p class="programme">10:00AM: Yukon Vet </p>
+<p>One Angry Muskox: It&#39;s an exhausting week for Alaskan vet Michelle Oakley as she meets her match in an ill-tempered muskox and takes her daughter on her first caribou hunt. (Series 1, episode 3) 7+</p>
+</li>
+<li>
+<p class="programme">11:00AM: Yukon Vet </p>
+<p>Caribou Down: At the Yukon Wildlife Preserve, Michelle examines growths on a young caribou. But things take a turn when the drugged caribou challenges a bull to a scrap. (Series 1, episode 4) 7+</p>
+</li>
+<li>
+<p class="programme">12:00PM: Casey &amp; Brutus: Grizzly Encounters </p>
+<p>Growing Up Grizzly: Casey throws a big birthday bash for his pet grizzly bear Brutus, before introducing him to some new friends at the Montana Grizzly Encounter sanctuary. 7+</p>
+</li>
+<li>
+<p class="programme">1:00PM: Secrets Of The Zoo: Columbus </p>
+<p>A Cheetah&#39;s Greatest Race: A cheetah fights for its life against a mysterious and debilitating illness, and an elephant is artificially inseminated. (Series 3, episode 1) 7+</p>
+</li>
+<li>
+<p class="programme">2:00PM: Super Squirrel </p>
+<p>Documentary exploring the secret lives of squirrels. Having invaded the cities, these bushy-tailed critters now live side by side with us. But how much do we know about them? 7+</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hostile Planet </p>
+<p>Deserts: As the sun gets hotter and the deserts get drier, the fight to survive grows even tougher for these remarkable creatures. Bear Grylls narrates a stunning look. 7+ (Series 1, episode 4)</p>
+</li>
+<li>
+<p class="programme">4:00PM: Incredible Animal Journeys </p>
+<p>Home at the End of the Earth: Join the animals racing south to make the most of the short Antarctic summer, from the feisty rockhopper to the wandering albatross. 7+</p>
+</li>
+<li>
+<p class="programme">5:00PM: Ultimate Airport Dubai </p>
+<p>A fault on an incoming plane threatens to close the airport. Another technical hitch could cause Cat Stevens to miss his induction into the Rock &amp; Roll Hall of Fame. (Series 2, episode 6) 7+</p>
+</li>
+<li>
+<p class="programme">6:00PM: Yukon Vet </p>
+<p>Dances with Ibexes: Dr Oakley meets a mutt with a problem, a parade of parrots and a tiny owl. The team head into the French Alps to learn more about its native ibex. (Series 6, episode 3) 7+</p>
+</li>
+<li>
+<p class="programme">7:00PM: Secrets Of The Zoo: Columbus </p>
+<p>Kangaroo-Mance: Vets rush to save a pregnant warthog&#39;s life and staff play cupid with two kangaroos. Plus, it&#39;s party time when the zoo&#39;s oldest silverback gorilla turns 34. (Series 1, episode 4) 7+</p>
+</li>
+<li>
+<p class="programme">8:00PM: Australia&#39;s Wild Coasts </p>
+<p>Wild Coasts: Australia&#39;s coastline is a true natural wonder, encompassing a diverse range of bountiful habitats and witnessing high stakes battles between predator and prey. 7+ (2 of 2)</p>
+</li>
+<li>
+<p class="programme">9:00PM: Incredible Animal Journeys </p>
+<p>Ocean Odysseys: From humpbacks to green turtles, join the dedicated mums who have been embarking on great ocean odysseys since before our time. (Series 1, episode 3)</p>
+</li>
+<li>
+<p class="programme">10:00PM: Python Hunters </p>
+<p>Lizards Of Oz: The guys try to outwit a speedy sand monitor during a tense snake hunt across the Outback. They also nab a king brown, one of the longest snakes in the world. (Series 3, episode 5) 7+</p>
+</li>
+<li>
+<p class="programme">11:00PM: Lawless Island </p>
+<p>Wolfpack: Tim &#34;Curly&#34; Leach may have bitten off more than he can chew as a pack of wolves turn a routine duck hunt into a potential bid for survival. 7+ (Series 6, episode 12)</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: When Sharks Attack </p>
+<p>Terror down Under: The series heads to the northern coast of New South Wales in Australia, where a string of shark attacks has left the community panicked and tourism in decline. (Series 4, episode 2)</p>
+</li>
+<li>
+<p class="programme">1:00AM: Wild Hunters </p>
+<p>Wolves and Jackals: A close-up look at the remarkable lives of wolves. Strength, success and survival relies on a sophisticated hierarchy, pack rules and absolute loyalty. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">2:00AM: The Incredible Dr. Pol </p>
+<p>Wizard of Paws: From limping labradors to damaged Danes, it&#39;s a dog&#39;s world as the team treat man&#39;s best friend. But after a busy day, an afterhours emergency arrives. (Series 6, episode 11)</p>
+</li>
+<li>
+<p class="programme">3:00AM: Yukon Vet </p>
+<p>At the Cow Wash: Dr Oakley discovers a cow with a nasty infection. At her clinic, therapy dog Gauge needs surgery on his eye. (Series 7, episode 12)</p>
+</li>
+<li>
+<p class="programme">4:00AM: When Sharks Attack </p>
+<p>10 Minutes of Terror: In 2012, four shark attacks occurred across Myrtle Beach in just 10 minutes. Here, experts search for the truth behind this rare spike in attacks. 12+ (Series 6, episode 2)</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cruise TV With LoveitBookit </p>
+<p>Your one-stop-shop for all things cruise; bringing you the hottest destinations, ground-breaking ships and the latest deals to ensure your next cruise is your greatest one!</p>
+</li>
+<li>
+<p class="programme">8:00AM: Zoo: Disney&#39;s Animal Kingdom </p>
+<p>Gorilla Divemaster: A gorilla receives a pioneering treatment, a rhino gets a fitness tracker, an antelope&#39;s weight loss is investigated and a tortoise has a party. 7+ (S2 5/10)</p>
+</li>
+<li>
+<p class="programme">9:00AM: Critter Fixers: Country Vets </p>
+<p>Sherlock Hodges: Dr Vernard Hodges and Dr Terrence Ferguson continue tackling complex rural Georgia cases with their signature humour and care. (S5, 5/12) 7+</p>
+</li>
+<li>
+<p class="programme">10:00AM: Yukon Vet </p>
+<p>Oakley Get Your Blow Gun: Canadian vet Michelle Oakley risks life and limb to give a cheetah and a bear a check-up. Later, she also tends to some baby meerkats. (Series 1, episode 5) 7+</p>
+</li>
+<li>
+<p class="programme">11:00AM: Yukon Vet </p>
+<p>Winter Is Coming: Michelle examines a goat that has been unable to breed, before corralling horses with a helicopter and tending to a very uncooperative owl. 7+ (Series 1, episode 6)</p>
+</li>
+<li>
+<p class="programme">12:00PM: Casey &amp; Brutus: Grizzly Encounters </p>
+<p>Yellowstone Spring Trek: Casey returns to his wildlife hotspots as spring brings the animals back out. Meanwhile, in Montana, Brutus and the other creatures come out of hibernation. 7+</p>
+</li>
+<li>
+<p class="programme">1:00PM: Secrets Of The Zoo: Columbus </p>
+<p>Wolf Pup Watch: A hidden camera captures the birth of a litter of wolves, and a tortoise baffles the vets with a mysterious illness. (Series 3, episode 2) 7+</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Flooded Desert </p>
+<p>The Flooded Desert: Life on Jewel Island is blissful and brutal. Every year the desert floods, allowing certain animals to thrive, while others struggle. 7+</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hostile Planet </p>
+<p>Oceans: The series heads to crowded corals and stormy coasts as it explores the ocean creatures fighting to survive their constantly changing habitat. Bear Grylls narrates. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">4:00PM: Incredible Animal Journeys </p>
+<p>Polar Parenting: From a polar bear guiding her cubs across sea ice to a caribou trying to save her unborn calf, join the polar parents protecting their young in an ever-changing world.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Ultimate Airport Dubai </p>
+<p>Staff confront a passenger who&#39;s travelling on a fake passport. And, six years after it was bought, the first Emirates Airlines Airbus is given a thorough maintenance check. (Series 2, episode 7) 7+</p>
+</li>
+<li>
+<p class="programme">6:00PM: Yukon Vet </p>
+<p>Swedish Bears: Dr Oakley heads to Sweden to bone up on brown bears. A dog suffers from phantom limb pain, a hawk gets a pedicure and a box turtle reveals a surprise. (Series 6, episode 4)</p>
+</li>
+<li>
+<p class="programme">7:00PM: Secrets Of The Zoo: Columbus </p>
+<p>Rhino-Mite!: Jedi and June take four wild cats on an LA trip to meet James Corden on The Late, Late Show. A rhino&#39;s ultrasound shows up a big surprise and two manatees head home. (Series 1, episode 2)</p>
+</li>
+<li>
+<p class="programme">8:00PM: War Of The Lions </p>
+<p>While big cats get fat in Africa&#39;s savannahs, they must fight for every morsel in the desert. So which gets to call itself king? 7+</p>
+</li>
+<li>
+<p class="programme">9:00PM: Man-Eater Of The Congo </p>
+<p>American kayakers Ben Stookesberry and Chris Korbulic venture deep into the Congo in an attempt to track down the giant crocodile that killed their friend Hendri Coetzee in 2010. 7+</p>
+</li>
+<li>
+<p class="programme">10:00PM: Python Hunters </p>
+<p>Deadly Down Under: The guys search the great barrier reef for a box jellyfish. It&#39;s one of the deadliest creatures in the world, and the only way to catch it is by hand. (Series 2, episode 6) 7+</p>
+</li>
+<li>
+<p class="programme">11:00PM: Lawless Island </p>
+<p>The Huntress and the Greenhorn: Breanna puts her lifetime of hunting experience to the test on a solo mission for deer but encounters some unsettling signs. 7+. (Series 6, episode 13)</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

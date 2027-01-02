@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Network listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Food Network listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="FoodNetwork.uk" data-remove="Remove Food Network from favourites">Add Food Network to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="food-network.docx">Word version</a></li>
+<li><a href="food-network.txt">Plain text version</a></li>
+<li><a href="food-network-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Harry Potter: Wizards Of Baking </p>
+<p>The Dark Arts Challenge. The remaining teams create showpieces inspired by Defence Against the Dark Arts. Guest judge Iron Chef Masaharu Morimoto grades the bakers&#39; work. Series 3, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Harry Potter: Wizards Of Baking </p>
+<p>Order Of The Phoenix Challenge. James and Oliver Phelps challenge the bakers to create cakes that feature elements with ten layers to echo the ten floors of The Ministry of Magic. Series 3, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Harry Potter: Wizards Of Baking </p>
+<p>The Weasley Challenge. The bakers make cakes with a multi-sensory tasting element inspired by Weasleys&#39; Wizard Wheezes. The top two showpieces earn a place in the finale. Series 3, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Tom Kerridge Barbecues </p>
+<p>Sizzling Steak. Tom Kerridge shows how to use the BBQ for the finest meals. He cooks a Cote de Boeuf cut of beef, and a classic lobster thermidor gets the BBQ treatment. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Tom Kerridge Barbecues </p>
+<p>Smoking Hot. Tom takes his inspiration from the American BBQ culture for his recipes. He makes sticky baby back ribs, smoked burgers and Caesar salad with a grilled spring cabbage twist. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Tom Kerridge Barbecues </p>
+<p>The Burger. Tom gets experimental, with a recipe for a chorizo pork burger tower and a seared cucumber salad. Plus, he bakes a cake on his BBQ, full of smoke and honey flavours. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Tom Kerridge Barbecues </p>
+<p>Ultimate Kebab. Tom fires up his BBQ for a Middle Eastern feast. On the menu are marinated and spiced chicken kebabs, cumin flame grilled flatbread and a creamy aubergine dip. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Tom Kerridge Barbecues </p>
+<p>Show Off Seafood. Tom brings on beach holiday vibes with a seafood feast. He cooks up a huge seafood platter with razor clams, spice buttered oysters and langoustines. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Tom Kerridge Barbecues </p>
+<p>Roast Chicken. Tom shares his recipe for jerk spiced chicken that&#39;s BBQed sat on top of a beer can, with whole sweetcorn as a side. And, he serves up BBQ chicken wings. Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: New: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: New: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: New: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: New: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: New: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: New: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: New: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: New: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: New: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 10</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Tom Kerridge Barbecues </p>
+<p>Sizzling Steak. Tom Kerridge shows how to use the BBQ for the finest meals. He cooks a Cote de Boeuf cut of beef, and a classic lobster thermidor gets the BBQ treatment. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Tom Kerridge Barbecues </p>
+<p>Smoking Hot. Tom takes his inspiration from the American BBQ culture for his recipes. He makes sticky baby back ribs, smoked burgers and Caesar salad with a grilled spring cabbage twist. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Tom Kerridge Barbecues </p>
+<p>The Burger. Tom gets experimental, with a recipe for a chorizo pork burger tower and a seared cucumber salad. Plus, he bakes a cake on his BBQ, full of smoke and honey flavours. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Tom Kerridge Barbecues </p>
+<p>Ultimate Kebab. Tom fires up his BBQ for a Middle Eastern feast. On the menu are marinated and spiced chicken kebabs, cumin flame grilled flatbread and a creamy aubergine dip. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Tom Kerridge Barbecues </p>
+<p>Show Off Seafood. Tom brings on beach holiday vibes with a seafood feast. He cooks up a huge seafood platter with razor clams, spice buttered oysters and langoustines. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Tom Kerridge Barbecues </p>
+<p>Roast Chicken. Tom shares his recipe for jerk spiced chicken that&#39;s BBQed sat on top of a beer can, with whole sweetcorn as a side. And, he serves up BBQ chicken wings. Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Summer. Tom Kerridge makes a summer Sunday lunch inspired by flavours of holidays abroad. The menu includes barbequed chicken legs marinated in Middle Eastern spices. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Mexican. Tom spices it up with a Mexican street food-inspired Sunday lunch. He makes an irresistible slow-cooked beef brisket with spicy tomato rice, and churros for dessert. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Spring. Tom celebrates spring with a Sunday lunch classic: roast lamb. He slow-cooks it over layers of thinly sliced potatoes, served with a delicious cheesy broccoli gratin. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Fish. Tom brings an all-time favourite dish to his Sunday table: fish and chips. He bakes a beautiful side of salmon in brown butter and makes perfect triple-cooked chips. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Autumn. Tom gives a masterclass on how to make perfect roast pork. He shares his surprising method for roasting potatoes, and a novel way to cook cabbage. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Italian. Tom creates an Italian-style baked pasta dish for vegetarians and meat-lovers. He serves garlic bread, radicchio and spinach salad and a lemon and rosemary polenta cake. Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Winter. A rich, succulent beef stew is the centrepiece of Tom&#39;s cosy Sunday lunch. Also on the menu is a celeriac and potato mash and a delicious fruit crumble with custard. Series 1, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Indian. Tom switches things up with delicious Indian-inspired dishes. On the menu are butter chicken curry, homemade naan, pea pilau rice and mango-topped pavlovas. Series 1, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Tom Kerridge More Sunday Lunch </p>
+<p>Roast Beef. Tom shares his two-step method for serving rose-pink beef. Plus, giant Yorkshire puddings, cheesy leeks and a rich Madeira gravy complete his mouth-watering roast. Series 2, episode 1</p>
+</li>
+<li>
+<p class="programme">10:30AM: Tom Kerridge More Sunday Lunch </p>
+<p>Spanish. Tom celebrates the flavours and ingredients of Spain! First up, he slow-cooks a rich pork and bean stew and then serves a creamy Catalan flan for dessert. Series 2, episode 2</p>
+</li>
+<li>
+<p class="programme">11:00AM: Tom Kerridge More Sunday Lunch </p>
+<p>Roast Lamb. Tom shares his speedy method for the perfect roast lamb with salsa verde and minty potatoes. For dessert, he makes an apricot pie with almond crumble. Series 2, episode 3</p>
+</li>
+<li>
+<p class="programme">11:30AM: Tom Kerridge More Sunday Lunch </p>
+<p>Middle Eastern. Tom fires up the barbecue for a spicy Middle Eastern feast. He cooks spicy barbecued chops, grilled halloumi with chilli, and a Fattoush salad. Series 2, episode 4</p>
+</li>
+<li>
+<p class="programme">12:00PM: Rick Stein&#39;s Far Eastern Odyssey: Xmas Special </p>
+<p>Rick Stein takes an epic culinary journey by sea, down rivers and overland to explore the Far East&#39;s diverse festive food cultures, including a left-over turkey nasi goreng.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick Stein goes on a pigeon shoot in Cornwall, inspiring him to cook pigeon and peas. Plus, after visiting Devon, he makes a warm skate salad. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick visits a free-range goose farm in Leicester, inspiring him to tackle a roast goose dish. Plus, he visits the oldest eel and pie shop in London. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick experiences the Lake District&#39;s quality produce. He cooks a Chinese-inspired wild boar stew. Plus, he meets a farmer who keeps Herdwick sheep. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick Stein visits Yorkshire&#39;s largest rhubarb growing area, and then bakes his favourite dessert - a rhubarb crumble. Plus, he makes a delicious rabbit pie. Series 1, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick Stein explores Wales&#39; amazing produce. He cooks a rice pilaf with Welsh mussels. Plus, he visits a salt marsh lamb farm in North Wales. Series 1, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick Stein cooks a flavourful boiled mutton with caper sauce. Plus, he visits a family that own highland cattle in Scotland. Series 1, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick Stein explores Scotland&#39;s fantastic produce. He cooks venison with morello cherries and hazelnut spaetzle. Plus, he tries eel straight out of the smoker. Series 1, episode 10</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Rick Stein&#39;s Far Eastern Odyssey: Xmas Special </p>
+<p>Rick Stein takes an epic culinary journey by sea, down rivers and overland to explore the Far East&#39;s diverse festive food cultures, including a left-over turkey nasi goreng.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick Stein goes on a pigeon shoot in Cornwall, inspiring him to cook pigeon and peas. Plus, after visiting Devon, he makes a warm skate salad. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick visits a free-range goose farm in Leicester, inspiring him to tackle a roast goose dish. Plus, he visits the oldest eel and pie shop in London. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick experiences the Lake District&#39;s quality produce. He cooks a Chinese-inspired wild boar stew. Plus, he meets a farmer who keeps Herdwick sheep. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick Stein visits Yorkshire&#39;s largest rhubarb growing area, and then bakes his favourite dessert - a rhubarb crumble. Plus, he makes a delicious rabbit pie. Series 1, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick Stein explores Wales&#39; amazing produce. He cooks a rice pilaf with Welsh mussels. Plus, he visits a salt marsh lamb farm in North Wales. Series 1, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick Stein cooks a flavourful boiled mutton with caper sauce. Plus, he visits a family that own highland cattle in Scotland. Series 1, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Rick Stein&#39;s Food Heroes </p>
+<p>Rick Stein explores Scotland&#39;s fantastic produce. He cooks venison with morello cherries and hazelnut spaetzle. Plus, he tries eel straight out of the smoker. Series 1, episode 10</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Summer. Tom Kerridge makes a summer Sunday lunch inspired by flavours of holidays abroad. The menu includes barbequed chicken legs marinated in Middle Eastern spices. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Mexican. Tom spices it up with a Mexican street food-inspired Sunday lunch. He makes an irresistible slow-cooked beef brisket with spicy tomato rice, and churros for dessert. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Spring. Tom celebrates spring with a Sunday lunch classic: roast lamb. He slow-cooks it over layers of thinly sliced potatoes, served with a delicious cheesy broccoli gratin. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Fish. Tom brings an all-time favourite dish to his Sunday table: fish and chips. He bakes a beautiful side of salmon in brown butter and makes perfect triple-cooked chips. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Autumn. Tom gives a masterclass on how to make perfect roast pork. He shares his surprising method for roasting potatoes, and a novel way to cook cabbage. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Italian. Tom creates an Italian-style baked pasta dish for vegetarians and meat-lovers. He serves garlic bread, radicchio and spinach salad and a lemon and rosemary polenta cake. Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Winter. A rich, succulent beef stew is the centrepiece of Tom&#39;s cosy Sunday lunch. Also on the menu is a celeriac and potato mash and a delicious fruit crumble with custard. Series 1, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Tom Kerridge&#39;s Sunday Lunch </p>
+<p>Indian. Tom switches things up with delicious Indian-inspired dishes. On the menu are butter chicken curry, homemade naan, pea pilau rice and mango-topped pavlovas. Series 1, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Tom Kerridge More Sunday Lunch </p>
+<p>Roast Beef. Tom shares his two-step method for serving rose-pink beef. Plus, giant Yorkshire puddings, cheesy leeks and a rich Madeira gravy complete his mouth-watering roast. Series 2, episode 1</p>
+</li>
+<li>
+<p class="programme">1:30AM: Tom Kerridge More Sunday Lunch </p>
+<p>Spanish. Tom celebrates the flavours and ingredients of Spain! First up, he slow-cooks a rich pork and bean stew and then serves a creamy Catalan flan for dessert. Series 2, episode 2</p>
+</li>
+<li>
+<p class="programme">2:00AM: Tom Kerridge More Sunday Lunch </p>
+<p>Roast Lamb. Tom shares his speedy method for the perfect roast lamb with salsa verde and minty potatoes. For dessert, he makes an apricot pie with almond crumble. Series 2, episode 3</p>
+</li>
+<li>
+<p class="programme">2:30AM: Tom Kerridge More Sunday Lunch </p>
+<p>Middle Eastern. Tom fires up the barbecue for a spicy Middle Eastern feast. He cooks spicy barbecued chops, grilled halloumi with chilli, and a Fattoush salad. Series 2, episode 4</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Rick Stein&#39;s Fruits Of The Sea Australia Special </p>
+<p>Rick is in Australia to explore how the cuisine has changed since he first visited. He creates popular dishes including fresh seafood and laksa.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Hairy Bikers: Route 66 </p>
+<p>The Bikers journey from Chicago to St Louis for a wholesome bite into the story of America. They discover hickory smoked BBQ meat and an Italian beef sub roll. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Jamie&#39;s Quick And Easy Food </p>
+<p>Scallops, Steak, Flat Breads. Chef Jamie Oliver shows off his speedy cooking by preparing seared scallops. Plus, he serves up delicious rib-eye steak and almond puff. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Jamie&#39;s Quick And Easy Food </p>
+<p>Tuna, Meatballs, Cookies. Jamie demonstrates fast and tasty cooking by searing a mouth-watering sesame tuna steak. Then, he makes messy meatball buns and chocolate rye cookies. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Pioneer Woman </p>
+<p>Eat Your Protein. Ree Drummond shares four protein-packed, super-easy dishes. She cooks fish taco salad, beef and bean stuffed peppers, and egg white bites. Series 38, episode 1</p>
+</li>
+<li>
+<p class="programme">9:30AM: The Pioneer Woman </p>
+<p>Dinner On A Dime. Ree Drummond cooks budget-friendly dinners, including chicken stroganoff, sausage and mushroom stuffed acorn squash, and puff pastry pizzas. Series 38, episode 2</p>
+</li>
+<li>
+<p class="programme">10:00AM: Barefoot Contessa </p>
+<p>Housewarming Party. Ina&#39;s friend has moved to a new house, so she makes her a housewarming dinner. She cooks herby potatoes, pork loin with green peppercorns and apple cake Tatin. Series 5, episode 1</p>
+</li>
+<li>
+<p class="programme">10:30AM: Barefoot Contessa </p>
+<p>Friday Night Dinner. Ina is making a Jewish-inspired meal for her husband Jeffrey&#39;s homecoming dinner. On the menu is chopped liver, brisket and spinach with garlic and rugelach. Series 5, episode 2</p>
+</li>
+<li>
+<p class="programme">11:00AM: Barefoot Contessa </p>
+<p>Dinner And A Movie. Ina has friends over for film night. She makes a French movie-inspired meal including chicken with garlic cloves, Moroccan couscous and an ice cream bomb. Series 5, episode 3</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: James Martin&#39;s French Adventure </p>
+<p>James&#39;s adventure takes him to St Émilion, where he first fell in love with food. He visits the Chateau Cheval Blanc and the L&#39;Hostellerie Plaisance kitchens. Series 1, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: James Martin&#39;s French Adventure </p>
+<p>James travels to the glorious Canal du Midi where he indulges in delicious seafood. He trades a little work aboard a boat for a traditional cuttlefish treat. Series 1, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hairy Bikers: Route 66 </p>
+<p>The Bikers journey from Chicago to St Louis for a wholesome bite into the story of America. They discover hickory smoked BBQ meat and an Italian beef sub roll. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Jamie&#39;s Quick And Easy Food </p>
+<p>Scallops, Steak, Flat Breads. Chef Jamie Oliver shows off his speedy cooking by preparing seared scallops. Plus, he serves up delicious rib-eye steak and almond puff. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Jamie&#39;s Quick And Easy Food </p>
+<p>Tuna, Meatballs, Cookies. Jamie demonstrates fast and tasty cooking by searing a mouth-watering sesame tuna steak. Then, he makes messy meatball buns and chocolate rye cookies. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Pioneer Woman </p>
+<p>Eat Your Protein. Ree Drummond shares four protein-packed, super-easy dishes. She cooks fish taco salad, beef and bean stuffed peppers, and egg white bites. Series 38, episode 1</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Pioneer Woman </p>
+<p>Dinner On A Dime. Ree Drummond cooks budget-friendly dinners, including chicken stroganoff, sausage and mushroom stuffed acorn squash, and puff pastry pizzas. Series 38, episode 2</p>
+</li>
+<li>
+<p class="programme">6:00PM: Barefoot Contessa </p>
+<p>Housewarming Party. Ina&#39;s friend has moved to a new house, so she makes her a housewarming dinner. She cooks herby potatoes, pork loin with green peppercorns and apple cake Tatin. Series 5, episode 1</p>
+</li>
+<li>
+<p class="programme">6:30PM: Barefoot Contessa </p>
+<p>Friday Night Dinner. Ina is making a Jewish-inspired meal for her husband Jeffrey&#39;s homecoming dinner. On the menu is chopped liver, brisket and spinach with garlic and rugelach. Series 5, episode 2</p>
+</li>
+<li>
+<p class="programme">7:00PM: Barefoot Contessa </p>
+<p>Dinner And A Movie. Ina has friends over for film night. She makes a French movie-inspired meal including chicken with garlic cloves, Moroccan couscous and an ice cream bomb. Series 5, episode 3</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: James Martin&#39;s: Island To Highlands </p>
+<p>Isles of Scilly. James starts his British foodie journey in the Scilly Isles, home of world-class seafood. He&#39;s joined by Michelin-starred chef, Galton Blackiston. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: James Martin&#39;s French Adventure </p>
+<p>James&#39;s adventure takes him to St Émilion, where he first fell in love with food. He visits the Chateau Cheval Blanc and the L&#39;Hostellerie Plaisance kitchens. Series 1, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Diners, Drive-Ins, And Dives </p>
+<p>Family Joints. Host Guy Fieri is heading out for some family cooking. In Kansas City, he visits a soup and sandwich joint that is putting a twist on old favourites. Series 10, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Diners, Drive-Ins, And Dives </p>
+<p>Tried And True. Guy Fieri is stopping for all time classics. In Maine, a snack shack is using the same recipes since 1956. Plus, in California, Guy checks out authentic pizzas. Series 10, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Diners, Drive-Ins, And Dives </p>
+<p>Timeless. Guy travels in search of some timeless culinary traditions. In a Massachusetts&#39; Greek joint, two brothers are serving spit-roasted lamb the same way they loved as kids. Series 10, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Diners, Drive-Ins, And Dives </p>
+<p>You Found Em. Guy follows the culinary directions given by viewers. In Kentucky, he visits a 1951 drive-in that is still serving the same burger that made it famous. Series 10, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Man V. Food </p>
+<p>Hall Of Fame: Cheesiest. Casey Webb inducts the top cheesiest dishes into his Hall of Fame, from a chicken-and-waffle sandwich to a deep-dish pizza with caramelised cheese crust. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Man V. Food </p>
+<p>Hall Of Fame: Most-Perfect Pork. Casey Webb counts down the five most-perfect pork dishes, such as German-style pork shank. He awards the prince of pork crown to a porchetta sandwich! Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Cake Boss </p>
+<p>A Bride, A Boat, And Bamboozled! Buddy gets an offer he cannot refuse when Bride&#39;s Magazine request an exclusive photo spread, but will last minute changes scupper everything? Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Cake Boss </p>
+<p>A Fire, a Fashionista, and Family. Buddy and his team build a fire engine cake complete with working lights, siren and smoke and Buddy recreates his father&#39;s trademark cake. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: James Martin&#39;s: Island To Highlands </p>
+<p>Isles of Scilly. James starts his British foodie journey in the Scilly Isles, home of world-class seafood. He&#39;s joined by Michelin-starred chef, Galton Blackiston. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Hairy Bikers: Route 66 </p>
+<p>Dave and Si go fishing on the Big Piney River in Missouri, before cooking up blackened fish and dirty corn. Plus, they visit a soul food joint in Oklahoma. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Jamie&#39;s Quick And Easy Food </p>
+<p>Fishcakes, Linguine, Lamb Chops. Jamie Oliver cooks up quick Asian fishcakes with a sweet and spicy glaze. Then, he serves up lemon and courgette linguine and sticky lamb chops. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Jamie&#39;s Quick And Easy Food </p>
+<p>Lamb, Spaghetti, Fish, Cookies. Jamie cooks tender lamb shoulder with an easy cheat for maximum flavour. Plus, he prepares his speedy veggie spaghetti and apple crumble cookies. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Pioneer Woman </p>
+<p>Two&#39;s Company. Ree Drummond makes fast and fabulous food for two. She cooks a speedy sausage and gnocchi skillet, steakhouse ciabatta pizzas, and pancake bowls. Series 38, episode 3</p>
+</li>
+<li>
+<p class="programme">9:30AM: The Pioneer Woman </p>
+<p>Portable Dinner Party. Ree Drummond cooks for a dinner party at her best friend&#39;s house. She makes a cheesy make-ahead dip, crowd-pleasing pasta and a decadent dessert. Series 38, episode 4</p>
+</li>
+<li>
+<p class="programme">10:00AM: Barefoot Contessa </p>
+<p>Lunch For The Boys. Ina makes lunch for her friend and his team of hardworking builders. She serves up mini meatloaves, buttercream mashed potatoes and Brussel sprouts with lardons. Series 5, episode 4</p>
+</li>
+<li>
+<p class="programme">10:30AM: Barefoot Contessa </p>
+<p>Fast And Elegant Supper. Ina shows her quick and easy recipes that taste amazing. She makes courgette Vichyssoise, Asian grilled salmon with asparagus and sugar snap peas. Series 5, episode 5</p>
+</li>
+<li>
+<p class="programme">11:00AM: Barefoot Contessa </p>
+<p>Working Girl. Ina has a hectic day ahead of her and makes some tasty recipes to keep her going. On the menu is croque monsieur, toasted coconut marshmallows and tuna salad. Series 5, episode 6</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: James Martin&#39;s French Adventure </p>
+<p>James heads to the Languedoc, known as the heart of authentic France. He&#39;s treated to mouth-watering cassoulet and discovers delicious local ingredients. Series 1, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: James Martin&#39;s French Adventure </p>
+<p>James enjoys the picturesque views and delicious food in Charente. He uses Cognac for his first al fresco cook and makes a classic French onion soup. Series 1, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hairy Bikers: Route 66 </p>
+<p>Dave and Si go fishing on the Big Piney River in Missouri, before cooking up blackened fish and dirty corn. Plus, they visit a soul food joint in Oklahoma. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Jamie&#39;s Quick And Easy Food </p>
+<p>Fishcakes, Linguine, Lamb Chops. Jamie Oliver cooks up quick Asian fishcakes with a sweet and spicy glaze. Then, he serves up lemon and courgette linguine and sticky lamb chops. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Jamie&#39;s Quick And Easy Food </p>
+<p>Lamb, Spaghetti, Fish, Cookies. Jamie cooks tender lamb shoulder with an easy cheat for maximum flavour. Plus, he prepares his speedy veggie spaghetti and apple crumble cookies. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Pioneer Woman </p>
+<p>Two&#39;s Company. Ree Drummond makes fast and fabulous food for two. She cooks a speedy sausage and gnocchi skillet, steakhouse ciabatta pizzas, and pancake bowls. Series 38, episode 3</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Pioneer Woman </p>
+<p>Portable Dinner Party. Ree Drummond cooks for a dinner party at her best friend&#39;s house. She makes a cheesy make-ahead dip, crowd-pleasing pasta and a decadent dessert. Series 38, episode 4</p>
+</li>
+<li>
+<p class="programme">6:00PM: Barefoot Contessa </p>
+<p>Lunch For The Boys. Ina makes lunch for her friend and his team of hardworking builders. She serves up mini meatloaves, buttercream mashed potatoes and Brussel sprouts with lardons. Series 5, episode 4</p>
+</li>
+<li>
+<p class="programme">6:30PM: Barefoot Contessa </p>
+<p>Fast And Elegant Supper. Ina shows her quick and easy recipes that taste amazing. She makes courgette Vichyssoise, Asian grilled salmon with asparagus and sugar snap peas. Series 5, episode 5</p>
+</li>
+<li>
+<p class="programme">7:00PM: Barefoot Contessa </p>
+<p>Working Girl. Ina has a hectic day ahead of her and makes some tasty recipes to keep her going. On the menu is croque monsieur, toasted coconut marshmallows and tuna salad. Series 5, episode 6</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Jamie&#39;s Meat Free Meals </p>
+<p>Jamie turbo-charges veg with a tasty cottage pie and gets inspired with amazing Indian street food. Plus, he makes a mighty mac &#39;n&#39; cheese that&#39;s full of greens. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Jamie&#39;s Meat Free Meals </p>
+<p>Jamie makes a delicious scruffy aubergine lasagne. He explores Asia&#39;s biggest fruit and veg market, serves up an Asian bean salad and easy steamed dumplings. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: James Martin&#39;s French Adventure </p>
+<p>James heads to the Languedoc, known as the heart of authentic France. He&#39;s treated to mouth-watering cassoulet and discovers delicious local ingredients. Series 1, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Diners, Drive-Ins, And Dives </p>
+<p>Wings, Dogs And Claws. Guy visits a soul food joint in Washington serving saucy chicken wings. Plus, he samples a bacon-wrapped and deep-fried hot dog in Kansas City. Series 10, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Diners, Drive-Ins, And Dives </p>
+<p>Sauced And Spiced. Guy is looking for big flavour. In Tennessee he visits a place serving lamb with Syrian spiced tomato sauce. In Minnesota a café serves wild rice French toast. Series 10, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Diners, Drive-Ins, And Dives </p>
+<p>Made To Order. In Massachusetts, Guy visits an Italian eatery cooking fresh New England lobster ravioli. In Minnesota a diner serves burger patties stuffed with a range of fillings. Series 10, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Diners, Drive-Ins, And Dives </p>
+<p>Fresh, Filled And Fried. Guy visits a pub in Philadelphia where they deep-fry handmade empanadas. Plus, he checks out a waterfront lobster eatery in Portland, Maine. Series 10, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Man V. Food </p>
+<p>Hall Of Fame: Best BBQ. Casey Webb honours his favourite barbecue dishes from across America! His picks include a huge, bone-in beef short rib and an epic five-meat BBQ burger. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Man V. Food </p>
+<p>Hall Of Fame: Breakfast Bonanza. Casey Webb inducts the best sweet and savoury morning meals into his Hall of Fame, from a 30-pound bagel sandwich to a mega Irish breakfast platter. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Cake Boss </p>
+<p>Bunny, Birthday, and Burnt Food. It is one of the busiest weeks of the year with orders pouring in for Easter and everyone is nervous when Grace decides to cook Easter dinner. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Cake Boss </p>
+<p>Weddings, Water and Whacked! The team is asked to make a roulette table cake for a local businessman. It is also the start of wedding season and the cake orders are piling up. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Jamie&#39;s Meat Free Meals </p>
+<p>Jamie turbo-charges veg with a tasty cottage pie and gets inspired with amazing Indian street food. Plus, he makes a mighty mac &#39;n&#39; cheese that&#39;s full of greens. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Jamie&#39;s Meat Free Meals </p>
+<p>Jamie makes a delicious scruffy aubergine lasagne. He explores Asia&#39;s biggest fruit and veg market, serves up an Asian bean salad and easy steamed dumplings. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Hairy Bikers: Route 66 </p>
+<p>Dave and Si are on the trail of Oklahoma&#39;s famous beef. They try a classic T-Bone steak in Oklahoma City and make delicious sweet potato brownies. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Jamie&#39;s Quick And Easy Food </p>
+<p>Beef, Crispy Squid, Polenta Cake. Jamie prepares high-speed Ginger Shakin&#39; Beef with pak choi. Then, he makes crispy squid and smashed avocado, plus almond, orange and polenta cake. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Jamie&#39;s Quick And Easy Food </p>
+<p>Pork Burger, Prawns, Gnocchi, Cheesecake. Jamie Oliver cooks pork burger, taking fast food to the next level! Later, he serves up sticky mango prawns and frozen banoffee cheesecake. Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Pioneer Woman </p>
+<p>Chocolate Memories. Ree Drummond takes a trip down memory lane with special chocolate recipes. She makes chocolate cake with 7-minute frosting and chocolate rice pudding. Series 38, episode 5</p>
+</li>
+<li>
+<p class="programme">9:30AM: The Pioneer Woman </p>
+<p>For The Win. Ree Drummond prepares easy game-day eats, including chocolate devil cake, smash tacos and jalapeno cheddar corn dogs. Series 38, episode 6</p>
+</li>
+<li>
+<p class="programme">10:00AM: Barefoot Contessa </p>
+<p>Cooking With Tess. Ina cooks lunch for her friend and her friend&#39;s mother. She prepares celery root remoulade, delicious crab cakes and for dessert, lemon meringue tart. Series 5, episode 7</p>
+</li>
+<li>
+<p class="programme">10:30AM: Barefoot Contessa </p>
+<p>Back From The Beach. Ina prepares dinner and dessert before going on a walk along the beach. She makes French onion soup, a goat&#39;s cheese tart and chocolate orange mousse. Series 5, episode 8</p>
+</li>
+<li>
+<p class="programme">11:00AM: Barefoot Contessa </p>
+<p>Beach Volleyball Picnic. Ina makes a picnic to enjoy at the beach whilst watching her friend&#39;s daughter&#39;s volleyball match. She makes high-energy snacks and curried chicken wraps. Series 5, episode 9</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: James Martin&#39;s French Adventure </p>
+<p>James visits the Dordogne, known for its hearty cuisine. He tastes three local specialities and seeks out the region&#39;s local icon, black truffle! Series 1, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: James Martin&#39;s French Adventure </p>
+<p>James travels to Lyon to explore two sides of the culinary scene. He visits the city&#39;s famous food market and experiences fine-dining at Michelin-starred restaurants. Series 1, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hairy Bikers: Route 66 </p>
+<p>Dave and Si are on the trail of Oklahoma&#39;s famous beef. They try a classic T-Bone steak in Oklahoma City and make delicious sweet potato brownies. Series 1, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Jamie&#39;s Quick And Easy Food </p>
+<p>Beef, Crispy Squid, Polenta Cake. Jamie prepares high-speed Ginger Shakin&#39; Beef with pak choi. Then, he makes crispy squid and smashed avocado, plus almond, orange and polenta cake. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Jamie&#39;s Quick And Easy Food </p>
+<p>Pork Burger, Prawns, Gnocchi, Cheesecake. Jamie Oliver cooks pork burger, taking fast food to the next level! Later, he serves up sticky mango prawns and frozen banoffee cheesecake. Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Pioneer Woman </p>
+<p>Chocolate Memories. Ree Drummond takes a trip down memory lane with special chocolate recipes. She makes chocolate cake with 7-minute frosting and chocolate rice pudding. Series 38, episode 5</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Pioneer Woman </p>
+<p>For The Win. Ree Drummond prepares easy game-day eats, including chocolate devil cake, smash tacos and jalapeno cheddar corn dogs. Series 38, episode 6</p>
+</li>
+<li>
+<p class="programme">6:00PM: Barefoot Contessa </p>
+<p>Cooking With Tess. Ina cooks lunch for her friend and her friend&#39;s mother. She prepares celery root remoulade, delicious crab cakes and for dessert, lemon meringue tart. Series 5, episode 7</p>
+</li>
+<li>
+<p class="programme">6:30PM: Barefoot Contessa </p>
+<p>Back From The Beach. Ina prepares dinner and dessert before going on a walk along the beach. She makes French onion soup, a goat&#39;s cheese tart and chocolate orange mousse. Series 5, episode 8</p>
+</li>
+<li>
+<p class="programme">7:00PM: Barefoot Contessa </p>
+<p>Beach Volleyball Picnic. Ina makes a picnic to enjoy at the beach whilst watching her friend&#39;s daughter&#39;s volleyball match. She makes high-energy snacks and curried chicken wraps. Series 5, episode 9</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Mary Berry&#39;s Simple Comforts </p>
+<p>Mary returns to the city where she learned to cook, Paris. She gets inspiration to make a scrumptious croque monsieur and some irresistible crab blinis. Series 1, episode 1</p>
+</li>
+<li>
+<p class="programme">9:30PM: Mary Berry&#39;s Simple Comforts </p>
+<p>Mary sets out on a culinary adventure along the Thames. She starts at the Henley Rowing Club, where she treats the team to some delicious wraps. Series 1, episode 2</p>
+</li>
+<li>
+<p class="programme">10:00PM: James Martin&#39;s French Adventure </p>
+<p>James visits the Dordogne, known for its hearty cuisine. He tastes three local specialities and seeks out the region&#39;s local icon, black truffle! Series 1, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Diners, Drive-Ins, And Dives </p>
+<p>Gone Global. Guy tries a joint where the Venezuelan sandwich comes loaded with shredded beef, black beans and cheese. Then, some fans show their favourite spot for German bratwurst. Series 10, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Diners, Drive-Ins, And Dives </p>
+<p>A Triple D Thanksgiving. Guy tries a family-run place in Maine where stuffed turkey and stuffed lobster are on the menu. Next, he goes to a Greek joint serving holiday lamb. Series 10, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Diners, Drive-Ins, And Dives </p>
+<p>Sweet &#39;N Savory. Guy goes to a local favourite in Duluth with a grass-fed bison pot roast. Then, in Berkeley, a neighbourhood café seasons pork with a coconut curry. Series 10, episode 11</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Diners, Drive-Ins, And Dives </p>
+<p>Wings &#39;N Things. It&#39;s all about chicken, as Guy tries a Mexican joint tossing wings with their adobo sauce. Next, he goes to a sports bar doing a roasted garlic chicken pizza. Series 10, episode 12</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Man V. Food </p>
+<p>Hall Of Fame: Decadent Desserts. Casey Webb counts down the most-decadent desserts. There&#39;s a giant cupcake equal to 22 regular cupcakes, and a chocolate babka with hazelnut spread. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Man V. Food </p>
+<p>Hall Of Fame: Grill Masters. Casey Webb celebrates the top five grilled masterpieces! Epic feasts include a huge pork chop and a triple-stacked burger topped with an egg. Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Cake Boss </p>
+<p>Bi-Plane, Bridezilla &amp; Busting Buddy. Buddy bakes a bi-plane cake for a hospital and a bride makes trouble when she doesn&#39;t like her cake. Stretch plots revenge against Buddy. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Cake Boss </p>
+<p>Undead, Unclothed, and Unhappy Mama. Buddy is asked to make a zombie cake for a couple of un-dead clients and the team also erects an erotic bachelorette cake for some game girls. Series 1, episode 6</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Mary Berry&#39;s Simple Comforts </p>
+<p>Mary returns to the city where she learned to cook, Paris. She gets inspiration to make a scrumptious croque monsieur and some irresistible crab blinis. Series 1, episode 1</p>
+</li>
+<li>
+<p class="programme">6:30AM: Mary Berry&#39;s Simple Comforts </p>
+<p>Mary sets out on a culinary adventure along the Thames. She starts at the Henley Rowing Club, where she treats the team to some delicious wraps. Series 1, episode 2</p>
+</li>
+<li>
+<p class="programme">7:00AM: Hairy Bikers: Route 66 </p>
+<p>Dave and Si ride to Palo Duro Canyon, where they cook chili con carne before visiting a ghost town. They explore Santa Fé and serve carnitas with mac and cheese. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Jamie&#39;s Quick And Easy Food </p>
+<p>Chicken, Salad, Pasta &amp; Shortbread. Jamie starts by cooking up his tasty tikka chicken. Next, he prepares a vibrant carrot and grain salad, and chocolate orange shortbread. Series 1, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Jamie&#39;s Quick And Easy Food </p>
+<p>Sausage Carbonara &amp; One-Pot Thai Chicken. Jamie makes super-fast sausage carbonara with a peppery punch! Then he serves up a spicy one-pot Thai red chicken soup and steamed pudding. Series 1, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Pioneer Woman </p>
+<p>Rees New Garden. Ree Drummond adds her fresh garden ingredients to delicious recipes, including chocolate zucchini muffins and a green goddess chopped salad. Series 38, episode 7</p>
+</li>
+<li>
+<p class="programme">9:30AM: The Pioneer Woman </p>
+<p>Handheld Heroes. Ree Drummond shares easy handheld eats for busy people on the go, including breakfast croissants, pork and pepper pitas, and a chef salad wrap. Series 38, episode 8</p>
+</li>
+<li>
+<p class="programme">10:00AM: Barefoot Contessa </p>
+<p>Barefoot Reunion. To celebrate her restaurant&#39;s anniversary, Ina makes some classic recipes. On the menu is BBQ ribs, potato salad, blue cheese coleslaw and chocolate ganache cakes. Series 5, episode 10</p>
+</li>
+<li>
+<p class="programme">10:30AM: Barefoot Contessa </p>
+<p>Pasta Bella. Ina shows how versatile pasta can be. She shares some of her favourite recipes, like turkey lasagne, Pesto and peas and the super-easy linguine with shrimp. Series 5, episode 11</p>
+</li>
+<li>
+<p class="programme">11:00AM: Barefoot Contessa </p>
+<p>Thanksgiving. Ina Garten tests the perfect Thanksgiving dinner for two for a magazine article. Her friend Miguel is designing a table where the decoration doubles as dessert. Series 6, episode 1</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: James Martin&#39;s French Adventure </p>
+<p>James&#39; adventure takes him to the magical lakeside town of Annecy, where he creates delicious dishes using the local tomatoes, red mullet and lobster. Series 1, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: James Martin&#39;s French Adventure </p>
+<p>James heads east to the region of Jura where he barbecues duck and uses the apple and pears of a local orchard. Plus, he visits the home of Comte cheese! Series 1, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hairy Bikers: Route 66 </p>
+<p>Dave and Si ride to Palo Duro Canyon, where they cook chili con carne before visiting a ghost town. They explore Santa Fé and serve carnitas with mac and cheese. Series 1, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Jamie&#39;s Quick And Easy Food </p>
+<p>Chicken, Salad, Pasta &amp; Shortbread. Jamie starts by cooking up his tasty tikka chicken. Next, he prepares a vibrant carrot and grain salad, and chocolate orange shortbread. Series 1, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Jamie&#39;s Quick And Easy Food </p>
+<p>Sausage Carbonara &amp; One-Pot Thai Chicken. Jamie makes super-fast sausage carbonara with a peppery punch! Then he serves up a spicy one-pot Thai red chicken soup and steamed pudding. Series 1, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Pioneer Woman </p>
+<p>Rees New Garden. Ree Drummond adds her fresh garden ingredients to delicious recipes, including chocolate zucchini muffins and a green goddess chopped salad. Series 38, episode 7</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Pioneer Woman </p>
+<p>Handheld Heroes. Ree Drummond shares easy handheld eats for busy people on the go, including breakfast croissants, pork and pepper pitas, and a chef salad wrap. Series 38, episode 8</p>
+</li>
+<li>
+<p class="programme">6:00PM: Barefoot Contessa </p>
+<p>Barefoot Reunion. To celebrate her restaurant&#39;s anniversary, Ina makes some classic recipes. On the menu is BBQ ribs, potato salad, blue cheese coleslaw and chocolate ganache cakes. Series 5, episode 10</p>
+</li>
+<li>
+<p class="programme">6:30PM: Barefoot Contessa </p>
+<p>Pasta Bella. Ina shows how versatile pasta can be. She shares some of her favourite recipes, like turkey lasagne, Pesto and peas and the super-easy linguine with shrimp. Series 5, episode 11</p>
+</li>
+<li>
+<p class="programme">7:00PM: Barefoot Contessa </p>
+<p>Thanksgiving. Ina Garten tests the perfect Thanksgiving dinner for two for a magazine article. Her friend Miguel is designing a table where the decoration doubles as dessert. Series 6, episode 1</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Gok Wan&#39;s Easy Asian </p>
+<p>Comfort Food - Asian Style. Gok shares comforting dishes rooted in his heritage, from Asia to other influences of 1970s Leicester. They include a spicy soup and stuffed flatbreads. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Gok Wan&#39;s Easy Asian </p>
+<p>Express Lunches. Gok prepares three easy recipes perfect for a delicious quick lunch. They include traditional Asian rolls, a speedy egg noodle dish and a Vietnamese filled baguette. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: James Martin&#39;s French Adventure </p>
+<p>James&#39; adventure takes him to the magical lakeside town of Annecy, where he creates delicious dishes using the local tomatoes, red mullet and lobster. Series 1, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Diners, Drive-Ins, And Dives </p>
+<p>Sandwiches Plus. In Minneapolis, Guy goes to a lunch spot serving meatloaf sandwiches topped with cranberry compote, before heading to Spokane for a spin on the Reuben. Series 10, episode 13</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Diners, Drive-Ins, And Dives </p>
+<p>Pub Grub And More. Guy Fieri travels throughout the country looking for real-deal bar food. In a small bar in Philadelphia, he eats a vegan club sandwich with deep fried tofu. Series 11, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Diners, Drive-Ins, And Dives </p>
+<p>Po&#39; Boys, Pasta, And Pork. Guy Fieri is looking for comfort food in New Orleans. He stops by a Po&#39; Boy shop to sample the Big Easy&#39;s favourite sandwich. Series 11, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Diners, Drive-Ins, And Dives </p>
+<p>Funky Finds. Guy Fieri heads to Stone Harbor, New Jersey, to sample a Brazilian speciality using Paco Paco fish from the Amazon. Then, he visits a volunteer-run brunch spot. Series 11, episode 3</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Man V. Food </p>
+<p>Hall Of Fame: Seafood. Casey Webb counts down his top five fishy feasts for the Hall of Fame. There&#39;s classic Creole gumbo, an Atlantic salmon sandwich and a glorious oyster trio. Series 1, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Man V. Food </p>
+<p>Hall Of Fame: Southwest. Casey Webb counts down the best Southwestern bites, starting in New England with a foot-long hard taco. Plus, there&#39;s a monstrous 4-pound breakfast burrito. Series 1, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Cake Boss </p>
+<p>Doves, Ducks, and Delicacies. Buddy is excited to create an old-school wedding cake - tall, ornate and filled with live birds! A dad-to-be orders a lobster tail pastry for his wife. Series 1, episode 7</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Cake Boss </p>
+<p>Museum, Mistakes &amp; Mother Mary. The team visit a museum for a prehistoric mammal cake. A Sweet 16 cake proves complicated and Frankie makes and decorates a cake all by himself. Series 1, episode 8</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Gok Wan&#39;s Easy Asian </p>
+<p>Comfort Food - Asian Style. Gok shares comforting dishes rooted in his heritage, from Asia to other influences of 1970s Leicester. They include a spicy soup and stuffed flatbreads. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Gok Wan&#39;s Easy Asian </p>
+<p>Express Lunches. Gok prepares three easy recipes perfect for a delicious quick lunch. They include traditional Asian rolls, a speedy egg noodle dish and a Vietnamese filled baguette. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Hairy Bikers: Route 66 </p>
+<p>The Bikers cross Arizona in search of the Wild West. They visit Monument Valley and are invited to a traditional Navajo BBQ. Plus, they meet the man who saved Route 66. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Jamie Cooks Italy </p>
+<p>The Aeolian Islands. Jamie begins his Italian adventure in the awe-inspiring Aeolian Islands. He cooks a delicious chicken and eggplant pot roast with lemony couscous. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Jamie Cooks Italy </p>
+<p>Puglia. Jamie travels to Puglia to find the family recipes that make this region the hottest food destination in Italy. Plus, he cooks homemade pasta with broccoli and tangy pesto. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Pioneer Woman </p>
+<p>Family News. Ree Drummond shares family news while cooking for her kids, including orange chicken and peppers, French onion casserole and Sloppy Joes to go. Series 38, episode 9</p>
+</li>
+<li>
+<p class="programme">9:30AM: The Pioneer Woman </p>
+<p>Beautiful Brunch. Ree Drummond makes an easy, delicious brunch. She cooks brioche French toast, a fabulous egg white frittata, and million-dollar bacon. Series 38, episode 10</p>
+</li>
+<li>
+<p class="programme">10:00AM: Barefoot Contessa </p>
+<p>Holiday Surprise. Ina creates a beautiful gift basket filled with cranberry muffins, mixed fruit granola and tasty hazelnut truffles. She also makes a liqueur-laced hot chocolate. Series 6, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Barefoot Contessa </p>
+<p>Supper In A Box. Ina&#39;s friend creates a fragrant herb box for her garden. In return, Ina makes her a delicious portable supper - lobster cobb rolls, rice salad and tasty mini cakes. Series 6, episode 3</p>
+</li>
+<li>
+<p class="programme">11:00AM: Barefoot Contessa </p>
+<p>Back For The Weekend. Ina cooks for the weekend and gives the extra food to her friend. She makes chicken pot pie, wheatberry salad and an easy tomato sandwich with basil mayonnaise. Series 6, episode 4</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: James Martin&#39;s French Adventure </p>
+<p>James travels to Bresse, a region in France he&#39;s never visited before. He visits a chicken farm and museum and meets one of his culinary heroes, George Blanc. Series 1, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: James Martin&#39;s French Adventure </p>
+<p>James travels to a region known for its Pinot Noir, Burgundy. He retraces Keith Floyd&#39;s visits 30 years ago and stops at the same vineyard for a personal tour. Series 1, episode 10</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hairy Bikers: Route 66 </p>
+<p>The Bikers cross Arizona in search of the Wild West. They visit Monument Valley and are invited to a traditional Navajo BBQ. Plus, they meet the man who saved Route 66. Series 1, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Jamie Cooks Italy </p>
+<p>The Aeolian Islands. Jamie begins his Italian adventure in the awe-inspiring Aeolian Islands. He cooks a delicious chicken and eggplant pot roast with lemony couscous. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Jamie Cooks Italy </p>
+<p>Puglia. Jamie travels to Puglia to find the family recipes that make this region the hottest food destination in Italy. Plus, he cooks homemade pasta with broccoli and tangy pesto. Series 1, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Pioneer Woman </p>
+<p>Family News. Ree Drummond shares family news while cooking for her kids, including orange chicken and peppers, French onion casserole and Sloppy Joes to go. Series 38, episode 9</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Pioneer Woman </p>
+<p>Beautiful Brunch. Ree Drummond makes an easy, delicious brunch. She cooks brioche French toast, a fabulous egg white frittata, and million-dollar bacon. Series 38, episode 10</p>
+</li>
+<li>
+<p class="programme">6:00PM: Barefoot Contessa </p>
+<p>Holiday Surprise. Ina creates a beautiful gift basket filled with cranberry muffins, mixed fruit granola and tasty hazelnut truffles. She also makes a liqueur-laced hot chocolate. Series 6, episode 2</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Barefoot Contessa </p>
+<p>Supper In A Box. Ina&#39;s friend creates a fragrant herb box for her garden. In return, Ina makes her a delicious portable supper - lobster cobb rolls, rice salad and tasty mini cakes. Series 6, episode 3</p>
+</li>
+<li>
+<p class="programme">7:00PM: Barefoot Contessa </p>
+<p>Back For The Weekend. Ina cooks for the weekend and gives the extra food to her friend. She makes chicken pot pie, wheatberry salad and an easy tomato sandwich with basil mayonnaise. Series 6, episode 4</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Great British Bake-Off </p>
+<p>Britain&#39;s best amateur bakers compete in the iconic white tent! Who will struggle under pressure and who will impress the judges? Series 14, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Hairy Bikers Go North </p>
+<p>Lancashire. The Bikers start their northern road trip in Lancashire. They get breakfast at a food truck in the Trough of Bowland before heading to a gastropub famous for their pies. Series 1, episode 1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: James Martin&#39;s French Adventure </p>
+<p>James travels to Bresse, a region in France he&#39;s never visited before. He visits a chicken farm and museum and meets one of his culinary heroes, George Blanc. Series 1, episode 9</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Diners, Drive-Ins, And Dives </p>
+<p>Quirky Classics. Guy Fieri is on the look-out for one-of-a-kind meals. He visits a Southern/Jewish fusion restaurant that serves Bubby&#39;s brisket with beans and rice. Series 11, episode 4</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Diners, Drive-Ins, And Dives </p>
+<p>A Little Twisted. Guy Fieri is checking out the unexpected. In Sacramento, he visits a former Japanese grill turned diner that serves European classics. Series 11, episode 5</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

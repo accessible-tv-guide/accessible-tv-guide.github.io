@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disney Jr. listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Disney Jr. listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="DisneyJr.uk" data-remove="Remove Disney Jr. from favourites">Add Disney Jr. to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="disney-jr.docx">Word version</a></li>
+<li><a href="disney-jr.txt">Plain text version</a></li>
+<li><a href="disney-jr-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Mickey and Pluto Go Camping:Mickey&#39;s pals surprise him at Friendship Lake camp. 0</p>
+</li>
+<li>
+<p class="programme">12:30AM: SuperKitties </p>
+<p>Bubble Bathin&#39; Burbles/ Favorite - Favorites:The Burbles steal bubbles. Cat Burglar takes stuffies. 0</p>
+</li>
+<li>
+<p class="programme">1:00AM: SuperKitties </p>
+<p>Fishy Fish Thief/ Burgled Backpacks:Willa rescues a statue. The Kitties save school day. 0</p>
+</li>
+<li>
+<p class="programme">1:30AM: Spidey and His Amazing Friends:... </p>
+<p>Spidey and His Amazing Friends: Spidey and Iron Man: Avengers Team Up!:Spidey, Iron Man, and the Avengers team up. 0</p>
+</li>
+<li>
+<p class="programme">2:00AM: Spidey and the Avengers: Hallow... </p>
+<p>Spidey and the Avengers: Halloween Team-Up!:Spidey and the Avengers team up against Hallows&#39; Eve. 0</p>
+</li>
+<li>
+<p class="programme">2:25AM: Spidey and His Amazing Friends </p>
+<p>Spidey to the Power of Three/ Panther Patience:A reminder to work together. Spidey learns patience. 0</p>
+</li>
+<li>
+<p class="programme">2:50AM: Robogobo: Season 1 </p>
+<p>Pizza Panic/ Crab-Tastrophe!:Gimme Pig steals a goldfish. Shelly and Wingo pet-sit. 0</p>
+</li>
+<li>
+<p class="programme">3:15AM: Robogobo: Season 1 </p>
+<p>Birthday Bandit, The/ Let&#39;s Hear It for Allie!:Booster saves a birthday. Allie saves the day. 0</p>
+</li>
+<li>
+<p class="programme">3:35AM: Robogobo: Season 1 </p>
+<p>Birdbath Blizzard/ Wingo&#39;s Way:RoboGobo saves the birds. The Robo-Suits are stolen. 0</p>
+</li>
+<li>
+<p class="programme">3:55AM: Bluey </p>
+<p>See Saw:Dad has plonked himself on one end of the seesaw. 0</p>
+</li>
+<li>
+<p class="programme">4:05AM: Bluey </p>
+<p>Movies:It&#39;s Bluey&#39;s first trip to the cinema! 0</p>
+</li>
+<li>
+<p class="programme">4:15AM: Bluey </p>
+<p>Grandad:Bluey and Bingo go on an adventure with Grandad! 0</p>
+</li>
+<li>
+<p class="programme">4:20AM: Bluey </p>
+<p>Library:Muffin plays the game of library her way. 0</p>
+</li>
+<li>
+<p class="programme">4:30AM: Bluey </p>
+<p>Swim School:Mum, Dad and Bingo must pass Swim School. 0</p>
+</li>
+<li>
+<p class="programme">4:35AM: Bluey </p>
+<p>Bin Night:Bluey, Bingo and Dad always take out the bins. 0</p>
+</li>
+<li>
+<p class="programme">4:40AM: Bluey </p>
+<p>Ice Cream:Bluey and Bingo want a lick of each other&#39;s ice cream. 0</p>
+</li>
+<li>
+<p class="programme">4:45AM: Bluey </p>
+<p>Bad Mood:Bingo is playing Bad Mood with Dad. 0</p>
+</li>
+<li>
+<p class="programme">4:55AM: Bluey </p>
+<p>Double Babysitter:Two babysitters turn up to look after Bluey and Bingo! 0</p>
+</li>
+<li>
+<p class="programme">5:00AM: Bluey </p>
+<p>The Quiet Game:Bluey and Bingo play The Quiet Game. 0</p>
+</li>
+<li>
+<p class="programme">5:05AM: Bluey </p>
+<p>Postman:Bluey makes Dad write a love letter to Mum. 0</p>
+</li>
+<li>
+<p class="programme">5:10AM: Spidey and His Amazing Friends </p>
+<p>Superhero Hiccups/ Lost and Found:Spin gets the hiccups! Spidey is in over his head! 0</p>
+</li>
+<li>
+<p class="programme">5:35AM: Spidey and His Amazing Friends </p>
+<p>Doc Ock&#39;s Super Octopus/ Attack of the Green Giggles:A giant octopus and goblin gas terrorize the city. 0</p>
+</li>
+<li>
+<p class="programme">6:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Mickey&#39;s Movie Night:Mickey and pals help Pete at his movie theater. 0</p>
+</li>
+<li>
+<p class="programme">6:30AM: Sofia the First: Royal Magic </p>
+<p>Sleepy Time Spell / Zane the Hero:Sleepover at Sofia&#39;s castle. Zane helps a dragon. 0</p>
+</li>
+<li>
+<p class="programme">7:00AM: Bluey </p>
+<p>Bingo:Bingo&#39;s home without her sister and must make her own fun! 0</p>
+</li>
+<li>
+<p class="programme">7:05AM: Bluey </p>
+<p>Charades:Bluey and Bingo spend the day at Nana&#39;s with cousins. 0</p>
+</li>
+<li>
+<p class="programme">7:15AM: Bluey </p>
+<p>Squash:Uncle Stripe, Bandit, Bluey and Bingo play squash! 0</p>
+</li>
+<li>
+<p class="programme">7:30AM: Bluey </p>
+<p>Dance Mode:Bingo uses her dance mode wishes on her dad. 0</p>
+</li>
+<li>
+<p class="programme">7:35AM: Bluey </p>
+<p>Feather Wand:Bingo makes everything heavy with a swish of her wand. 0</p>
+</li>
+<li>
+<p class="programme">7:45AM: Bluey </p>
+<p>Hammerbarn:Chilli and Bandit go to Hammerbarn to buy a new pizza oven. 0</p>
+</li>
+<li>
+<p class="programme">8:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Mickey&#39;s New Helper:Mickey&#39;s pals rescue Little Helper! 0</p>
+</li>
+<li>
+<p class="programme">8:30AM: Spidey and His Amazing Friends:... </p>
+<p>Spidey and His Amazing Friends: Spidey and Iron Man: Avengers Team Up!:Spidey, Iron Man, and the Avengers team up. 0</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sofia the First: Royal Magic </p>
+<p>Welcome to Charmswell:It&#39;s the first day of royal magic school for Sofia! 0</p>
+</li>
+<li>
+<p class="programme">9:30AM: Mickey Mouse Clubhouse+ </p>
+<p>Clarabelle&#39;s New Coop:Mickey and pals rebuild Clarabelle&#39;s coop. 0</p>
+</li>
+<li>
+<p class="programme">10:00AM: Bluey </p>
+<p>Verandah Santa:It&#39;s Christmas Eve, time for a game of Verandah Santa! 0</p>
+</li>
+<li>
+<p class="programme">10:05AM: Bluey </p>
+<p>Daddy Putdown:Bluey misses Mum when she goes out and leaves Dad in charge. 0</p>
+</li>
+<li>
+<p class="programme">10:15AM: Bluey </p>
+<p>Shaun:Bluey tries to train new pet Shaun, a troublesome emu. 0</p>
+</li>
+<li>
+<p class="programme">10:30AM: Bluey </p>
+<p>Asparagus:Bluey&#39;s magic asparagus turns her family into wild animals. 0</p>
+</li>
+<li>
+<p class="programme">10:35AM: Bluey </p>
+<p>Teasing:Bluey, Bingo and Mum argue with Dad about teasing. 0</p>
+</li>
+<li>
+<p class="programme">10:45AM: Bluey </p>
+<p>Neighbours:Bluey&#39;s couch-cushion playhouse has noisy neighbours. 0</p>
+</li>
+<li>
+<p class="programme">11:00AM: Sofia the First: Royal Magic </p>
+<p>Veggie Good Deed / The Lilygnome:Sofia and Amber in the village. Sofia&#39;s magic plant. 0</p>
+</li>
+<li>
+<p class="programme">11:30AM: SuperKitties </p>
+<p>The SuperKitties and the Great Yarn Caper/ The SuperKitties Get the Boot:The SuperKitties save the yarn. Lab Rat smushes flowers. 0</p>
+</li>
+<li>
+<p class="programme">12:00PM: Spidey and the Avengers: Hallow... </p>
+<p>Spidey and the Avengers: Halloween Team-Up!:Spidey and the Avengers team up against Hallows&#39; Eve. 0</p>
+</li>
+<li>
+<p class="programme">12:30PM: Iron Man and His Awesome Friends </p>
+<p>Enter the Iron Friends/ Amadeus Cho&#39;s Eggcellent Eggventure!:Tony plans a fun day. Amadeus creates a giant chicken. 0</p>
+</li>
+<li>
+<p class="programme">1:00PM: Robogobo: Season 1 </p>
+<p>Pizza Panic/ Crab-Tastrophe!:Gimme Pig steals a goldfish. Shelly and Wingo pet-sit. 0</p>
+</li>
+<li>
+<p class="programme">1:30PM: Mickey Mouse Clubhouse+ </p>
+<p>Goofy&#39;s Sock Hunt:Pluto uses missing socks to make a bed for kittens. 0</p>
+</li>
+<li>
+<p class="programme">2:00PM: Disney Junior Ariel: The Little... </p>
+<p>Detective Flounder/ Bath Time for Ebb and Flo:Flounder&#39;s mystery! Ariel gives Ebb &amp; Flo a bath. 0</p>
+</li>
+<li>
+<p class="programme">2:30PM: Sofia the First: Royal Magic </p>
+<p>Crown Chaos/ Off to the Races:Sofia and Rapunzel fight Zandrya. The Flying Derby. 0</p>
+</li>
+<li>
+<p class="programme">3:00PM: Sofia the First: Royal Magic </p>
+<p>Abracadazzle/ Show and Spell:Sofia&#39;s enchanted challenge. Layla&#39;s butterfly wings. 0</p>
+</li>
+<li>
+<p class="programme">3:30PM: Mickey Mouse Clubhouse: Mickey&#39;... </p>
+<p>Mickey Mouse Clubhouse: Mickey&#39;s Pirate Adventure:Mickey and the crew help Captain Goof-Beard. 0</p>
+</li>
+<li>
+<p class="programme">4:30PM: Spidey and His Amazing Friends:... </p>
+<p>A Very Symbie Christmas/ Squirrel Girl&#39;s Arctic Adventure:Symbie steals a sleigh. The team helps arctic animals. 0</p>
+</li>
+<li>
+<p class="programme">5:00PM: Spidey and His Amazing Friends:... </p>
+<p>Sandman&#39;s Mountain Mayhem/ Pufferfish Problems:Sandman wrecks a mountain. Groot makes a fish friend. 0</p>
+</li>
+<li>
+<p class="programme">5:30PM: Spidey and His Amazing Friends:... </p>
+<p>Remote Controlled Zola/ Super Cat:Green Goblin controls Zola. Black Cat steals a belt. 0</p>
+</li>
+<li>
+<p class="programme">6:00PM: Sofia the First: Royal Magic </p>
+<p>Give it a Twirl / The Tippity Tap Dance:Sofia and Layla&#39;s Magic Parade. Zane&#39;s dance charm. 0</p>
+</li>
+<li>
+<p class="programme">6:30PM: Sofia the First: Royal Magic </p>
+<p>Magic Mayhem / Royal Mix It Up:Camila&#39;s magic chaos. Sofia and Zaria work together. 0</p>
+</li>
+<li>
+<p class="programme">7:00PM: Mickey Mouse Clubhouse+ </p>
+<p>Puppy Pluto:Pluto and Von Drake turn into babies. 0</p>
+</li>
+<li>
+<p class="programme">7:30PM: Bluey </p>
+<p>Chickenrat:Bingo&#39;s favourite toy is missing.The girls try to find it. 0</p>
+</li>
+<li>
+<p class="programme">7:35PM: Bluey </p>
+<p>Kids:Shopping proves tricky for Dad when Bluey decides to be Mum. 0</p>
+</li>
+<li>
+<p class="programme">7:45PM: Bluey </p>
+<p>Mount Mumandad:Bluey and Bingo must work as a team to scale Mt Mumandad. 0</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bluey </p>
+<p>The Camping:Bluey makes a new friend who doesn&#39;t speak his language. 0</p>
+</li>
+<li>
+<p class="programme">8:10PM: Bluey </p>
+<p>Hide and Seek:Bluey needs to stay focused during a game of hide and seek. 0</p>
+</li>
+<li>
+<p class="programme">8:15PM: Bluey </p>
+<p>Mums and Dads:Indy and Rusty play Mums and Dads, but who goes to work? 0</p>
+</li>
+<li>
+<p class="programme">8:30PM: Spidey and His Amazing Friends </p>
+<p>Spidey to the Power of Three/ Panther Patience:A reminder to work together. Spidey learns patience. 0</p>
+</li>
+<li>
+<p class="programme">9:00PM: Sofia the First: Royal Magic </p>
+<p>Kidding Around/ Puppercorn Ruckus:Sofia turns her mom into a kid. Camila&#39;s big project. 0</p>
+</li>
+<li>
+<p class="programme">9:30PM: SuperKitties: Su-Purr Charged </p>
+<p>Purr N Go Rescue/ Peanut Butter Problem:SuperKitties swap powers. Ginny gets stuck. 0</p>
+</li>
+<li>
+<p class="programme">10:00PM: Pupstruction </p>
+<p>Construction Cowpups/ Foggy Doggies:The Pups build a road and find Harry in the fog. 0</p>
+</li>
+<li>
+<p class="programme">10:30PM: Bluey </p>
+<p>Cafe:In the park, Bluey meets a new playmate, Winnie. 0</p>
+</li>
+<li>
+<p class="programme">10:35PM: Bluey </p>
+<p>Muffin Cone:Muffin has to wear a cone of shame! 0</p>
+</li>
+<li>
+<p class="programme">10:45PM: Bluey </p>
+<p>Circus:Bluey is the ringmaster in a game of circus! 0</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bluey </p>
+<p>Road Trip:The Heelers go on a road trip! 0</p>
+</li>
+<li>
+<p class="programme">11:05PM: Bluey </p>
+<p>Dunny:Mum bans the girls from saying the word dunny (toilet). 0</p>
+</li>
+<li>
+<p class="programme">11:15PM: Bluey </p>
+<p>Duck Cake:Bluey wants to help Dad make Bingo&#39;s birthday cake. 0</p>
+</li>
+<li>
+<p class="programme">11:30PM: Mickey Mouse Clubhouse+ </p>
+<p>Martian Mickey&#39;s Clubhouse:Mickey helps Martians build their own clubhouse. 0</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Martian Mickey&#39;s Clubhouse:Mickey helps Martians build their own clubhouse. 0</p>
+</li>
+<li>
+<p class="programme">12:30AM: SuperKitties </p>
+<p>Copter Caper/ Sneaky Statue:The Copter is gone! The Kitties stop a sneaky statue. 0</p>
+</li>
+<li>
+<p class="programme">12:55AM: SuperKitties </p>
+<p>Purdy Birdy Picnic/ Swimmy Zone:Zsa-Zsa makes pets fly. The Zoomie Zone is in a bowl! 0</p>
+</li>
+<li>
+<p class="programme">1:30AM: Spidey and His Amazing Friends </p>
+<p>Mother&#39;s Day Mayhem/ Not-So-Fun House:Doc Ock ruins mother&#39;s day. Miles must save his mom! 0</p>
+</li>
+<li>
+<p class="programme">1:50AM: Spidey and His Amazing Friends </p>
+<p>Rocket Rhino! / Trick or TRACE-E:Spidey teams up with pals to become The Spidey Team! 0</p>
+</li>
+<li>
+<p class="programme">2:15AM: Spidey and His Amazing Friends </p>
+<p>Bug in the System/ Test Your Strength:CAL infiltrates Spidey HQ. Hulk learns self-control. 0</p>
+</li>
+<li>
+<p class="programme">2:45AM: Robogobo: Season 1 </p>
+<p>Hop on the Wild Side, A/ Skatepark Snafu:Hopper saves a cub. Crabitha is stuck in a skatepark. 0</p>
+</li>
+<li>
+<p class="programme">3:10AM: Robogobo: Season 1 </p>
+<p>Allie Oops!/ Great Bridge Face-Off, The:Allie finds her silly side. Wingo learns patience. 0</p>
+</li>
+<li>
+<p class="programme">3:30AM: Robogobo: Season 1 </p>
+<p>Hopper Hears a Ewe/ Gimme Goes Glam!:RoboGobo rescues sheep. The pet salon is in trouble. 0</p>
+</li>
+<li>
+<p class="programme">3:55AM: Bluey </p>
+<p>Handstand:Bingo is desperate to show off her handstand skills. 0</p>
+</li>
+<li>
+<p class="programme">4:00AM: Bluey </p>
+<p>Helicopter:Bluey turns a tree stump into a game of Helicopter. 0</p>
+</li>
+<li>
+<p class="programme">4:10AM: Bluey </p>
+<p>Octopus:Chloe tries to teach her dad to play Bluey&#39;s game. 0</p>
+</li>
+<li>
+<p class="programme">4:15AM: Bluey </p>
+<p>Baby Race:Mum reminisces about Bluey and Judo as babies. 0</p>
+</li>
+<li>
+<p class="programme">4:25AM: Bluey </p>
+<p>Mr. Monkeyjocks:Dad thinks Bluey and Bingo have too many toys! 0</p>
+</li>
+<li>
+<p class="programme">4:30AM: Bluey </p>
+<p>Typewriter:Bluey and friends get ambushed by the Terriers! 0</p>
+</li>
+<li>
+<p class="programme">4:35AM: Bluey </p>
+<p>Burger Shop:Bluey and Bingo play a game of Burger Shop with Dad. 0</p>
+</li>
+<li>
+<p class="programme">4:45AM: Bluey </p>
+<p>Easter:Bluey and Bingo go on an Easter egg treasure hunt! 0</p>
+</li>
+<li>
+<p class="programme">4:50AM: Bluey </p>
+<p>Barky Boats:Bluey and Mackenzie play with two older friends. 0</p>
+</li>
+<li>
+<p class="programme">5:00AM: Bluey </p>
+<p>Bedroom:Bluey gets her own room. 0</p>
+</li>
+<li>
+<p class="programme">5:05AM: Bluey </p>
+<p>Obstacle Course:Mum sets up a backyard obstacle course. 0</p>
+</li>
+<li>
+<p class="programme">5:15AM: Spidey and His Amazing Friends </p>
+<p>Cat-Astrophe/ Swing with a Stomp:The super-sized monster kitty! Doc Ock hypnotizes! 0</p>
+</li>
+<li>
+<p class="programme">5:35AM: Spidey and His Amazing Friends </p>
+<p>Pecking Prankster Pigeons/ Green Thumb:Goblin controls the pigeons. Weathering the storm! 0</p>
+</li>
+<li>
+<p class="programme">6:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Clubhouse Carnival:Mickey and pals search for Donald&#39;s lost toy lion. 0</p>
+</li>
+<li>
+<p class="programme">6:30AM: Sofia the First: Royal Magic </p>
+<p>The Enchanted Lake / Tricky Trixie:Layla&#39;s notebook. A tricky troll takes Camila&#39;s wand. 0</p>
+</li>
+<li>
+<p class="programme">7:00AM: Bluey </p>
+<p>Early Baby:Calypso helps the playgroup settle an argument. 0</p>
+</li>
+<li>
+<p class="programme">7:10AM: Bluey </p>
+<p>The Sleepover:Muffin derails Bluey and Bingo&#39;s plans to stay up late. 0</p>
+</li>
+<li>
+<p class="programme">7:20AM: Bluey </p>
+<p>Copycat:Bluey&#39;s having fun copying Dad then she finds a hurt budgie. 0</p>
+</li>
+<li>
+<p class="programme">7:30AM: Bluey </p>
+<p>The Adventure:Can Bluey and Chloe save a playground from the Greedy Queen? 0</p>
+</li>
+<li>
+<p class="programme">7:40AM: Bluey </p>
+<p>Backpackers:Mum and Dad&#39;s adventure with Bluey and Bingo as backpacks! 0</p>
+</li>
+<li>
+<p class="programme">7:50AM: Bluey </p>
+<p>Zoo:There&#39;s chaos when Bingo sneaks into Daddy Gorilla&#39;s cage. 0</p>
+</li>
+<li>
+<p class="programme">8:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Goofy Pizza:Mickey and pals gather pizza ingredients to share! 0</p>
+</li>
+<li>
+<p class="programme">8:30AM: Spidey and His Amazing Friends </p>
+<p>Superhero Hiccups/ Lost and Found:Spin gets the hiccups! Spidey is in over his head! 0</p>
+</li>
+<li>
+<p class="programme">9:00AM: Sofia the First: Royal Magic </p>
+<p>Royal Family Picnic, A/ Royal Playdate, The:Amber feels left out. Layla befriends Amber. 0</p>
+</li>
+<li>
+<p class="programme">9:30AM: Mickey Mouse Clubhouse+ </p>
+<p>Minnie&#39;s Tune Train:Von Drake gifts Mickey and pals a calliope car. 0</p>
+</li>
+<li>
+<p class="programme">10:00AM: Bluey </p>
+<p>The Dump:Bluey discovers that Dad is throwing out her old drawings. 0</p>
+</li>
+<li>
+<p class="programme">10:10AM: Bluey </p>
+<p>Trampoline:Dad can&#39;t leave until he&#39;s played all the trampoline games. 0</p>
+</li>
+<li>
+<p class="programme">10:20AM: Bluey </p>
+<p>Bumpy and the Wise Old Wolfhound:Bluey sends sick Bingo a video to show everyone gets ill. 0</p>
+</li>
+<li>
+<p class="programme">10:30AM: Bluey </p>
+<p>Work:In a game of Work, Bluey and Bingo are hired by Dad. 0</p>
+</li>
+<li>
+<p class="programme">10:40AM: Bluey </p>
+<p>Fairies:Bluey must appease invisible mischief-making fairies. 0</p>
+</li>
+<li>
+<p class="programme">10:50AM: Bluey </p>
+<p>The Creek:A creek trip opens Bluey&#39;s eyes to the beauty of nature. 0</p>
+</li>
+<li>
+<p class="programme">11:00AM: Sofia the First: Royal Magic </p>
+<p>Holiday at Charmswell:Sofia and Aurora face Maleficent in Charmswell! 0</p>
+</li>
+<li>
+<p class="programme">11:30AM: SuperKitties </p>
+<p>The SuperKitties and the Fireworks Fright/ The SuperKitties and the Cheese Trees:The SuperKitties save the fireworks. Lab Rat makes cheese. 0</p>
+</li>
+<li>
+<p class="programme">12:00PM: Spidey and His Amazing Friends </p>
+<p>Doc Ock&#39;s Super Octopus/ Attack of the Green Giggles:A giant octopus and goblin gas terrorize the city. 0</p>
+</li>
+<li>
+<p class="programme">12:30PM: Iron Man and His Awesome Friends </p>
+<p>Great Expo-tations/ Bouncy Boots:The team saves a pier. Absorbing Man steals boots. 0</p>
+</li>
+<li>
+<p class="programme">1:00PM: Robogobo: Season 1 </p>
+<p>Birthday Bandit, The/ Let&#39;s Hear It for Allie!:Booster saves a birthday. Allie saves the day. 0</p>
+</li>
+<li>
+<p class="programme">1:30PM: Mickey Mouse Clubhouse+ </p>
+<p>Please the Bees:Mickey and pals build a new hive for the bees. 0</p>
+</li>
+<li>
+<p class="programme">2:00PM: Disney Junior Ariel: The Little... </p>
+<p>The Goldfish/ Pufferball!:Ariel searches for gold. Ariel meets a pufferfish. 0</p>
+</li>
+<li>
+<p class="programme">2:30PM: Sofia the First: Royal Magic </p>
+<p>Welcome to Charmswell:It&#39;s the first day of royal magic school for Sofia! 0</p>
+</li>
+<li>
+<p class="programme">3:00PM: Sofia the First: Royal Magic </p>
+<p>New Horse on the Block / The Green-Eyed Monster:Sofia meets Wildfyre. Zane creates a Goo Monster! 0</p>
+</li>
+<li>
+<p class="programme">3:30PM: Minnie&#39;s Bow-Toons </p>
+<p>Turkey Time: 0</p>
+</li>
+<li>
+<p class="programme">3:32PM: Minnie&#39;s Bow-Toons </p>
+<p>Kabuki Chaos: 0</p>
+</li>
+<li>
+<p class="programme">3:35PM: Minnie&#39;s Bow-Toons </p>
+<p>Gondola with the Wind: 0</p>
+</li>
+<li>
+<p class="programme">3:40PM: Minnie&#39;s Bow-Toons </p>
+<p>Oh, Christmas Tree!:Minnie and Daisy realise friendship is the best gift. 0</p>
+</li>
+<li>
+<p class="programme">3:45PM: Minnie&#39;s Bow-Toons: Party Palac... </p>
+<p>Moving Day:Minnie, Daisy, and Cuckoo Loca are moving on up! 0</p>
+</li>
+<li>
+<p class="programme">3:47PM: Minnie&#39;s Bow-Toons: Party Palac... </p>
+<p>The Great Cookie Bake-Off:Millie and Melody&#39;s Spots and Dots Art Show! 0</p>
+</li>
+<li>
+<p class="programme">3:51PM: Minnie&#39;s Bow-Toons: Party Palac... </p>
+<p>Curse of the Pink Purse!:Minnie&#39;s new purse is haunted! 0</p>
+</li>
+<li>
+<p class="programme">3:54PM: Minnie&#39;s Bow-Toons: Party Palac... </p>
+<p>Boing-Boing, Come Home!:Minnie and Daisy chase a balloon animal! 0</p>
+</li>
+<li>
+<p class="programme">3:59PM: Minnie&#39;s Bow-Toons: Party Palac... </p>
+<p>The Pony Prance Square Dance:A giant horseshoe sign rolls out of control! 0</p>
+</li>
+<li>
+<p class="programme">4:02PM: Minnie&#39;s Bow-Toons: Party Palac... </p>
+<p>Minnie&#39;s Do-It-Yourselfers:Minnie and Daisy put together a new vanity! 0</p>
+</li>
+<li>
+<p class="programme">4:05PM: Minnie&#39;s Bow-Toons: Party Palac... </p>
+<p>All That Jazz:The Polka Dot Party helpers plan a town dance! 0</p>
+</li>
+<li>
+<p class="programme">4:10PM: Minnie&#39;s Bow-Toons: Party Palac... </p>
+<p>Daisy&#39;s Crazy Hair Day:Daisy spills Power-Plant seed mix on her head! 0</p>
+</li>
+<li>
+<p class="programme">4:15PM: Minnie&#39;s Bow-Toons: Party Palac... </p>
+<p>Mickey&#39;s Party Goes Pop!:Clarabelle, Minnie, and Daisy lose their voices! 0</p>
+</li>
+<li>
+<p class="programme">4:17PM: Minnie&#39;s Bow-Toons: Party Palac... </p>
+<p>Clarabelle&#39;s Christmas Sweater:Clarabelle&#39;s special Christmas sweater is unraveling! 0</p>
+</li>
+<li>
+<p class="programme">4:20PM: Minnie&#39;s Bow-Toons: Party Palac... </p>
+<p>Clarabelle&#39;s Kitty:Clarabelle meets a funny-looking feline at a party. 0</p>
+</li>
+<li>
+<p class="programme">4:25PM: Minnie&#39;s Bow-Toons: Party Palac... </p>
+<p>Run Daisy, Run!:Fantasia Follies is coming to Hot Dog Hills! 0</p>
+</li>
+<li>
+<p class="programme">4:30PM: Bluey </p>
+<p>The Magic Xylophone:Bluey and Bingo fight over a magic xylophone. 0</p>
+</li>
+<li>
+<p class="programme">4:40PM: Bluey </p>
+<p>Hospital:Dad gets a very curious x-ray from Nurse Bingo. 0</p>
+</li>
+<li>
+<p class="programme">4:50PM: Bluey </p>
+<p>Keepy Uppy:When Dad joins in a game of Keepy Uppy it becomes serious. 0</p>
+</li>
+<li>
+<p class="programme">5:00PM: Bluey </p>
+<p>Daddy Robot:Problems when Daddy Robot helps Bluey and Bingo tidy up. 0</p>
+</li>
+<li>
+<p class="programme">5:10PM: Bluey </p>
+<p>Shadowlands:Coco learns rules can make games more fun. 0</p>
+</li>
+<li>
+<p class="programme">5:20PM: Bluey </p>
+<p>The Weekend:Bingo is upset when Dad fails to spot a leaf insect. 0</p>
+</li>
+<li>
+<p class="programme">5:30PM: Bluey </p>
+<p>BBQ:Bingo can&#39;t relax until she&#39;s made the world&#39;s best salad! 0</p>
+</li>
+<li>
+<p class="programme">5:40PM: Bluey </p>
+<p>Fruit Bat:Bluey dreams of being a nocturnal fruit bat. 0</p>
+</li>
+<li>
+<p class="programme">5:50PM: Bluey </p>
+<p>Horsey Ride:Bluey play a game of Horsey Ride. 0</p>
+</li>
+<li>
+<p class="programme">6:00PM: Sofia the First: Royal Magic </p>
+<p>Sleepy Time Spell / Zane the Hero:Sleepover at Sofia&#39;s castle. Zane helps a dragon. 0</p>
+</li>
+<li>
+<p class="programme">6:30PM: Sofia the First: Royal Magic </p>
+<p>Veggie Good Deed / The Lilygnome:Sofia and Amber in the village. Sofia&#39;s magic plant. 0</p>
+</li>
+<li>
+<p class="programme">7:00PM: Mickey Mouse Clubhouse+ </p>
+<p>Minnie&#39;s Dinner Party:Minnie&#39;s pals throw a dinner party for Clara. 0</p>
+</li>
+<li>
+<p class="programme">7:30PM: Bluey </p>
+<p>Grannies:Bingo and Bluey can&#39;t agree - can Grannies do a floss dance? 0</p>
+</li>
+<li>
+<p class="programme">7:40PM: Bluey </p>
+<p>Pirates:Bluey and Bingo play Pirates on the hammock swing. 0</p>
+</li>
+<li>
+<p class="programme">7:50PM: Bluey </p>
+<p>The Beach:Bluey follows Mum along the beach on a first solo adventure. 0</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bluey </p>
+<p>Taxi:With Bluey as a taxi driver, will Dad get to the airport? 0</p>
+</li>
+<li>
+<p class="programme">8:10PM: Bluey </p>
+<p>Wagon Ride:Bluey loses patience when Dad keeps stopping to chat. 0</p>
+</li>
+<li>
+<p class="programme">8:20PM: Bluey </p>
+<p>Shops:Bluey&#39;s game of Shops can&#39;t start until they fix the rules. 0</p>
+</li>
+<li>
+<p class="programme">8:30PM: Spidey and His Amazing Friends </p>
+<p>Mother&#39;s Day Mayhem/ Not-So-Fun House:Doc Ock ruins mother&#39;s day. Miles must save his mom! 0</p>
+</li>
+<li>
+<p class="programme">9:00PM: Sofia the First: Royal Magic </p>
+<p>Give it a Twirl / The Tippity Tap Dance:Sofia and Layla&#39;s Magic Parade. Zane&#39;s dance charm. 0</p>
+</li>
+<li>
+<p class="programme">9:30PM: SuperKitties: Su-Purr Charged </p>
+<p>Never-Ending Rainbow/ Lost Leashes:Zsa-Zsa creates clouds. SuperKitties return leashes. 0</p>
+</li>
+<li>
+<p class="programme">10:00PM: Pupstruction </p>
+<p>Coast Guard Pups/ Big Baby Build, The:The Pups build a rescue ship and a big baby&#39;s home. 0</p>
+</li>
+<li>
+<p class="programme">10:30PM: Bluey </p>
+<p>Promises:Bluey keeps breaking her promises! 0</p>
+</li>
+<li>
+<p class="programme">10:40PM: Bluey </p>
+<p>Omelette:Bingo helps Mum make an omelette. 0</p>
+</li>
+<li>
+<p class="programme">10:50PM: Bluey </p>
+<p>Born Yesterday:Dad pretends he was born yesterday. 0</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bluey </p>
+<p>Mini Bluey:Bluey teaches Bingo to be more like him. 0</p>
+</li>
+<li>
+<p class="programme">11:10PM: Bluey </p>
+<p>Unicorse:Bluey can&#39;t get to sleep, so Mum reads her a story. 0</p>
+</li>
+<li>
+<p class="programme">11:20PM: Bluey </p>
+<p>Curry Quest:Bingo and Dad brave a magpie protecting its nest. 0</p>
+</li>
+<li>
+<p class="programme">11:30PM: Mickey Mouse Clubhouse+ </p>
+<p>Mickey&#39;s Movie Night:Mickey and pals help Pete at his movie theater. 0</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Mickey&#39;s Movie Night:Mickey and pals help Pete at his movie theater. 0</p>
+</li>
+<li>
+<p class="programme">12:30AM: SuperKitties </p>
+<p>Super Glamsters/ Astro-Hamsters:The Glamsters try new suits. A space exhibit vanishes! 0</p>
+</li>
+<li>
+<p class="programme">1:00AM: SuperKitties </p>
+<p>Snow Bird/ Rock Out Ray:Zsa-Zsa freezes the jungle. Lab Rat and Otto rock out. 0</p>
+</li>
+<li>
+<p class="programme">1:30AM: Spidey and His Amazing Friends </p>
+<p>Camping Conundrum/ The Great Green Crime Spree:The Team goes camping. The Hulk gets framed! 0</p>
+</li>
+<li>
+<p class="programme">2:00AM: Spidey and His Amazing Friends </p>
+<p>Itsy-Bitsy Spiders/ Gobby&#39;s Rotten Pumpkin Hunt:Spidey and friends shrink! Gobby ruins the egg-hunt. 0</p>
+</li>
+<li>
+<p class="programme">2:25AM: Spidey and His Amazing Friends </p>
+<p>Gob-Zilla/ Speedy Spidey Delivery:Spidey vs. Dinosaur! Spidey delivers Hulk&#39;s cake. 0</p>
+</li>
+<li>
+<p class="programme">2:50AM: Robogobo: Season 1 </p>
+<p>Odd Turtle Out/ Runaway Racoon Balloon, The:Shelly worries for Wingo. RoboGobo rescues superfans. 0</p>
+</li>
+<li>
+<p class="programme">3:15AM: Robogobo: Season 1 </p>
+<p>Sparkle in the Dark, A/ Towering Inflato, The:Allie helps a firefly. Hopper saves a porcupine. 0</p>
+</li>
+<li>
+<p class="programme">3:35AM: Robogobo: Season 1 </p>
+<p>Water Wheel Steal, The/ We Got the Tweet:Gimme Pig gets stuck. The team loses its voice. 0</p>
+</li>
+<li>
+<p class="programme">3:55AM: Bluey </p>
+<p>Magic:Bluey teaches Bingo how to use magic. 0</p>
+</li>
+<li>
+<p class="programme">4:05AM: Bluey </p>
+<p>Chest:Dad tries to teach Bluey how to play chess. 0</p>
+</li>
+<li>
+<p class="programme">4:15AM: Bluey </p>
+<p>Sheepdog:Dad, Bluey and Bingo play Sheepdog. 0</p>
+</li>
+<li>
+<p class="programme">4:20AM: Bluey </p>
+<p>Housework:Mum and Dad need to finish their housework. 0</p>
+</li>
+<li>
+<p class="programme">4:30AM: Bluey </p>
+<p>Pass the Parcel:Lucky&#39;s Dad changes up the rules of Pass the Parcel. 0</p>
+</li>
+<li>
+<p class="programme">4:35AM: Bluey </p>
+<p>Perfect:Bluey wants her Father&#39;s Day card to be perfect. 0</p>
+</li>
+<li>
+<p class="programme">4:40AM: Bluey </p>
+<p>Explorers:Jack pretends to be a sailor on his way home. 0</p>
+</li>
+<li>
+<p class="programme">4:45AM: Bluey </p>
+<p>Phones:Bluey and Bingo play restaurant with Grandad. 0</p>
+</li>
+<li>
+<p class="programme">4:55AM: Bluey </p>
+<p>Pavlova:The kids play Café so Bingo can eat Pavlova. 0</p>
+</li>
+<li>
+<p class="programme">5:00AM: Bluey </p>
+<p>Rain:Bluey tracks mud into the house. 0</p>
+</li>
+<li>
+<p class="programme">5:05AM: Bluey </p>
+<p>Pizza Girls:Bluey and Bingo make mud pizzas. 0</p>
+</li>
+<li>
+<p class="programme">5:10AM: Spidey and His Amazing Friends </p>
+<p>Good Guy Gobby/ Spider Monkey:Gobby turns good? Rhino steals a Spider Monkey. 0</p>
+</li>
+<li>
+<p class="programme">5:35AM: Spidey and His Amazing Friends </p>
+<p>A Very Spidey Christmas / Gobby on Ice:Doc Ock threatens Christmas. The giant snow monster! 0</p>
+</li>
+<li>
+<p class="programme">6:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Donald&#39;s Clubhouse Sleepover:Mickey and pals help Donald get a good night&#39;s sleep. 0</p>
+</li>
+<li>
+<p class="programme">6:30AM: Sofia the First: Royal Magic </p>
+<p>Magic Mayhem / Royal Mix It Up:Camila&#39;s magic chaos. Sofia and Zaria work together. 0</p>
+</li>
+<li>
+<p class="programme">7:00AM: Bluey </p>
+<p>The Pool:A pool trip is a blast, until Dad forgets everything! 0</p>
+</li>
+<li>
+<p class="programme">7:05AM: Bluey </p>
+<p>Blue Mountains:The Heeler family play a game of hand puppets.. 0</p>
+</li>
+<li>
+<p class="programme">7:15AM: Bluey </p>
+<p>Markets:Bluey must decide how to spend money from the Tooth Fairy. 0</p>
+</li>
+<li>
+<p class="programme">7:30AM: Bluey </p>
+<p>The Claw:Mum and Dad create their own Magic Claw machine at home. 0</p>
+</li>
+<li>
+<p class="programme">7:35AM: Bluey </p>
+<p>The Doctor:Honey&#39;s trip to Dr. Bingo is interrupted by other patients. 0</p>
+</li>
+<li>
+<p class="programme">7:45AM: Bluey </p>
+<p>Calypso:Teacher Calypso keeps pupils on track with words and songs. 0</p>
+</li>
+<li>
+<p class="programme">8:00AM: Spidey and His Amazing Friends </p>
+<p>Electro&#39;s Gotta Glow/ Black Cat Chaos:Electro causes a blackout. Black Cat takes a joyride. 0</p>
+</li>
+<li>
+<p class="programme">8:30AM: Sofia the First: Royal Magic </p>
+<p>Royal Family Picnic, A/ Royal Playdate, The:Amber feels left out. Layla befriends Amber. 0</p>
+</li>
+<li>
+<p class="programme">9:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Mickey and Pluto Go Camping:Mickey&#39;s pals surprise him at Friendship Lake camp. 0</p>
+</li>
+<li>
+<p class="programme">9:30AM: Mickey Mouse Clubhouse+ </p>
+<p>Daisy&#39;s Hole in One Mystery:Mouseketools help fix gopher holes. 0</p>
+</li>
+<li>
+<p class="programme">10:00AM: Bluey </p>
+<p>Yoga Ball:When horsing around with Dad goes too far. 0</p>
+</li>
+<li>
+<p class="programme">10:05AM: Bluey </p>
+<p>Butterflies:Playing Butterflies is fun until Bluey runs away with Judo. 0</p>
+</li>
+<li>
+<p class="programme">10:15AM: Bluey </p>
+<p>Takeaway:The family gets impatient waiting for a takeaway order. 0</p>
+</li>
+<li>
+<p class="programme">10:30AM: Bluey </p>
+<p>Spy Game:A game in the park goes haywire when Bingo stops playing. 0</p>
+</li>
+<li>
+<p class="programme">10:35AM: Bluey </p>
+<p>Bob Bilby:Bingo is going to show Kindy&#39;s Bob Bilby puppet a good time! 0</p>
+</li>
+<li>
+<p class="programme">10:45AM: Bluey </p>
+<p>Bike:Bluey&#39;s struggling to ride her bike but refuses to give up. 0</p>
+</li>
+<li>
+<p class="programme">11:00AM: Sofia the First: Royal Magic </p>
+<p>New Horse on the Block / The Green-Eyed Monster:Sofia meets Wildfyre. Zane creates a Goo Monster! 0</p>
+</li>
+<li>
+<p class="programme">11:30AM: Pupstruction </p>
+<p>Luna&#39;s Bad Hair Day/ Happy Maya&#39;s Day:Luna gets a haircut. Pupstruction Mother&#39;s Day. 0</p>
+</li>
+<li>
+<p class="programme">12:00PM: Spidey and His Amazing Friends </p>
+<p>Parade Panic / The Case of the Burgling Book Bandit:The town throws a parade. The books go missing! 0</p>
+</li>
+<li>
+<p class="programme">12:30PM: Bluey </p>
+<p>Hotel:In a game, Bluey and Bingo&#39;s crazy hotel has Dad as a guest. 0</p>
+</li>
+<li>
+<p class="programme">12:35PM: Bluey </p>
+<p>Horsey Ride:Bluey play a game of Horsey Ride. 0</p>
+</li>
+<li>
+<p class="programme">12:45PM: Bluey </p>
+<p>Fruit Bat:Bluey dreams of being a nocturnal fruit bat. 0</p>
+</li>
+<li>
+<p class="programme">1:00PM: Bluey </p>
+<p>BBQ:Bingo can&#39;t relax until she&#39;s made the world&#39;s best salad! 0</p>
+</li>
+<li>
+<p class="programme">1:05PM: Bluey </p>
+<p>The Weekend:Bingo is upset when Dad fails to spot a leaf insect. 0</p>
+</li>
+<li>
+<p class="programme">1:15PM: Bluey </p>
+<p>Shadowlands:Coco learns rules can make games more fun. 0</p>
+</li>
+<li>
+<p class="programme">1:30PM: Mickey Mouse Clubhouse+ </p>
+<p>Say Cheese:Mickey and pals take photos for a gallery wall. 0</p>
+</li>
+<li>
+<p class="programme">2:00PM: SuperKitties: Su-Purr Charged </p>
+<p>Mystery Boot Bandit/ Slippery Situation:Pet boots go missing. Kittydale is slippery. 0</p>
+</li>
+<li>
+<p class="programme">2:30PM: Sofia the First: Royal Magic </p>
+<p>Sleepy Time Spell / Zane the Hero:Sleepover at Sofia&#39;s castle. Zane helps a dragon. 0</p>
+</li>
+<li>
+<p class="programme">3:00PM: Iron Man and His Awesome Friends </p>
+<p>Redwing&#39;s First Flight/ Absorbing Man Gets Shiny:Ultron hits the mall. Absorbing Man gets shiny. 0</p>
+</li>
+<li>
+<p class="programme">3:30PM: Spidey and His Amazing Friends </p>
+<p>Rhinoctopus / A Pumpkin Problem:Rhino gets tentacles. Spidey&#39;s pumpkin turns bad. 0</p>
+</li>
+<li>
+<p class="programme">4:00PM: Bluey </p>
+<p>Daddy Robot:Problems when Daddy Robot helps Bluey and Bingo tidy up. 0</p>
+</li>
+<li>
+<p class="programme">4:05PM: Bluey </p>
+<p>Keepy Uppy:When Dad joins in a game of Keepy Uppy it becomes serious. 0</p>
+</li>
+<li>
+<p class="programme">4:15PM: Bluey </p>
+<p>Hospital:Dad gets a very curious x-ray from Nurse Bingo. 0</p>
+</li>
+<li>
+<p class="programme">4:30PM: Bluey </p>
+<p>The Magic Xylophone:Bluey and Bingo fight over a magic xylophone. 0</p>
+</li>
+<li>
+<p class="programme">4:35PM: Bluey </p>
+<p>Hammerbarn:Chilli and Bandit go to Hammerbarn to buy a new pizza oven. 0</p>
+</li>
+<li>
+<p class="programme">4:45PM: Bluey </p>
+<p>Feather Wand:Bingo makes everything heavy with a swish of her wand. 0</p>
+</li>
+<li>
+<p class="programme">5:00PM: Mickey Mouse Clubhouse+ </p>
+<p>The Ice Cream Mystery:Go-Getters use gadgets to find the missing ice cream. 0</p>
+</li>
+<li>
+<p class="programme">5:30PM: Sofia the First: Royal Magic </p>
+<p>Veggie Good Deed / The Lilygnome:Sofia and Amber in the village. Sofia&#39;s magic plant. 0</p>
+</li>
+<li>
+<p class="programme">6:00PM: Spidey and His Amazing Friends </p>
+<p>Freeze! It&#39;s Team Spidey/ A Sticky Situation:The Team&#39;s webs won&#39;t work! Peter and Gwen get stuck! 0</p>
+</li>
+<li>
+<p class="programme">6:30PM: SuperKitties: Su-Purr Charged </p>
+<p>Robo-Friends/ Wacky Wiggles:Wiggles makes a friend. Wiggles acts wacky. 0</p>
+</li>
+<li>
+<p class="programme">7:00PM: Mickey Mouse Clubhouse+ </p>
+<p>Daisy Can&#39;t Say:Daisy&#39;s pals get tea to help her lost voice heal. 0</p>
+</li>
+<li>
+<p class="programme">7:30PM: Bluey </p>
+<p>Dance Mode:Bingo uses her dance mode wishes on her dad. 0</p>
+</li>
+<li>
+<p class="programme">7:35PM: Bluey </p>
+<p>Squash:Uncle Stripe, Bandit, Bluey and Bingo play squash! 0</p>
+</li>
+<li>
+<p class="programme">7:45PM: Bluey </p>
+<p>Charades:Bluey and Bingo spend the day at Nana&#39;s with cousins. 0</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bluey </p>
+<p>Bingo:Bingo&#39;s home without her sister and must make her own fun! 0</p>
+</li>
+<li>
+<p class="programme">8:05PM: Bluey </p>
+<p>Favourite Thing:The Heelers remember their favourite things from the day. 0</p>
+</li>
+<li>
+<p class="programme">8:15PM: Bluey </p>
+<p>Daddy Dropoff:It&#39;s Dad&#39;s turn to drop the kids off at school. 0</p>
+</li>
+<li>
+<p class="programme">8:30PM: Spidey and His Amazing Friends </p>
+<p>Aunt May&#39;s Mess/ Foam Sweet Foam:Aunt May gets a floating gizmo. The web formula fails! 0</p>
+</li>
+<li>
+<p class="programme">9:00PM: Sofia the First: Royal Magic </p>
+<p>Crown Chaos/ Off to the Races:Sofia and Rapunzel fight Zandrya. The Flying Derby. 0</p>
+</li>
+<li>
+<p class="programme">9:30PM: SuperKitties: Su-Purr Charged </p>
+<p>Easter Buddy/ Egg-cellent Adventure:Buddy joins Bunny Brigade. Lab Rat steals Easter Eggs. 0</p>
+</li>
+<li>
+<p class="programme">10:00PM: Pupstruction </p>
+<p>Present for Pawpaw, A/ Petsburg Falls:The Pups build a Dad&#39;s Day gift and save a field trip. 0</p>
+</li>
+<li>
+<p class="programme">10:30PM: Bluey </p>
+<p>Driving:Bluey and mum have five minutes to play &#34;Driving.&#34; 0</p>
+</li>
+<li>
+<p class="programme">10:40PM: Bluey </p>
+<p>Tina:Meet Bluey and Bingo&#39;s giant, invisible friend, Tina. 0</p>
+</li>
+<li>
+<p class="programme">10:45PM: Bluey </p>
+<p>Whale Watching:Bluey promises her customer Bingo the best tour ever! 0</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bluey </p>
+<p>Faceytalk:Dad tells Bluey and Bingo a real-life fairy tale. 0</p>
+</li>
+<li>
+<p class="programme">11:05PM: Bluey </p>
+<p>Ragdoll:Dad agrees to go for ice cream, but there&#39;s one catch! 0</p>
+</li>
+<li>
+<p class="programme">11:15PM: Bluey </p>
+<p>Fairytale:Dad tells Bluey and Bingo a real-life fairy tale. 0</p>
+</li>
+<li>
+<p class="programme">11:30PM: Mickey Mouse Clubhouse+ </p>
+<p>Minnie&#39;s Rubber Ducky Doozy:Sensational Six dive to find Goofy&#39;s lost duckie. 0</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Minnie&#39;s Rubber Ducky Doozy:Sensational Six dive to find Goofy&#39;s lost duckie. 0</p>
+</li>
+<li>
+<p class="programme">12:30AM: SuperKitties </p>
+<p>Fin-Tastic Getaway/ Boo Boo Bandit:The Kitties save a stroller. Zsa-Zsa plays it safe. 0</p>
+</li>
+<li>
+<p class="programme">12:50AM: SuperKitties </p>
+<p>Elephantastic Elephant/ Glam-Tastrophe:The Kitties save an elephant. Mr. Puppypaws goes glam. 0</p>
+</li>
+<li>
+<p class="programme">1:25AM: Spidey and His Amazing Friends </p>
+<p>Catch and Release / Construction Destruction:Miles and Jeff go fishing. A squirrel wreaks havoc. 0</p>
+</li>
+<li>
+<p class="programme">1:50AM: Spidey and His Amazing Friends </p>
+<p>Going Green/ Coming Clean:Gobby spews gas in the park. Peter cleans up a mess. 0</p>
+</li>
+<li>
+<p class="programme">2:10AM: Spidey and His Amazing Friends </p>
+<p>Web Beard&#39;s Treasure / Washed Away:Doc Ock tricks our heroes. Spidey saves TRACE-E. 0</p>
+</li>
+<li>
+<p class="programme">2:45AM: Robogobo: Season 1 </p>
+<p>Arcade Raid, The/ Homestead Stampede:Shelly saves the arcade. Allie is a super cowgirl. 0</p>
+</li>
+<li>
+<p class="programme">3:05AM: Robogobo: Season 1 </p>
+<p>Happy Dad&#39;s Day/ Bye Bye Blankie:Dax saves an elephant. Booster gives away his blankie. 0</p>
+</li>
+<li>
+<p class="programme">3:30AM: Robogobo: Season 1 </p>
+<p>Crabitha First/ Into the Monkey Mobile:Pupsicle steals pizza. RoboGobo helps Hopper focus. 0</p>
+</li>
+<li>
+<p class="programme">3:55AM: Bluey </p>
+<p>Dirt:Judo wants to play in the dirt with Bluey and Bingo. 0</p>
+</li>
+<li>
+<p class="programme">4:00AM: Bluey </p>
+<p>Cricket:During a game of cricket, the dads struggle to win. 0</p>
+</li>
+<li>
+<p class="programme">4:10AM: Bluey </p>
+<p>Turtle Boy:Bingo finds a toy turtle at the playground. 0</p>
+</li>
+<li>
+<p class="programme">4:15AM: Bluey </p>
+<p>Onesies:When Brandy visits, Bingo and Bluey get onesies. 0</p>
+</li>
+<li>
+<p class="programme">4:20AM: Bluey </p>
+<p>Tradies:Bluey and Bingo spy on two tradies in the backyard. 0</p>
+</li>
+<li>
+<p class="programme">4:30AM: Bluey </p>
+<p>Granny Mobile:Muffin plays Grouchy Granny at a garage sale. 0</p>
+</li>
+<li>
+<p class="programme">4:35AM: Bluey </p>
+<p>Space:Mackenzie, Jack and Rusty are playing astronauts! 0</p>
+</li>
+<li>
+<p class="programme">4:45AM: Bluey </p>
+<p>Cubby:Bluey and Bingo build a very special cubby. 0</p>
+</li>
+<li>
+<p class="programme">4:50AM: Bluey </p>
+<p>Musical Statues:Bluey and her family play musical statues. 0</p>
+</li>
+<li>
+<p class="programme">5:00AM: Bluey </p>
+<p>Stories:Indy&#39;s upset her model horse looks like a cow. 0</p>
+</li>
+<li>
+<p class="programme">5:05AM: Bluey </p>
+<p>Puppets:Bluey and Bingo teach Unicorse good manners. 0</p>
+</li>
+<li>
+<p class="programme">5:10AM: Spidey and His Amazing Friends </p>
+<p>Spin Rushes In / Bridge Bandit:Doc Ock steals from Spin! Gobby takes over a bridge! 0</p>
+</li>
+<li>
+<p class="programme">5:35AM: Spidey and His Amazing Friends </p>
+<p>Art Attack!/ Puppy Pandemonium:Gobby takes over the museum. Rhino rampages the Mall. 0</p>
+</li>
+<li>
+<p class="programme">6:00AM: Mickey Mouse Clubhouse+ </p>
+<p>The Late, Late Show:The pals try to stay awake for the meteor shower. 0</p>
+</li>
+<li>
+<p class="programme">6:30AM: Sofia the First: Royal Magic </p>
+<p>When Clover Met Pepper/ Wand-Erful Day, A:Clover meets Pepper. James breaks Sofia&#39;s wand. 0</p>
+</li>
+<li>
+<p class="programme">7:00AM: Bluey </p>
+<p>Sleepytime:Bingo promises to wake up in her own bed. 0</p>
+</li>
+<li>
+<p class="programme">7:10AM: Bluey </p>
+<p>Rug Island:Dad washes up on the beach of a desert island! 0</p>
+</li>
+<li>
+<p class="programme">7:20AM: Bluey </p>
+<p>Hairdressers:Bluey and Bingo discover that Bert Handsome has nits! 0</p>
+</li>
+<li>
+<p class="programme">7:30AM: Bluey </p>
+<p>Sticky Gecko:Bluey and Bingo wait for the sticky rubber gecko. 0</p>
+</li>
+<li>
+<p class="programme">7:40AM: Bluey </p>
+<p>Trains:Bluey and Bingo commute on the Dad-Train. 0</p>
+</li>
+<li>
+<p class="programme">7:50AM: Bluey </p>
+<p>Queens:Mum is crowned Queen with the girls as her butlers. 0</p>
+</li>
+<li>
+<p class="programme">8:00AM: Spidey and His Amazing Friends </p>
+<p>The Wozzlesnook / Superhero Switcheroo:The Wozzlesnook exists! The heroes switch powers. 0</p>
+</li>
+<li>
+<p class="programme">8:30AM: Sofia the First: Royal Magic </p>
+<p>Kidding Around/ Puppercorn Ruckus:Sofia turns her mom into a kid. Camila&#39;s big project. 0</p>
+</li>
+<li>
+<p class="programme">9:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Minnie Mouse Clubhouse:Mickey gifts Minnie a pink shoe Clubhouse surprise. 0</p>
+</li>
+<li>
+<p class="programme">9:30AM: Mickey Mouse Clubhouse+ </p>
+<p>Minnie&#39;s Backpack Adventure:Minnie and pals hike to Goofy Rock. 0</p>
+</li>
+<li>
+<p class="programme">10:00AM: Bluey </p>
+<p>Flat Pack:Bluey and Bingo construct a mini-civilization. 0</p>
+</li>
+<li>
+<p class="programme">10:10AM: Bluey </p>
+<p>Army:Jack and Rusty play Army at school. 0</p>
+</li>
+<li>
+<p class="programme">10:20AM: Bluey </p>
+<p>Fancy Restaurant:The girls set up a fancy restaurant for Mum and Dad! 0</p>
+</li>
+<li>
+<p class="programme">10:30AM: Bluey </p>
+<p>Stumpfest:Bluey, Bingo and Muffin strike a deal with the dads! 0</p>
+</li>
+<li>
+<p class="programme">10:40AM: Bluey </p>
+<p>The Show:Bingo and Bluey put on a Mother&#39;s Day show! 0</p>
+</li>
+<li>
+<p class="programme">10:50AM: Bluey </p>
+<p>Ticklecrabs:The kids play Tickle Crabs with Dad! 0</p>
+</li>
+<li>
+<p class="programme">11:00AM: Sofia the First: Royal Magic </p>
+<p>The Enchanted Lake / Tricky Trixie:Layla&#39;s notebook. A tricky troll takes Camila&#39;s wand. 0</p>
+</li>
+<li>
+<p class="programme">11:30AM: Pupstruction </p>
+<p>Amusement Park-Ing/ The Dino-Dog Dig:Parking at the pier. A dinosaur skeleton on display. 0</p>
+</li>
+<li>
+<p class="programme">12:00PM: Spidey and His Amazing Friends </p>
+<p>Peter&#39;s Pendant Predicament/ Twist-E:Gobby takes Peter&#39;s pendant. Spin builds a robot. 0</p>
+</li>
+<li>
+<p class="programme">12:30PM: Bluey </p>
+<p>Escape:Bluey and Bingo get dropped off at Nana&#39;s. 0</p>
+</li>
+<li>
+<p class="programme">12:40PM: Bluey </p>
+<p>Bus:Grannies on the bus! 0</p>
+</li>
+<li>
+<p class="programme">12:50PM: Bluey </p>
+<p>Mum School:Mum teaches Bluey how to corral her rowdy &#39;kids&#39;. 0</p>
+</li>
+<li>
+<p class="programme">1:00PM: Bluey </p>
+<p>Piggyback:Bingo needs a piggyback when she&#39;s too tired to walk. 0</p>
+</li>
+<li>
+<p class="programme">1:10PM: Bluey </p>
+<p>Christmas Swim:Bluey gets a new teddy for Christmas. 0</p>
+</li>
+<li>
+<p class="programme">1:20PM: Bluey </p>
+<p>See Saw:Dad has plonked himself on one end of the seesaw. 0</p>
+</li>
+<li>
+<p class="programme">1:30PM: Mickey Mouse Clubhouse+ </p>
+<p>Mickey&#39;s Mail Mix-Up:Mickey and Minnie help Von Drake deliver mail. 0</p>
+</li>
+<li>
+<p class="programme">2:00PM: SuperKitties: Su-Purr Charged </p>
+<p>Quest for Nests/ Pretend Piano Player:Zsa-Zsa steals bird nests. Mr. Puppypaws plays piano. 0</p>
+</li>
+<li>
+<p class="programme">2:30PM: Sofia the First: Royal Magic </p>
+<p>Holiday at Charmswell:Sofia and Aurora face Maleficent in Charmswell! 0</p>
+</li>
+<li>
+<p class="programme">3:00PM: Iron Man and His Awesome Friends </p>
+<p>Tale of Hawkeye, The/ Iron Sleepover:Hawkeye catches a thief. Tony hosts a sleepover. 0</p>
+</li>
+<li>
+<p class="programme">3:30PM: Spidey and His Amazing Friends </p>
+<p>Goblin Island/ Doc Ock and the Shocktobots:The Team is stuck on an Island! Ock takes Vibranium! 0</p>
+</li>
+<li>
+<p class="programme">4:00PM: Bluey </p>
+<p>Movies:It&#39;s Bluey&#39;s first trip to the cinema! 0</p>
+</li>
+<li>
+<p class="programme">4:10PM: Bluey </p>
+<p>Grandad:Bluey and Bingo go on an adventure with Grandad! 0</p>
+</li>
+<li>
+<p class="programme">4:20PM: Bluey </p>
+<p>Library:Muffin plays the game of library her way. 0</p>
+</li>
+<li>
+<p class="programme">4:30PM: Bluey </p>
+<p>Swim School:Mum, Dad and Bingo must pass Swim School. 0</p>
+</li>
+<li>
+<p class="programme">4:40PM: Bluey </p>
+<p>Bin Night:Bluey, Bingo and Dad always take out the bins. 0</p>
+</li>
+<li>
+<p class="programme">4:50PM: Bluey </p>
+<p>Ice Cream:Bluey and Bingo want a lick of each other&#39;s ice cream. 0</p>
+</li>
+<li>
+<p class="programme">5:00PM: Mickey Mouse Clubhouse+ </p>
+<p>Minnie&#39;s Dinner Party:Minnie&#39;s pals throw a dinner party for Clara. 0</p>
+</li>
+<li>
+<p class="programme">5:30PM: Sofia the First: Royal Magic </p>
+<p>Welcome to Charmswell:It&#39;s the first day of royal magic school for Sofia! 0</p>
+</li>
+<li>
+<p class="programme">6:00PM: Spidey and His Amazing Friends </p>
+<p>Art Attack!/ Puppy Pandemonium:Gobby takes over the museum. Rhino rampages the Mall. 0</p>
+</li>
+<li>
+<p class="programme">6:30PM: SuperKitties: Su-Purr Charged </p>
+<p>Critter Tower Takedown/ Kickin&#39; Kitty:Cat Burglar nabs a tower. Lab Rat kicks a moon model. 0</p>
+</li>
+<li>
+<p class="programme">7:00PM: Mickey Mouse Clubhouse+ </p>
+<p>Please the Bees:Mickey and pals build a new hive for the bees. 0</p>
+</li>
+<li>
+<p class="programme">7:30PM: Bluey </p>
+<p>Bad Mood:Bingo is playing Bad Mood with Dad. 0</p>
+</li>
+<li>
+<p class="programme">7:40PM: Bluey </p>
+<p>Double Babysitter:Two babysitters turn up to look after Bluey and Bingo! 0</p>
+</li>
+<li>
+<p class="programme">7:50PM: Bluey </p>
+<p>The Quiet Game:Bluey and Bingo play The Quiet Game. 0</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bluey </p>
+<p>Postman:Bluey makes Dad write a love letter to Mum. 0</p>
+</li>
+<li>
+<p class="programme">8:10PM: Bluey </p>
+<p>Cafe:In the park, Bluey meets a new playmate, Winnie. 0</p>
+</li>
+<li>
+<p class="programme">8:20PM: Bluey </p>
+<p>Muffin Cone:Muffin has to wear a cone of shame! 0</p>
+</li>
+<li>
+<p class="programme">8:30PM: Spidey and His Amazing Friends </p>
+<p>Spin Rushes In / Bridge Bandit:Doc Ock steals from Spin! Gobby takes over a bridge! 0</p>
+</li>
+<li>
+<p class="programme">9:00PM: Sofia the First: Royal Magic </p>
+<p>Abracadazzle/ Show and Spell:Sofia&#39;s enchanted challenge. Layla&#39;s butterfly wings. 0</p>
+</li>
+<li>
+<p class="programme">9:30PM: SuperKitties </p>
+<p>Mega Mouse/ Wild Jungle:Mega-mouse chases cats. The Kitties visit Willa. 0</p>
+</li>
+<li>
+<p class="programme">10:00PM: Pupstruction </p>
+<p>Piggy Bank, The/ Magical Mischief:The Pups build a bank and help a magician. 0</p>
+</li>
+<li>
+<p class="programme">10:30PM: Bluey </p>
+<p>Exercise:Bingo pretends to work for Bluey while Dad exercises. 0</p>
+</li>
+<li>
+<p class="programme">10:40PM: Bluey </p>
+<p>Stickbird:Bingo and Dad find a stick shaped like a bird&#39;s head. 0</p>
+</li>
+<li>
+<p class="programme">10:50PM: Bluey </p>
+<p>Relax:Bluey and Bingo explore their hotel room on holiday. 0</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bluey </p>
+<p>Show &amp; Tell:Bluey asks why Dad&#39;s always bossing her around! 0</p>
+</li>
+<li>
+<p class="programme">11:10PM: Bluey </p>
+<p>Wild Girls:Coco wants to play a game but Chloe has other plans. 0</p>
+</li>
+<li>
+<p class="programme">11:20PM: Bluey </p>
+<p>The Decider:The Heelers and Lucky&#39;s family watch the game! 0</p>
+</li>
+<li>
+<p class="programme">11:30PM: Mickey Mouse Clubhouse+ </p>
+<p>Daisylocks:Mickey guides Daisylocks home. 0</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Daisylocks:Mickey guides Daisylocks home. 0</p>
+</li>
+<li>
+<p class="programme">12:30AM: SuperKitties </p>
+<p>Friendsgiving Feast Pt 1/ Friendsgiving Feast Pt 2:Eddie&#39;s uncle and the Kitties save Friendsgiving. 0</p>
+</li>
+<li>
+<p class="programme">1:00AM: SuperKitties </p>
+<p>The New Superkitty Pt 1/ New Superkitty Pt 2:There&#39;s a new SuperKitty in town! 0</p>
+</li>
+<li>
+<p class="programme">1:30AM: Spidey and His Amazing Friends </p>
+<p>Goblin Island/ Doc Ock and the Shocktobots:The Team is stuck on an Island! Ock takes Vibranium! 0</p>
+</li>
+<li>
+<p class="programme">2:00AM: Spidey and His Amazing Friends </p>
+<p>Peter&#39;s Pendant Predicament/ Twist-E:Gobby takes Peter&#39;s pendant. Spin builds a robot. 0</p>
+</li>
+<li>
+<p class="programme">2:25AM: Spidey and His Amazing Friends </p>
+<p>The Wozzlesnook / Superhero Switcheroo:The Wozzlesnook exists! The heroes switch powers. 0</p>
+</li>
+<li>
+<p class="programme">2:50AM: Robogobo: Season 1 </p>
+<p>Bouncie Ball Baddie/ Spray Paint Showdown:RoboGobo saves foxes. Shelly must stop The Slink. 0</p>
+</li>
+<li>
+<p class="programme">3:15AM: Robogobo: Season 1 </p>
+<p>Raccoons Who Cried Rescue, The/ Jumpin&#39; Jaguars:Risky &amp; Royale are rescued. Allie helps a jaguar. 0</p>
+</li>
+<li>
+<p class="programme">3:35AM: Robogobo: Season 1 </p>
+<p>Crab-Cuffed/ Bees is for Booster:Shelly and Wingo talk it out. Booster helps the bees. 0</p>
+</li>
+<li>
+<p class="programme">3:55AM: Bluey </p>
+<p>TV Shop:Bluey and Bingo play with the CCTV screens. 0</p>
+</li>
+<li>
+<p class="programme">4:05AM: Bluey </p>
+<p>Dragon:Bluey asks Dad to help her draw a dragon. 0</p>
+</li>
+<li>
+<p class="programme">4:15AM: Bluey </p>
+<p>Slide:Bingo and Lila play on their new waterslide. 0</p>
+</li>
+<li>
+<p class="programme">4:20AM: Bluey </p>
+<p>Ghostbasket:A brand new Bluey episode. 0</p>
+</li>
+<li>
+<p class="programme">4:30AM: Bluey </p>
+<p>Surprise:A brand new Bluey episode. 0</p>
+</li>
+<li>
+<p class="programme">4:35AM: Bluey </p>
+<p>Smoochy Kiss:Bluey and Bingo want Dad all to themselves! 0</p>
+</li>
+<li>
+<p class="programme">4:40AM: Bluey </p>
+<p>Family Meeting:Dad is accused of &#34;fluffing&#34; in Bluey&#39;s face. 0</p>
+</li>
+<li>
+<p class="programme">4:45AM: Bluey </p>
+<p>The Magic Xylophone:Bluey and Bingo fight over a magic xylophone. 0</p>
+</li>
+<li>
+<p class="programme">4:55AM: Bluey </p>
+<p>Hospital:Dad gets a very curious x-ray from Nurse Bingo. 0</p>
+</li>
+<li>
+<p class="programme">5:00AM: Bluey </p>
+<p>Keepy Uppy:When Dad joins in a game of Keepy Uppy it becomes serious. 0</p>
+</li>
+<li>
+<p class="programme">5:05AM: Bluey </p>
+<p>Daddy Robot:Problems when Daddy Robot helps Bluey and Bingo tidy up. 0</p>
+</li>
+<li>
+<p class="programme">5:10AM: Spidey and His Amazing Friends </p>
+<p>Aunt May&#39;s Mess/ Foam Sweet Foam:Aunt May gets a floating gizmo. The web formula fails! 0</p>
+</li>
+<li>
+<p class="programme">5:35AM: Spidey and His Amazing Friends </p>
+<p>Freeze! It&#39;s Team Spidey/ A Sticky Situation:The Team&#39;s webs won&#39;t work! Peter and Gwen get stuck! 0</p>
+</li>
+<li>
+<p class="programme">6:00AM: Mickey Mouse Clubhouse+: Season 2 </p>
+<p>Three Knights are We:Minnie, Daisy, and Goofy learn to be royal knights. 0</p>
+</li>
+<li>
+<p class="programme">6:30AM: Sofia the First: Royal Magic </p>
+<p>Give it a Twirl / The Tippity Tap Dance:Sofia and Layla&#39;s Magic Parade. Zane&#39;s dance charm. 0</p>
+</li>
+<li>
+<p class="programme">7:00AM: Bluey </p>
+<p>Circus:Bluey is the ringmaster in a game of circus! 0</p>
+</li>
+<li>
+<p class="programme">7:10AM: Bluey </p>
+<p>Road Trip:The Heelers go on a road trip! 0</p>
+</li>
+<li>
+<p class="programme">7:15AM: Bluey </p>
+<p>Dunny:Mum bans the girls from saying the word dunny (toilet). 0</p>
+</li>
+<li>
+<p class="programme">7:30AM: Bluey </p>
+<p>Duck Cake:Bluey wants to help Dad make Bingo&#39;s birthday cake. 0</p>
+</li>
+<li>
+<p class="programme">7:35AM: Bluey </p>
+<p>Handstand:Bingo is desperate to show off her handstand skills. 0</p>
+</li>
+<li>
+<p class="programme">7:45AM: Bluey </p>
+<p>Helicopter:Bluey turns a tree stump into a game of Helicopter. 0</p>
+</li>
+<li>
+<p class="programme">8:00AM: Spidey and His Amazing Friends </p>
+<p>Web Beard&#39;s Treasure / Washed Away:Doc Ock tricks our heroes. Spidey saves TRACE-E. 0</p>
+</li>
+<li>
+<p class="programme">8:30AM: Sofia the First: Royal Magic </p>
+<p>Magic Mayhem / Royal Mix It Up:Camila&#39;s magic chaos. Sofia and Zaria work together. 0</p>
+</li>
+<li>
+<p class="programme">9:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Minnie&#39;s Tune Train:Von Drake gifts Mickey and pals a calliope car. 0</p>
+</li>
+<li>
+<p class="programme">9:30AM: Mickey Mouse Clubhouse+ </p>
+<p>Goofy Pizza:Mickey and pals gather pizza ingredients to share! 0</p>
+</li>
+<li>
+<p class="programme">10:00AM: Bluey </p>
+<p>Octopus:Chloe tries to teach her dad to play Bluey&#39;s game. 0</p>
+</li>
+<li>
+<p class="programme">10:05AM: Bluey </p>
+<p>Baby Race:Mum reminisces about Bluey and Judo as babies. 0</p>
+</li>
+<li>
+<p class="programme">10:15AM: Bluey </p>
+<p>Mr. Monkeyjocks:Dad thinks Bluey and Bingo have too many toys! 0</p>
+</li>
+<li>
+<p class="programme">10:30AM: Bluey </p>
+<p>Typewriter:Bluey and friends get ambushed by the Terriers! 0</p>
+</li>
+<li>
+<p class="programme">10:40AM: Bluey </p>
+<p>Burger Shop:Bluey and Bingo play a game of Burger Shop with Dad. 0</p>
+</li>
+<li>
+<p class="programme">10:45AM: Bluey </p>
+<p>Easter:Bluey and Bingo go on an Easter egg treasure hunt! 0</p>
+</li>
+<li>
+<p class="programme">11:00AM: Sofia the First: Royal Magic </p>
+<p>Royal Family Picnic, A/ Royal Playdate, The:Amber feels left out. Layla befriends Amber. 0</p>
+</li>
+<li>
+<p class="programme">11:30AM: Pupstruction </p>
+<p>The Mayor Mover/ Bobby&#39;s Balloon Blunder:Lloyd leaves town. Lickety Split asks for help. 0</p>
+</li>
+<li>
+<p class="programme">12:00PM: Spidey and His Amazing Friends </p>
+<p>Going Green/ Coming Clean:Gobby spews gas in the park. Peter cleans up a mess. 0</p>
+</li>
+<li>
+<p class="programme">12:30PM: Bluey </p>
+<p>Barky Boats:Bluey and Mackenzie play with two older friends. 0</p>
+</li>
+<li>
+<p class="programme">12:35PM: Bluey </p>
+<p>Bedroom:Bluey gets her own room. 0</p>
+</li>
+<li>
+<p class="programme">12:45PM: Bluey </p>
+<p>Obstacle Course:Mum sets up a backyard obstacle course. 0</p>
+</li>
+<li>
+<p class="programme">1:00PM: Bluey </p>
+<p>Promises:Bluey keeps breaking her promises! 0</p>
+</li>
+<li>
+<p class="programme">1:10PM: Bluey </p>
+<p>Omelette:Bingo helps Mum make an omelette. 0</p>
+</li>
+<li>
+<p class="programme">1:15PM: Bluey </p>
+<p>Born Yesterday:Dad pretends he was born yesterday. 0</p>
+</li>
+<li>
+<p class="programme">1:30PM: Mickey Mouse Clubhouse+ </p>
+<p>Puppy Pluto:Pluto and Von Drake turn into babies. 0</p>
+</li>
+<li>
+<p class="programme">2:00PM: SuperKitties: Su-Purr Charged </p>
+<p>Cheese-Cano/ Super Silly Videos:Lab Rat creates a cheese-cano. Buddy does his best. 0</p>
+</li>
+<li>
+<p class="programme">2:30PM: Sofia the First: Royal Magic </p>
+<p>New Horse on the Block / The Green-Eyed Monster:Sofia meets Wildfyre. Zane creates a Goo Monster! 0</p>
+</li>
+<li>
+<p class="programme">3:00PM: Iron Man and His Awesome Friends </p>
+<p>Ultron Ruins Valentine&#39;s Day / The Iron Friends and the Trouble at the Tar Pits:Ultron&#39;s Valentine&#39;s Day. Trouble at the tar pits. 0</p>
+</li>
+<li>
+<p class="programme">3:30PM: Spidey and His Amazing Friends </p>
+<p>Catch and Release / Construction Destruction:Miles and Jeff go fishing. A squirrel wreaks havoc. 0</p>
+</li>
+<li>
+<p class="programme">4:00PM: Bluey </p>
+<p>Mini Bluey:Bluey teaches Bingo to be more like him. 0</p>
+</li>
+<li>
+<p class="programme">4:05PM: Bluey </p>
+<p>Unicorse:Bluey can&#39;t get to sleep, so Mum reads her a story. 0</p>
+</li>
+<li>
+<p class="programme">4:15PM: Bluey </p>
+<p>Curry Quest:Bingo and Dad brave a magpie protecting its nest. 0</p>
+</li>
+<li>
+<p class="programme">4:30PM: Bluey </p>
+<p>Magic:Bluey teaches Bingo how to use magic. 0</p>
+</li>
+<li>
+<p class="programme">4:35PM: Bluey </p>
+<p>Chest:Dad tries to teach Bluey how to play chess. 0</p>
+</li>
+<li>
+<p class="programme">4:45PM: Bluey </p>
+<p>Sheepdog:Dad, Bluey and Bingo play Sheepdog. 0</p>
+</li>
+<li>
+<p class="programme">5:00PM: Mickey Mouse Clubhouse+ </p>
+<p>Goofy&#39;s Sock Hunt:Pluto uses missing socks to make a bed for kittens. 0</p>
+</li>
+<li>
+<p class="programme">5:30PM: Sofia the First: Royal Magic </p>
+<p>Sleepy Time Spell / Zane the Hero:Sleepover at Sofia&#39;s castle. Zane helps a dragon. 0</p>
+</li>
+<li>
+<p class="programme">6:00PM: Spidey and His Amazing Friends </p>
+<p>A Very Spidey Christmas / Gobby on Ice:Doc Ock threatens Christmas. The giant snow monster! 0</p>
+</li>
+<li>
+<p class="programme">6:30PM: SuperKitties </p>
+<p>Tooth Fairy/ Muffin Mess:Bitsy loses a tooth! Lab Rat makes stinky muffins. 0</p>
+</li>
+<li>
+<p class="programme">7:00PM: Mickey Mouse Clubhouse+ </p>
+<p>Clarabelle&#39;s New Coop:Mickey and pals rebuild Clarabelle&#39;s coop. 0</p>
+</li>
+<li>
+<p class="programme">7:30PM: Bluey </p>
+<p>Housework:Mum and Dad need to finish their housework. 0</p>
+</li>
+<li>
+<p class="programme">7:35PM: Bluey </p>
+<p>Pass the Parcel:Lucky&#39;s Dad changes up the rules of Pass the Parcel. 0</p>
+</li>
+<li>
+<p class="programme">7:45PM: Bluey </p>
+<p>Perfect:Bluey wants her Father&#39;s Day card to be perfect. 0</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bluey </p>
+<p>Explorers:Jack pretends to be a sailor on his way home. 0</p>
+</li>
+<li>
+<p class="programme">8:05PM: Bluey </p>
+<p>Phones:Bluey and Bingo play restaurant with Grandad. 0</p>
+</li>
+<li>
+<p class="programme">8:15PM: Bluey </p>
+<p>Pavlova:The kids play Café so Bingo can eat Pavlova. 0</p>
+</li>
+<li>
+<p class="programme">8:30PM: Spidey and His Amazing Friends </p>
+<p>Good Guy Gobby/ Spider Monkey:Gobby turns good? Rhino steals a Spider Monkey. 0</p>
+</li>
+<li>
+<p class="programme">9:00PM: Sofia the First: Royal Magic </p>
+<p>Veggie Good Deed / The Lilygnome:Sofia and Amber in the village. Sofia&#39;s magic plant. 0</p>
+</li>
+<li>
+<p class="programme">9:30PM: SuperKitties </p>
+<p>Super Sleepover/ Unicorn Catchers:Zsa-Zsa and Willa can&#39;t sleep. The Glamsters need a unicorn. 0</p>
+</li>
+<li>
+<p class="programme">10:00PM: Pupstruction </p>
+<p>Tree-Mendous Build, A/ Cave Pups:The Pups plant a giant tree and discover cave art. 0</p>
+</li>
+<li>
+<p class="programme">10:30PM: Bluey </p>
+<p>Shadowlands:Coco learns rules can make games more fun. 0</p>
+</li>
+<li>
+<p class="programme">10:35PM: Bluey </p>
+<p>The Weekend:Bingo is upset when Dad fails to spot a leaf insect. 0</p>
+</li>
+<li>
+<p class="programme">10:45PM: Bluey </p>
+<p>BBQ:Bingo can&#39;t relax until she&#39;s made the world&#39;s best salad! 0</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bluey </p>
+<p>Fruit Bat:Bluey dreams of being a nocturnal fruit bat. 0</p>
+</li>
+<li>
+<p class="programme">11:05PM: Bluey </p>
+<p>Horsey Ride:Bluey play a game of Horsey Ride. 0</p>
+</li>
+<li>
+<p class="programme">11:15PM: Bluey </p>
+<p>Hotel:In a game, Bluey and Bingo&#39;s crazy hotel has Dad as a guest. 0</p>
+</li>
+<li>
+<p class="programme">11:30PM: Mickey Mouse Clubhouse+ </p>
+<p>Donald&#39;s Clubhouse Sleepover:Mickey and pals help Donald get a good night&#39;s sleep. 0</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Donald&#39;s Clubhouse Sleepover:Mickey and pals help Donald get a good night&#39;s sleep. 0</p>
+</li>
+<li>
+<p class="programme">12:30AM: SuperKitties </p>
+<p>Grand Pigeon Poobah/ Puppy Pirate:Uncle Tony&#39;s hat is taken! Mr. Puppypaws is a pirate. 0</p>
+</li>
+<li>
+<p class="programme">12:50AM: SuperKitties </p>
+<p>Bistro Bungle/ Zoomie Ball:Cat Burglar takes the cake. Willa gets the Zoomies. 0</p>
+</li>
+<li>
+<p class="programme">1:30AM: Spidey and His Amazing Friends </p>
+<p>Rhinoctopus / A Pumpkin Problem:Rhino gets tentacles. Spidey&#39;s pumpkin turns bad. 0</p>
+</li>
+<li>
+<p class="programme">1:50AM: Spidey and His Amazing Friends </p>
+<p>Parade Panic / The Case of the Burgling Book Bandit:The town throws a parade. The books go missing! 0</p>
+</li>
+<li>
+<p class="programme">2:15AM: Spidey and His Amazing Friends </p>
+<p>Electro&#39;s Gotta Glow/ Black Cat Chaos:Electro causes a blackout. Black Cat takes a joyride. 0</p>
+</li>
+<li>
+<p class="programme">2:45AM: Robogobo: Season 1 </p>
+<p>Mammoth Meltdown/ Silly Suit Switch-A-Roo:Shelly calms a mammoth. The Robo-Suits get swapped. 0</p>
+</li>
+<li>
+<p class="programme">3:05AM: Robogobo: Season 1 </p>
+<p>Pedal to the Medal/ When You Wrench Upon a Star:Gimme Pig steals a medal. Shelly makes a wish. 0</p>
+</li>
+<li>
+<p class="programme">3:30AM: Robogobo: Season 1 </p>
+<p>Maze of Mystery, The/ Scaredy Bat:Booster follows clues. RoboGobo saves Halloween. 0</p>
+</li>
+<li>
+<p class="programme">3:55AM: Bluey </p>
+<p>Bike:Bluey&#39;s struggling to ride her bike but refuses to give up. 0</p>
+</li>
+<li>
+<p class="programme">4:00AM: Bluey </p>
+<p>Bob Bilby:Bingo is going to show Kindy&#39;s Bob Bilby puppet a good time! 0</p>
+</li>
+<li>
+<p class="programme">4:10AM: Bluey </p>
+<p>Spy Game:A game in the park goes haywire when Bingo stops playing. 0</p>
+</li>
+<li>
+<p class="programme">4:15AM: Bluey </p>
+<p>Takeaway:The family gets impatient waiting for a takeaway order. 0</p>
+</li>
+<li>
+<p class="programme">4:25AM: Bluey </p>
+<p>Butterflies:Playing Butterflies is fun until Bluey runs away with Judo. 0</p>
+</li>
+<li>
+<p class="programme">4:30AM: Bluey </p>
+<p>Yoga Ball:When horsing around with Dad goes too far. 0</p>
+</li>
+<li>
+<p class="programme">4:35AM: Bluey </p>
+<p>Calypso:Teacher Calypso keeps pupils on track with words and songs. 0</p>
+</li>
+<li>
+<p class="programme">4:45AM: Bluey </p>
+<p>The Doctor:Honey&#39;s trip to Dr. Bingo is interrupted by other patients. 0</p>
+</li>
+<li>
+<p class="programme">4:50AM: Bluey </p>
+<p>The Claw:Mum and Dad create their own Magic Claw machine at home. 0</p>
+</li>
+<li>
+<p class="programme">5:00AM: Bluey </p>
+<p>Markets:Bluey must decide how to spend money from the Tooth Fairy. 0</p>
+</li>
+<li>
+<p class="programme">5:05AM: Bluey </p>
+<p>Blue Mountains:The Heeler family play a game of hand puppets.. 0</p>
+</li>
+<li>
+<p class="programme">5:15AM: Spidey and His Amazing Friends </p>
+<p>Lights Out/ Sandman Won&#39;t Share!:A lighthouse is pesky. Sandman builds sandcastles. 0</p>
+</li>
+<li>
+<p class="programme">5:35AM: Spidey and His Amazing Friends </p>
+<p>Bootsie&#39;s Day Out/ Trouble at Tony&#39;s:Bootsie goes missing. Electro invades Tony&#39;s place. 0</p>
+</li>
+<li>
+<p class="programme">6:00AM: Mickey Mouse Clubhouse+: Season 2 </p>
+<p>A Goofy Clubhouse:Mickey and Pals help fix and build Goofy&#39;s Clubhouse. 0</p>
+</li>
+<li>
+<p class="programme">6:30AM: Sofia the First: Royal Magic </p>
+<p>Crown Chaos/ Off to the Races:Sofia and Rapunzel fight Zandrya. The Flying Derby. 0</p>
+</li>
+<li>
+<p class="programme">7:00AM: Bluey </p>
+<p>Rain:Bluey tracks mud into the house. 0</p>
+</li>
+<li>
+<p class="programme">7:05AM: Bluey </p>
+<p>Pizza Girls:Bluey and Bingo make mud pizzas. 0</p>
+</li>
+<li>
+<p class="programme">7:15AM: Bluey </p>
+<p>Driving:Bluey and mum have five minutes to play &#34;Driving.&#34; 0</p>
+</li>
+<li>
+<p class="programme">7:30AM: Bluey </p>
+<p>Tina:Meet Bluey and Bingo&#39;s giant, invisible friend, Tina. 0</p>
+</li>
+<li>
+<p class="programme">7:40AM: Bluey </p>
+<p>Whale Watching:Bluey promises her customer Bingo the best tour ever! 0</p>
+</li>
+<li>
+<p class="programme">7:45AM: Bluey </p>
+<p>Faceytalk:Dad tells Bluey and Bingo a real-life fairy tale. 0</p>
+</li>
+<li>
+<p class="programme">8:00AM: Spidey and His Amazing Friends </p>
+<p>Gob-Zilla/ Speedy Spidey Delivery:Spidey vs. Dinosaur! Spidey delivers Hulk&#39;s cake. 0</p>
+</li>
+<li>
+<p class="programme">8:30AM: Sofia the First: Royal Magic </p>
+<p>When Clover Met Pepper/ Wand-Erful Day, A:Clover meets Pepper. James breaks Sofia&#39;s wand. 0</p>
+</li>
+<li>
+<p class="programme">9:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Mickey&#39;s New Helper:Mickey&#39;s pals rescue Little Helper! 0</p>
+</li>
+<li>
+<p class="programme">9:30AM: Mickey Mouse Clubhouse+ </p>
+<p>Daisy&#39;s Hole in One Mystery:Mouseketools help fix gopher holes. 0</p>
+</li>
+<li>
+<p class="programme">10:00AM: Bluey </p>
+<p>Ragdoll:Dad agrees to go for ice cream, but there&#39;s one catch! 0</p>
+</li>
+<li>
+<p class="programme">10:05AM: Bluey </p>
+<p>Fairytale:Dad tells Bluey and Bingo a real-life fairy tale. 0</p>
+</li>
+<li>
+<p class="programme">10:15AM: Bluey </p>
+<p>Dirt:Judo wants to play in the dirt with Bluey and Bingo. 0</p>
+</li>
+<li>
+<p class="programme">10:30AM: Bluey </p>
+<p>Cricket:During a game of cricket, the dads struggle to win. 0</p>
+</li>
+<li>
+<p class="programme">10:35AM: Bluey </p>
+<p>Turtle Boy:Bingo finds a toy turtle at the playground. 0</p>
+</li>
+<li>
+<p class="programme">10:40AM: Bluey </p>
+<p>Onesies:When Brandy visits, Bingo and Bluey get onesies. 0</p>
+</li>
+<li>
+<p class="programme">11:00AM: Sofia the First: Royal Magic </p>
+<p>Kidding Around/ Puppercorn Ruckus:Sofia turns her mom into a kid. Camila&#39;s big project. 0</p>
+</li>
+<li>
+<p class="programme">11:30AM: Pupstruction </p>
+<p>Itty Bitty Barn Build/ A Colorful Job:Phinny builds tiny houses and color-changing builds. 0</p>
+</li>
+<li>
+<p class="programme">12:00PM: Spidey and His Amazing Friends </p>
+<p>Itsy-Bitsy Spiders/ Gobby&#39;s Rotten Pumpkin Hunt:Spidey and friends shrink! Gobby ruins the egg-hunt. 0</p>
+</li>
+<li>
+<p class="programme">12:30PM: Bluey </p>
+<p>Tradies:Bluey and Bingo spy on two tradies in the backyard. 0</p>
+</li>
+<li>
+<p class="programme">12:40PM: Bluey </p>
+<p>Granny Mobile:Muffin plays Grouchy Granny at a garage sale. 0</p>
+</li>
+<li>
+<p class="programme">12:45PM: Bluey </p>
+<p>Space:Mackenzie, Jack and Rusty are playing astronauts! 0</p>
+</li>
+<li>
+<p class="programme">1:00PM: Bluey </p>
+<p>Cubby:Bluey and Bingo build a very special cubby. 0</p>
+</li>
+<li>
+<p class="programme">1:05PM: Bluey </p>
+<p>Musical Statues:Bluey and her family play musical statues. 0</p>
+</li>
+<li>
+<p class="programme">1:15PM: Bluey </p>
+<p>Stories:Indy&#39;s upset her model horse looks like a cow. 0</p>
+</li>
+<li>
+<p class="programme">1:30PM: Mickey Mouse Clubhouse+ </p>
+<p>Mickey and Pluto Go Camping:Mickey&#39;s pals surprise him at Friendship Lake camp. 0</p>
+</li>
+<li>
+<p class="programme">2:00PM: SuperKitties: Su-Purr Charged </p>
+<p>Colossal Quacksley/ Great Pizza Chase:Quacksley becomes huge. SuperKitties save Pizza Night. 0</p>
+</li>
+<li>
+<p class="programme">2:30PM: Sofia the First: Royal Magic </p>
+<p>The Enchanted Lake / Tricky Trixie:Layla&#39;s notebook. A tricky troll takes Camila&#39;s wand. 0</p>
+</li>
+<li>
+<p class="programme">3:00PM: Iron Man and His Awesome Friends </p>
+<p>Absorbing Man&#39;s Magnetic Mayhem/ Iron Friends and the Baby Birds:Absorbing Man gains magnetism. Bugs attack a nest. 0</p>
+</li>
+<li>
+<p class="programme">3:30PM: Spidey and His Amazing Friends </p>
+<p>Camping Conundrum/ The Great Green Crime Spree:The Team goes camping. The Hulk gets framed! 0</p>
+</li>
+<li>
+<p class="programme">4:00PM: Bluey </p>
+<p>Puppets:Bluey and Bingo teach Unicorse good manners. 0</p>
+</li>
+<li>
+<p class="programme">4:05PM: Bluey </p>
+<p>Exercise:Bingo pretends to work for Bluey while Dad exercises. 0</p>
+</li>
+<li>
+<p class="programme">4:15PM: Bluey </p>
+<p>Stickbird:Bingo and Dad find a stick shaped like a bird&#39;s head. 0</p>
+</li>
+<li>
+<p class="programme">4:30PM: Bluey </p>
+<p>Relax:Bluey and Bingo explore their hotel room on holiday. 0</p>
+</li>
+<li>
+<p class="programme">4:35PM: Bluey </p>
+<p>Show &amp; Tell:Bluey asks why Dad&#39;s always bossing her around! 0</p>
+</li>
+<li>
+<p class="programme">4:45PM: Bluey </p>
+<p>Wild Girls:Coco wants to play a game but Chloe has other plans. 0</p>
+</li>
+<li>
+<p class="programme">5:00PM: Mickey Mouse Clubhouse+ </p>
+<p>Martian Mickey&#39;s Clubhouse:Mickey helps Martians build their own clubhouse. 0</p>
+</li>
+<li>
+<p class="programme">5:30PM: Sofia the First: Royal Magic </p>
+<p>Holiday at Charmswell:Sofia and Aurora face Maleficent in Charmswell! 0</p>
+</li>
+<li>
+<p class="programme">6:00PM: Spidey and His Amazing Friends </p>
+<p>Pecking Prankster Pigeons/ Green Thumb:Goblin controls the pigeons. Weathering the storm! 0</p>
+</li>
+<li>
+<p class="programme">6:30PM: SuperKitties </p>
+<p>Vanishing Veggies/ Octo-Gummies:The Glamsters steal veggies. Octo-Gummies take over! 0</p>
+</li>
+<li>
+<p class="programme">7:00PM: Mickey Mouse Clubhouse+ </p>
+<p>Martian Mishap:Pals help Martian Mickey fix his crashed spaceship. 0</p>
+</li>
+<li>
+<p class="programme">7:30PM: Bluey </p>
+<p>The Decider:The Heelers and Lucky&#39;s family watch the game! 0</p>
+</li>
+<li>
+<p class="programme">7:35PM: Bluey </p>
+<p>TV Shop:Bluey and Bingo play with the CCTV screens. 0</p>
+</li>
+<li>
+<p class="programme">7:45PM: Bluey </p>
+<p>Dragon:Bluey asks Dad to help her draw a dragon. 0</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bluey </p>
+<p>Slide:Bingo and Lila play on their new waterslide. 0</p>
+</li>
+<li>
+<p class="programme">8:05PM: Bluey </p>
+<p>Ghostbasket:A brand new Bluey episode. 0</p>
+</li>
+<li>
+<p class="programme">8:15PM: Bluey </p>
+<p>Surprise:A brand new Bluey episode. 0</p>
+</li>
+<li>
+<p class="programme">8:30PM: Spidey and His Amazing Friends </p>
+<p>Cat-Astrophe/ Swing with a Stomp:The super-sized monster kitty! Doc Ock hypnotizes! 0</p>
+</li>
+<li>
+<p class="programme">9:00PM: Sofia the First: Royal Magic </p>
+<p>Welcome to Charmswell:It&#39;s the first day of royal magic school for Sofia! 0</p>
+</li>
+<li>
+<p class="programme">9:30PM: SuperKitties </p>
+<p>Pinktastrophe/ Battle of the Baddies:Zsa-Zsa steals all the pink. Two baddies face off. 0</p>
+</li>
+<li>
+<p class="programme">10:00PM: Pupstruction </p>
+<p>Very Merry Christmas Tree, A/ Mountain Dogs:Pupstruction builds a Christmas Tree and a giant sled. 0</p>
+</li>
+<li>
+<p class="programme">10:30PM: Bluey </p>
+<p>The Pool:A pool trip is a blast, until Dad forgets everything! 0</p>
+</li>
+<li>
+<p class="programme">10:35PM: Bluey </p>
+<p>Shops:Bluey&#39;s game of Shops can&#39;t start until they fix the rules. 0</p>
+</li>
+<li>
+<p class="programme">10:45PM: Bluey </p>
+<p>Wagon Ride:Bluey loses patience when Dad keeps stopping to chat. 0</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bluey </p>
+<p>Taxi:With Bluey as a taxi driver, will Dad get to the airport? 0</p>
+</li>
+<li>
+<p class="programme">11:05PM: Bluey </p>
+<p>The Beach:Bluey follows Mum along the beach on a first solo adventure. 0</p>
+</li>
+<li>
+<p class="programme">11:10PM: Bluey </p>
+<p>Pirates:Bluey and Bingo play Pirates on the hammock swing. 0</p>
+</li>
+<li>
+<p class="programme">11:30PM: Mickey Mouse Clubhouse+ </p>
+<p>The Candy Cottage:Pals gather candy to fix Wizard Pete&#39;s candy cottage. 0</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Mickey Mouse Clubhouse+ </p>
+<p>The Candy Cottage:Pals gather candy to fix Wizard Pete&#39;s candy cottage. 0</p>
+</li>
+<li>
+<p class="programme">12:30AM: SuperKitties </p>
+<p>Howl-O-Ween Charm Pt 1/ Howl-O-Ween Charm Pt 2:The SuperKitties save Halloween from tricky Trixsters. 0</p>
+</li>
+<li>
+<p class="programme">12:50AM: SuperKitties </p>
+<p>The SuperKitties and the Great Yarn Caper/ The SuperKitties Get the Boot:The SuperKitties save the yarn. Lab Rat smushes flowers. 0</p>
+</li>
+<li>
+<p class="programme">1:30AM: Spidey and His Amazing Friends </p>
+<p>Sonic Boom Boom/ Mini Golf Goof:Doc Ock disturbs the ocean. Ghosty saves mini-golf. 0</p>
+</li>
+<li>
+<p class="programme">1:50AM: Spidey and His Amazing Friends </p>
+<p>Li&#39;l Hulk/ Surprise Party Surprise:Hulk becomes a baby. Ghosty&#39;s birthday surprise. 0</p>
+</li>
+<li>
+<p class="programme">2:15AM: Spidey and His Amazing Friends </p>
+<p>Can&#39;t Stop Dancing!/ The Ant Thief:A day of dance. Ants rob the museum. 0</p>
+</li>
+<li>
+<p class="programme">2:45AM: Robogobo: Season 1 </p>
+<p>No Platypus Like Home/ Roller Rink Rumble:The team helps a platypus. RoboGobo rescues a hamster. 0</p>
+</li>
+<li>
+<p class="programme">3:05AM: Robogobo: Season 1 </p>
+<p>Frost-Ival of Lights/ Hoppy Holidays:Dax and Allie light the way. RoboGobo saves Christmas. 0</p>
+</li>
+<li>
+<p class="programme">3:30AM: Robogobo: Season 1 </p>
+<p>Slink&#39;s Sidekicks, The/ Wide Side Slide:Risky &amp; Royale are tricked. Hopper helps a penguin. 0</p>
+</li>
+<li>
+<p class="programme">3:55AM: Bluey </p>
+<p>Grannies:Bingo and Bluey can&#39;t agree - can Grannies do a floss dance? 0</p>
+</li>
+<li>
+<p class="programme">4:00AM: Bluey </p>
+<p>The Creek:A creek trip opens Bluey&#39;s eyes to the beauty of nature. 0</p>
+</li>
+<li>
+<p class="programme">4:10AM: Bluey </p>
+<p>Fairies:Bluey must appease invisible mischief-making fairies. 0</p>
+</li>
+<li>
+<p class="programme">4:15AM: Bluey </p>
+<p>Work:In a game of Work, Bluey and Bingo are hired by Dad. 0</p>
+</li>
+<li>
+<p class="programme">4:20AM: Bluey </p>
+<p>Bumpy and the Wise Old Wolfhound:Bluey sends sick Bingo a video to show everyone gets ill. 0</p>
+</li>
+<li>
+<p class="programme">4:30AM: Bluey </p>
+<p>Trampoline:Dad can&#39;t leave until he&#39;s played all the trampoline games. 0</p>
+</li>
+<li>
+<p class="programme">4:35AM: Bluey </p>
+<p>The Dump:Bluey discovers that Dad is throwing out her old drawings. 0</p>
+</li>
+<li>
+<p class="programme">4:45AM: Bluey </p>
+<p>Zoo:There&#39;s chaos when Bingo sneaks into Daddy Gorilla&#39;s cage. 0</p>
+</li>
+<li>
+<p class="programme">4:50AM: Bluey </p>
+<p>Backpackers:Mum and Dad&#39;s adventure with Bluey and Bingo as backpacks! 0</p>
+</li>
+<li>
+<p class="programme">4:55AM: Bluey </p>
+<p>The Adventure:Can Bluey and Chloe save a playground from the Greedy Queen? 0</p>
+</li>
+<li>
+<p class="programme">5:05AM: Bluey </p>
+<p>Copycat:Bluey&#39;s having fun copying Dad then she finds a hurt budgie. 0</p>
+</li>
+<li>
+<p class="programme">5:10AM: Spidey and His Amazing Friends </p>
+<p>Sand Trapped/ Too Much Fun:Sandman&#39;s giant maze. Electro at the amusement park. 0</p>
+</li>
+<li>
+<p class="programme">5:35AM: Spidey and His Amazing Friends </p>
+<p>Halted Holiday/ Merry Spidey Christmas:Thanksgiving delays. Chaos on Christmas. 0</p>
+</li>
+<li>
+<p class="programme">6:00AM: Mickey Mouse Clubhouse+: Season 2 </p>
+<p>Minnie&#39;s Pet Party:Minnie hosts a fun Pet Party at her Clubhouse. 0</p>
+</li>
+<li>
+<p class="programme">6:30AM: Sofia the First: Royal Magic </p>
+<p>Abracadazzle/ Show and Spell:Sofia&#39;s enchanted challenge. Layla&#39;s butterfly wings. 0</p>
+</li>
+<li>
+<p class="programme">7:00AM: Bluey </p>
+<p>Smoochy Kiss:Bluey and Bingo want Dad all to themselves! 0</p>
+</li>
+<li>
+<p class="programme">7:10AM: Bluey </p>
+<p>Family Meeting:Dad is accused of &#34;fluffing&#34; in Bluey&#39;s face. 0</p>
+</li>
+<li>
+<p class="programme">7:20AM: Bluey </p>
+<p>The Magic Xylophone:Bluey and Bingo fight over a magic xylophone. 0</p>
+</li>
+<li>
+<p class="programme">7:30AM: Bluey </p>
+<p>Hospital:Dad gets a very curious x-ray from Nurse Bingo. 0</p>
+</li>
+<li>
+<p class="programme">7:40AM: Bluey </p>
+<p>Keepy Uppy:When Dad joins in a game of Keepy Uppy it becomes serious. 0</p>
+</li>
+<li>
+<p class="programme">7:50AM: Bluey </p>
+<p>Daddy Robot:Problems when Daddy Robot helps Bluey and Bingo tidy up. 0</p>
+</li>
+<li>
+<p class="programme">8:00AM: Spidey and His Amazing Friends </p>
+<p>Bug in the System/ Test Your Strength:CAL infiltrates Spidey HQ. Hulk learns self-control. 0</p>
+</li>
+<li>
+<p class="programme">8:30AM: Sofia the First: Royal Magic </p>
+<p>Give it a Twirl / The Tippity Tap Dance:Sofia and Layla&#39;s Magic Parade. Zane&#39;s dance charm. 0</p>
+</li>
+<li>
+<p class="programme">9:00AM: Mickey Mouse Clubhouse+ </p>
+<p>Mickey&#39;s Movie Night:Mickey and pals help Pete at his movie theater. 0</p>
+</li>
+<li>
+<p class="programme">9:30AM: Mickey Mouse Clubhouse+ </p>
+<p>Spots the Beagle-Bot:Gang helps a robot dog learn to play with Pluto. 0</p>
+</li>
+<li>
+<p class="programme">10:00AM: Bluey </p>
+<p>Shadowlands:Coco learns rules can make games more fun. 0</p>
+</li>
+<li>
+<p class="programme">10:10AM: Bluey </p>
+<p>The Weekend:Bingo is upset when Dad fails to spot a leaf insect. 0</p>
+</li>
+<li>
+<p class="programme">10:20AM: Bluey </p>
+<p>BBQ:Bingo can&#39;t relax until she&#39;s made the world&#39;s best salad! 0</p>
+</li>
+<li>
+<p class="programme">10:30AM: Bluey </p>
+<p>Fruit Bat:Bluey dreams of being a nocturnal fruit bat. 0</p>
+</li>
+<li>
+<p class="programme">10:40AM: Bluey </p>
+<p>Horsey Ride:Bluey play a game of Horsey Ride. 0</p>
+</li>
+<li>
+<p class="programme">10:50AM: Bluey </p>
+<p>Hotel:In a game, Bluey and Bingo&#39;s crazy hotel has Dad as a guest. 0</p>
+</li>
+<li>
+<p class="programme">11:00AM: Sofia the First: Royal Magic </p>
+<p>Magic Mayhem / Royal Mix It Up:Camila&#39;s magic chaos. Sofia and Zaria work together. 0</p>
+</li>
+<li>
+<p class="programme">11:30AM: Pupstruction </p>
+<p>Pizza-Struction/ Baby Builders:Making a giant pizza. Pupstruction builds a daycare. 0</p>
+</li>
+<li>
+<p class="programme">12:00PM: Spidey and His Amazing Friends </p>
+<p>Rocket Rhino! / Trick or TRACE-E:Spidey teams up with pals to become The Spidey Team! 0</p>
+</li>
+<li>
+<p class="programme">12:30PM: Bluey </p>
+<p>Bike:Bluey&#39;s struggling to ride her bike but refuses to give up. 0</p>
+</li>
+<li>
+<p class="programme">12:40PM: Bluey </p>
+<p>Bob Bilby:Bingo is going to show Kindy&#39;s Bob Bilby puppet a good time! 0</p>
+</li>
+<li>
+<p class="programme">12:50PM: Bluey </p>
+<p>Spy Game:A game in the park goes haywire when Bingo stops playing. 0</p>
+</li>
+<li>
+<p class="programme">1:00PM: Bluey </p>
+<p>Takeaway:The family gets impatient waiting for a takeaway order. 0</p>
+</li>
+<li>
+<p class="programme">1:10PM: Bluey </p>
+<p>Butterflies:Playing Butterflies is fun until Bluey runs away with Judo. 0</p>
+</li>
+<li>
+<p class="programme">1:20PM: Bluey </p>
+<p>Yoga Ball:When horsing around with Dad goes too far. 0</p>
+</li>
+<li>
+<p class="programme">1:30PM: Mickey Mouse Clubhouse+ </p>
+<p>Minnie&#39;s Rubber Ducky Doozy:Sensational Six dive to find Goofy&#39;s lost duckie. 0</p>
+</li>
+<li>
+<p class="programme">2:00PM: SuperKitties: Su-Purr Charged </p>
+<p>Purr N Go Rescue/ Peanut Butter Problem:SuperKitties swap powers. Ginny gets stuck. 0</p>
+</li>
+<li>
+<p class="programme">2:30PM: Sofia the First: Royal Magic </p>
+<p>Royal Family Picnic, A/ Royal Playdate, The:Amber feels left out. Layla befriends Amber. 0</p>
+</li>
+<li>
+<p class="programme">3:00PM: Iron Man and His Awesome Friends </p>
+<p>Iron Friends vs. The Iron Fiends, The/ Vision&#39;s Invisible Trouble:Iron Friend imposters. Iron Friends head to a museum. 0</p>
+</li>
+<li>
+<p class="programme">3:30PM: Spidey and His Amazing Friends </p>
+<p>Mother&#39;s Day Mayhem/ Not-So-Fun House:Doc Ock ruins mother&#39;s day. Miles must save his mom! 0</p>
+</li>
+<li>
+<p class="programme">4:00PM: Bluey </p>
+<p>Calypso:Teacher Calypso keeps pupils on track with words and songs. 0</p>
+</li>
+<li>
+<p class="programme">4:10PM: Bluey </p>
+<p>The Doctor:Honey&#39;s trip to Dr. Bingo is interrupted by other patients. 0</p>
+</li>
+<li>
+<p class="programme">4:20PM: Bluey </p>
+<p>The Claw:Mum and Dad create their own Magic Claw machine at home. 0</p>
+</li>
+<li>
+<p class="programme">4:30PM: Bluey </p>
+<p>Markets:Bluey must decide how to spend money from the Tooth Fairy. 0</p>
+</li>
+<li>
+<p class="programme">4:40PM: Bluey </p>
+<p>Blue Mountains:The Heeler family play a game of hand puppets.. 0</p>
+</li>
+<li>
+<p class="programme">4:50PM: Bluey </p>
+<p>The Pool:A pool trip is a blast, until Dad forgets everything! 0</p>
+</li>
+<li>
+<p class="programme">5:00PM: Mickey Mouse Clubhouse+ </p>
+<p>Clubhouse Carnival:Mickey and pals search for Donald&#39;s lost toy lion. 0</p>
+</li>
+<li>
+<p class="programme">5:30PM: Sofia the First: Royal Magic </p>
+<p>New Horse on the Block / The Green-Eyed Monster:Sofia meets Wildfyre. Zane creates a Goo Monster! 0</p>
+</li>
+<li>
+<p class="programme">6:00PM: Spidey and His Amazing Friends </p>
+<p>Doc Ock&#39;s Super Octopus/ Attack of the Green Giggles:A giant octopus and goblin gas terrorize the city. 0</p>
+</li>
+<li>
+<p class="programme">6:30PM: SuperKitties </p>
+<p>Franken-Rat/ Pumpkin Parade:Lab Rat makes Franken-Rat. The Kitties save Halloween. 0</p>
+</li>
+<li>
+<p class="programme">7:00PM: Mickey Mouse Clubhouse+ </p>
+<p>Daisylocks:Mickey guides Daisylocks home. 0</p>
+</li>
+<li>
+<p class="programme">7:30PM: Bluey </p>
+<p>Shops:Bluey&#39;s game of Shops can&#39;t start until they fix the rules. 0</p>
+</li>
+<li>
+<p class="programme">7:40PM: Bluey </p>
+<p>Wagon Ride:Bluey loses patience when Dad keeps stopping to chat. 0</p>
+</li>
+<li>
+<p class="programme">7:50PM: Bluey </p>
+<p>Taxi:With Bluey as a taxi driver, will Dad get to the airport? 0</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bluey </p>
+<p>The Beach:Bluey follows Mum along the beach on a first solo adventure. 0</p>
+</li>
+<li>
+<p class="programme">8:10PM: Bluey </p>
+<p>Pirates:Bluey and Bingo play Pirates on the hammock swing. 0</p>
+</li>
+<li>
+<p class="programme">8:20PM: Bluey </p>
+<p>Grannies:Bingo and Bluey can&#39;t agree - can Grannies do a floss dance? 0</p>
+</li>
+<li>
+<p class="programme">8:30PM: Spidey and His Amazing Friends </p>
+<p>Superhero Hiccups/ Lost and Found:Spin gets the hiccups! Spidey is in over his head! 0</p>
+</li>
+<li>
+<p class="programme">9:00PM: Sofia the First: Royal Magic </p>
+<p>Sleepy Time Spell / Zane the Hero:Sleepover at Sofia&#39;s castle. Zane helps a dragon. 0</p>
+</li>
+<li>
+<p class="programme">9:30PM: SuperKitties </p>
+<p>Kittydale Christmas Tree/ Skating Buddies:The Kitties save Christmas. Cat Burglar needs a buddy. 0</p>
+</li>
+<li>
+<p class="programme">10:00PM: Pupstruction </p>
+<p>Murphy&#39;s Paw/ Pupstruction Saves the Dam:The Pups build a sturdy home and fix a broken dam. 0</p>
+</li>
+<li>
+<p class="programme">10:30PM: Bluey </p>
+<p>The Sleepover:Muffin derails Bluey and Bingo&#39;s plans to stay up late. 0</p>
+</li>
+<li>
+<p class="programme">10:40PM: Bluey </p>
+<p>Early Baby:Calypso helps the playgroup settle an argument. 0</p>
+</li>
+<li>
+<p class="programme">10:50PM: Bluey </p>
+<p>Mums and Dads:Indy and Rusty play Mums and Dads, but who goes to work? 0</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bluey </p>
+<p>Hide and Seek:Bluey needs to stay focused during a game of hide and seek. 0</p>
+</li>
+<li>
+<p class="programme">11:10PM: Bluey </p>
+<p>The Camping:Bluey makes a new friend who doesn&#39;t speak his language. 0</p>
+</li>
+<li>
+<p class="programme">11:20PM: Bluey </p>
+<p>Mount Mumandad:Bluey and Bingo must work as a team to scale Mt Mumandad. 0</p>
+</li>
+<li>
+<p class="programme">11:30PM: Mickey Mouse Clubhouse+: Season 2 </p>
+<p>The Big Acorn Hunt:Mickey and pals help Chip and Dale collect acorns. 0</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

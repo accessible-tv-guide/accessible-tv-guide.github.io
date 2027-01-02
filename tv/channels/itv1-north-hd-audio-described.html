@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITV1 North HD audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>ITV1 North HD audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="ITV1North.uk" data-remove="Remove ITV1 North HD from favourites">Add ITV1 North HD to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="itv1-north-hd-audio-described.docx">Word version</a></li>
+<li><a href="itv1-north-hd-audio-described.txt">Plain text version</a></li>
+<li><a href="itv1-north-hd.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:00AM: 70 Up </p>
+<p>The final part of the series brings the participants together for one last reckoning with their extraordinary lives - and with the series that has followed them since childhood.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Ant &amp; Dec&#39;s Limitless Win Christmas Special </p>
+<p>Ant and Dec spring a festive surprise on two audience members, who get to take on the Limitless ladder with celebrity teammates Joel Dommett and Oti Mabuse.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Harry Potter and the Order of the Phoenix </p>
+<p>Fantasy film sequel starring Daniel Radcliffe, 2007. Harry Potter helps form a secret Hogwarts training group when rumours of Lord Voldemort&#39;s return are questioned.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: James Martin&#39;s French Adventure </p>
+<p>L&#39;Isle-sur-la-Sorgue: James&#39;s journey brings him to the riverside town of L&#39;Isle-sur-la-Sorgue, the adopted home of his hero Keith Floyd and where Floyd once had a restaurant.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:40PM: Harry Potter and the Deathly Hallows: Part Two </p>
+<p>Fantasy film sequel starring Daniel Radcliffe, 2011. The hunt for the secret of Voldemort&#39;s immortality leads to an epic ultimate showdown for Harry Potter.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: New: Ant &amp; Dec&#39;s Holey Moley </p>
+<p>Eight crazy golfers join Ant &amp; Dec on Holey Moley&#39;s supersized course. Who will survive the incredible obstacles and leave with 10,000 pounds?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: The Masked Singer </p>
+<p>TV&#39;s craziest guessing game is back! In tonight&#39;s episode, the first six masked singers battle it out: Doner Kebab, Stink Bug, Red Herring, Dandelion, Hashtag and Pick &#39;n&#39; Mix.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The 1% Club Kids Special </p>
+<p>Lee Mack presents a Kids Special of the quiz show where we find out if any of our child contestants have what it takes to answer a question only 1% of the country can get right.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: New: Romesh Ranganathan&#39;s Parents&#39; Evening </p>
+<p>Alastair Campbell and his daughter Grace, Lucy Beaumont and her mum Gill Adams, and Ainsley Harriott and his daughter Maddie face off in the game show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45PM: Joyride </p>
+<p>Comedy-drama starring Olivia Colman and Charlie Reid, 2022. A headstrong solicitor&#39;s plan to offload her newborn baby to her sister is derailed by an opinionated teenager.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:45PM the day before: Joyride </p>
+<p>Comedy-drama starring Olivia Colman and Charlie Reid, 2022. A headstrong solicitor&#39;s plan to offload her newborn baby to her sister is derailed by an opinionated teenager.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Harry Potter and the Half-Blood Prince </p>
+<p>Fantasy film sequel starring Daniel Radcliffe, 2009. Harry Potter finds a book that belongs to the elusive Half-Blood Prince, but a hidden enemy waits in the shadows...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Migration </p>
+<p>Animated adventure comedy film featuring the voices of Kumail Nanjiani and Tresi Gazal, 2023. A family of ducks with an overprotective father try to head south for the winter.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Wonka </p>
+<p>Fantasy adventure film starring Timothee Chalamet and Hugh Grant, 2023. A young man pursues his dream of opening a chocolate shop, despite the plans of three crooked entrepreneurs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Harry Potter and the Deathly Hallows: Part One </p>
+<p>Fantasy film sequel starring Daniel Radcliffe, 2010. Harry Potter seeks to destroy the Horcruxes while avoiding capture by Voldemort&#39;s Death Eaters.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The 1% Club New Year&#39;s Special </p>
+<p>The multi award-winning quiz show, presented by Lee Mack, returns with a brand-new New Year&#39;s special.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Ant &amp; Dec&#39;s Holey Moley </p>
+<p>Eight crazy golfers join Ant &amp; Dec on Holey Moley&#39;s supersized course. Who will survive the incredible obstacles and leave with 10,000 pounds?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: New: The Masked Singer </p>
+<p>Joel Dommett hosts as the next six masked singers battle it out: Hyena, Bob, Billy Goat, Two Short Planks, Moon and Lego Shark.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>Set in the heart of the beautiful countryside of the Yorkshire Dales, this realistic down-to-earth drama superbly chronicles the joys and the heartbreaks of a tight-knit community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>The story of everyday life in a small and tightly-knit community is the core of the world&#39;s longest-running primetime drama serial and the highest-rating programme in the UK.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Unforgotten </p>
+<p>When the remains of a teenager are discovered in a crawlspace in Ladbroke Grove, DCI Jess James and DI Sunny Khan open a new case, though Sunny has a secret of his own to keep.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15PM: Long Lost Family: Born Without Trace </p>
+<p>Davina McCall and Nicky Campbell assist the youngest foundling to appear on the programme to date and a man who was left at a childminder&#39;s near King&#39;s Cross.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10PM: Unforgotten </p>
+<p>When the remains of a teenager are discovered in a crawlspace in Ladbroke Grove, DCI Jess James and DI Sunny Khan open a new case, though Sunny has a secret of his own to keep.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:10PM the day before: Unforgotten </p>
+<p>When the remains of a teenager are discovered in a crawlspace in Ladbroke Grove, DCI Jess James and DI Sunny Khan open a new case, though Sunny has a secret of his own to keep.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Romesh Ranganathan&#39;s... </p>
+<p>...Parent&#39;s Evening: New Year&#39;s Day Special. Guz Khan and nephew Obi, Shaun Ryder and daughter Pearl, plus AJ Odudu and mum Florence join Romesh for a New Year&#39;s Day special.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: James Martin&#39;s New Year&#39;s Day </p>
+<p>New Year&#39;s Day&#39;s fantastic line-up sees James welcome Robson Green to eat delicious food and talk about Grantchester and his glittering career.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: New: Dickinson&#39;s Real Deal </p>
+<p>The team celebrates the 20th anniversary of the show at Aintree Racecourse in Liverpool, featuring a plaque from the Liver Bird building which stuns David when it goes to auction.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>Set in the heart of the beautiful countryside of the Yorkshire Dales, this realistic down-to-earth drama superbly chronicles the joys and the heartbreaks of a tight-knit community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>The story of everyday life in a small and tightly-knit community is the core of the world&#39;s longest-running primetime drama serial and the highest-rating programme in the UK.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Unforgotten </p>
+<p>Jess and Sunny interview the man jailed for Aden Cooke&#39;s murder, as evidence grows that the wrong man may have been arrested. News spreads the investigation is being re-opened.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">5:05AM: Ant &amp; Dec&#39;s Holey Moley </p>
+<p>Eight crazy golfers join Ant &amp; Dec on Holey Moley&#39;s supersized course. Who will survive the incredible obstacles and leave with 10,000 pounds?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: New: Dickinson&#39;s Real Deal </p>
+<p>David and his dealers are on their bikes at the Derby Arena Velodrome. Stewart Hofgartner&#39;s at it again as he just can&#39;t help but pay over the odds for some police memorabilia.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>Set in the heart of the beautiful countryside of the Yorkshire Dales, this realistic down-to-earth drama superbly chronicles the joys and the heartbreaks of a tight-knit community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>The story of everyday life in a small and tightly-knit community is the core of the world&#39;s longest-running primetime drama serial and the highest-rating programme in the UK.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Murder on the Thames True Crime Presents </p>
+<p>When a fisherman is murdered and dumped in the River Thames, forensics link three men to the scene.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45PM: The Full Monty </p>
+<p>Comedy film starring Robert Carlyle and Mark Addy, 1997. Six unemployed men from Sheffield decide the only way to earn some money is to become a strip act - for one night only.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:45PM the day before: The Full Monty </p>
+<p>Comedy film starring Robert Carlyle and Mark Addy, 1997. Six unemployed men from Sheffield decide the only way to earn some money is to become a strip act - for one night only.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Romesh Ranganathan&#39;s Parents&#39; Evening </p>
+<p>Alastair Campbell and his daughter Grace, Lucy Beaumont and her mum Gill Adams, and Ainsley Harriott and his daughter Maddie face off in the game show.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Wheel of Fortune </p>
+<p>Graham Norton hosts a festive special as dad and daughter Craig and Erin - and mum and daughter duos Sue and Kaye and Sheesh and Suki - compete to win 50,000 pounds.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: New: Dickinson&#39;s Real Deal </p>
+<p>New dealer Melborne Nugent joins regulars Jan Keyne, Tim Hogarth and Tracy Thackray Howitt as they delve in to the boxes and bubble wrap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>Set in the heart of the beautiful countryside of the Yorkshire Dales, this realistic down-to-earth drama superbly chronicles the joys and the heartbreaks of a tight-knit community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>The story of everyday life in a small and tightly-knit community is the core of the world&#39;s longest-running primetime drama serial and the highest-rating programme in the UK.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Grantchester </p>
+<p>A drive-in fundraiser turns deadly when a sponsor is murdered, forcing Alphy to confront painful truths about faith, family, and fantasy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45PM: Unbelievable Moments: Caught on Camera </p>
+<p>Two first responders are in the right place at the right time to rescue a woman trapped in an inferno, and a toddler comes to her dad&#39;s rescue.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:05AM: Grantchester </p>
+<p>A drive-in fundraiser turns deadly when a sponsor is murdered, forcing Alphy to confront painful truths about faith, family, and fantasy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Box </p>
+<p>You Just Made a Monster: Gary Lineker puts ten celebrities to the test in a challenge competition with a twist - there are no rules and no instructions.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: New: Dickinson&#39;s Real Deal </p>
+<p>David Dickinson and his team of dealers are at Ashton Gate in Bristol, where a modern art set of Asian skulls has everyone baffled.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>Set in the heart of the beautiful countryside of the Yorkshire Dales, this realistic down-to-earth drama superbly chronicles the joys and the heartbreaks of a tight-knit community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>The story of everyday life in a small and tightly-knit community is the core of the world&#39;s longest-running primetime drama serial and the highest-rating programme in the UK.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Grantchester </p>
+<p>A student&#39;s death exposes dark secrets at the University of Cambridge as Alphy&#39;s faith wavers and Geordie faces a decision that could divide them.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45PM: TikTok: Murder Gone Viral </p>
+<p>Documentary series. This episode explores the death of All-American cheerleader Tristyn Bailey, who was killed by 14-year-old Aiden Fucci in 2021.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35PM: TikTok: Murder Gone Viral </p>
+<p>Documentary series. With unique access, this episode follows the investigation which led to two convictions for 16-year-old Brianna Ghey&#39;s murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:35PM the day before: TikTok: Murder Gone Viral </p>
+<p>Documentary series. With unique access, this episode follows the investigation which led to two convictions for 16-year-old Brianna Ghey&#39;s murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Force of Nature </p>
+<p>Extreme Earth: An owl, a polar bear, cheetahs and chimpanzees adapt in bold ways while battling storms, floods, fire and drought as extreme weather intensifies.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: New: Dickinson&#39;s Real Deal </p>
+<p>Sellers do well from a collection of old coins stuck in a cupboard for years, a car boot bargain vintage suitcase and a set of WWII medals inherited nearly 50 years ago.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>Set in the heart of the beautiful countryside of the Yorkshire Dales, this realistic down-to-earth drama superbly chronicles the joys and the heartbreaks of a tight-knit community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>The story of everyday life in a small and tightly-knit community is the core of the world&#39;s longest-running primetime drama serial and the highest-rating programme in the UK.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Beat the Chasers </p>
+<p>Bradley Walsh hosts as more contestants from across the country face The Sinnerman, The Beast, The Governess, The Menace, The Vixen and The Dark Destroyer and try to beat them.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:45PM: The 1% Club New Year&#39;s Special </p>
+<p>The multi award-winning quiz show, presented by Lee Mack, returns with a brand-new New Year&#39;s special.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:40PM: Romesh Ranganathan&#39;s Parents&#39; Evening </p>
+<p>Alastair Campbell and his daughter Grace, Lucy Beaumont and her mum Gill Adams, and Ainsley Harriott and his daughter Maddie face off in the game show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

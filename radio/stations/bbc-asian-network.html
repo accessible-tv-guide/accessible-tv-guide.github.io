@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBC Asian Network listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to Radio listings by station</a></li>
+</ul>
+</nav>
+<main>
+<h1>BBC Asian Network listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="BBCRAsianNetwork.uk" data-remove="Remove BBC Asian Network from favourites">Add BBC Asian Network to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="bbc-asian-network.docx">Word version</a></li>
+<li><a href="bbc-asian-network.txt">Plain text version</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more. Expect to hear the likes of Jay Sean, Nora Fatehi, Raf-Saperra, Drake, Tasha Tah and more!</p>
+</li>
+<li>
+<p class="programme">2:00PM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more. You&#39;ll hear BIG tracks from the likes of Rihanna, Imran Khan, Arijit Singh, Jenny Johal and more!</p>
+</li>
+<li>
+<p class="programme">3:00PM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more. There will be a blend of genres and songs from the likes of Priya Ragu, RAYE and more!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more. For the next 60 minutes you will hear massive songs from the likes of AP Dhillon, Tinie Tempah and more.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more. Bringing you some of the biggest tracks, including songs by Raf-Saperra, Tyla, Sukha, The Weeknd and more.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more. In this mix you&#39;ll be able to hear tunes from Diljit Dosanjh, Missy Elliott and more.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more. Tune in to hear an amalgamation of music across a wide range of genres!</p>
+</li>
+<li>
+<p class="programme">8:00PM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more. If you want to hear BIG tracks, it&#39;s time to press play!</p>
+</li>
+<li>
+<p class="programme">9:00PM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more. Expect to hear a music from Miss Pooja, Pitbull, Usher, Shreya Ghoshal, Guru Randhawa and more!</p>
+</li>
+<li>
+<p class="programme">10:00PM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Bollywood Sing-Along Anthems </p>
+<p>Saima takes you back to the golden era of Bollywood romance with iconic love songs and party favourites from the 90s and 2000s.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Bollywood Sing-Along Anthems </p>
+<p>Nadia Ali brings you Bollywood romance meets big dancefloor anthems, with favourites including Pehla Nasha, Tujhe Dekha To, Mauja Hi Mauja, Desi Girl and Kesariya.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Bollywood Sing-Along Anthems </p>
+<p>Trishala plays the best feel-good Bollywood anthems to get you singing!</p>
+</li>
+<li>
+<p class="programme">3:00AM: Bollywood Sing-Along Anthems </p>
+<p>Haroon brings you nonstop Bollywood Sing-Along Anthems! From 90s dance classics like Neend Churayee Meri from Ishq to current heartbreak anthems like Saiyaara from Saiyaara!</p>
+</li>
+<li>
+<p class="programme">4:00AM: Bollywood Sing-Along Anthems </p>
+<p>The best feelgood Bollywood anthems to get you singing!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Bollywood Sing-Along Anthems </p>
+<p>Vallisa has a soundtrack for everyone who grew up with Bollywood playing in the background of their lives. From iconic 90s romance to 2000s dance floor classics to sing out loud!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Bollywood Sing-Along Anthems </p>
+<p>Bollywood romance, nostalgia and dancefloor classics come together with favourites including Channa Mereya, Chaiyya Chaiyya, Suraj Hua Maddham and It&#39;s The Time To Disco.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Bollywood Sing-Along Anthems </p>
+<p>Whether you know every lyric or just scream the chorus louder than everyone else, this is Bollywood at its most timeless. With Gagan Grewal.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Bollywood Sing-Along Anthems </p>
+<p>Nikita has put together an hour of her Ultimate Bollywood get ready with me playlist! She&#39;s ready for a girls night, family motive or even just a causal trip to the shops!</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bollywood Sing-Along Anthems </p>
+<p>Saima serves up Bollywood romance, dance floor anthems and timeless classics, with favourites including Kajra Re, Chaiyya Chaiyya, Chand Sifarish and Bol Na Halke Halke.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Bollywood Sing-Along Anthems </p>
+<p>Nadia Ali serves up Bollywood romance, nostalgia and feel-good favourites, with tracks including Zara Zara, London Thumakda, Chand Chupa Badal Mein and What Jhumka?</p>
+</li>
+<li>
+<p class="programme">11:00AM: Bollywood Sing-Along Anthems </p>
+<p>Trishala plays the best feel-good Bollywood anthems to get you singing!</p>
+</li>
+<li>
+<p class="programme">12:00PM: Bollywood Sing-Along Anthems </p>
+<p>Haroon brings you non-stop Bollywood Sing-Along Anthems! From 90s classics like Ek ladki Ko Dekha from 1942 A Love Story to current favourites like Tauba Tauba by Karan Aujla.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Bollywood Sing-Along Anthems </p>
+<p>The best feelgood Bollywood anthems to get you singing!</p>
+</li>
+<li>
+<p class="programme">2:00PM: Bollywood Sing-Along Anthems </p>
+<p>Whether it&#39;s wedding dance floors, family functions or late-night kitchen discos, Valissa soundtracks the songs that bring generations together the second the beat drops.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Bollywood Sing-Along Anthems </p>
+<p>Natasha Retnasingam serves up Bollywood romance, party anthems and modern favourites, with tracks including Desi Girl, Mauja Hi Mauja, Tum Se Hi and Apna Bana Le.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Bollywood Sing-Along Anthems </p>
+<p>Turn it up loud, bring through the nostalgia and sing-along, this is a celebration of the Bollywood tracks that turned ordinary moments into main-character scenes.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Bollywood Sing-Along Anthems </p>
+<p>Nikita travels back to the only decade that matters when it comes to big Bolly bangers - the 90s! Search Bollywood Singalong in BBC Sounds for hours of playlists.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Bollywood Sing-Along Anthems </p>
+<p>Saima takes you back to the golden era of Bollywood romance with iconic love songs and party favourites from the 90s and 2000s.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Bollywood Sing-Along Anthems </p>
+<p>Nadia Ali brings you Bollywood romance meets big dancefloor anthems, with favourites including Pehla Nasha, Tujhe Dekha To, Mauja Hi Mauja, Desi Girl and Kesariya.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bollywood Sing-Along Anthems </p>
+<p>Trishala plays the best feel-good Bollywood anthems to get you singing!</p>
+</li>
+<li>
+<p class="programme">9:00PM: Bollywood Sing-Along Anthems </p>
+<p>Haroon brings you nonstop Bollywood Sing-Along Anthems! From 90s dance classics like Neend Churayee Meri from Ishq to current heartbreak anthems like Saiyaara from Saiyaara!</p>
+</li>
+<li>
+<p class="programme">10:00PM: Bollywood Sing-Along Anthems </p>
+<p>The best feelgood Bollywood anthems to get you singing!</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bollywood Sing-Along Anthems </p>
+<p>Vallisa has a soundtrack for everyone who grew up with Bollywood playing in the background of their lives. From iconic 90s romance to 2000s dance floor classics to sing out loud!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Asian Network Celebrates Atif Aslam </p>
+<p>Kan D Man is celebrating the extraordinary voice of Pakistani superstar Atif Aslam! Atif has captured hearts worldwide, and Kan D Man has picked the tracks that define his journey.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Asian Network Certified Throwbacks </p>
+<p>Asian Network Certified Throwback bangers! Big anthems you haven&#39;t heard in ages!</p>
+</li>
+<li>
+<p class="programme">2:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more. Bringing you a blend of tracks from the likes of Badshah, Burna Boy, Arijit Singh, Dave, J Balvin and more!</p>
+</li>
+<li>
+<p class="programme">3:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Asian Network Certified Mashups </p>
+<p>The biggest certified mashups at the Asian Network from the likes of Ezu, Shreya Ghoshal and Giggs!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Bollywood Sing-Along Anthems </p>
+<p>Bollywood romance, nostalgia and dancefloor classics come together with favourites including Channa Mereya, Chaiyya Chaiyya, Suraj Hua Maddham and It&#39;s The Time To Disco.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Everyday Hustle with Harleen Nottay </p>
+<p>Mother and son Rohini and Arjun tell Harleen Nottay about being in business together. Hear how the idea for their women&#39;s health and nutrition brand began and has grown recently.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Desi Dancefloor Mix </p>
+<p>DJ Jiannu is stepping into the Desi Dancefloor Mix to bring high energy! Wherever you are, hit play on the BBC Sounds app or download it and take the vibes with you.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Asian Network Breakfast with Nikita Kanda </p>
+<p>Begin your week listening to Asian Network Breakfast with Nikita Kanda! Ask your smart speaker to play BBC Asian Network.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bollywood Sing-Along Anthems with Nikita Kanda </p>
+<p>Nikita kicks off her month-long celebration of Bollywood Sing-Along Anthems the only way she knows how - with an hour of party songs she loves from the biggest Bolly films.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Asian Network Certified with Nikita Kanda </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more with Nikita Kanda.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Haroon Rashid </p>
+<p>Haroon&#39;s back! He wants to hear about your weekend in three after the big break and is kick-starting gym check. Have you been to the gym, doing home workouts or counting those steps?</p>
+</li>
+<li>
+<p class="programme">12:45PM: Newsbeat @ 12:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Asian Network Bollywood with Haroon Rashid </p>
+<p>Haroon wants to hear what you think of Shah Rukh Khan&#39;s new film, King, which stars Deepika Padukone, Abhishek Bachchan and his daughter Suhana Khan.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Asian Network Certified... </p>
+<p>...Throwbacks with Haroon Rashid. Haroon Rashid plays big anthems and tunes you haven&#39;t heard in ages! From Bollywood, Bhangra, hip-hop, R&amp;B, UK garage and British Asian beats all mashed up!</p>
+</li>
+<li>
+<p class="programme">3:00PM: Jaz Singh </p>
+<p>It&#39;s 2027, the Year of the Goat! And Jaz wants to know- what should you be giving up for the new year that you definitely aren&#39;t going to?</p>
+</li>
+<li>
+<p class="programme">5:45PM: Newsbeat @ 17:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Asian Network Evenings with Shankeya </p>
+<p>Shankeya gets you moving out of work mode and ready for the evening - whether you&#39;re cooking, getting ready to hit the gym or just chilling at home!</p>
+</li>
+<li>
+<p class="programme">8:00PM: Asian Network&#39;s New Music Show with DJ Limelight </p>
+<p>The best new Asian music from the UK and around the world, including DJ Limelight&#39;s Coldest Record. Contains strong language.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Asian Network Motivation with Aina </p>
+<p>Are you Team Planner or Team Go-With-The-Flow? Aina explores Type A and Type B personalities, from organised energy to spontaneous spirit, and why life needs a little of both.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Asian Network Trending </p>
+<p>The iconic actor, comedian and writer, Meera Syal, reflects on growing up as a rebellious South Asian girl, challenging expectations and breaking barriers in British entertainment.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Asian Network Celebrates Runa Laila </p>
+<p>Nadia celebrates the Queen of Melody through the decades, from the 1960s to today - including some exclusive live performances and interviews from the Asian Network archive.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Asian Network Certified Throwbacks </p>
+<p>Asian Network Certified Throwback bangers! Big anthems you haven&#39;t heard in ages!</p>
+</li>
+<li>
+<p class="programme">2:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Asian Network Certified Mashups </p>
+<p>The biggest certified mashups at the Asian Network from the likes of Dr Zeus, Burna Boy and Zahrah S Khan!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Bollywood Sing-Along Anthems </p>
+<p>Turn it up loud, bring through the nostalgia and sing-along, this is a celebration of the Bollywood tracks that turned ordinary moments into main-character scenes.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Asian Network Motivation with Aina </p>
+<p>Aina takes a trip down memory lane, celebrating the Bollywood, Punjabi and Pakistani classics that bring back childhood memories, family moments and the soundtracks of growing up.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Asian Network Breakfast with Nikita Kanda </p>
+<p>There&#39;s no tired Tuesdays here! Kick off your morning listening to Asian Network Breakfast with Nikita Kanda. Ask your smart speaker to play BBC Asian Network.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bollywood Sing-Along Anthems with Nikita Kanda </p>
+<p>Nikita picks an hour of her favourite love songs from the biggest Bolly films of the last 30 years.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Asian Network Certified with Nikita Kanda </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more with Nikita Kanda.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Haroon Rashid </p>
+<p>Haroon&#39;s dropping the hottest tunes and sets you on a mission with the first Search Party of the year. Wherever you&#39;re listening, Haroon&#39;s got the tunes to keep you company.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Newsbeat @ 12:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Haroon Rashid </p>
+<p>We&#39;re getting Gym Check ready - whether you&#39;re a pro at the gym, starting a new hobby or have a goal in sight for 2027, Haroon wants to hear!</p>
+</li>
+<li>
+<p class="programme">2:00PM: Asian Network Certified... </p>
+<p>...Throwbacks with Haroon Rashid. Haroon Rashid plays big anthems and tunes you haven&#39;t heard in ages! From Bollywood, Bhangra, hip-hop, R&amp;B, UK garage and British Asian beats all mashed up!</p>
+</li>
+<li>
+<p class="programme">3:00PM: Jaz Singh </p>
+<p>All week long Jaz is celebrating 2027, but what are your biggest plans for the year? Everyone who&#39;s getting married, graduating, holidaying - it&#39;s finally time for you to get hyped!</p>
+</li>
+<li>
+<p class="programme">5:45PM: Newsbeat @ 17:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Asian Network Evenings with Shankeya </p>
+<p>Shankeya gets you moving out of work mode and ready for the evening - whether you&#39;re cooking, getting ready to hit the gym or just chilling at home!</p>
+</li>
+<li>
+<p class="programme">8:00PM: BBC Introducing on Asian... </p>
+<p>...Network with Jasmine Takhar. Jasmine hears from the BBC Introducing Artist of the Week.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Asian Network Represents </p>
+<p>From the first UK Bhangra teams to Bollywood and a life-changing competition win, Jas celebrates the people, music and moments that shaped the scene.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Asian Network Celebrates Shafqat Amanat Ali Khan </p>
+<p>Join Manara as she celebrates the soulful Pakistani voice of Shafqat Amanat Ali!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: All Star Anthems </p>
+<p>AJD takes you on a trip around the world&#39;s dancefloors with 30 minutes of heavyweight party music, from dancehall and Afrobeats to UK garage, house and global club sounds.</p>
+</li>
+<li>
+<p class="programme">12:30AM: All Star Anthems </p>
+<p>AJD cranks up the energy with All Star Anthems, serving up 30 minutes of club-sized sounds and tracks that demand a shake of the leg.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Asian Network Trending </p>
+<p>Before becoming a Labour MP, Naz Shah witnessed abuse and was forced into a child marriage in Pakistan. She also fought to have her mum&#39;s prison sentence for murder reduced.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Asian Network Certified Mashups </p>
+<p>The biggest certified mashups at the Asian Network from the likes of Zack Knight, Doja Cat and Jonita Gandhi!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Kizzi&#39;s House Party Mix </p>
+<p>It&#39;s Kizzi&#39;s House Party and you&#39;re all invited! Wherever you are, Kizzi has the best blend of tunes to get you on that dancefloor. Eve, Sukhbir, DJ Fresh and more!</p>
+</li>
+<li>
+<p class="programme">5:30AM: Kizzi&#39;s House Party Mix </p>
+<p>It&#39;s Kizzi&#39;s House Party and you&#39;re all invited! Wherever you are, Kizzi has the best blend of tunes to get you on that dancefloor. Bally Jagpal, Karan Aujla and Chani Nattan!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Asian Network Celebrates Jasmine Sandlas </p>
+<p>Nikita Kanda celebrates the Gulabi Queen, Jasmine Sandlas, by spinning some of her biggest tracks including Bamb Jatt, Illegal Weapon, Shararat, Chunni Black, Panjeba and others.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Asian Network Breakfast with Nikita Kanda </p>
+<p>It&#39;s hump day! Time to get rid of the midweek blues with Nikita. Ask your smart speaker to play BBC Asian Network.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bollywood Sing-Along Anthems with Nikita Kanda </p>
+<p>Work up a sweat hearing Nikita&#39;s favourite Bollywood songs - not only to singalong with but to workout as well. Squat, lunge, run and skip while also exercising your lungs.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Asian Network Certified with Nikita Kanda </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more with Nikita Kanda.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Haroon Rashid </p>
+<p>Superfan is back for 2027 as Dru, aka drumulji, shows his knowledge of Indian classic music and the tabla.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Newsbeat @ 12:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Haroon Rashid </p>
+<p>Haroon&#39;s dropping the week&#39;s biggest tunes along with plenty of laughter and chat. Wherever you&#39;re listening, Haroon&#39;s got the tunes to keep you company.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Asian Network Certified... </p>
+<p>...Throwbacks with Haroon Rashid. Haroon Rashid plays big anthems and tunes you haven&#39;t heard in ages! From Bollywood, Bhangra, hip-hop, R&amp;B, UK garage and British Asian beats all mashed up!</p>
+</li>
+<li>
+<p class="programme">3:00PM: Jaz Singh </p>
+<p>To celebrate Diljit Dosanjh&#39;s birthday, Jaz wants to hear your GOATed Diljit moments!</p>
+</li>
+<li>
+<p class="programme">5:45PM: Newsbeat @ 17:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Asian Network Evenings with Kan D Man </p>
+<p>Kan D Man gets you moving out of work mode and ready for the evening, whether you&#39;re cooking, getting ready to hit the gym or just chilling at home!</p>
+</li>
+<li>
+<p class="programme">8:00PM: Asian Network Trending </p>
+<p>The biggest stories that matter to Asian Network listeners across the UK with Amber Haque.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Asian Network Trending </p>
+<p>The biggest stories that matter to Asian Network listeners across the UK with Amber Haque.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Asian Network Celebrates Bally Sagoo </p>
+<p>Bobby Friction celebrates Bally Sagoo, playing music from the iconic Essential Ragga album as well as collaborations with Malkit Singh and Nusrat Fateh Ali Khan.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Asian Network Motivation with Aina </p>
+<p>Aina explores kismet, destiny and life&#39;s unexpected twists, reflecting on taking chances, trusting the journey and accepting that not everything is meant to be.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Asian Network&#39;s Shades On Mix with DJ Manara </p>
+<p>DJ Manara goes in the mix. Contains strong language.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Asian Network&#39;s Shades On Mix with DJ Manara </p>
+<p>DJ Manara brings 30 minutes of house grooves, desi favourites and feelgood blends! Contains strong language.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Asian Network Trending </p>
+<p>Rosebuds began in 2011. Muslim women met to discuss faith, identity and community. Today the network supports women through loneliness, mental health issues and domestic abuse.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Bollywood Sing-Along Anthems </p>
+<p>Nikita travels back to the only decade that matters when it comes to big Bolly bangers - the 90s! Search Bollywood Singalong in BBC Sounds for hours of playlists.</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Everyday Hustle with Harleen Nottay </p>
+<p>Sheetal Toor tells Harleen Nottay how and why she decided to switch careers from working in e-commerce, to focusing on art and drama. Hear how the business has grown since Covid.</p>
+</li>
+<li>
+<p class="programme">5:30AM: The Everyday Hustle with Harleen Nottay </p>
+<p>Kiren Jogi tells Harleen Nottay how she set up her own theatre community interest company focused around telling stories from the South Asian community.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Asian Network Breakfast with Nikita Kanda </p>
+<p>Only one more day before Friday and then it&#39;s the weekend! Ask your smart speaker to play BBC Asian Network.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bollywood Sing-Along Anthems with Nikita Kanda </p>
+<p>Nikita travels back to the only decade that matters when it comes to big Bolly bangers - the 90s! Search &#39;Bollywood Singalong&#39; in BBC Sounds for hours of playlists.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Asian Network Certified with Nikita Kanda </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more with Nikita Kanda.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Haroon Rashid </p>
+<p>Haroon is playing all the hottest tracks and pulls out a classic from The Vault. Can you guess what year he is going to choose?</p>
+</li>
+<li>
+<p class="programme">12:45PM: Newsbeat @ 12:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Haroon Rashid </p>
+<p>Haroon&#39;s dropping the week&#39;s biggest tunes along with plenty of laughter and chat. Wherever you&#39;re listening, Haroon&#39;s got the tunes to keep you company.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Asian Network Certified... </p>
+<p>...Throwbacks with Haroon Rashid. Haroon Rashid plays big anthems and tunes you haven&#39;t heard in ages! From Bollywood, Bhangra, hip-hop, R&amp;B, UK garage and British Asian beats all mashed up!</p>
+</li>
+<li>
+<p class="programme">3:00PM: Kan D Man </p>
+<p>Kan D Man is celebrating the tiny moments and firsts you&#39;ve already had in 2027!</p>
+</li>
+<li>
+<p class="programme">5:45PM: Newsbeat @ 17:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00PM: AJD </p>
+<p>AJD kicks off the first show of 2027 with music to keep the celebrations going, bringing together sounds from across the global party scene.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Asian Network Punjabi with AJD </p>
+<p>Essential Punjabi sounds courtesy of AJD.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Official British Asian... </p>
+<p>...Music Chart with Jasmine Takhar. Jasmine Takhar counts down your top 20 tracks according to sales, streams and downloads.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Bobby Friction </p>
+<p>For the final show of the year before the Christmas break, Bobby takes you through some of the biggest tunes of 2026! Contains strong language.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Asian Network&#39;s Love Friday Mix </p>
+<p>Exclusive mixes - and not just for Friday!</p>
+</li>
+<li>
+<p class="programme">12:30AM: Asian Network&#39;s Love Friday Mix </p>
+<p>DJ Amrita takes control of the decks and mashes up the likes of Morni, Rambo and Jatti Nachi with Mi Gente, Get Busy and Azul.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Asian Network Certified Throwbacks </p>
+<p>Asian Network Certified Throwback bangers! Big anthems you haven&#39;t heard in ages!</p>
+</li>
+<li>
+<p class="programme">2:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Asian Network Certified </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Asian Network Trending </p>
+<p>The biggest stories that matter to Asian Network listeners across the UK with Amber Haque.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Asian Network Trending </p>
+<p>The biggest stories that matter to Asian Network listeners across the UK with Amber Haque.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Asian Network Fresh </p>
+<p>Brand new sounds from the Asian Network.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Asian Network Breakfast with Nikita Kanda </p>
+<p>It&#39;s FriYAY! Nikita&#39;s got you covered as we start the weekend. And get hyped up with the latest Love Friday Mix.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bollywood Sing-Along Anthems with Nikita Kanda </p>
+<p>Nikita hands her Bollywood Singalong Anthems reins to the people who really matter - you, the listener! She selects the Bolly Bangers you can&#39;t get enough of!</p>
+</li>
+<li>
+<p class="programme">10:00AM: Asian Network Certified with Nikita Kanda </p>
+<p>Your daily mix of Bollywood, Bhangra, UK garage, R&amp;B, hip-hop and more with Nikita Kanda.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Haroon Rashid </p>
+<p>Haroon&#39;s dropping the week&#39;s biggest tunes along with plenty of laughter and chat. Wherever you&#39;re listening, Haroon&#39;s got the tunes to keep you company.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Newsbeat @ 12:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Bollywood Sing-Along Anthems with Haroon Rashid </p>
+<p>Haroon brings you the best feel-good Bollywood anthems to get you singing, from the 90s, 00s, 10s and 20s!</p>
+</li>
+<li>
+<p class="programme">2:00PM: Asian Network Certified... </p>
+<p>...Throwbacks with Haroon Rashid. Asian Network Certified Throwback bangers! Big anthems you haven&#39;t heard in ages!</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Official Asian Music Chart with Nayha </p>
+<p>Nayha brings you the top 40 downloaded and streamed songs of the week.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Asian Network Certified with Nayha </p>
+<p>The Bollywood, Bhangra, UK garage, R&amp;B, and hip-hop mixes all mashed up, with Nayha.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Newsbeat @ 17:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Panjabi Hit Squad </p>
+<p>2027 is bringing nothing but G.O.A.T energy, and Panjabi Hit Squad are here to kick off the New Year in style! They&#39;re celebrating the ones bringing nothing but vibes this year.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Asian Network Certified: MR.O </p>
+<p>MR.O jumps on the decks to bring the energy to Friday nights!</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

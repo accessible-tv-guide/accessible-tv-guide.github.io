@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premier Radio listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to Radio listings by station</a></li>
+</ul>
+</nav>
+<main>
+<h1>Premier Radio listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="PremierRadio.uk" data-remove="Remove Premier Radio from favourites">Add Premier Radio to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="premier-radio.docx">Word version</a></li>
+<li><a href="premier-radio.txt">Plain text version</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Gospel Tonight </p>
+<p>Cass brings you the best from Premier Gospel</p>
+</li>
+<li>
+<p class="programme">1:00AM: Hope Through the Night </p>
+<p>Michael Fanstone takes you through the early hours with prayers, reflections and worship</p>
+</li>
+<li>
+<p class="programme">4:00AM: Early Morning Worship </p>
+<p>Songs of praise and worship to welcome in another day</p>
+</li>
+<li>
+<p class="programme">6:00AM: Saturday Quiet Time </p>
+<p>Tony presents songs chosen by you along with Bible readings and reflections</p>
+</li>
+<li>
+<p class="programme">8:00AM: Big Breakfast </p>
+<p>Max and Lydia invite you to a big spiritual kick-start to your weekend. Expect to be encouraged, stretched and be connected to a vibrant community of Jesus followers</p>
+</li>
+<li>
+<p class="programme">12:00PM: Ask NT Wright Anything </p>
+<p>NT Wright is one of the world&#39;s leading New Testament scholars and the author of books on theology and the Christian life. Join him as he tackles questions you have on the Bible and its teachings</p>
+</li>
+<li>
+<p class="programme">1:00PM: All Together Now with Pam Rhodes </p>
+<p>Pam shares the nation&#39;s favourite sing-a-long songs</p>
+</li>
+<li>
+<p class="programme">1:45PM: All Souls In Praise Bitesize </p>
+<p>Join Noel for an uplifting orchestral celebration of worship</p>
+</li>
+<li>
+<p class="programme">2:00PM: Daytime with Craig Wakeling </p>
+<p>Join Jamie for uplifting stories, music to make you dance and stories from History that will transport you in time</p>
+</li>
+<li>
+<p class="programme">5:00PM: Commission Bible Drama </p>
+<p>Some of the biggest stories from the Bible retold via compelling radio drama</p>
+</li>
+<li>
+<p class="programme">5:30PM: Today with Jeff Vines </p>
+<p>Leader of One &amp; All Church, Jeff brings teaching to help you live your faith today</p>
+</li>
+<li>
+<p class="programme">6:00PM: Unbelievable </p>
+<p>The number one discussion show to help you argue the case for Christianity</p>
+</li>
+<li>
+<p class="programme">7:30PM: Ask NT Wright Anything </p>
+<p>NT Wright is one of the world&#39;s leading New Testament scholars and the author of books on theology and the Christian life. Join him as he tackles questions you have on the Bible and its teachings</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Profile </p>
+<p>Our weekly in-depth conversation with a well-known Christian speaker, author or public figure to unpack how their faith motivates their work</p>
+</li>
+<li>
+<p class="programme">9:00PM: Premier Worship </p>
+<p>An hour of the best praise and worship to help you wind down</p>
+</li>
+<li>
+<p class="programme">11:00PM: Gospel Tonight </p>
+<p>Cass brings you the best from Premier Gospel</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Gospel Tonight </p>
+<p>Cass brings you the best from Premier Gospel</p>
+</li>
+<li>
+<p class="programme">1:00AM: Hope Through the Night </p>
+<p>Michael Fanstone takes you through the early hours with prayers, reflections and worship</p>
+</li>
+<li>
+<p class="programme">5:30AM: Truth For Life </p>
+<p>Truth For Life’s mission is to teach the Bible with clarity and relevance. Listen weekly to the teachings of Alistair Begg</p>
+</li>
+<li>
+<p class="programme">6:00AM: Truth for Today </p>
+<p>Bible teaching to help Christians glorify God and better understand His word</p>
+</li>
+<li>
+<p class="programme">6:30AM: Word Alive </p>
+<p>Tom and guests share teachings to help make the Bible accessible for all</p>
+</li>
+<li>
+<p class="programme">7:00AM: All Souls in Praise </p>
+<p>Join Noel for an uplifting orchestral celebration of worship</p>
+</li>
+<li>
+<p class="programme">8:00AM: Hearts and Hymns </p>
+<p>Pam presents your favourite hymns, requests and stories</p>
+</li>
+<li>
+<p class="programme">10:00AM: Worship at Home </p>
+<p>Simon brings the Church to you! Whether you&#39;re housebound or can&#39;t make it to your church this Sunday, Worship At Home is your weekly service, wherever you are</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Sunday Sermon </p>
+<p>Practical Bible teaching from pastor and author Rick Warren, founder of Saddleback Church</p>
+</li>
+<li>
+<p class="programme">11:00AM: Worship at Home </p>
+<p>Simon continues to bring the Sunday worship to you in your home and invites you to share your prayer requests, listen to encouraging testimony and take part in Communion</p>
+</li>
+<li>
+<p class="programme">1:00PM: Prayers of Hope with Ian Britton </p>
+<p>Christians around the country are joining Premier Christian Radio and Churches Together for a special time of prayer. Now you can join us too</p>
+</li>
+<li>
+<p class="programme">2:00PM: Voice of Saints with John Twisleton </p>
+<p>Join Canon John Twisleton for Voice of the Saints, a five-part series drawing wisdom from the Christian centuries</p>
+</li>
+<li>
+<p class="programme">3:00PM: Life Study of the Bible </p>
+<p>Based on the classic book and teachings of Watchman Nee and Witness Lee, this radio series takes each book of the Bible and encourages listeners to enjoy life in Christ</p>
+</li>
+<li>
+<p class="programme">3:30PM: New Horizons </p>
+<p>Pastor David talks to Christians who share how God has helped them in their faith journey</p>
+</li>
+<li>
+<p class="programme">3:45PM: The Power of Faith </p>
+<p>David, leader of Eurovision, brings teachings from across Europe</p>
+</li>
+<li>
+<p class="programme">4:00PM: Gospel In Life </p>
+<p>Join Tim Keller, he encourages and equips Christians everywhere to live more &#39;missionally&#39;</p>
+</li>
+<li>
+<p class="programme">4:30PM: Across the Pond </p>
+<p>Shane talks to Christian activists and evangelists about some of the key issues of our time</p>
+</li>
+<li>
+<p class="programme">5:00PM: Peace by Believing </p>
+<p>Peace by Believing is a Christ-centred outreach ministry that was founded in 2007 by the Redmond family, who aim to help people who are hurting in life and searching for peace</p>
+</li>
+<li>
+<p class="programme">5:30PM: Today with Jeff Vines </p>
+<p>Leader of One &amp; All Church, Jeff brings teaching to help you live your faith today</p>
+</li>
+<li>
+<p class="programme">6:00PM: Hearts and Hymns </p>
+<p>Pam presents your favourite hymns, requests and stories</p>
+</li>
+<li>
+<p class="programme">7:00PM: Sermons with Dr Martyn Lloyd-Jones </p>
+<p>Welsh Protestant minister, preacher and medical doctor Dr Martyn Lloyd-Jones was an influential voice in the Reformed wing of evangelicalism in the 20th century</p>
+</li>
+<li>
+<p class="programme">8:00PM: Lucas on Life </p>
+<p>Join Jeff Lucas as he uses his own unique brand of humour and storytelling to help us understand God&#39;s truth, whatever life throws at us</p>
+</li>
+<li>
+<p class="programme">8:30PM: Prayers of Hope with Ian Britton </p>
+<p>Christians around the country are joining Premier Christian Radio and Churches Together for a special time of prayer. Now you can join us too</p>
+</li>
+<li>
+<p class="programme">9:00PM: All Souls in Praise </p>
+<p>Join Noel for an uplifting orchestral celebration of worship</p>
+</li>
+<li>
+<p class="programme">10:00PM: Premier Tonight </p>
+<p>Michael invites you to share life&#39;s ups and downs with expert Christian advice. To take part call 08450 21 21 21. Calls are charged at your local network rate</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Hope Through the Night </p>
+<p>Michael Fanstone takes you through the early hours with prayers, reflections and worship</p>
+</li>
+<li>
+<p class="programme">1:00AM: Let the Bible Speak </p>
+<p>Bible teaching led by Rev Philip Knowles from South Grove Free Presbyterian Church</p>
+</li>
+<li>
+<p class="programme">1:15AM: Hope Through the Night </p>
+<p>Michael Fanstone takes you through the early hours with prayers, reflections and worship</p>
+</li>
+<li>
+<p class="programme">4:00AM: Telling the Truth </p>
+<p>Compelling, challenging and comforting. These are just some of the words listeners use to describe Telling the Truth, the Bible teaching ministry of the late Stuart and Jill Briscoe</p>
+</li>
+<li>
+<p class="programme">4:30AM: The Word for Today </p>
+<p>Bible teaching from the late Pastor Chuck Smith, founder of the Calvary Chapel movement</p>
+</li>
+<li>
+<p class="programme">5:00AM: Back to Basics </p>
+<p>Bible teaching to help take you through the basic principles for living through the word of God, hosted by Pastor Brian Broderson of Calvary Chapel, Costa Mesa</p>
+</li>
+<li>
+<p class="programme">5:30AM: Grace to You </p>
+<p>Unleashing God&#39;s truth, one verse at a time, with host Dr. John MacArthur</p>
+</li>
+<li>
+<p class="programme">6:00AM: Turning Point </p>
+<p>Hosted by Dr David Jeremiah, Turning Point&#39;s mission is to communicate God&#39;s word daily with integrity and ultimately reach every language group with the Gospel</p>
+</li>
+<li>
+<p class="programme">6:30AM: Insight for Living </p>
+<p>Bible teaching from Chuck Swindoll, founder of Insight for Living</p>
+</li>
+<li>
+<p class="programme">7:00AM: Inspirational Breakfast with Esther Higham </p>
+<p>Join the team for an early time of reflection in Be Still &amp; Know, then join us as we take a deep dive into the stories and issues that matter to Christians today. Email us at studio@premier.org.uk</p>
+</li>
+<li>
+<p class="programme">9:00AM: Leading the Way </p>
+<p>Dr Michael Yousseff presents uncompromising Biblical truth that transforms lives</p>
+</li>
+<li>
+<p class="programme">9:30AM: Telling the Truth </p>
+<p>Compelling, challenging and comforting. These are just some of the words listeners use to describe Telling the Truth, the Bible teaching ministry of the late Stuart and Jill Briscoe</p>
+</li>
+<li>
+<p class="programme">10:00AM: Daytime on Premier </p>
+<p>Tune in for powerful testimonies of God at work at 10am, followed by a deep dive into Christian life, from parenting to prophecy, finances to friendship, at 11am on Premier Christian Radio</p>
+</li>
+<li>
+<p class="programme">12:00PM: The News Hour </p>
+<p>We look at all of the big stories and issues of the day from a Christian perspective</p>
+</li>
+<li>
+<p class="programme">12:45PM: Music and Be Still &amp; Know with Rev Jonathan Edwards </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Bible Explored with Rico Rice </p>
+<p>Weekly sermons from the esteemed evangelist and Bible teacher Rico Tice. The Bible Explored is created in partnership by Premier and Christianity Explored</p>
+</li>
+<li>
+<p class="programme">2:00PM: Afternoons with Jessica and AJ </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: PowerPoint with Jack Graham </p>
+<p>Join Jack Graham and PowerPoint Ministries for practical, biblical steps on how to tap into God&#39;s power for successful Christian living</p>
+</li>
+<li>
+<p class="programme">6:30PM: Daily Hope with Pastor Rick Warren </p>
+<p>Practical Bible teaching from pastor and author Rick Warren, founder of Saddleback Church</p>
+</li>
+<li>
+<p class="programme">7:00PM: Grace to You </p>
+<p>Unleashing God&#39;s truth, one verse at a time, with host Dr. John MacArthur</p>
+</li>
+<li>
+<p class="programme">7:30PM: Open the Bible </p>
+<p>The Bible teaching ministry of Pastor Colin Smith to encourage you to open the Bible to experience the transformative power of God&#39;s unchanging word</p>
+</li>
+<li>
+<p class="programme">8:00PM: Turning Point </p>
+<p>Hosted by Dr David Jeremiah, Turning Point&#39;s mission is to communicate God&#39;s word daily with integrity and ultimately reach every language group with the Gospel</p>
+</li>
+<li>
+<p class="programme">8:30PM: In Touch </p>
+<p>From the teaching ministry of Dr Charles Stanley, which aims to help you grow in your relationship with Jesus Christ and strengthening the local church</p>
+</li>
+<li>
+<p class="programme">9:00PM: Back to Basics </p>
+<p>Bible teaching to help take you through the basic principles for living through the word of God, hosted by Pastor Brian Broderson of Calvary Chapel, Costa Mesa</p>
+</li>
+<li>
+<p class="programme">9:30PM: Changing Your World </p>
+<p>Bible teaching from Pastor Creflo Dollar to help believers from all walks of life</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Bible Explored with Rico Rice </p>
+<p>Weekly sermons from the esteemed evangelist and Bible teacher Rico Tice. The Bible Explored is created in partnership by Premier and Christianity Explored</p>
+</li>
+<li>
+<p class="programme">11:00PM: Gospel Tonight </p>
+<p>Cass brings you the best from Premier Gospel</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Hope Through the Night </p>
+<p>Michael Fanstone takes you through the early hours with prayers, reflections and worship</p>
+</li>
+<li>
+<p class="programme">1:00AM: Let the Bible Speak </p>
+<p>Bible teaching led by Rev Philip Knowles from South Grove Free Presbyterian Church</p>
+</li>
+<li>
+<p class="programme">1:15AM: Hope Through the Night </p>
+<p>Michael Fanstone takes you through the early hours with prayers, reflections and worship</p>
+</li>
+<li>
+<p class="programme">4:00AM: Telling the Truth </p>
+<p>Compelling, challenging and comforting. These are just some of the words listeners use to describe Telling the Truth, the Bible teaching ministry of the late Stuart and Jill Briscoe</p>
+</li>
+<li>
+<p class="programme">4:30AM: The Word for Today </p>
+<p>Bible teaching from the late Pastor Chuck Smith, founder of the Calvary Chapel movement</p>
+</li>
+<li>
+<p class="programme">5:00AM: Back to Basics </p>
+<p>Bible teaching to help take you through the basic principles for living through the word of God, hosted by Pastor Brian Broderson of Calvary Chapel, Costa Mesa</p>
+</li>
+<li>
+<p class="programme">5:30AM: Grace to You </p>
+<p>Unleashing God&#39;s truth, one verse at a time, with host Dr. John MacArthur</p>
+</li>
+<li>
+<p class="programme">6:00AM: Turning Point </p>
+<p>Hosted by Dr David Jeremiah, Turning Point&#39;s mission is to communicate God&#39;s word daily with integrity and ultimately reach every language group with the Gospel</p>
+</li>
+<li>
+<p class="programme">6:30AM: Insight for Living </p>
+<p>Bible teaching from Chuck Swindoll, founder of Insight for Living</p>
+</li>
+<li>
+<p class="programme">7:00AM: Inspirational Breakfast with Esther Higham </p>
+<p>Join the team for an early time of reflection in Be Still &amp; Know, then join us as we take a deep dive into the stories and issues that matter to Christians today. Email us at studio@premier.org.uk</p>
+</li>
+<li>
+<p class="programme">9:00AM: Leading the Way </p>
+<p>Dr Michael Yousseff presents uncompromising Biblical truth that transforms lives</p>
+</li>
+<li>
+<p class="programme">9:30AM: Telling the Truth </p>
+<p>Compelling, challenging and comforting. These are just some of the words listeners use to describe Telling the Truth, the Bible teaching ministry of the late Stuart and Jill Briscoe</p>
+</li>
+<li>
+<p class="programme">10:00AM: Daytime on Premier </p>
+<p>Tune in for powerful testimonies of God at work at 10am, followed by a deep dive into Christian life, from parenting to prophecy, finances to friendship, at 11am on Premier Christian Radio</p>
+</li>
+<li>
+<p class="programme">12:00PM: The News Hour </p>
+<p>We look at all of the big stories and issues of the day from a Christian perspective</p>
+</li>
+<li>
+<p class="programme">12:45PM: Music and Be Still &amp; Know with Rev Jonathan Edwards </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Ask NT Wright Anything </p>
+<p>NT Wright is one of the world&#39;s leading New Testament scholars and the author of books on theology and the Christian life. Join him as he tackles questions you have on the Bible and its teachings</p>
+</li>
+<li>
+<p class="programme">2:00PM: Afternoons with Max and Lydia </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: PowerPoint with Jack Graham </p>
+<p>Join Jack Graham and PowerPoint Ministries for practical, biblical steps on how to tap into God&#39;s power for successful Christian living</p>
+</li>
+<li>
+<p class="programme">6:30PM: Daily Hope with Pastor Rick Warren </p>
+<p>Practical Bible teaching from pastor and author Rick Warren, founder of Saddleback Church</p>
+</li>
+<li>
+<p class="programme">7:00PM: Grace to You </p>
+<p>Unleashing God&#39;s truth, one verse at a time, with host Dr. John MacArthur</p>
+</li>
+<li>
+<p class="programme">7:30PM: Open the Bible </p>
+<p>The Bible teaching ministry of Pastor Colin Smith to encourage you to open the Bible to experience the transformative power of God&#39;s unchanging word</p>
+</li>
+<li>
+<p class="programme">8:00PM: Turning Point </p>
+<p>Hosted by Dr David Jeremiah, Turning Point&#39;s mission is to communicate God&#39;s word daily with integrity and ultimately reach every language group with the Gospel</p>
+</li>
+<li>
+<p class="programme">8:30PM: In Touch </p>
+<p>From the teaching ministry of Dr Charles Stanley, which aims to help you grow in your relationship with Jesus Christ and strengthening the local church</p>
+</li>
+<li>
+<p class="programme">9:00PM: Back to Basics </p>
+<p>Bible teaching to help take you through the basic principles for living through the word of God, hosted by Pastor Brian Broderson of Calvary Chapel, Costa Mesa</p>
+</li>
+<li>
+<p class="programme">9:30PM: Changing Your World </p>
+<p>Bible teaching from Pastor Creflo Dollar to help believers from all walks of life</p>
+</li>
+<li>
+<p class="programme">10:00PM: A Word In Season </p>
+<p>How well do you know your Bible? Join John Pantry where each week he looks at a single word, explores what the Bible has to say about it and its relevance to you today</p>
+</li>
+<li>
+<p class="programme">10:30PM: Lord, I Believe </p>
+<p>Canon Father John Twisleton defends the Nicene Creed in its 1700th anniversary this year. Each week he explains the articles of the creed, looks at the objections and draws on scripture and teaching</p>
+</li>
+<li>
+<p class="programme">11:00PM: Gospel Tonight </p>
+<p>Cass brings you the best from Premier Gospel</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Hope Through the Night </p>
+<p>Michael Fanstone takes you through the early hours with prayers, reflections and worship</p>
+</li>
+<li>
+<p class="programme">1:00AM: Let the Bible Speak </p>
+<p>Bible teaching led by Rev Philip Knowles from South Grove Free Presbyterian Church</p>
+</li>
+<li>
+<p class="programme">1:15AM: Hope Through the Night </p>
+<p>Michael Fanstone takes you through the early hours with prayers, reflections and worship</p>
+</li>
+<li>
+<p class="programme">4:00AM: Telling the Truth </p>
+<p>Compelling, challenging and comforting. These are just some of the words listeners use to describe Telling the Truth, the Bible teaching ministry of the late Stuart and Jill Briscoe</p>
+</li>
+<li>
+<p class="programme">4:30AM: The Word for Today </p>
+<p>Bible teaching from the late Pastor Chuck Smith, founder of the Calvary Chapel movement</p>
+</li>
+<li>
+<p class="programme">5:00AM: Back to Basics </p>
+<p>Bible teaching to help take you through the basic principles for living through the word of God, hosted by Pastor Brian Broderson of Calvary Chapel, Costa Mesa</p>
+</li>
+<li>
+<p class="programme">5:30AM: Grace to You </p>
+<p>Unleashing God&#39;s truth, one verse at a time, with host Dr. John MacArthur</p>
+</li>
+<li>
+<p class="programme">6:00AM: Turning Point </p>
+<p>Hosted by Dr David Jeremiah, Turning Point&#39;s mission is to communicate God&#39;s word daily with integrity and ultimately reach every language group with the Gospel</p>
+</li>
+<li>
+<p class="programme">6:30AM: Insight for Living </p>
+<p>Bible teaching from Chuck Swindoll, founder of Insight for Living</p>
+</li>
+<li>
+<p class="programme">7:00AM: Inspirational Breakfast with Esther Higham </p>
+<p>Join the team for an early time of reflection in Be Still &amp; Know, then join us as we take a deep dive into the stories and issues that matter to Christians today. Email us at studio@premier.org.uk</p>
+</li>
+<li>
+<p class="programme">9:00AM: Leading the Way </p>
+<p>Dr Michael Yousseff presents uncompromising Biblical truth that transforms lives</p>
+</li>
+<li>
+<p class="programme">9:30AM: Telling the Truth </p>
+<p>Compelling, challenging and comforting. These are just some of the words listeners use to describe Telling the Truth, the Bible teaching ministry of the late Stuart and Jill Briscoe</p>
+</li>
+<li>
+<p class="programme">10:00AM: Daytime on Premier </p>
+<p>Tune in for powerful testimonies of God at work at 10am, followed by a deep dive into Christian life, from parenting to prophecy, finances to friendship, at 11am on Premier Christian Radio</p>
+</li>
+<li>
+<p class="programme">12:00PM: The News Hour </p>
+<p>We look at all of the big stories and issues of the day from a Christian perspective</p>
+</li>
+<li>
+<p class="programme">12:45PM: Music and Be Still &amp; Know with Rev Jonathan Edwards </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Worship with Us </p>
+<p>Join the Premier family and worship Jesus with us</p>
+</li>
+<li>
+<p class="programme">2:00PM: Afternoons with Max and Lydia </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: PowerPoint with Jack Graham </p>
+<p>Join Jack Graham and PowerPoint Ministries for practical, biblical steps on how to tap into God&#39;s power for successful Christian living</p>
+</li>
+<li>
+<p class="programme">6:30PM: Daily Hope with Pastor Rick Warren </p>
+<p>Practical Bible teaching from pastor and author Rick Warren, founder of Saddleback Church</p>
+</li>
+<li>
+<p class="programme">7:00PM: Grace to You </p>
+<p>Unleashing God&#39;s truth, one verse at a time, with host Dr. John MacArthur</p>
+</li>
+<li>
+<p class="programme">7:30PM: Open the Bible </p>
+<p>The Bible teaching ministry of Pastor Colin Smith to encourage you to open the Bible to experience the transformative power of God&#39;s unchanging word</p>
+</li>
+<li>
+<p class="programme">8:00PM: Turning Point </p>
+<p>Hosted by Dr David Jeremiah, Turning Point&#39;s mission is to communicate God&#39;s word daily with integrity and ultimately reach every language group with the Gospel</p>
+</li>
+<li>
+<p class="programme">8:30PM: In Touch </p>
+<p>From the teaching ministry of Dr Charles Stanley, which aims to help you grow in your relationship with Jesus Christ and strengthening the local church</p>
+</li>
+<li>
+<p class="programme">9:00PM: Back to Basics </p>
+<p>Bible teaching to help take you through the basic principles for living through the word of God, hosted by Pastor Brian Broderson of Calvary Chapel, Costa Mesa</p>
+</li>
+<li>
+<p class="programme">9:30PM: Changing Your World </p>
+<p>Bible teaching from Pastor Creflo Dollar to help believers from all walks of life</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Profile </p>
+<p>Our weekly in-depth conversation with a well-known Christian speaker, author or public figure to unpack how their faith motivates their work</p>
+</li>
+<li>
+<p class="programme">11:00PM: Gospel Tonight </p>
+<p>Cass brings you the best from Premier Gospel</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Hope Through the Night </p>
+<p>Michael Fanstone takes you through the early hours with prayers, reflections and worship</p>
+</li>
+<li>
+<p class="programme">1:00AM: Let the Bible Speak </p>
+<p>Bible teaching led by Rev Philip Knowles from South Grove Free Presbyterian Church</p>
+</li>
+<li>
+<p class="programme">1:15AM: Hope Through the Night </p>
+<p>Michael Fanstone takes you through the early hours with prayers, reflections and worship</p>
+</li>
+<li>
+<p class="programme">4:00AM: Telling the Truth </p>
+<p>Compelling, challenging and comforting. These are just some of the words listeners use to describe Telling the Truth, the Bible teaching ministry of the late Stuart and Jill Briscoe</p>
+</li>
+<li>
+<p class="programme">4:30AM: The Word for Today </p>
+<p>Bible teaching from the late Pastor Chuck Smith, founder of the Calvary Chapel movement</p>
+</li>
+<li>
+<p class="programme">5:00AM: Back to Basics </p>
+<p>Bible teaching to help take you through the basic principles for living through the word of God, hosted by Pastor Brian Broderson of Calvary Chapel, Costa Mesa</p>
+</li>
+<li>
+<p class="programme">5:30AM: Grace to You </p>
+<p>Unleashing God&#39;s truth, one verse at a time, with host Dr. John MacArthur</p>
+</li>
+<li>
+<p class="programme">6:00AM: Turning Point </p>
+<p>Hosted by Dr David Jeremiah, Turning Point&#39;s mission is to communicate God&#39;s word daily with integrity and ultimately reach every language group with the Gospel</p>
+</li>
+<li>
+<p class="programme">6:30AM: Insight for Living </p>
+<p>Bible teaching from Chuck Swindoll, founder of Insight for Living</p>
+</li>
+<li>
+<p class="programme">7:00AM: Inspirational Breakfast with Esther Higham </p>
+<p>Join the team for an early time of reflection in Be Still &amp; Know, then join us as we take a deep dive into the stories and issues that matter to Christians today. Email us at studio@premier.org.uk</p>
+</li>
+<li>
+<p class="programme">9:00AM: Leading the Way </p>
+<p>Dr Michael Yousseff presents uncompromising Biblical truth that transforms lives</p>
+</li>
+<li>
+<p class="programme">9:30AM: Telling the Truth </p>
+<p>Compelling, challenging and comforting. These are just some of the words listeners use to describe Telling the Truth, the Bible teaching ministry of the late Stuart and Jill Briscoe</p>
+</li>
+<li>
+<p class="programme">10:00AM: Daytime on Premier </p>
+<p>Tune in for powerful testimonies of God at work at 10am, followed by a deep dive into Christian life, from parenting to prophecy, finances to friendship, at 11am on Premier Christian Radio</p>
+</li>
+<li>
+<p class="programme">12:00PM: The News Hour </p>
+<p>We look at all of the big stories and issues of the day from a Christian perspective</p>
+</li>
+<li>
+<p class="programme">12:45PM: Music and Be Still &amp; Know with Rev Jonathan Edwards </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: CS Lewis Podcast </p>
+<p>A weekly podcast with Professor Alister McGrath exploring the thought, theology and teaching of C.S. Lewis, one of the UK&#39;s most influential voices in modern Christianity</p>
+</li>
+<li>
+<p class="programme">2:00PM: Afternoons with Max and Lydia </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: PowerPoint with Jack Graham </p>
+<p>Join Jack Graham and PowerPoint Ministries for practical, biblical steps on how to tap into God&#39;s power for successful Christian living</p>
+</li>
+<li>
+<p class="programme">6:30PM: Daily Hope with Pastor Rick Warren </p>
+<p>Practical Bible teaching from pastor and author Rick Warren, founder of Saddleback Church</p>
+</li>
+<li>
+<p class="programme">7:00PM: Grace to You </p>
+<p>Unleashing God&#39;s truth, one verse at a time, with host Dr. John MacArthur</p>
+</li>
+<li>
+<p class="programme">7:30PM: Open the Bible </p>
+<p>The Bible teaching ministry of Pastor Colin Smith to encourage you to open the Bible to experience the transformative power of God&#39;s unchanging word</p>
+</li>
+<li>
+<p class="programme">8:00PM: Turning Point </p>
+<p>Hosted by Dr David Jeremiah, Turning Point&#39;s mission is to communicate God&#39;s word daily with integrity and ultimately reach every language group with the Gospel</p>
+</li>
+<li>
+<p class="programme">8:30PM: In Touch </p>
+<p>From the teaching ministry of Dr Charles Stanley, which aims to help you grow in your relationship with Jesus Christ and strengthening the local church</p>
+</li>
+<li>
+<p class="programme">9:00PM: Back to Basics </p>
+<p>Bible teaching to help take you through the basic principles for living through the word of God, hosted by Pastor Brian Broderson of Calvary Chapel, Costa Mesa</p>
+</li>
+<li>
+<p class="programme">9:30PM: Changing Your World </p>
+<p>Bible teaching from Pastor Creflo Dollar to help believers from all walks of life</p>
+</li>
+<li>
+<p class="programme">10:00PM: CS Lewis Podcast </p>
+<p>A weekly podcast with Professor Alister McGrath exploring the thought, theology and teaching of C.S. Lewis, one of the UK&#39;s most influential voices in modern Christianity</p>
+</li>
+<li>
+<p class="programme">11:00PM: Gospel Tonight </p>
+<p>Cass brings you the best from Premier Gospel</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Hope Through the Night </p>
+<p>Michael Fanstone takes you through the early hours with prayers, reflections and worship</p>
+</li>
+<li>
+<p class="programme">1:00AM: Let the Bible Speak </p>
+<p>Bible teaching led by Rev Philip Knowles from South Grove Free Presbyterian Church</p>
+</li>
+<li>
+<p class="programme">1:15AM: Hope Through the Night </p>
+<p>Michael Fanstone takes you through the early hours with prayers, reflections and worship</p>
+</li>
+<li>
+<p class="programme">4:00AM: Telling the Truth </p>
+<p>Compelling, challenging and comforting. These are just some of the words listeners use to describe Telling the Truth, the Bible teaching ministry of the late Stuart and Jill Briscoe</p>
+</li>
+<li>
+<p class="programme">4:30AM: The Word for Today </p>
+<p>Bible teaching from the late Pastor Chuck Smith, founder of the Calvary Chapel movement</p>
+</li>
+<li>
+<p class="programme">5:00AM: Back to Basics </p>
+<p>Bible teaching to help take you through the basic principles for living through the word of God, hosted by Pastor Brian Broderson of Calvary Chapel, Costa Mesa</p>
+</li>
+<li>
+<p class="programme">5:30AM: Grace to You </p>
+<p>Unleashing God&#39;s truth, one verse at a time, with host Dr. John MacArthur</p>
+</li>
+<li>
+<p class="programme">6:00AM: Turning Point </p>
+<p>Hosted by Dr David Jeremiah, Turning Point&#39;s mission is to communicate God&#39;s word daily with integrity and ultimately reach every language group with the Gospel</p>
+</li>
+<li>
+<p class="programme">6:30AM: Insight for Living </p>
+<p>Bible teaching from Chuck Swindoll, founder of Insight for Living</p>
+</li>
+<li>
+<p class="programme">7:00AM: Inspirational Breakfast with Michael Fanstone </p>
+<p>Join the team an early start and time of reflection in Be Still &amp; Know and prayer, then a deep dive into the stories and issues that matter to Christians today</p>
+</li>
+<li>
+<p class="programme">9:00AM: Leading the Way </p>
+<p>Dr Michael Yousseff presents uncompromising Biblical truth that transforms lives</p>
+</li>
+<li>
+<p class="programme">9:30AM: Telling the Truth </p>
+<p>Compelling, challenging and comforting. These are just some of the words listeners use to describe Telling the Truth, the Bible teaching ministry of the late Stuart and Jill Briscoe</p>
+</li>
+<li>
+<p class="programme">10:00AM: Daytime on Premier </p>
+<p>Tune in for powerful testimonies of God at work at 10am, followed by a deep dive into Christian life, from parenting to prophecy, finances to friendship, at 11am on Premier Christian Radio</p>
+</li>
+<li>
+<p class="programme">12:00PM: The News Hour </p>
+<p>We look at all of the big stories and issues of the day from a Christian perspective</p>
+</li>
+<li>
+<p class="programme">1:00PM: Worship with Us </p>
+<p>Join the Premier family and worship Jesus with us</p>
+</li>
+<li>
+<p class="programme">2:00PM: Afternoons with Max and Lydia </p>
+<p>No description available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: PowerPoint with Jack Graham </p>
+<p>Join Jack Graham and PowerPoint Ministries for practical, biblical steps on how to tap into God&#39;s power for successful Christian living</p>
+</li>
+<li>
+<p class="programme">6:30PM: Daily Hope with Pastor Rick Warren </p>
+<p>Practical Bible teaching from pastor and author Rick Warren, founder of Saddleback Church</p>
+</li>
+<li>
+<p class="programme">7:00PM: Grace to You </p>
+<p>Unleashing God&#39;s truth, one verse at a time, with host Dr. John MacArthur</p>
+</li>
+<li>
+<p class="programme">7:30PM: Open the Bible </p>
+<p>The Bible teaching ministry of Pastor Colin Smith to encourage you to open the Bible to experience the transformative power of God&#39;s unchanging word</p>
+</li>
+<li>
+<p class="programme">8:00PM: Turning Point </p>
+<p>Hosted by Dr David Jeremiah, Turning Point&#39;s mission is to communicate God&#39;s word daily with integrity and ultimately reach every language group with the Gospel</p>
+</li>
+<li>
+<p class="programme">8:30PM: In Touch </p>
+<p>From the teaching ministry of Dr Charles Stanley, which aims to help you grow in your relationship with Jesus Christ and strengthening the local church</p>
+</li>
+<li>
+<p class="programme">9:00PM: Back to Basics </p>
+<p>Bible teaching to help take you through the basic principles for living through the word of God, hosted by Pastor Brian Broderson of Calvary Chapel, Costa Mesa</p>
+</li>
+<li>
+<p class="programme">9:30PM: Changing Your World </p>
+<p>Bible teaching from Pastor Creflo Dollar to help believers from all walks of life</p>
+</li>
+<li>
+<p class="programme">10:00PM: Lucas on Life </p>
+<p>Join Jeff as he uses his unique style of humour and storytelling to help us understand God&#39;s truth, whatever life throws at us</p>
+</li>
+<li>
+<p class="programme">11:00PM: Gospel Tonight </p>
+<p>Cass brings you the best from Premier Gospel</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

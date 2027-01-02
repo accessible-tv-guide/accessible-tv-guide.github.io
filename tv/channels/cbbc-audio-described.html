@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBBC audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>CBBC audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="CBBC.uk" data-remove="Remove CBBC from favourites">Add CBBC to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="cbbc-audio-described.docx">Word version</a></li>
+<li><a href="cbbc-audio-described.txt">Plain text version</a></li>
+<li><a href="cbbc.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">7:15AM: Danger Mouse </p>
+<p>Daylight Savings Crime. Animated series. Danger Mouse enlists the help of the night shift to stop a mysterious figure stealing the daylight.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: SpongeBob SquarePants </p>
+<p>Squirrel Jelly. Sandy disturbs a day of jelly fishing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Duck and Frog </p>
+<p>Musician. When Duck accidentally gets a job as the band conductor at the local park, Frog is keen to play trumpet in the band - but Duck is even more keen to stop him!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Duck and Frog </p>
+<p>Removals. Duck and Frog must move a famous pop star&#39;s possessions from one mansion to another. However, they are unable to do it with anything remaining in one piece.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: The Amazing World of Gumball </p>
+<p>The Mystery. The kids try to discover who shoved Principal Brown into Gumball&#39;s locker.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: New: Tuff Pom </p>
+<p>Bananas. Chaos erupts when the brothers order too many bananas.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: New: The Heroic Quest of the Valiant Prince Ivandoe </p>
+<p>The Prince and the Lonely Trollstress. Ivandoe and Bert are trapped in the home of a giant Trollstress.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Peter Rabbit 2: The Runaway </p>
+<p>Horrified that he is being cast as a bad character, Peter sets out on his own to the city. He is soon approached by Barnabas, who embroils him in some dastardly deeds. [2021]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: Super Happy Magic Forest </p>
+<p>Balloon Quest. The heroes discover that their latest quest - delivering 30 birthday balloons to Mr Friendlyface&#39;s cousin - isn&#39;t as easy as they expected.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50AM: Super Happy Magic Forest </p>
+<p>The Mushroom King. Whilst on a quest to return the Icicle of Destiny, Trevor topples into a cavern of tiny mushrooms who treat him like a king.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Danger Mouse </p>
+<p>Dark Dawn. Animated series. Playtime is over as Danger Mouse battles an army of vengeful soft toys. Pink Dawn&#39;s henchman teddy bear Snuggles is on an angry rampage.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Danger Mouse </p>
+<p>The Admirable Penfold. Animated series. The Baron and Penfold are stranded on a desert island. In the skies above, there is a race to snatch Brunel&#39;s All Encompassing Remote Control.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: The Next Step </p>
+<p>Everybody Dance Now. Reality-style drama following a group of dancers. The members of A-Troupe are chosen and one of the best dancers does not make the cut.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: The Next Step </p>
+<p>Dance, Dance. Reality-style drama following a group of dancers. The A-Troupe is split into two teams to test the leadership skills of the girls competing to be dance captain.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Gifted </p>
+<p>The Prisoner. The gang work together to discover Madame&#39;s secret - what is she hiding in room 209? Meanwhile, Iain and Martin face some tricky questions at home.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Pickle Storm </p>
+<p>House Trap. While Lystra and Hendrick attend their first school parents&#39; evening, Pickle, Mia and Roland become trapped in Pickle&#39;s house, and her magic makes the floor turn to lava!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25PM: Odd Squad </p>
+<p>Ten Against One. Ozzie goes on a solo mission to work out which villain is causing oddness along the canal.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Odd Squad </p>
+<p>Old Squad. Two adults calling themselves Old Squad are determined to help Odd Squad find the villain who has stolen pieces of the mayor&#39;s portrait.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25PM: New: The Heroic Quest of the Valiant Prince Ivandoe </p>
+<p>The Prince and the Dreamy Ogre, Part 1. Prince Ivandoe enters the Underground Kingdom of the Ogres.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35PM: New: The Heroic Quest of the Valiant Prince Ivandoe </p>
+<p>The Prince and the Dreamy Ogre, Part 2. Prince Ivandoe enters the Underground Kingdom of the Ogres.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50PM: The Amazing World of Gumball </p>
+<p>The Meddler. After observing that Gumball needs more attention, Mum meddles with Gumball&#39;s life.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: The Amazing World of Gumball </p>
+<p>The Helmet. Gumball&#39;s magic tinfoil helmet threatens to tear the Watterson family apart.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: The Amazing World of Gumball </p>
+<p>The Fight. After snapping at dino bully Tina Rex, Gumball reluctantly agrees to fight her.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25PM: Teen Titans Go! </p>
+<p>No Power. Robin challenges the gang not to use their powers.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:40PM: Teen Titans Go! </p>
+<p>Sidekick. Robin is tasked with looking after the Batcave.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Teen Titans Go! </p>
+<p>Caged Tiger. Robin, Cyborg and Beast Boy get trapped in an elevator.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Winx Club - The Magic Is Back </p>
+<p>A New Fairy in Alfea. On her 16th birthday, Bloom discovers she has magic powers and begins a new life at Alfea.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: Pokémon Horizons: The Search for Laqua </p>
+<p>Welcome to Naranja Academy! Liko, Roy and Dot begin their first day of Tera training in the Paldea Region!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Total Dramarama </p>
+<p>Venthalla. Owen has his superball confiscated, so the gang set off to retrieve it from Chef&#39;s office.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:25PM: Scooby-Doo and Guess Who? </p>
+<p>Revenge of the Swamp Monster! NBA legend Chris Paul guest stars in the season premiere.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: The Football Academy </p>
+<p>Spurs vs Europe. Ernest and Masai discover a new rival in the Netherlands.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:10PM: Dodger </p>
+<p>Mummy. A seemingly innocent Egyptian mummy unrolling event turns potentially deadly when Dodger is kidnapped. Will the gang make it in time to save him from a terrible fate?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">7:15AM: Danger Mouse </p>
+<p>The Law of Beverages. Animated series. Baron Greenback has stolen the world&#39;s supply of beverages, leaving everyone except Danger Mouse tired and cranky.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55AM: SpongeBob SquarePants </p>
+<p>The String. SpongeBob pulls a loose string from Squidward&#39;s shirt.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Duck and Frog </p>
+<p>Security Guard. Duck is working overnight in a museum on his own. To keep him company, Duck makes a Frankenstein Frog, which soon runs rampage. It&#39;s up to Frog to save the day!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Duck and Frog </p>
+<p>Farm. When Duck and Frog work on a farm, Frog makes the perfect scarecrow. However, he gets covered in super-strong fertiliser and becomes a giant, monster-sized, chaos-causing Frog!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: The Amazing World of Gumball </p>
+<p>The Prank. Gumball and Darwin repeatedly play pranks on their dad until he goes crazy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: New: Tuff Pom </p>
+<p>Giorgio&#39;s Joy. The boys can find anything, but can they find Giorgio&#39;s lost joy?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Little Lunch </p>
+<p>The Prinicipal&#39;s Office. The others try to cheer Rory up after he is punished and sent to the office.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Submarine Jim </p>
+<p>Saving Private Sardine. Jim sets out to rescue sardines lost during a newspaper run.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Horrible Histories: The Movie </p>
+<p>A Roman boy and a Celtic girl get caught up in Boudicca&#39;s revolt against Nero&#39;s army. [2019]</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:50AM: Go Get Arty </p>
+<p>Bugged Out. The Kwapongs make a bug jungle, Chris Howarth makes sand art waves, and Rob Biddulph shows how to draw a furry monster!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: The Football Academy </p>
+<p>Pax to the Max. New recruit Pax hopes to impress against Derby, while Ava and Eliza take on Oxford.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Horrible Histories </p>
+<p>Moon Mayhem. Dara O Briain joins Rattus for a show marking the 1969 moon landings. The first use of rocket power, the Space Race, and poo floating in the Apollo 10 cockpit - it&#39;s all here!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Horrible Science </p>
+<p>Forces and Motion Special. A weird and wonderful look at how gravity, magnetism and friction impact everything. With Fred Sirieix.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55PM: The Next Step </p>
+<p>Rock and a Hard Place. Reality-style drama following a group of dancers. When Emily holds dance evaluations for placements in the group dance, she puts Michelle in the back row.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: Gladiators: Epic Pranks </p>
+<p>Children in Need Special. Nitro goes undercover for a special Children in Need prank on Apollo and recruits Sabre, Alfie Watts and Pudsey to help.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55PM: That&#39;s Jokes </p>
+<p>Episode 8. A rhino rips its trousers, Jax reviews a pet robot vacuum, and Guy is abducted by a UFO.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: SpongeBob SquarePants </p>
+<p>The Night Patty. SpongeBob helps out during the Krusty Krab&#39;s night shift.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15PM: SpongeBob SquarePants </p>
+<p>Bubbletown. SpongeBob visits Bubbletown.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Submarine Jim </p>
+<p>Bob. A sea urchin harasses Jim - can he find a way out?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Submarine Jim </p>
+<p>How to Shop. Jim dives into Cyril&#39;s bold plan to get a red sauce that humans use.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Do Not Watch This Show </p>
+<p>Hobby. Wizz is desperate for the audience and his friends not to discover his secret hobby.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: Mystery Lane </p>
+<p>The Secret Horde. Benny, the neighbourhood&#39;s sweetest dog, suddenly and radically changes personalities.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Duck and Frog </p>
+<p>Cafe. Frog tries to bring a touch of class to his new job in a cafe, but Duck&#39;s desire to wash each plate to polished perfection is holding him up.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Duck and Frog </p>
+<p>Observatory. Frog takes advantage of Duck&#39;s job at the observatory to watch a football game with the giant telescope - but first he has to sneak in and take control!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Duck and Frog </p>
+<p>Ticket Inspector. Duck and Frog are working on a train, but when Frog lets it slip that there is a celebrity on board, the rest of the passengers cause chaos as they try to get a picture.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: The Dumping Ground </p>
+<p>Home Alone. Seizing their chance to be free of grown-up supervision, the young people take charge of the Dumping Ground... driving Gus to breaking point.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Girl Troop vs Aliens </p>
+<p>The Explosive Entrance Badge. Four friends face tensions, secrets and a mysterious alien threat at Brighthawk Camp.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10PM: Malory Towers </p>
+<p>The First Day of the Last Year. Darrell and Gwen battle on the first day of term, and new girl Celeste arrives from Paris.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: The Lady Grace Mysteries </p>
+<p>The Stolen Crown. When the Crown of St Benedict is stolen from a locked and guarded room in the court of Queen Elizabeth I, Lady Grace sets out to solve the mystery!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: Pokémon Horizons: The Series </p>
+<p>The Future I Choose! After learning the story of the Ancient Adventurer, Liko is faced with a decision.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35PM: What&#39;s New Scooby-Doo? </p>
+<p>Big Appetite in Little Tokyo. Shaggy is the victim of a curse that turns him into a monster each night as he sleeps.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">7:10AM: Danger Mouse </p>
+<p>The Confidence Trick. The Baron steals DM&#39;s confidence and gives it to his shy daughter, Delilah Von Greenback, creating a dangerous criminal mastermind!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Super Happy Magic Forest </p>
+<p>The Un-Quest. When the heroes go on a quest to help a cute little squirrel, they soon realise she is not who she appears to be, and have to un-quest their quest.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: SpongeBob SquarePants </p>
+<p>Plankton Paranoia. Plankton hasn&#39;t tried to steal the formula in a while...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Duck and Frog </p>
+<p>Lighthouse. Duck and Frog have to change a lighthouse&#39;s light bulb, but things soon go badly wrong.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Little Lunch </p>
+<p>The Prinicipal&#39;s Office. The others try to cheer Rory up after he is punished and sent to the office.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Odd Squad </p>
+<p>Cake Day, Part 1. Ozzie and Orli travel to the future with the hope of saving Odd Squad.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Horrible Histories </p>
+<p>Episode 3. Historical sketch show. A confused World War I soldier spends his first day in the trenches, and the Welsh women of Fishguard defeat a French invasion without even trying.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Frozen Planet </p>
+<p>Episode 1 of 7. David Attenborough sets out on an extraordinary journey across the earth&#39;s polar regions, exploring the Arctic and Antarctic.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Stage Stars </p>
+<p>Singing Sensations. The music students sing to win, and Jake and Ronan chase Nutcracker dreams.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Go Get Arty </p>
+<p>Kids v Parents: Fruity Pinatas! It&#39;s kids v parents! The Kwapongs make smashable pinatas - but who will win?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Octonauts </p>
+<p>The Beluga Whales. Animated deep sea adventures with Captain Barnacles and his explorers. The Octonauts discover a pod of beluga whales stranded at a breathing hole.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Big Lizard </p>
+<p>The Overfriendly Neighbours. When Big Lizard and Cosima get covered in nectar, they become unwilling house guests to some overfriendly beetles. Will Dunk come to their rescue?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Piripenguins </p>
+<p>Flutter&#39;s Fossil Find. The Piris find a skeleton buried in the ice and think it&#39;s an ancient ancestor. But after a series of strange discoveries, things take an unexpected turn.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: Zog </p>
+<p>Gadabout the Gardener. Gadabout&#39;s talent for gardening has disastrous consequences.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Dumping Ground </p>
+<p>Skid Row. A betrayal causes a meltdown, and a personality swap causes havoc when new arrivals Zack and Tara show Hana, Oscar and the rest of the DG they are not to be messed with!</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:25PM: Girl Troop vs Aliens </p>
+<p>The Explosive Entrance Badge. Four friends face tensions, secrets and a mysterious alien threat at Brighthawk Camp.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Super Happy Magic Forest </p>
+<p>Herbert the Peculiar. The heroes quest to stop Balthazar from turning forest folk into household objects, using Herbert&#39;s magic tricks to defeat his wizardry.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Danger Mouse </p>
+<p>The Spy Who Came in with a Cold. The Baron releases a new strain of elephant flu. Can DM and Penfold find the cure before everyone is turned into a snotty elephant?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25PM: Do Not Watch This Show </p>
+<p>Hobby. Wizz is desperate for the audience and his friends not to discover his secret hobby.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Duck and Frog </p>
+<p>Gardener. Duck and Frog have a job tidying the mayor&#39;s garden, but then Frog builds an automatic lawnmower, which soon causes chaos. Can Duck get everything back on track in time?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Duck and Frog </p>
+<p>Museum. Duck is at the museum to give a really boring talk about dinosaurs. When Frog steps in, he somehow manages to hatch a baby dinosaur from an ancient egg.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: The Amazing World of Gumball </p>
+<p>The Gi. Gumball and Darwin&#39;s martial arts costumes make them laughing stocks at school.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: That&#39;s Jokes </p>
+<p>Episode 14. Clive&#39;s mum comes to visit, Jax reviews a pet trolley, and Guy gets a fish to the face.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: Pokémon Horizons: Rising Hope </p>
+<p>The Strong Sphere. Trainers put an intriguing new device into action at an Exceed testing centre.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Witch Detectives </p>
+<p>The Case of the Book Signing. When Markus&#39;s book launch is sabotaged, the Witch Detectives investigate.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: Pokémon Horizons: Rising Hope </p>
+<p>Crash! Team Dragon Rampage! An encounter with a gang of Dragon Tamers leads Liko and Roy to an unexpected reunion.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Jamie Johnson </p>
+<p>Half Brothers. Phoenix FC is rocked by the revelation that Jamie and Jake are brothers.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Next Step </p>
+<p>Veiled Victories. A-Troupe discover they must compete in regionals and save the studio from financial ruin.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">7:10AM: Danger Mouse </p>
+<p>Sir Danger de Mouse. The Queen of Weevils returns and magically convinces Danger Mouse he is a medieval knight on a quest to rescue a fair maiden.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Super Happy Magic Forest </p>
+<p>The Legend of Bigface. The blossom is missing from the trees, and the heroes quest deep into the forest, where legend has it that there is a face watching from the trees.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: SpongeBob SquarePants </p>
+<p>Call the Cops! Plankton goes to jail, and the secret formula is taken as evidence!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Duck and Frog </p>
+<p>Cinema. When Duck gets a job in a cinema projection room, Frog manages to accidentally break the projector. Can Frog save the day and entertain the audience himself?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Little Lunch </p>
+<p>The Dress-Up Day. It&#39;s Dress-Up Day, and Battie dresses up as Stretcho, his made-up superhero.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Odd Squad </p>
+<p>Cake Day, Part 2. With a villain in HQ, Ozzie and Orli must think outside the box in order to save Odd Squad forever.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Horrible Histories </p>
+<p>Episode 4. Historical sketch show. A modern detective tries to solve a series of murders in Emperor Caligula&#39;s house, King George IV meets his dead relatives and other historical hijinks.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Frozen Planet </p>
+<p>Episode 4 of 7. Nature documentary series. As the big freeze returns, polar landscapes are transformed. Wildlife leaves, but the giant emperor penguin arrives.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Stage Stars </p>
+<p>Christmas Cheer! Festive fever hits school, and it&#39;s showtime for the Christmas Carol cast.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25PM: Go Get Arty </p>
+<p>Boys v Girls: Monster Golf Holes. It&#39;s boys v girls! Who builds the wildest monster golf course... and beats it?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Octonauts </p>
+<p>The Hungry Pilot Fish. Animated deep sea adventures with Captain Barnacles and his explorers. A lost pilot fish who eats ocean gunk cleans up the Octonauts&#39; dirty gups.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Big Lizard </p>
+<p>The Lesson. D.O.R.I.S. gives Cosima and Big Lizard a lesson on friction - just in time to help Dad!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Piripenguins </p>
+<p>Operation Seal. The Piris believe a seal colony is planning a takeover, but are their fears justified?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: Zog </p>
+<p>Bog Buddies. The doctors realise Fergus&#39;s bog mud has healing properties. Fergus starts to feel overwhelmed when they send everyone to the bog for treatment.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Dumping Ground </p>
+<p>Prison Rules. Hana&#39;s prison visit leads to big trouble, Maisie issues Tara a stern warning, and Josh&#39;s new nickname creates a stink!</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:25PM: Girl Troop vs Aliens </p>
+<p>The Full Scale Invasion Badge. Tilda tries to make camp perfect for Ginny, while Ruby plots to get everyone sent home.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Super Happy Magic Forest </p>
+<p>Mermicorn. When granted a wish by a grateful witch, Blossom excitedly chooses a mermaid&#39;s tail. But she soon regrets the decision when trying to quest on land.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Danger Mouse </p>
+<p>The Duckula Show. Animated series. Duckula kidnaps the writers and Danger Mouse faces being written out of his own show. DM calls on the help of the sound department.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25PM: Do Not Watch This Show </p>
+<p>Space Creature. Wizz meets an alien who is trying to escape galactic consequences.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Duck and Frog </p>
+<p>Baker. When Duck gets a job as a baker, Frog realises he can get free treats! However, a mix-up with the dough causes a birthday cake to grow out of control!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Duck and Frog </p>
+<p>Museum. Duck is at the museum to give a really boring talk about dinosaurs. When Frog steps in, he somehow manages to hatch a baby dinosaur from an ancient egg.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: The Amazing World of Gumball </p>
+<p>The Kiss. When Granny Jojo kisses Gumball, Darwin tries to help him forget.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: That&#39;s Jokes </p>
+<p>Episode 15. A doctor gets some unusual patients, the fruit bowl is popping off, and Clive is missing!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: Pokémon Horizons: Rising Hope </p>
+<p>The Prankster. With Iono&#39;s help, Dot confronts a trainer who has been playing pranks with his Stunfisk.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Witch Detectives </p>
+<p>The Case of the Dome. The girls find themselves trapped inside a mysterious dome during a school sleepover.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: Pokémon Horizons: Rising Hope </p>
+<p>Reunion in Cortondo. Liko, Roy and Ult reunite with Dot and Murdock in Cortondo.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Jamie Johnson </p>
+<p>Point to Prove. Jake is desperate to play out of goal, while a new player stirs up trouble at Phoenix.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Next Step </p>
+<p>Dreamers in Tune. A-Troupe tries to stay focused on regionals as Heath and Pete learn more about the Brawl. Anthony helps Adele with an audition, while Ariana feels overworked.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">7:10AM: Danger Mouse </p>
+<p>Agent 58. Animated series. A new shape-shifting agent tests DM and Penfold&#39;s partnership to the limit at the criminal world&#39;s annual convention.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Super Happy Magic Forest </p>
+<p>Cower Before Zorgoth. When a slug shrinks them down to the size of ants and threatens the entire forest, the heroes must embark on a dangerous quest to warn the Council.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: SpongeBob SquarePants </p>
+<p>Surf &#39;n&#39; Turf. Sandy builds a ship in a bottle.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Duck and Frog </p>
+<p>Ticket Inspector. Duck and Frog are working on a train, but when Frog lets it slip that there is a celebrity on board, the rest of the passengers cause chaos as they try to get a picture.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Little Lunch </p>
+<p>The Ya-Ya. While Atticus&#39;s parents are away, his Ya-Ya makes disgusting lunches for him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Odd Squad </p>
+<p>Odd Ones In, Part 1. With a spike in oddness in the UK, Department of Help agent Ozzie suggests they send for help from the best agent in the world.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Horrible Histories </p>
+<p>Episode 5. Historical sketch show. A Welsh prince from the Middle Ages has a very stupid death, and Queen Cleopatra sings about her reputation as a femme fatale.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Frozen Planet </p>
+<p>Episode 6 of 7. Documentary series revealing the riches and wonders of polar regions. Today, their survival relies on a combination of ancient wisdom and cutting-edge science.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Stage Stars </p>
+<p>Our Destiny. A new show is announced, ballet assessments start and singers prep to record live.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25PM: Go Get Arty </p>
+<p>Pop Art Superhero Portraits. Pop art heroes! The Kwapongs create superhero alter egos - but who stands out most?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Octonauts </p>
+<p>The Vampire Squid. Animated deep sea adventures with Captain Barnacles and his explorers. Peso must gather all his courage when he travels deep down to the very bottom of the ocean.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Big Lizard </p>
+<p>Cosmic Groove. Dad&#39;s favourite record won&#39;t play anymore, so Cosima and Big Lizard secretly plan to learn the song and surprise him. However, they have trouble recruiting a drummer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Piripenguins </p>
+<p>The Piri Rule Book. Flutter is sent to the &#39;naughty berg&#39; when he falls foul of an ancient Piri rule.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: Zog </p>
+<p>Pay Attention Pearl. Pearl is sure Mara has Flailing Tail, but when purple spots appear on other patients, Zog and Gadabout suspect there is something afoot. Will Pearl listen to them?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Dumping Ground </p>
+<p>Monkey Business. When Harmony eavesdrops on her sister&#39;s therapy session, she discovers a terrible secret.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:25PM: Girl Troop vs Aliens </p>
+<p>The Imprisoned Influencer Badge. Tilda teams up with an unlikely ally to contain the alien threat and keep her camp safe.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Super Happy Magic Forest </p>
+<p>Mystery Box. The heroes quest to find the Amulet of Answers, but the Riddlemaster traps them in his castle and tricks Herbert into giving him the amulet.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Danger Mouse </p>
+<p>Thanks a Minion! Animated series. Penfold&#39;s chances of winning a Sidekickie award are in peril when Stiletto tries to snatch the prize. Greenback plots to destroy the world.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25PM: Do Not Watch This Show </p>
+<p>Big Keith. After Wizz accidentally sprays Keith with Quick Grow spray, Keith begins to grow.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Duck and Frog </p>
+<p>Baker. When Duck gets a job as a baker, Frog realises he can get free treats! However, a mix-up with the dough causes a birthday cake to grow out of control!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Duck and Frog </p>
+<p>Dog Walker. Duck realises that dogs are a duck&#39;s best friend when he walks a poodle.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: The Amazing World of Gumball </p>
+<p>The Party. In order to attend a cool party, Gumball and Darwin must find dates.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: That&#39;s Jokes </p>
+<p>Episode 1. Posh Pom makes a mess, Denzel gets the giggles, and Guy gets covered in dinosaur poo.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: Pokémon Horizons: Rising Hope </p>
+<p>Orla, Grounded. Memories come flooding back when Orla is asked to build a new airship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Witch Detectives </p>
+<p>The Case of the Engineer. A townwide virus case leads the Witch Detectives to a shocking family link.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: Pokémon Horizons: Rising Hope </p>
+<p>We Are the Rising Volt Tacklers! The Rising Volt Tacklers reunite and prepare to take to the skies once more.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Jamie Johnson </p>
+<p>The Siege. Jake&#39;s frustration with Jamie boils over, but has he gone too far this time?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Next Step </p>
+<p>Find Our Way. Jett tries to find her place in A-Troupe but is feeling left out. Ethan reminisces about his time in Paris, while Adele looks to a new opportunity abroad.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">7:10AM: Danger Mouse </p>
+<p>High School Inedible. Animated series. DM and Penfold go back to school to thwart the plans of an evil food scientist and his killer hot dogs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Super Happy Magic Forest </p>
+<p>Herbert the Peculiar. The heroes quest to stop Balthazar from turning forest folk into household objects, using Herbert&#39;s magic tricks to defeat his wizardry.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: SpongeBob SquarePants </p>
+<p>Appointment TV. The long-lost episode of Mermaid Man is finally showing on TV.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Duck and Frog </p>
+<p>Gardener. Duck and Frog have a job tidying the mayor&#39;s garden, but then Frog builds an automatic lawnmower, which soon causes chaos. Can Duck get everything back on track in time?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Little Lunch </p>
+<p>The Monkey Bars. Tamara refuses to share the monkey bars, and Melanie won&#39;t get off.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Odd Squad </p>
+<p>Odd Ones In, Part 2. With a creature on the loose, and Captain O unable to help, Ozzie and Orli must work together to capture it and save HQ.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Horrible Histories </p>
+<p>Episode 6. Historical sketch show. Henry VIII promotes his all-meat, no-vegetables diet plan, and Admiral Nelson confuses everyone with his last words.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Frozen Planet </p>
+<p>7/7. David Attenborough journeys to the poles to investigate what rising temperatures will mean for the people and wildlife that live there, and for the rest of the planet.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Stage Stars </p>
+<p>Time to Shine. The girls&#39; choir enter the nationals, the Joseph cast list drops, and West End star Kaylen prepares for his opening night as Young Simba in the Lion King.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25PM: Go Get Arty </p>
+<p>Cake Slice Secret Storage. Cake or secret storage? The Kwapongs make ultimate surprise boxes - but who will win?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Octonauts </p>
+<p>The Seahorse Tale. Animated deep sea adventures with Captain Barnacles and his explorers. After a storm, the Octonauts have to reunite a seahorse with its missing mate.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55PM: Big Lizard </p>
+<p>All About Coral. Big Lizard and Cosima release an underwater vent, causing the coral to turn white!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Piripenguins </p>
+<p>The Jukebox Jam. When a jukebox washes up, its catchy song takes over the berg - to Pancake&#39;s annoyance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Zog </p>
+<p>The Great Gnome Games. Pearl&#39;s excited to train Great Gnanna to defend her title in the Great Gnome Games.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Dumping Ground </p>
+<p>Gifted. Frankie blows up a science class and a friendship, Bonnie&#39;s great news has terrible consequences, and a creepy ghost haunts the halls of the DG.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Super Happy Magic Forest </p>
+<p>Balloon Quest. The heroes discover that their latest quest - delivering 30 birthday balloons to Mr Friendlyface&#39;s cousin - isn&#39;t as easy as they expected.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Danger Mouse </p>
+<p>Mousefall. Animated series. Part 1 of 2. Danger Mouse faces his toughest challenge ever as a mysterious super-crook releases all the villains from Arkwright and plots the end of our hero.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25PM: Do Not Watch This Show </p>
+<p>Dance. Wizz promises Nessie he will perform a dance with her at the end of the episode.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Duck and Frog </p>
+<p>Leaf Collector. Duck must pick up leaves from the park, but Frog&#39;s arrival makes it seem impossible.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Duck and Frog </p>
+<p>Chef. When Duck and Frog get a job in a restaurant kitchen, Frog accidentally makes the soup incredibly spicy. He wants to serve it to a celebrity chef, but Duck wants to stop him!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: The Amazing World of Gumball </p>
+<p>The Refund. Gumball and Darwin trick Larry into giving them a video game refund.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: That&#39;s Jokes </p>
+<p>Episode 2. The guinea pigs find who&#39;s been painting bananas on vans, and a polar bear tries acting.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: Pokémon Horizons: Rising Hope </p>
+<p>Terastallization v Mega Evolution! Roy and his Pokémon face Nemona in a match-up of powerful battling styles!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Witch Detectives </p>
+<p>The Case of the Puppet Master. The Witch Detectives uncover a villain mind-controlling citizens into crime.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: Pokémon Horizons: Rising Hope </p>
+<p>The Knight in the Ruins. Searching for traces of Laquium, Liko and Pagogo encounter a familiar Pokémon.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Jamie Johnson </p>
+<p>Thicker Than Water. It&#39;s war between the Phoenix teams as they battle over who goes to Sweden.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Next Step </p>
+<p>All We Need. As Adele says goodbye to The Next Step, she tries to mend fences with Olive. Things get complicated between Heath and Pascale as Anthony deals with Adele leaving.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">7:10AM: Danger Mouse </p>
+<p>Mouse Rise. Animated series. Second of two parts. A mysterious super-crook releases all the villains from Arkwright and plots the end of Danger Mouse.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Super Happy Magic Forest </p>
+<p>Mermicorn. When granted a wish by a grateful witch, Blossom excitedly chooses a mermaid&#39;s tail. But she soon regrets the decision when trying to quest on land.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: SpongeBob SquarePants </p>
+<p>Karen&#39;s Virus. Karen gets a computer virus.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Duck and Frog </p>
+<p>Museum. Duck is at the museum to give a really boring talk about dinosaurs. When Frog steps in, he somehow manages to hatch a baby dinosaur from an ancient egg.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Little Lunch </p>
+<p>The Top of the Fireman&#39;s Pole. Mrs Gonsha rescues a boy from the playground equipment and gets stuck herself.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Odd Squad </p>
+<p>A Dish Served Odd. When things start turning into delicious puddings, Ozzie and Orli are taken on a tour of the town, which leads them to... a tour of the town.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Horrible Histories </p>
+<p>Episode 7. Historical sketch show. Robert Walpole struggles to talk to England&#39;s German king and a Scottish sportsman attacks dead cows in the Highland Games.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Blue Planet II </p>
+<p>Episode 1 of 7. Wildlife documentary series presented by David Attenborough, revealing new worlds and animal behaviours throughout the planet&#39;s oceans.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Stage Stars </p>
+<p>Easter Eggs! Jada and Anna plan an egg hunt, and Elara&#39;s song is played on the radio.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Go Get Arty </p>
+<p>Grand Prix Racing Cars. The Kwapongs make self-driving Grand Prix race cars, the twins battle it out making bag charms, and Ravneet Gill draws a cute cake that looks good enough to eat!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Octonauts </p>
+<p>The Giant Jelly. Animated deep sea adventures with Captain Barnacles and his explorers. The Octonauts must rescue Peso when he gets trapped inside a giant comb jelly.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Big Lizard </p>
+<p>The Vegetable Robbery! When their garden vegetables are stolen, Cosima and Big Lizard become detectives.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Piripenguins </p>
+<p>Rumble on the Radio. Brinicle invites Pancake onto his radio show but is cross when his accidental burps prove a hit. Pancake soon discovers that fame as &#39;burping guy&#39; has its downsides.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: Zog </p>
+<p>The Fun Doctor. When Mara calls Pearl sensible, she wants to prove how fun she is. With her eye off the ball, Pearl starts to make medical mistakes. Can she be a fun doctor?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Dumping Ground </p>
+<p>Pantpocalypse. Alarm bells ring when Maisie lies about a job offer, it&#39;s a mug&#39;s game as Josh tries to teach the kids respect, and Oscar and Frankie go to war in Battle of the Pants.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Super Happy Magic Forest </p>
+<p>The Mushroom King. Whilst on a quest to return the Icicle of Destiny, Trevor topples into a cavern of tiny mushrooms who treat him like a king.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Danger Mouse </p>
+<p>Dark Dawn. Animated series. Playtime is over as Danger Mouse battles an army of vengeful soft toys. Pink Dawn&#39;s henchman teddy bear Snuggles is on an angry rampage.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25PM: Do Not Watch This Show </p>
+<p>Handy Dad. Wizz&#39;s dad drops in to do some DIY at Wizz&#39;s house, but his dad is loving the spotlight.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: Duck and Frog </p>
+<p>Tour Guide. Duck is a tour guide at a stately home, but Frog decides to move in.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: Duck and Frog </p>
+<p>Fairground. Duck is in charge of a gentle baby ride at the fairground, which bores Frog, so he instead nabs Duck&#39;s keycard to sneak onto the high-speed rollercoaster.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: The Amazing World of Gumball </p>
+<p>The Robot. Gumball discovers that Bobert is planning to take over Gumball&#39;s identity and replace him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: That&#39;s Jokes </p>
+<p>Episode 3. A crab tries to jump out of a plane, footballs talk about football, and Billy burps!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: Pokémon Horizons: Rising Hope </p>
+<p>Nidothing Love! Liko, Roy and Dot team up with Zirc and Onia on an unusual mission!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Witch Detectives </p>
+<p>The Case of the Jet Engine. The Witch Detectives must outwit a cunning thief who has stolen a jet engine.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: Pokémon Horizons: Rising Hope </p>
+<p>Charcadet&#39;s Wish! Liko, Zirc and Onia find Amethio living on a deserted island.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Jamie Johnson </p>
+<p>Park the Bus. It&#39;s finally time for Phoenix to head off to Sweden! Faced with late players, dodgy minibuses and travel chaos, can Jamie keep everything under control and save the day?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Next Step </p>
+<p>The Big Storm. An overprotective Heath accuses Grace of sabotage, while Grace and Jonah make a bet to make it on to A-Troupe. Meanwhile, Izzy grapples with keeping Anthony&#39;s secret.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

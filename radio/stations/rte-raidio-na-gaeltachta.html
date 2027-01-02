@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTÉ Raidió na Gaeltachta listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to Radio listings by station</a></li>
+</ul>
+</nav>
+<main>
+<h1>RTÉ Raidió na Gaeltachta listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="RTERnaG.ie" data-remove="Remove RTÉ Raidió na Gaeltachta from favourites">Add RTÉ Raidió na Gaeltachta to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="rte-raidio-na-gaeltachta.docx">Word version</a></li>
+<li><a href="rte-raidio-na-gaeltachta.txt">Plain text version</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Scoth na hAoine </p>
+<p>Scoth na hAoine</p>
+</li>
+<li>
+<p class="programme">8:00AM: Béal Maidine </p>
+<p>Clár ceoil á chur i láthair ag Caoimhín Ó Sé.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Cas Ceirnín </p>
+<p>Ceol agus iarratais, á chur i láthair ag Pádraig Ó Braonáin.</p>
+</li>
+<li>
+<p class="programme">11:00AM: An tSeachtain le Máirín Ní Ghadhra </p>
+<p>Clár seachtainiúil, a ríomhfaidh scéalta na seachtaine: nuacht, polaitíocht, cúrsaí reatha go háitiúil, go náisiúnta agus ar fud na cruinne ag caitheamh súil chun cinn ar 2027.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">12:08PM: Togha agus Rogha </p>
+<p>Ceol agus iarratais á chur i láthair ag Edel Ní Loibhéad, beo ó stiúideo Bhaile na nGall i gContae Chiarraí.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Cloch na Scíth </p>
+<p>Dráma grinn faoi áras do dhaoine aosta lonnaithe i gConamara.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Spórt an tSathairn </p>
+<p>Faisnéis, tuairiscí, torthaí, anailís agus tráchtaireacht ar chúrsaí spóirt an tSathairn.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">5:05PM: Gabriel Rosenstock... </p>
+<p>Machnamh ar an mbeatha agus ar an mbás le duine de mhórfhilí na hÉireann.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Ceolchoirm i gcuimhne ar Finbarr Dwyer </p>
+<p>Ceolchoirm i gcuimhne ar an mboscadóir agus an cumadóir cáiliúil Finbarr Dwyer. Bhí an ceolchoirm seo ar siúl in Inis i 2017.</p>
+</li>
+<li>
+<p class="programme">9:10PM: Mórchomórtas sean-nóis na bhFear </p>
+<p>Mórchomórtas sean-nóis na bhFear á chur i láthair beo ó Oireachtas na Samhna, i gCill Airne, Co. Chiarraí.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Scoth na Seachtaine </p>
+<p>Scoth na Seachtaine</p>
+</li>
+<li>
+<p class="programme">8:00AM: Béal Maidine </p>
+<p>Clár ceoil á chur i láthair ag Neansaí Ní Choisdealbha.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">10:08AM: An Tolg Liteartha </p>
+<p>Beidh buaiteoirí Ghradaim Foilsitheoireachta an Oireachtais ar an tolg i dteannta Tristan i Leabharlann Nás na Rí mar chuid d&#39;Fhéile Léitheoirí Chill Dara.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Bímis ag Ceol </p>
+<p>Clár ceoil á chur i láthair ó Chasla.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Aifreann an Domhnaigh </p>
+<p>Aifreann an Domhnaigh ó Theach Pobail Mín Uí Bhaoill, Mín Uí Bhaoill, Co. Dún na nGall.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Togha agus Rogha </p>
+<p>Clár iarratais cheoil agus amhráin á chur i láthair beo ó stiúideo Chasla gach maidin Domhnaigh.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Cloch na Scíth </p>
+<p>Dráma grinn faoi áras do dhaoine aosta lonnaithe i gConamara.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Spórt an Lae </p>
+<p>Tuairiscí, torthaí agus anailís ar chúrsaí spóirt an lae.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">5:05PM: Deireadh Fómhair 1920 </p>
+<p>Tá an dráma raidió &#39;Deireadh Fómhair 1920&#39; suite i Scoil Éanna i Ráth Fearnáin i 1920 le linn Cogadh na Saoirse.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">6:30PM: An Cúinne Dána </p>
+<p>Spléachadh ar na healaíona le Tristan Rosenstock, idir dhramaíocht, litríocht, scannáin is ceol. Agallaimh le mórealaíontóirí na tíre, léirmheasanna, agus go leor eile.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Éist Le Seo </p>
+<p>Clár ceol agus amhráin Ultacha á chur i láthair ag Brian Danny Minnie Ó Domhnaill.</p>
+</li>
+<li>
+<p class="programme">8:00PM: An Braon Gaelach </p>
+<p>Clár ceoil á chur i láthair ag Nicole Ní Dhubhshláine.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Tequila Tíre </p>
+<p>Sa tsraith seo cloistear an chuid is fearr de cheol tíre, as Éirinn, Meiriceá, Ceanada, an Bhreatain agus níos faide ó bhaile.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Siúlach Scéalach </p>
+<p>Seanchas, scéalaíocht agus léargas ar oidhreacht na Gaeilge ar Radió Éireann ón chéad lá anall.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Scoth na Seachtaine </p>
+<p>Scoth na Seachtaine</p>
+</li>
+<li>
+<p class="programme">8:00AM: Poirtíní Ceoil </p>
+<p>Clár ceoil le Caoimhín Ó Sé.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Beo idir dhá Nollaig </p>
+<p>Clár ceoil, cainte agus siamsaíochta ó stiúideo Baile Átha Cliath á chir i láthair ag Aonghus Ó Lochlainn.</p>
+</li>
+<li>
+<p class="programme">11:02AM: Máire Ní Bhraonáin 1952-2026 </p>
+<p>Seo athchraoladh de chlár a rinne Dónall Mac Ruairí le Máire Ní Bhraonáin sa bhliain 2014 faoina saol agus a saothar.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">12:08PM: Tomáisín </p>
+<p>An dtaca seo anuraidh, cailleadh an t-ealaíontóir Tomás Ó Cíobháin ón nGráig i gCorca Dhuibhne. Beidh sé á thabhairt chun cuimhne ar chlár an lae inniu.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Cloch na Scíth </p>
+<p>Dráma grinn faoi áras do dhaoine aosta lonnaithe i gConamara.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Peadar Ó Dubhda, A Shaol agus... </p>
+<p>...a oidhreacht sa chultúr Gaelach. Is scéal é seo faoi Pheadair Uí Dhubhda faoi dhíograis, faoi mhisneach agus faoi ghrá don Ghaeilge agus don cheol.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Múscailt </p>
+<p>Clár speisialta a taifeadadh sa Cheoláras Náisiúnta i Márta na bliana seo chaite, nuair a bhí Cór Chúil Aodha agus Ceoltóirí Chualann ar stáitse ann, fé stiúir Pheadair Uí Riada</p>
+</li>
+<li>
+<p class="programme">5:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">5:05PM: Oileánach </p>
+<p>Sa tsraith seo, tabharfaidh Treasa Bhreathnach sciurd ar na hoileáin atá scaipthe ar fud chósta Chonamara agus tabharfar roinnt de scéalta na n-oiléanach chun cuimhne.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Nuacht a Sé </p>
+<p>An barr is deireanaí nuachta náisiúnta, idirnáisiúnta agus áitiúil.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Fógraí an Lae </p>
+<p>Imeachtaí agus fógraí na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Ceol Binn ó na Beanna </p>
+<p>Ceol traidisiúnta den scoth, idir sean agus nua á chur i láthair ag Neansaí Ní Choisdealbha.</p>
+</li>
+<li>
+<p class="programme">9:00PM: An Bóthar go Nashville </p>
+<p>Sraith faoi na hamhránaithe is mó le rá sa cheol tíre le Jó Ní Chéide.</p>
+</li>
+<li>
+<p class="programme">11:00PM: An Taobh Tuathail </p>
+<p>Ceol éagsúil do chách, á chur i láthair ag Cian Ó Cíobháin. Is athchraoladh é seo.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: An Taobh Tuathail </p>
+<p>Ceol éagsúil do chách, á chur i láthair ag Cian Ó Cíobháin. Is athchraoladh é seo.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Scoth an Luain </p>
+<p>Scoth an Luain</p>
+</li>
+<li>
+<p class="programme">7:00AM: Nead na Fuiseoige </p>
+<p>Clár ceoil á chur i láthair ag Gráinne Ní Dhomhnaill.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Adhmhaidin </p>
+<p>Clár cúrsaí reatha agus nuachta náisiúnta, idirnáisiúnta agus áitiúil le tuairisc spóirt agus tuairisc ar na nuachtáin.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Iris Aniar </p>
+<p>Clár irise á chur i láthair ó cheannáras Raidió na Gaeltachta i gCasla.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Cuideachta Ceoil </p>
+<p>Clár ceoil á chur i láthair ag Eibhlín de Bhailís.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Tuairisc Spóirt </p>
+<p>Tuairisc Spóirt.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Barrscéalta </p>
+<p>Clár irise á chur i láthair beo ó stiúideo na nDoirí Beaga.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">12:08PM: An Saol ó Dheas </p>
+<p>Clár irise, á chur i láthair beo ó Bhaile na nGall.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Nuacht a hAon </p>
+<p>An barr is deireanaí nuachta náisiúnta, idirnáisiúnta agus áitiúil.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Tuairisc Spóirt </p>
+<p>Tuairisc Spóirt.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Leagan Cainte </p>
+<p>Plé ar leaganacha cainte agus ar sheanfhocail faoi Chathaoirleacht Liam Mhic Con Iomaire. Seo sraith cláracha a craoladh ar dtús sna naochaidí.</p>
+</li>
+<li>
+<p class="programme">2:35PM: Cóisir Cheoil </p>
+<p>Clár ceoil á chur i láthair ag Damien Ó Dónaill ó stiúideo na nDoirí Beaga, i nDún na nGall.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Tús Áite </p>
+<p>Clár cúrsaí reatha agus nuachta á chur i láthair ag Cearbhall Ó Síocháin.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Tuairisc Spóirt </p>
+<p>Tuairisc Spóirt.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Nuacht a Sé </p>
+<p>An barr is deireanaí nuachta náisiúnta, idirnáisiúnta agus áitiúil.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Fógraí an Lae </p>
+<p>Imeachtaí agus fógraí na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Ceol Binn ó na Beanna </p>
+<p>Ceol traidisiúnta den scoth, idir sean agus nua á chur i láthair ag Neansaí Ní Choisdealbha.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Rí-Ra ar RnaG </p>
+<p>Ceol agus amhráin ó na cairteanna, ar Rí-Rá ar RnaG, ag cur tús bríomhar le craoladh Anocht FM i rith na seachtaine.</p>
+</li>
+<li>
+<p class="programme">10:00PM: An Taobh Tuathail </p>
+<p>Ceol éagsúil do chách, á chur i láthair ag Cian Ó Cíobháin. Is athchraoladh é seo.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Scoth na Máirte </p>
+<p>Scoth na Máirte</p>
+</li>
+<li>
+<p class="programme">7:00AM: Nead na Fuiseoige </p>
+<p>Clár ceoil á chur i láthair ag Gráinne Ní Dhomhnaill.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Adhmhaidin </p>
+<p>Clár cúrsaí reatha agus nuachta náisiúnta, idirnáisiúnta agus áitiúil le tuairisc spóirt agus tuairisc ar na nuachtáin.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Iris Aniar </p>
+<p>Clár irise á chur i láthair ó cheannáras Raidió na Gaeltachta i gCasla.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Cuideachta Ceoil </p>
+<p>Clár ceoil á chur i láthair ag Eibhlín de Bhailís.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Tuairisc Spóirt </p>
+<p>Tuairisc Spóirt.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Barrscéalta </p>
+<p>Clár irise á chur i láthair beo ó stiúideo na nDoirí Beaga.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">12:08PM: An Saol ó Dheas </p>
+<p>Clár irise, á chur i láthair beo ó Bhaile na nGall.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Nuacht a hAon </p>
+<p>An barr is deireanaí nuachta náisiúnta, idirnáisiúnta agus áitiúil.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Tuairisc Spóirt </p>
+<p>Tuairisc Spóirt.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Cartlann Bhóthar na Léinsí </p>
+<p>Glórtha ó chartlann Bhóthar na Léinsí idir chaint, cheol, spóirt, filíocht, léachtaí agus go leor eile.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Cóisir Cheoil </p>
+<p>Clár ceoil á chur i láthair ag Damien Ó Dónaill ó stiúideo na nDoirí Beaga, i nDún na nGall.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Tús Áite </p>
+<p>Clár cúrsaí reatha agus nuachta á chur i láthair ag Aonghus Ó Lochlainn.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Tuairisc Spóirt </p>
+<p>Tuairisc Spóirt.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Nuacht a Sé </p>
+<p>An barr is deireanaí nuachta náisiúnta, idirnáisiúnta agus áitiúil.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Fógraí an Lae </p>
+<p>Imeachtaí agus fógraí na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Ceol Binn ó na Beanna </p>
+<p>Ceol traidisiúnta den scoth, idir sean agus nua á chur i láthair ag Neansaí Ní Choisdealbha.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Rí-Ra ar RnaG </p>
+<p>Ceol agus amhráin ó na cairteanna, ar Rí-Rá ar RnaG, ag cur tús bríomhar le craoladh Anocht FM i rith na seachtaine.</p>
+</li>
+<li>
+<p class="programme">10:00PM: An Taobh Tuathail </p>
+<p>Ceol éagsúil do chách, á chur i láthair ag Cian Ó Cíobháin. Is athchraoladh é seo.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Scoth na Céadaoine </p>
+<p>Scoth na Céadaoine</p>
+</li>
+<li>
+<p class="programme">7:00AM: Nead na Fuiseoige </p>
+<p>Clár ceoil á chur i láthair ag Gráinne Ní Dhomhnaill.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Adhmhaidin </p>
+<p>Clár cúrsaí reatha agus nuachta náisiúnta, idirnáisiúnta agus áitiúil le tuairisc spóirt agus tuairisc ar na nuachtáin.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Iris Aniar </p>
+<p>Clár irise á chur i láthair ó cheannáras Raidió na Gaeltachta i gCasla.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Cuideachta Ceoil </p>
+<p>Clár ceoil á chur i láthair ag Eibhlín de Bhailís.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Tuairisc Spóirt </p>
+<p>Tuairisc Spóirt.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Barrscéalta </p>
+<p>Clár irise á chur i láthair beo ó stiúideo na nDoirí Beaga.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">12:08PM: An Saol ó Dheas </p>
+<p>Clár irise, á chur i láthair beo ó Bhaile na nGall.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Nuacht a hAon </p>
+<p>An barr is deireanaí nuachta náisiúnta, idirnáisiúnta agus áitiúil.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Tuairisc Spóirt </p>
+<p>Tuairisc Spóirt.</p>
+</li>
+<li>
+<p class="programme">2:05PM: An Cúinne Dána </p>
+<p>Spléachadh ar na healaíona le Tristan Rosenstock, idir dhramaíocht, litríocht, scannáin is ceol. Agallaimh le mórealaíontóirí na tíre, léirmheasanna, agus go leor eile.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Cóisir Cheoil </p>
+<p>Clár ceoil á chur i láthair ag Damien Ó Dónaill ó stiúideo na nDoirí Beaga, i nDún na nGall.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Tús Áite </p>
+<p>Clár cúrsaí reatha agus nuachta á chur i láthair ag Fachtna Ó Drisceoil.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Tuairisc Spóirt </p>
+<p>Tuairisc Spóirt.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Nuacht a Sé </p>
+<p>An barr is deireanaí nuachta náisiúnta, idirnáisiúnta agus áitiúil.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Fógraí an Lae </p>
+<p>Imeachtaí agus fógraí na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Cuan an Cheoil </p>
+<p>Sa tsraith seo, taifeadta beo i Stiúideo Cuan sa Spidéal, beidh cuid de mhórcheoltóirí na Gaeilge i mbun ceoil agus comhrá le Liam Ó Maonlaí. Inniu: Megan Nic Ruairí.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Ar Bhruach na Sionainne </p>
+<p>Cloisfear mic léinn Ollscoil Luimnigh i mbun ceoil agus cainte sa tsraith seo.</p>
+</li>
+<li>
+<p class="programme">8:30PM: An Cúinne Ceoil </p>
+<p>Clár ceoil á chur i láthair ag Tristan Rosenstock.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Rí-Ra ar RnaG </p>
+<p>Ceol agus amhráin ó na cairteanna, ar Rí-Rá ar RnaG, ag cur tús bríomhar le craoladh Anocht FM i rith na seachtaine.</p>
+</li>
+<li>
+<p class="programme">10:00PM: An Taobh Tuathail </p>
+<p>Ceol éagsúil do chách, á chur i láthair ag Cian Ó Cíobháin. Is athchraoladh é seo.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Scoth an Déardaoin </p>
+<p>Scoth an Déardaoin</p>
+</li>
+<li>
+<p class="programme">7:00AM: Nead na Fuiseoige </p>
+<p>Clár ceoil á chur i láthair ag Gráinne Ní Dhomhnaill.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Adhmhaidin </p>
+<p>Clár cúrsaí reatha agus nuachta náisiúnta, idirnáisiúnta agus áitiúil le tuairisc spóirt agus tuairisc ar na nuachtáin.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Iris Aniar </p>
+<p>Clár irise á chur i láthair ó cheannáras Raidió na Gaeltachta i gCasla.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Cuideachta Ceoil </p>
+<p>Clár ceoil á chur i láthair ag Eibhlín de Bhailís.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Tuairisc Spóirt </p>
+<p>Tuairisc Spóirt.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Barrscéalta </p>
+<p>Clár irise á chur i láthair beo ó stiúideo na nDoirí Beaga.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Príomhscéalta na Nuachta agus na Gaeltachta </p>
+<p>Príomhscéalta na Nuachta agus na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">12:08PM: An Saol ó Dheas </p>
+<p>Clár irise, á chur i láthair beo ó Bhaile na nGall.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Nuacht a hAon </p>
+<p>An barr is deireanaí nuachta náisiúnta, idirnáisiúnta agus áitiúil.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Tuairisc Spóirt </p>
+<p>Tuairisc Spóirt.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Ar Bhruach na Sionainne </p>
+<p>Cloisfear mic léinn Ollscoil Luimnigh i mbun ceoil agus cainte sa tsraith seo.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Blas </p>
+<p>Scéalta beaga agus móra phobal na Gaeilge ar fud an tuaiscirt. Léiriú de chuid BBC Gaeilge</p>
+</li>
+<li>
+<p class="programme">3:00PM: Pé Scéal é </p>
+<p>Beidh Pé Scéal é á chur i láthair ag Máire Treasa Ní Dhubhghaill beo ón RDS, mar a bhfuil Comórtas Stripe na nEolaithe Óga faoi lán tseoil.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Tús Áite </p>
+<p>Clár cúrsaí reatha agus nuachta á chur i láthair ag Fachtna Ó Drisceoil.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Tuairisc Spóirt </p>
+<p>Tuairisc Spóirt.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Nuacht a Sé </p>
+<p>An barr is deireanaí nuachta náisiúnta, idirnáisiúnta agus áitiúil.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Fógraí an Lae </p>
+<p>Imeachtaí agus fógraí na Gaeltachta.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Cuireadh Chun Ceoil </p>
+<p>Is é an ceoltóir agus an cumadóir aitheanta, Peadar Ó Riada ó Chúil Aodha, a chuireann an clár ceoil seo i láthair.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Rí-Ra ar RnaG </p>
+<p>Ceol agus amhráin ó na cairteanna, ar Rí-Rá ar RnaG, ag cur tús bríomhar le craoladh Anocht FM i rith na seachtaine.</p>
+</li>
+<li>
+<p class="programme">10:00PM: An Taobh Tuathail </p>
+<p>Ceol nua éagsúil do chách, á chur i láthair ag Cian Ó Cíobháin.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

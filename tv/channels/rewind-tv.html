@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rewind TV listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Rewind TV listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="RewindTV.uk" data-remove="Remove Rewind TV from favourites">Add Rewind TV to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="rewind-tv.docx">Word version</a></li>
+<li><a href="rewind-tv.txt">Plain text version</a></li>
+<li><a href="rewind-tv-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Massage Parlour Hookers </p>
+<p>Police partners in New York City investigate the ghastly murders committed by a serial killer who targets sex workers in Times Square.</p>
+</li>
+<li>
+<p class="programme">1:35AM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 2</p>
+</li>
+<li>
+<p class="programme">2:35AM: Hank the Cowboy </p>
+<p>Francis Coudrill presents a unique blend of animation and the European Western, including the making of the series. 13/13</p>
+</li>
+<li>
+<p class="programme">3:00AM: The Nicky Horne Jukebox </p>
+<p>Saint Nicky hand picks an hour of the finest Xmas tracks including many forgotten gems.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Drop The Dead Donkey </p>
+<p>Sally is very taken with her wealthy fiance, and so is Gus. George plays hard to get and Helen is in mourning.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 3</p>
+</li>
+<li>
+<p class="programme">5:30AM: Jack Hargreaves&#39; Old Country </p>
+<p>A house that features in Thomas Hardys novel Tess of the d&#39;Urbervilles is one of several old Manor Houses that Jack visits on a tour through Wessex.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The XYY Man </p>
+<p>Released from prison, cat burglar Spider Scott vows to go straight, but a security officer offers him a dangerous secret-service job.</p>
+</li>
+<li>
+<p class="programme">7:00AM: El C.I.D. </p>
+<p>Scotland Yard policemen Bromley and Blake quit Britain for Spain, settling aboard the luxury yacht El CID on the Costa del Sol. But beneath the sunshine, crime never takes a holiday for the pair now.</p>
+</li>
+<li>
+<p class="programme">8:00AM: 80s Mixtape </p>
+<p>Richard Latto plays a selection of classic 80s videos from the playlist of Nation 80s. Series 1, episode 1</p>
+</li>
+<li>
+<p class="programme">9:00AM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Doctor In Charge </p>
+<p>An unexpected arrival brings charm and confusion to the ward, unsettling the doctors&#39; usual routine.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Doctor In Charge </p>
+<p>Hospital food becomes a battleground as patients and doctors revolt against what is on the menu.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Please Sir! </p>
+<p>Bernard sets class 5C a task, to weigh the school, he believes that this may prepare them for the outside world.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Please Sir! </p>
+<p>Much to the delight of the school, Miss Ewell appears to have fallen in love and her wonderful good mood is catching on with the students.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in young and foolish, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in design flaw, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in art lovers, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Hallelujah! </p>
+<p>Captain Emily Ridley has been asked to retire from her position in the Salvation Army but she refuses. Now the Army must decide what to do with this overbearing woman who relentlessly targets sinners.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Hallelujah! </p>
+<p>Captain Emily Ridley has been asked to retire from her position in the Salvation Army but she refuses. Now the Army must decide what to do with this overbearing woman who relentlessly targets sinners.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Power Up The Dancefloor </p>
+<p>Steve Power presents the best 70s music from the era of flares and the playlist of Nation 70s. Series 1, episode 1</p>
+</li>
+<li>
+<p class="programme">4:00PM: Doctor In Charge </p>
+<p>An unexpected arrival brings charm and confusion to the ward, unsettling the doctors&#39; usual routine.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Doctor In Charge </p>
+<p>Hospital food becomes a battleground as patients and doctors revolt against what is on the menu.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 1</p>
+</li>
+<li>
+<p class="programme">6:00PM: The XYY Man </p>
+<p>Released from prison, cat burglar Spider Scott vows to go straight, but a security officer offers him a dangerous secret-service job.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Please Sir! </p>
+<p>Bernard sets class 5C a task, to weigh the school, he believes that this may prepare them for the outside world.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Please Sir! </p>
+<p>Much to the delight of the school, Miss Ewell appears to have fallen in love and her wonderful good mood is catching on with the students.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Grumpy Old Men </p>
+<p>The grumps tackle speed bumps, road safety and the frustrations of call centres.</p>
+</li>
+<li>
+<p class="programme">10:05PM: The Bikini Carwash Company </p>
+<p>A struggling carwash gets a cheeky makeover as its staff turn sun, suds and skimpy outfits into a winning business.</p>
+</li>
+<li>
+<p class="programme">11:35PM: Flesh for Frankenstein </p>
+<p>Within the decadent Frankenstein mansion, the Baron and Otto create life from stitched corpses, triggering a bizarre, comic spiral of lust, death, and dismemberment.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:35PM the day before: Flesh for Frankenstein </p>
+<p>Within the decadent Frankenstein mansion, the Baron and Otto create life from stitched corpses, triggering a bizarre, comic spiral of lust, death, and dismemberment.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Stereo Underground </p>
+<p>Depeche Mode, Rolling Stones &amp; Big Country. Richard Latto presents alternative anthems from a music community with attitude.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Hallelujah! </p>
+<p>Captain Emily Ridley has been asked to retire from her position in the Salvation Army but she refuses. Now the Army must decide what to do with this overbearing woman who relentlessly targets sinners.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Hallelujah! </p>
+<p>Captain Emily Ridley has been asked to retire from her position in the Salvation Army but she refuses. Now the Army must decide what to do with this overbearing woman who relentlessly targets sinners.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in young and foolish, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in design flaw, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Grumpy Old Men </p>
+<p>The grumps tackle speed bumps, road safety and the frustrations of call centres.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Stereo Underground </p>
+<p>Billy Idol, Joe Jackson &amp; Devo. Richard Latto presents alternative anthems from a music community with attitude.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The XYY Man </p>
+<p>Spider burgles the Chinese Legation for Fairfax, retrieves a compromising photograph and finds himself pursued by police and foreign agents.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Department S </p>
+<p>A man commits suicide beneath a tree in a park. He has no identification and is completely untraceable. Before the Department can question the autopsy, the corpse is stolen.</p>
+</li>
+<li>
+<p class="programme">8:00AM: We&#39;ll Meet Again </p>
+<p>Vi and Chuck marry, but a mission soon puts Chuck&#39;s life in danger and costs Marino his life.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Doctor In Charge </p>
+<p>A medical scare spreads alarm through St Swithin&#39;s, sending the doctors into full comic crisis mode.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Doctor In Charge </p>
+<p>A troublesome character tests the doctors&#39; patience as St Swithin&#39;s tries to civilise the uncivilised.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Doctor In Charge </p>
+<p>Military manners meet hospital mischief when discipline and bedside manner prove uneasy partners.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Watching </p>
+<p>Brenda&#39;s presence is starting to get on David&#39;s nerves.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Watching </p>
+<p>Pamela suggests Brenda come clean about her night out with Chris; Brenda agrees but is surprised by Malcolm&#39;s reaction.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Watching </p>
+<p>Brenda has moved in with Malcolm and his mother, but Malcolm still has his doubts her fling with Chris and sets his sights on getting rid of his Romeo employee.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in body language, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Hallelujah! </p>
+<p>Captain Emily Ridley has been asked to retire from her position in the Salvation Army but she refuses. Now the Army must decide what to do with this overbearing woman who relentlessly targets sinners.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Hallelujah! </p>
+<p>Captain Emily Ridley has been asked to retire from her position in the Salvation Army but she refuses. Now the Army must decide what to do with this overbearing woman who relentlessly targets sinners.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Other &#39;Arf </p>
+<p>Unexpected arrivals upset Lorraine and Charles&#39;s plans, forcing them to manage family loyalties, social obligations and their relationship.</p>
+</li>
+<li>
+<p class="programme">3:00PM: That&#39;s My Dog </p>
+<p>Game show hosted by Derek Hobson where dogs and their owners compete for money and prizes.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Doctor In Charge </p>
+<p>A medical scare spreads alarm through St Swithin&#39;s, sending the doctors into full comic crisis mode.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Doctor In Charge </p>
+<p>A troublesome character tests the doctors&#39; patience as St Swithin&#39;s tries to civilise the uncivilised.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Doctor In Charge </p>
+<p>Military manners meet hospital mischief when discipline and bedside manner prove uneasy partners.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 2</p>
+</li>
+<li>
+<p class="programme">6:00PM: The XYY Man </p>
+<p>Spider burgles the Chinese Legation for Fairfax, retrieves a compromising photograph and finds himself pursued by police and foreign agents.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Watching </p>
+<p>Brenda&#39;s presence is starting to get on David&#39;s nerves.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Watching </p>
+<p>Pamela suggests Brenda come clean about her night out with Chris; Brenda agrees but is surprised by Malcolm&#39;s reaction.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Watching </p>
+<p>Brenda has moved in with Malcolm and his mother, but Malcolm still has his doubts her fling with Chris and sets his sights on getting rid of his Romeo employee.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Grumpy Old Men </p>
+<p>The panel laments technology designed to make life easier but which often complicates it for older people.</p>
+</li>
+<li>
+<p class="programme">10:05PM: The Bikini Carwash Company 2 </p>
+<p>Facing a corporate takeover, the carwash girls launch a lingerie venture in a cheeky sequel of flirty schemes and sunny mischief.</p>
+</li>
+<li>
+<p class="programme">11:40PM: Sex Appeal </p>
+<p>A sheltered young man&#39;s escape from a sheltered life leads to seductive temptations, tangled relationships and intoxicating freedom, where every desire brings unexpected complications and risks. ahead</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:40PM the day before: Sex Appeal </p>
+<p>A sheltered young man&#39;s escape from a sheltered life leads to seductive temptations, tangled relationships and intoxicating freedom, where every desire brings unexpected complications and risks. ahead</p>
+</li>
+<li>
+<p class="programme">1:25AM: Stereo Underground </p>
+<p>Ian Dury, The Lightning Seeds &amp; James. Richard Latto presents alternative anthems from a music community with attitude.</p>
+</li>
+<li>
+<p class="programme">2:25AM: Rewind Time Machine </p>
+<p>A hovercraft trip to get some Beaujolais Nouveau and the pressing issue of cider production in Ilminster in 1982.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Hallelujah! </p>
+<p>Captain Emily Ridley has been asked to retire from her position in the Salvation Army but she refuses. Now the Army must decide what to do with this overbearing woman who relentlessly targets sinners.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Hallelujah! </p>
+<p>Captain Emily Ridley has been asked to retire from her position in the Salvation Army but she refuses. Now the Army must decide what to do with this overbearing woman who relentlessly targets sinners.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in art lovers, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in body language, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Grumpy Old Men </p>
+<p>The panel laments technology designed to make life easier but which often complicates it for older people.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Stereo Underground </p>
+<p>The Jam, The Pretenders &amp; Fun Boy Three. Richard Latto presents alternative anthems from a music community with attitude.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Doctor In Charge </p>
+<p>A family connection causes chaos at St Swithin&#39;s as the doctors try to keep duty and relatives apart.</p>
+</li>
+<li>
+<p class="programme">6:30AM: The Fenn Street Gang </p>
+<p>Until now, Frankie Abbotts mother has kept the awful truth about his father hidden. But Frankie is growing up and his questions finally uncover the skeleton in mums cupboard.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Dustbinmen </p>
+<p>The binmen try to make some money on the side by putting items they have found in the rubbish up for sale in local auction rooms.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Michael Hordern, Going Home </p>
+<p>A nostalgic look at actor Michael Hordern&#39;s early life-from rural roots and a battle with polio to wartime service and unexpected fame-revealing his deep love of nature and quiet resilience.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Jack Hargreaves&#39; Old Country </p>
+<p>Jack Hargreaves goes fishing for chub using a method familiar to the 17th century fishing writer Isaak Walton. By popular request, he shows us some heavy horses.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Rewind and Remember </p>
+<p>Stuart Ball kicks off a brand new nostalgia series, unearthing forgotten TV treasures, reliving the joy of Toffo sweets &amp; recalling the daring fun of seventies playgrounds.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bubblegum &amp; Cheese </p>
+<p>Abba, Dr Hook &amp; Hot Chocolate. Alex Dyke presents an hour of bubblegum pop and cheesy tracks to make you feel good.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Rag Trade </p>
+<p>Fenner installs a clocking-in machine to impress a client, giving Paddy and the machinists a fresh reason to walk out.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Upper Hand </p>
+<p>Charlie and Caroline both let mistaken identities run away with them, with awkward comic results.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Doctor In Charge </p>
+<p>A family connection causes chaos at St Swithin&#39;s as the doctors try to keep duty and relatives apart.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in share options, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">12:00PM: El C.I.D. </p>
+<p>Scotland Yard policemen Bromley and Blake quit Britain for Spain, settling aboard the luxury yacht El CID on the Costa del Sol. But beneath the sunshine, crime never takes a holiday for the pair now.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Tracing The Rails </p>
+<p>Stephen begins his journey in Shoreham-by-Sea, exploring the town&#39;s rich port and railway heritage. Series 1, episode 1</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Upper Hand </p>
+<p>Charlie and Caroline both let mistaken identities run away with them, with awkward comic results.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Michael Hordern, Going Home </p>
+<p>A nostalgic look at actor Michael Hordern&#39;s early life-from rural roots and a battle with polio to wartime service and unexpected fame-revealing his deep love of nature and quiet resilience.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Hallelujah! </p>
+<p>Captain Emily Ridley has been asked to retire from her position in the Salvation Army but she refuses. Now the Army must decide what to do with this overbearing woman who relentlessly targets sinners.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">3:30PM: The Fenn Street Gang </p>
+<p>The happiest day of a girls life is her wedding day unless shes marrying into the Duffy family! Cousin Deborah&#39;s wedding is complicated by Maureens kidnapping and help from Nurse Abbott.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Dustbinmen </p>
+<p>The binmen try to make some money on the side by putting items they have found in the rubbish up for sale in local auction rooms.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Jack Hargreaves&#39; Old Country </p>
+<p>Jack Hargreaves goes fishing for chub using a method familiar to the 17th century fishing writer Isaak Walton. By popular request, he shows us some heavy horses.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 4</p>
+</li>
+<li>
+<p class="programme">6:00PM: Watching </p>
+<p>Malcolm and Brenda bring home an injured pigeon. They also accommodate the Lynch pet tortoise whilst Pamela and David enjoy a second honeymoon.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in share options, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Rag Trade </p>
+<p>Fenner installs a clocking-in machine to impress a client, giving Paddy and the machinists a fresh reason to walk out.</p>
+</li>
+<li>
+<p class="programme">8:00PM: El C.I.D. </p>
+<p>Scotland Yard policemen Bromley and Blake quit Britain for Spain, settling aboard the luxury yacht El CID on the Costa del Sol. But beneath the sunshine, crime never takes a holiday for the pair now.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Drop The Dead Donkey </p>
+<p>Henry finds new fame as an icon of youth TV, while Dave dabbles in the underworld and gambles with his future.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Time Gentlemen Please </p>
+<p>Connie faces a moral crisis when the brewery pushes her into a topless calendar shoot.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Virgin Witch </p>
+<p>Two hitchhikers modeling at a creepy English manor become trapped by a witches&#39; coven devoted to ritual sex and sacrifice. Once rejected by British censors, Virgin Witch became a cult erotic horror!</p>
+</li>
+<li>
+<p class="programme">11:45PM: Vampire Hookers </p>
+<p>An aged vampire uses seductive vampiric women posing as sex workers to lure men to his lair. When their commander vanishes, two macho Navy sailors fall into the deadly trap.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:45PM the day before: Vampire Hookers </p>
+<p>An aged vampire uses seductive vampiric women posing as sex workers to lure men to his lair. When their commander vanishes, two macho Navy sailors fall into the deadly trap.</p>
+</li>
+<li>
+<p class="programme">1:20AM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 5</p>
+</li>
+<li>
+<p class="programme">2:20AM: Mysterious Tales </p>
+<p>Kenneth MacLeod Narrates The Story Of Ghost In The Picture.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Hallelujah! </p>
+<p>Captain Emily Ridley has been asked to retire from her position in the Salvation Army but she refuses. Now the Army must decide what to do with this overbearing woman who relentlessly targets sinners.</p>
+</li>
+<li>
+<p class="programme">3:00AM: The Nicky Horne Jukebox </p>
+<p>Nicky hand picks an hour of the finest tracks in music history. Series 1, episode 1</p>
+</li>
+<li>
+<p class="programme">4:00AM: Drop The Dead Donkey </p>
+<p>Henry finds new fame as an icon of youth TV, while Dave dabbles in the underworld and gambles with his future.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 4</p>
+</li>
+<li>
+<p class="programme">5:30AM: Jack Hargreaves&#39; Old Country </p>
+<p>Jack Hargreaves goes fishing for chub using a method familiar to the 17th century fishing writer Isaak Walton. By popular request, he shows us some heavy horses.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Doctor In Charge </p>
+<p>Sporting rivalry sweeps through the hospital, with pride and professional dignity on the line.</p>
+</li>
+<li>
+<p class="programme">6:30AM: The Fenn Street Gang </p>
+<p>Eric and Sharon get back together and the gang have a day out at the seaside. When they decide to stay the night in a hotel, Eric and Sharon get themselves into all kinds of trouble.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Dustbinmen </p>
+<p>It is Courtesy Week at Thunderbird 3&#39;s depot and the binmen are out to improve their image.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Watching </p>
+<p>Malcolm and Brenda bring home an injured pigeon. They also accommodate the Lynch pet tortoise whilst Pamela and David enjoy a second honeymoon.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Jack Hargreaves&#39; Old Country </p>
+<p>Jack makes himself an eel net using traditional methods. A bird rarely seen in Dorset has been spotted at a local river, Jack heads there in the hope of seeing it.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Rewind and Remember </p>
+<p>Stuart Ball recalls forgotten sci-fi puppet shows, sips on lost drink Cresta, and revisits classic seventies TV series Jesus of Nazareth and Jason King.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bubblegum &amp; Cheese </p>
+<p>Elton John, Kiki Dee &amp; David Soul. Alex Dyke presents an hour of bubblegum pop and cheesy tracks to make you feel good.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Rag Trade </p>
+<p>A buyer comes to see a sample dress, but Kathy has already taken it out on a date.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Upper Hand </p>
+<p>Joanna is growing up fast, and Charlie struggles hilariously with the idea of his little girl changing.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Doctor In Charge </p>
+<p>Sporting rivalry sweeps through the hospital, with pride and professional dignity on the line.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in hearts and flowers, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Thomas and Sarah </p>
+<p>By 1911, Thomas and Sarah have left the Bellamys to begin a new life. Separated, Sarah has moved to a Surrey village when Thomas returns.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Tracing The Rails </p>
+<p>Stephen continues his chat with Shoreham&#39;s last signalman, while Mike explains signal boxes and interviews Steyning&#39;s final porter. Series 1, episode 2</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Upper Hand </p>
+<p>Joanna is growing up fast, and Charlie struggles hilariously with the idea of his little girl changing.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Watching </p>
+<p>Malcolm and Brenda bring home an injured pigeon. They also accommodate the Lynch pet tortoise whilst Pamela and David enjoy a second honeymoon.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Barbara Hepworth </p>
+<p>Hepworth visited St Ives in 1939 with husband Ben Nicholson and went on to live there until her death in an accidental fire in 1975.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">3:30PM: The Fenn Street Gang </p>
+<p>With a bit of help from Craven, Dennis Dunstable tries to make his abusive, alcoholic dad turn over a new leaf.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Dustbinmen </p>
+<p>It is Courtesy Week at Thunderbird 3&#39;s depot and the binmen are out to improve their image.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Jack Hargreaves&#39; Old Country </p>
+<p>Jack makes himself an eel net using traditional methods. A bird rarely seen in Dorset has been spotted at a local river, Jack heads there in the hope of seeing it.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 6</p>
+</li>
+<li>
+<p class="programme">6:00PM: Please Sir! </p>
+<p>After a chance visit to the town of Reigate, Bernard dreams of married life in the idyllic countryside.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in hearts and flowers, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Rag Trade </p>
+<p>A buyer comes to see a sample dress, but Kathy has already taken it out on a date.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Thomas and Sarah </p>
+<p>By 1911, Thomas and Sarah have left the Bellamys to begin a new life. Separated, Sarah has moved to a Surrey village when Thomas returns.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Drop The Dead Donkey </p>
+<p>Time is running out for Globelink. During the station&#39;s dying days, Sally prepares for her final bulletin and married bliss, whilst Dave and Henry are at daggers drawn.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Time Gentlemen Please </p>
+<p>A brewery scheme raises Guv&#39;s hopes for a carvery, with bizarre old history in the way.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Ups and Downs of a Handyman </p>
+<p>When Bob becomes a handyman in the quiet village of Chipping Sodbury, he soon finds all his customers are women. Their endless jobs keep him busy and leave Bob wondering how hell keep up!</p>
+</li>
+<li>
+<p class="programme">11:50PM: Blood for Dracula </p>
+<p>A stylised cult Dracula tale starring Udo Kier as a count who must consume the blood of virgins to survive, courting a desperate Italian noble family while servant Mario plots his downfall.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:50PM the day before: Blood for Dracula </p>
+<p>A stylised cult Dracula tale starring Udo Kier as a count who must consume the blood of virgins to survive, courting a desperate Italian noble family while servant Mario plots his downfall.</p>
+</li>
+<li>
+<p class="programme">1:55AM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 7</p>
+</li>
+<li>
+<p class="programme">2:55AM: Rewind Time Machine </p>
+<p>Director Jerzy Skolimowski invites TV reporter John Doyle to Hartland Abbey and the set of his latest horror movie The Shout in 1977.</p>
+</li>
+<li>
+<p class="programme">3:00AM: The Nicky Horne Jukebox </p>
+<p>Nicky hand picks an hour of the finest tracks in music history. Series 1, episode 2</p>
+</li>
+<li>
+<p class="programme">4:00AM: Drop The Dead Donkey </p>
+<p>Time is running out for Globelink. During the station&#39;s dying days, Sally prepares for her final bulletin and married bliss, whilst Dave and Henry are at daggers drawn.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 6</p>
+</li>
+<li>
+<p class="programme">5:30AM: Jack Hargreaves&#39; Old Country </p>
+<p>Jack makes himself an eel net using traditional methods. A bird rarely seen in Dorset has been spotted at a local river, Jack heads there in the hope of seeing it.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Doctor In Charge </p>
+<p>A stray whisper races around St Swithin&#39;s, turning gossip into a full-blown hospital emergency.</p>
+</li>
+<li>
+<p class="programme">6:30AM: The Fenn Street Gang </p>
+<p>Dennis decides how to spend his birthday money and buys a horse at an auction.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Dustbinmen </p>
+<p>The crew swap rounds with another dustcart team and end up in a snobbish district of town.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Please Sir! </p>
+<p>After a chance visit to the town of Reigate, Bernard dreams of married life in the idyllic countryside.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Jack Hargreaves&#39; Old Country </p>
+<p>In broad daylight Jack Hargreaves demonstrates a method of rabbiting normally performed at night. He then finds himself nostalgic as he spies some unusual items in a farm sale.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Rewind and Remember </p>
+<p>Stuart Ball finds out if the eighties was the greatest decade for movies and if the Texan was the best chocolate bar of the seventies. Plus, Vincent Price in a long-forgotten fantasy TV series.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bubblegum &amp; Cheese </p>
+<p>Madness, The Sweet &amp; Slade. Alex Dyke presents an hour of bubblegum pop and cheesy tracks to make you feel good.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Rag Trade </p>
+<p>With costs rising and output falling, Fenner orders a time-and-motion study. Paddy and the machinists put it to the test.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Upper Hand </p>
+<p>Charlie repaints Caroline&#39;s car the wrong colour, crossing a line that Caroline refuses to ignore.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Doctor In Charge </p>
+<p>A stray whisper races around St Swithin&#39;s, turning gossip into a full-blown hospital emergency.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in goodbye to love, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">12:00PM: We&#39;ll Meet Again </p>
+<p>Pat tells her father about Helen and Kiley, while Mac weighs whether to rekindle his relationship with Sally.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Tracing The Rails </p>
+<p>Stephen investigates where the Steyning Line branched from the main track, takes to the skies in a helicopter, and explores surviving bridges and riverside paths. Series 1, episode 3</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Upper Hand </p>
+<p>Charlie repaints Caroline&#39;s car the wrong colour, crossing a line that Caroline refuses to ignore.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Please Sir! </p>
+<p>After a chance visit to the town of Reigate, Bernard dreams of married life in the idyllic countryside.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Carry On Laughing </p>
+<p>A bawdy spoof on The Prisoner of Zenda novel. Sneaky intrigues against the heir-apparent from being crowned King in a foreign country.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">3:30PM: The Fenn Street Gang </p>
+<p>Frankie Abbott hits town looking for a new girlfriend.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Dustbinmen </p>
+<p>The crew swap rounds with another dustcart team and end up in a snobbish district of town.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Jack Hargreaves&#39; Old Country </p>
+<p>In broad daylight Jack Hargreaves demonstrates a method of rabbiting normally performed at night. He then finds himself nostalgic as he spies some unusual items in a farm sale.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 8</p>
+</li>
+<li>
+<p class="programme">6:00PM: Watching </p>
+<p>Brenda suggests they take a friend&#39;s boat for their latest birdwatching excursion, but will it be plain sailing?</p>
+</li>
+<li>
+<p class="programme">6:30PM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in goodbye to love, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Rag Trade </p>
+<p>With costs rising and output falling, Fenner orders a time-and-motion study. Paddy and the machinists put it to the test.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Chancer </p>
+<p>After a fire destroys Douglas Motors, Gavin turns to the cunning Stephen Crane to rescue the family business.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Carry On Laughing </p>
+<p>A bawdy spoof on The Prisoner of Zenda novel. Sneaky intrigues against the heir-apparent from being crowned King in a foreign country.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Time Gentlemen Please </p>
+<p>Connie panics over an exam, Guv receives a troubling letter and Terry focuses on lunch.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Vampyros Lesbos </p>
+<p>A mysterious countess lures women to her island, where desire conceals a thirst for blood in Jess Franco&#39;s dreamlike vampire horror.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Pets </p>
+<p>A raw sexploitation classic! Escaping her brother, Bonnie hits the streets only to be ensnared by carjackers, a predatory artist, and a twisted gallery owner with a taste for human &#34;pets&#34;.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 9</p>
+</li>
+<li>
+<p class="programme">3:00AM: The Nicky Horne Jukebox </p>
+<p>Nicky hand picks an hour of the finest tracks in music history. Series 1, episode 3</p>
+</li>
+<li>
+<p class="programme">4:00AM: Time Gentlemen Please </p>
+<p>Connie panics over an exam, Guv receives a troubling letter and Terry focuses on lunch.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 8</p>
+</li>
+<li>
+<p class="programme">5:30AM: Jack Hargreaves&#39; Old Country </p>
+<p>In broad daylight Jack Hargreaves demonstrates a method of rabbiting normally performed at night. He then finds himself nostalgic as he spies some unusual items in a farm sale.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Doctor In Charge </p>
+<p>A compromising secret threatens one of the doctors, and St Swithin&#39;s becomes a comic pressure cooker.</p>
+</li>
+<li>
+<p class="programme">6:30AM: The Fenn Street Gang </p>
+<p>A road accident means the Fenn Street Gang become shop-keepers.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Dustbinmen </p>
+<p>Bloody Delilah decides to take a fortnights holiday to go salmon fishing in Scotland.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Watching </p>
+<p>Brenda suggests they take a friend&#39;s boat for their latest birdwatching excursion, but will it be plain sailing?</p>
+</li>
+<li>
+<p class="programme">8:00AM: Jack Hargreaves&#39; Old Country </p>
+<p>Jack shows a selection of flies used by trout fishermen and reveals the only one he uses. The vet has arrived to examine a pony that Jack is hoping to buy.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Rewind and Remember </p>
+<p>Stuart Ball digs into Horror Bags crisps and remembers the ill-fated Sinclair C5. Plus, discover the Carry On connection between two forgotten sixties sitcoms and enjoy some eighties TV comedy.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bubblegum &amp; Cheese </p>
+<p>Blondie, Lulu &amp; Joan Jett. Alex Dyke presents an hour of bubblegum pop and cheesy tracks to make you feel good.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Rag Trade </p>
+<p>When the local cafe raises its prices and Fenner refuses a lunch allowance, the machinists bring their meals to the factory.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Upper Hand </p>
+<p>Caroline&#39;s husband Michael returns expecting his old place, while Charlie finds himself pushed out.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Doctor In Charge </p>
+<p>A compromising secret threatens one of the doctors, and St Swithin&#39;s becomes a comic pressure cooker.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in always on my mind, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Good Guys </p>
+<p>Rufus and Bert tackle the latest crisis at Bert&#39;s Place when all for love turns an ordinary day into another comic disaster.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Tracing The Rails </p>
+<p>Stephen follows the River Adur, uncovering wartime relics and hidden railway history-including rare track near the old Shoreham Toll Bridge. Series 1, episode 4</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Upper Hand </p>
+<p>Caroline&#39;s husband Michael returns expecting his old place, while Charlie finds himself pushed out.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Watching </p>
+<p>Brenda suggests they take a friend&#39;s boat for their latest birdwatching excursion, but will it be plain sailing?</p>
+</li>
+<li>
+<p class="programme">2:30PM: Carry On Laughing </p>
+<p>Marie (Barbara Windsor), disguised as French knight Sir Gaston (Brian Osborne) is captured and imprisoned in the castle of Baron Hubert (Sid James) and Lady Isobel (Joan Sims) in order to be ransomed.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">3:30PM: The Fenn Street Gang </p>
+<p>Sharon&#39;s job at the boutique is in jeopardy when she is blamed for not spotting a gang of shop-lifters. It seems things can&#39;t get any worse until Frankie gets the job of store detective.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Dustbinmen </p>
+<p>Bloody Delilah decides to take a fortnights holiday to go salmon fishing in Scotland.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Jack Hargreaves&#39; Old Country </p>
+<p>Jack shows a selection of flies used by trout fishermen and reveals the only one he uses. The vet has arrived to examine a pony that Jack is hoping to buy.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 10</p>
+</li>
+<li>
+<p class="programme">6:00PM: Please Sir! </p>
+<p>Maureen has dreams of becoming a nun, but is feeling increasingly disheartened by the reactions of others, including Mr Hedges.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in always on my mind, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Rag Trade </p>
+<p>When the local cafe raises its prices and Fenner refuses a lunch allowance, the machinists bring their meals to the factory.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Good Guys </p>
+<p>Rufus and Bert tackle the latest crisis at Bert&#39;s Place when all for love turns an ordinary day into another comic disaster.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Carry On Laughing </p>
+<p>Marie (Barbara Windsor), disguised as French knight Sir Gaston (Brian Osborne) is captured and imprisoned in the castle of Baron Hubert (Sid James) and Lady Isobel (Joan Sims) in order to be ransomed.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Time Gentlemen Please </p>
+<p>Excluded from the Barstewards&#39; secret ball, Guv plots a way into the forbidden event.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Lady Libertine </p>
+<p>A disguised runaway becomes an aristocrats lover, discovering Victorian high societys secret passions and sensual intrigue.</p>
+</li>
+<li>
+<p class="programme">11:45PM: Ups and Downs of a Handyman </p>
+<p>When Bob becomes a handyman in the quiet village of Chipping Sodbury, he soon finds all his customers are women. Their endless jobs keep him busy and leave Bob wondering how hell keep up!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:45PM the day before: Ups and Downs of a Handyman </p>
+<p>When Bob becomes a handyman in the quiet village of Chipping Sodbury, he soon finds all his customers are women. Their endless jobs keep him busy and leave Bob wondering how hell keep up!</p>
+</li>
+<li>
+<p class="programme">1:35AM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 11</p>
+</li>
+<li>
+<p class="programme">2:35AM: Rewind and Remember </p>
+<p>Stuart Ball digs into Horror Bags crisps and remembers the ill-fated Sinclair C5. Plus, discover the Carry On connection between two forgotten sixties sitcoms and enjoy some eighties TV comedy.</p>
+</li>
+<li>
+<p class="programme">3:00AM: The Nicky Horne Jukebox </p>
+<p>Nicky hand picks an hour of the finest tracks in music history. Series 1, episode 4</p>
+</li>
+<li>
+<p class="programme">4:00AM: Time Gentlemen Please </p>
+<p>Excluded from the Barstewards&#39; secret ball, Guv plots a way into the forbidden event.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 10</p>
+</li>
+<li>
+<p class="programme">5:30AM: Jack Hargreaves&#39; Old Country </p>
+<p>Jack shows a selection of flies used by trout fishermen and reveals the only one he uses. The vet has arrived to examine a pony that Jack is hoping to buy.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Doctor In Charge </p>
+<p>Loftus eyes honour and prestige, but the doctors&#39; mishaps threaten to derail his grand moment.</p>
+</li>
+<li>
+<p class="programme">6:30AM: The Fenn Street Gang </p>
+<p>Duffy discovers that running a small family business is not all beer and skittles. He can&#39;t even afford the beer!</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Dustbinmen </p>
+<p>It&#39;s a boring day for the crew of Thunderbird 3, so when they are invited to take part in a Civil Defence exercise, they leap at the chance</p>
+</li>
+<li>
+<p class="programme">7:30AM: Please Sir! </p>
+<p>Maureen has dreams of becoming a nun, but is feeling increasingly disheartened by the reactions of others, including Mr Hedges.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Jack Hargreaves&#39; Old Country </p>
+<p>The apple harvest is in and Jack takes his to Charlie, owner of the local cider press. At the dairy farm the mobile cattle chiropodist has arrived.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Rewind and Remember </p>
+<p>Stuart Ball shines the spotlight on more forgotten television treasures from the past, including Tony Hancock&#39;s very first TV show and an overlooked sitcom gem starring the great John Mills.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bubblegum &amp; Cheese </p>
+<p>The Monkees, The Archies &amp; Abba. Alex Dyke presents an hour of bubblegum pop and cheesy tracks to make you feel good.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Rag Trade </p>
+<p>A new US order demands Fenner&#39;s full attention, but the staff have a birthday to celebrate.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Upper Hand </p>
+<p>Michael and Caroline face the truth about their marriage, but Charlie&#39;s future is suddenly uncertain.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Doctor In Charge </p>
+<p>Loftus eyes honour and prestige, but the doctors&#39; mishaps threaten to derail his grand moment.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in prodigal mother, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Department S </p>
+<p>John Burnhams wife was murdered in the parking garage as they were leaving for the evening. Who killed Mrs. Burnham and why is it a matter of utmost importance for the Department to solve.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Tracing The Rails </p>
+<p>Stephen explores the toll bridge&#39;s history, the rise of the A27 flyover, and how it marked the line&#39;s decline. Series 1, episode 5</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Upper Hand </p>
+<p>Michael and Caroline face the truth about their marriage, but Charlie&#39;s future is suddenly uncertain.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Please Sir! </p>
+<p>Maureen has dreams of becoming a nun, but is feeling increasingly disheartened by the reactions of others, including Mr Hedges.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Carry On Laughing </p>
+<p>The Carry On gang spoofs the English Civil War.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">3:25PM: Rewind Time Machine </p>
+<p>On HMS Torquay, waiter Manuel from Fawlty Towers is on hand to serve up some comedy, with Andrew Sachs in 1981.</p>
+</li>
+<li>
+<p class="programme">3:30PM: The Fenn Street Gang </p>
+<p>Bowler, the local villain who runs everything except London Transport, offers out-of-work Craven a job. Despite warnings from friends, Craven ignores advice that doesnt suit him.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Dustbinmen </p>
+<p>It&#39;s a boring day for the crew of Thunderbird 3, so when they are invited to take part in a Civil Defence exercise, they leap at the chance</p>
+</li>
+<li>
+<p class="programme">4:30PM: Jack Hargreaves&#39; Old Country </p>
+<p>The apple harvest is in and Jack takes his to Charlie, owner of the local cider press. At the dairy farm the mobile cattle chiropodist has arrived.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Stereo Underground </p>
+<p>Richard Latto presents alternative anthems from a music community with attitude. Series 10, episode 12</p>
+</li>
+<li>
+<p class="programme">6:00PM: Watching </p>
+<p>Brenda refuses Malcolm&#39;s offer of marriage and Aunt Peggy comes to stay at the Stoneways.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Faith in the Future </p>
+<p>Faith tries to rebuild her life while Hannah and Jools complicate matters in prodigal mother, another lively family adventure.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Harry Hill&#39;s TV Burp </p>
+<p>Harry Hill skewers the week&#39;s TV with fast clips, sketches, studio chaos and surreal running gags.</p>
+</li>
+<li>
+<p class="programme">7:25PM: Rewind Time Machine </p>
+<p>From 1971 a special report on the British summer season on the English Riviera.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Rag Trade </p>
+<p>A new US order demands Fenner&#39;s full attention, but the staff have a birthday to celebrate.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Chancer </p>
+<p>Crane gambles on an insider-trading scam to save Douglas Motors, while Robert hires a detective to find Jamie.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Carry On Laughing </p>
+<p>The Carry On gang spoofs the English Civil War.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Time Gentlemen Please </p>
+<p>Vicky hires a celebrity chef, stirring jealousy, attraction and Guv&#39;s loud opposition.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Sex With The Stars </p>
+<p>A timid astrologer must seduce a woman from each zodiac sign for his new sex column, leading to comic misadventures and newfound confidence as he races to finish all twelve before deadline.</p>
+</li>
+<li>
+<p class="programme">11:50PM: Lady Libertine </p>
+<p>A disguised runaway becomes an aristocrats lover, discovering Victorian high societys secret passions and sensual intrigue.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

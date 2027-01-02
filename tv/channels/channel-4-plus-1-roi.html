@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Channel 4+1 ROI listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Channel 4+1 ROI listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="Channel4Plus1ROI.uk" data-remove="Remove Channel 4+1 ROI from favourites">Add Channel 4+1 ROI to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="channel-4-plus-1-roi.docx">Word version</a></li>
+<li><a href="channel-4-plus-1-roi.txt">Plain text version</a></li>
+<li><a href="channel-4-plus-1-roi-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:35PM the day before: Big Fat Quiz of the Year 2026 </p>
+<p>Jimmy Carr tests Richard Ayoade, Katherine Ryan, Roisin Conaty, Phil Wang, Sophie Willan and Sam Campbell on all things 2026, from Erling Haaland and Brooklyn Beckham to a viral orangutan.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35AM: Taskmaster: Champion of... </p>
+<p>...Champions 2025: They&#39;ve already won Greg&#39;s golden noggin. But which series supremo can go one better? Andy Zaltzman, John Robins, Maisie Adam, Mathew Baynton and Sam Campbell do battle.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: Apocalypse Now </p>
+<p>(1979) Final cut of Coppola&#39;s award-laden take on the Vietnam War, with Martin Sheen and Marlon Brando. An assassin travels upriver to terminate a renegade colonel with extreme prejudice.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:25AM: Kirstie and Phil&#39;s Love It or... </p>
+<p>...List It: Phil Spencer revisits Sarah and Ian, whose Northamptonshire semi was bursting at the seams. Did Phil&#39;s wow-factor homes tempt them to list? And what did they do next?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Grand Designs </p>
+<p>Kate and Rob replace their 1940s past-it prefab with a bespoke, modern, factory-built home using volumetric modular construction. But will it feel like the characterful home they dream of?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Cheers </p>
+<p>Bar Wars VI: This Time It&#39;s for Real: The new owner of Gary&#39;s Old Town Tavern reacts badly to the gang&#39;s latest prank, but is he really the dangerous character he seems?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Cheers </p>
+<p>Heeeeeere&#39;s Cliffy!: Norm tricks Cliff into believing that one of his jokes is going to be used on The Tonight Show with Johnny Carson. Sam and Woody install a satellite dish.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Cheers </p>
+<p>An Old-Fashioned Wedding (Part 1 of 2): Kelly and Woody fight the desire to consummate their marriage before the ceremony. Carla predicts the big day will be marred by disaster.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Everybody Loves Raymond </p>
+<p>Debra at the Lodge: Ray begins to resent how much time Debra is spending away from home when she helps to plan a recruitment party at Frank&#39;s lodge.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:50AM: Everybody Loves Raymond </p>
+<p>Slave: Ray and Debra inadvertently leave the twins home alone and are impressed with Ally when she takes care of them, so they offer her lots of other work...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Everybody Loves Raymond </p>
+<p>Whose Side Are You On?: After discovering that Debra places bets with the kids on his strange behaviour, Ray&#39;s disturbed to find out that his children think he&#39;s a &#39;doof&#39;.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50AM: Paw Patrol: The Movie </p>
+<p>(2021) Family animation. The plucky pups head to the city to foil dastardly Mayor Humdinger&#39;s latest plot. But can Chase overcome his fear of the big smoke and be the hero everyone needs?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Simpsons </p>
+<p>Homerland: When Homer returns from a nuclear power convention a changed man, Lisa suspects that he might have been brainwashed and hires an FBI agent to investigate.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Simpsons </p>
+<p>Four Regrettings and a Funeral: Homer, Marge, Mr Burns and Kent Brockman each ponder past regrets after the funeral of a much-loved neighbour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Four in a Bed </p>
+<p>Do the B&amp;Bers like to be beside the seaside? First host Andy hopes so at his guesthouse - Sefton Blackpool - where he&#39;s laying on a day of arcades and ice cream on the beach.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Four in a Bed </p>
+<p>The B&amp;Bers have an udderly good time getting to grips with a very unusual cow during a visit to Charlotte and Matt&#39;s glampsite, The Apple Farm in Snitterfield, Warwickshire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:35PM: Four in a Bed </p>
+<p>Karen and Bryan want to give their guests fever - cabin fever that is! They&#39;re immensely proud of their luxury lodges - Bechan Retreats in Powys. But will their guests love them too?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Four in a Bed </p>
+<p>Tensions are already bubbling away between the B&amp;Bers before they&#39;ve even arrived at Ying and Jean&#39;s Castle Inn, in Powys. But the hosts have the answer to restore harmony: pies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Four in a Bed </p>
+<p>It&#39;s payment day. Nowhere else will you find such consternation about whether a double bed is really a double bed if it&#39;s two single beds pushed together. But who&#39;s won?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Jimmy Doherty&#39;s Big Bear Christmas </p>
+<p>Jimmy&#39;s Wildlife Park becomes a magical festive space. Polar bear Ewa breaks a record. Baby capybaras are on their way. Plus: pregnant reindeer. And guess who&#39;s playing Santa?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Channel 4 News </p>
+<p>Channel 4&#39;s flagship news programme. Including the weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Maleficent: Mistress of Evil </p>
+<p>(2019) Disney fantasy adventure sequel starring Angelina Jolie and Michelle Pfeiffer. Not-so-bad-really Queen Maleficent goes up against the definitely-much-badder Queen Ingrith.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Junior Bake Off </p>
+<p>A new series, a new format, new bakers and a new judge! There&#39;s monster-themed mayhem from the get-go, as the junior bakers make a truckload of cakes and an army of mini rolls.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Rise of the Planet of the Apes </p>
+<p>(2011) Sci-fi action reboot starring James Franco and Andy Serkis. A scientist seeking a cure for Alzheimer&#39;s bestows super-intelligence on a chimpanzee and endangers all mankind. Violence.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The King&#39;s Man </p>
+<p>(2021) The spy-caper franchise continues with the origins story of the Kingsman agency, as a plucky group battle an international conspiracy at the outbreak of WWI. With Ralph Fiennes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00PM the day before: The King&#39;s Man </p>
+<p>(2021) The spy-caper franchise continues with the origins story of the Kingsman agency, as a plucky group battle an international conspiracy at the outbreak of WWI. With Ralph Fiennes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: Moonfall </p>
+<p>(2022) Sci-fi disaster with Halle Berry. A NASA bigwig, a disgraced astronaut and a conspiracy theorist are all that stand between the Earth and a plummeting Moon. But are aliens involved?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: Ramsay&#39;s Kitchen Nightmares USA </p>
+<p>Chiarella&#39;s: Gordon Ramsay visits South Philadelphia, where struggling family-run restaurant Chiarella&#39;s is pushing owners Tommy and Dina DeFino&#39;s marriage to the brink.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:45AM: The Dog House </p>
+<p>Frankie the Chihuahua plays it cool when he meets best friends Paulette and Jackie. And can glamorous poodle cross Lola live up to five-year-old Violet&#39;s expectations?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40AM: Grand Designs </p>
+<p>In Dunstable, John and his wife Helen demolish an old, dilapidated house and in its place build a million-pound, high-tech, accessible glass pavilion, complete with wildlife garden.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20AM: Couples Come Dine with Me </p>
+<p>In South Wales, there are tattoo revelations, a musical-themed feast and nana&#39;s egg sauce, as Red and Bozey, &#39;Princess&#39; Trish and Alan, and Marc and Dan compete.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15AM: Sunday Brunch </p>
+<p>Tim Lovejoy and Simon Rimmer chat to astronaut Tim Peake, in a highlight from Sunday Brunch.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: The Simpsons </p>
+<p>Homerland: When Homer returns from a nuclear power convention a changed man, Lisa suspects that he might have been brainwashed and hires an FBI agent to investigate.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: The Simpsons </p>
+<p>Four Regrettings and a Funeral: Homer, Marge, Mr Burns and Kent Brockman each ponder past regrets after the funeral of a much-loved neighbour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20AM: Cheers </p>
+<p>An Old-Fashioned Wedding (Part 2 of 2): Woody and Kelly put on a brave face as their big day is hit by disasters involving the guests, the priest, the kitchen staff and the cake.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Cheers </p>
+<p>The Little Match Girl: Rebecca accidentally sets fire to the bar with a discarded cigarette end. Plagued by guilt, she lies to Sam, telling him that faulty wiring is to blame.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Everybody Loves Raymond </p>
+<p>Lateness: Fed up with his wife&#39;s constant tardiness, Ray leaves Debra at home, rather than taking her to an awards ceremony.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40AM: Everybody Loves Raymond </p>
+<p>Party Dress: Ray and Debra disagree over whether they should buy an expensive dress for Ally to wear to a friend&#39;s formal 13th birthday party.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Everybody Loves Raymond </p>
+<p>Security: After Robert takes a second job selling security systems, he reveals that he&#39;s been asked to join the firm and is mulling over retiring from the police force.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: The Simpsons </p>
+<p>Labor Pains: When Homer helps deliver a baby in a lift, the mother decides to name the child Homer Jr, and Homer quickly develops a deep emotional bond with his young namesake.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Simpsons </p>
+<p>The Kid Is All Right: Lisa befriends studious newcomer Isabel but is distressed when her new buddy runs against her in the campaign for class representative.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Sunday Brunch </p>
+<p>Sue Cleaver, Professor Green, Sue Perkins and Peter Serafinowicz join Simon Rimmer and guest co-host Denise Van Outen, with music from Johnny and Lillie Flynn.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Jamie&#39;s Feasts for a Fiver </p>
+<p>Jamie Oliver shows us how to deliver big, beautiful flavour without the hefty price tag, from a cosy chicken hotpot and crowd-pleasing curry to French toast crumpets and a tasty cake. (Episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35PM: A Place in the Sun </p>
+<p>Dabi and Devi can&#39;t wait to swap the grey skies of Croydon for the sunshine and heat in the seaside town of Gandia in Valencia. Lee Juggurnauth shows them what their £180k budget can buy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: The Piano at Christmas </p>
+<p>Claudia, Mika, Jamie Cullum and much-loved familiar pianists light up King&#39;s Cross. Plus: Lang Lang returns, and the station comes together for a joyous Santa Claus Is Coming to Town.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:35PM: Channel 4 News </p>
+<p>Channel 4&#39;s flagship news programme. Including the weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05PM: Jungle Cruise </p>
+<p>(2021) Fantasy adventure starring Emily Blunt and Dwayne Johnson. A dotty botanist hires a rugged riverboat captain to steam her up the Amazon in search of a rare cure-all plant.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: New: Junior Bake Off </p>
+<p>Monster mayhem continues as the bakers&#39; skills are tested with a &#39;Dreaded Breaded Dragon&#39;. Whose bread scoring sends them soaring and whose nightmare of going first comes true?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: New: The Great Pottery Throw Down </p>
+<p>The battle of the clay returns! The potters make a baking set and olive bowls that must survive the bucket of doom. Who bowls the judges over, and who&#39;ll be the first to leave?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: 24 Hours in Police Custody </p>
+<p>The Death of Adolescence: The three-part story of the murder of 17-year-old Thomas Taylor - whose death reveals the devastating impact of knife crime and social media. (Episode 1 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Django Unchained </p>
+<p>(2012) Quentin Tarantino&#39;s darkly comic, award-laden western with Jamie Foxx, Christopher Waltz, Leonardo DiCaprio and Samuel L Jackson. A freed slave searches for his wife... and revenge.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Django Unchained </p>
+<p>(2012) Quentin Tarantino&#39;s darkly comic, award-laden western with Jamie Foxx, Christopher Waltz, Leonardo DiCaprio and Samuel L Jackson. A freed slave searches for his wife... and revenge.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10AM: The Last Leg of the Year </p>
+<p>Adam, Josh and Alex host their big New Year bash with guests Ross Kemp, Phil Wang, Lou Sanders, Alison Hammond, Fatiha El-Ghorri and resident barman Spencer Jones, plus music from Hot Chip.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: The Simpsons </p>
+<p>Labor Pains: When Homer helps deliver a baby in a lift, the mother decides to name the child Homer Jr, and Homer quickly develops a deep emotional bond with his young namesake.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15AM: The Simpsons </p>
+<p>The Kid Is All Right: Lisa befriends studious newcomer Isabel but is distressed when her new buddy runs against her in the campaign for class representative.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40AM: The Simpsons </p>
+<p>Treehouse of Horror XXIV: In three spine-tingling stories, Homer rhymes in a Dr Seuss-style tale, Bart is beheaded in a kite-flying prang, and a travelling circus visits town.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Find It, Fix It, Flog It </p>
+<p>Simon O&#39;Brien and Max McMurdo head to Surrey to meet upcycler Rob, who has a range of sheds a few miles from Gatwick Airport.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Kirstie and Phil&#39;s Love It or... </p>
+<p>...List It: Brilliant Builds: Kirstie and Phil look back on clever builds. Can Kirstie help Pippa fall back in love with her &#39;tatty little bungalow&#39; in Surrey?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25AM: Kirstie and Phil&#39;s Love It or... </p>
+<p>...List It: Brilliant Builds: Kirstie Allsopp and Phil Spencer look back on Sarah and Ian Renard&#39;s two-bed rural renovation in Brixworth that didn&#39;t compromise on character.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Chateau DIY: Win the Dream </p>
+<p>Ambitious renovators compete to win the ultimate prize: a stunning chateau. Their first challenge is to transform run-down garages into entertainment spaces. (Episode 1 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Cheers </p>
+<p>The Beer Is Always Greener: While Cheers is being redecorated, Norm, Cliff and the regulars are seduced by another bar. And is Woody and Kelly&#39;s marriage on the rocks?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Cheers </p>
+<p>The King of Beers: Norm can&#39;t believe his luck when he&#39;s offered a job as a beer taster in a brewery. Rebecca gets hooked on playing a new slot machine.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Cheers </p>
+<p>The Magnificent Six: Henri challenges Sam to a contest to find out who&#39;s the biggest ladies&#39; man. Rebecca aims to quit smoking. Woody and Kelly try to rekindle their honeymoon.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Everybody Loves Raymond </p>
+<p>The Ingrate: Debra&#39;s hurt when Ray receives an honorary doctorate and thanks everyone except her in his acceptance speech.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Everybody Loves Raymond </p>
+<p>Crazy Chin: Amy&#39;s parents put Robert on the defensive when they point out his strange habit of touching food to his chin before he eats it.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Everybody Loves Raymond </p>
+<p>The Nice Talk: When the MacDougalls are invited to spend Easter with the Barones, the families attempt to bond over a 500-piece jigsaw puzzle.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: Friends </p>
+<p>Pilot: In the first ever episode, Rachel rocks up to the coffee shop in her wedding dress after ditching her fiancé at the altar.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Friends </p>
+<p>The One with the Sonogram at the End: Ross&#39;s ex-wife is pregnant. Rachel learns that the man she left at the altar went on their honeymoon with her maid of honour.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Frasier </p>
+<p>My Coffee with Niles: Frasier and Niles discuss Frasier&#39;s first year back in Seattle.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Frasier </p>
+<p>Slow Tango in South Seattle: Frasier fumes when a Boston bar buddy turns a confidential story about him into a best-selling romantic novella.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Frasier </p>
+<p>The Unkindest Cut of All: Frasier hopes to stop Eddie from putting himself about after he finds himself foster-father to a litter of puppies sired by the mutt.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Channel 4 News Summary </p>
+<p>Channel 4&#39;s midday news summary.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: American Pickers </p>
+<p>Alien vs. Picker: Expert buyers Mike Wolfe and Frank Fritz hunt down hidden relics and treasures across the USA. In Memphis, can the guys make a deal with eccentric Prince Mongo?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Find It, Fix It, Flog It </p>
+<p>On the Isle of Wight, Henry Cole turns tank parts into hanging baskets, while Simon O&#39;Brien transforms old insulators into trendy lighting.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Countdown: Champion of Champions </p>
+<p>Colin Murray, Rachel Riley and Susie Dent host the sixth round of Champion of Champions, with Pam Ayres in Dictionary Corner.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: A Place in the Sun </p>
+<p>Jo and Denzil scour the Costa Blanca for the perfect holiday home for their £110k. Will a townhouse giving all the family feels or a wow-factor villa win them over?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: A New Life in the Sun </p>
+<p>A new series of Brits chasing their dream lives abroad. Is Ellie and Dan&#39;s mobile coffee truck the perfect blend? Rachel and Nick take on an ambitious gîte renovation in France.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: A Place in the Sun </p>
+<p>A new run of fun in the sun. Janet and Paul look for the perfect holiday home on the Costa del Sol for £270k. A tear-jerking treat hits the spot, but will a head-turner steal their hearts?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Four in a Bed </p>
+<p>A lust for dust and the obligatory loo review: the B&amp;B battle returns! Hosts Camelia and Vincent hope to cast a spell at Hocus Pocus Tiny Hotel in York. But will everyone feel the magic?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: New: Come Dine with Me </p>
+<p>Beating whisks and taking risks... culinary chaos returns! In Brighton, Alex goes in all tongues blazing with a spicy menu. Can he raise his guests&#39; temperatures, and their scores? (Episode 1 of 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Channel 4 News </p>
+<p>Channel 4&#39;s flagship news programme. Including the weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Jamie&#39;s Budget Friendly... </p>
+<p>...Feasts: Jamie Oliver makes flavoursome fare that doesn&#39;t break the bank, from cosy chicken in cider and a classic risotto four ways, to bigging up tinned fruit in an apricot cake. (Episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Taskmaster&#39;s New Year Treat </p>
+<p>Alison Hammond, Chesney Hawkes, Francis Bourgeois, Maryam Moshiri and Rob Rinder are in for a New Year Treat! Alex Horne chases them around like a lost puppy with a clipboard. (Episode 1 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Madame Web </p>
+<p>(2024) Marvel adventure starring Dakota Johnson. A New York paramedic suddenly develops spidery abilities. Can she use them to save three teens from a ceiling-crawling supervillain?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Madame Web </p>
+<p>(2024) Marvel adventure starring Dakota Johnson. A New York paramedic suddenly develops spidery abilities. Can she use them to save three teens from a ceiling-crawling supervillain?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20AM: 24 Hours in A&amp;E </p>
+<p>A pedestrian is rushed to A&amp;E with multiple life-threatening injuries after a hit-and-run. An acrobat has a damaged wrist. And a 93-year-old has a broken leg.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15AM: Ramsay&#39;s Kitchen Nightmares USA </p>
+<p>Gordon Ramsay revisits three restaurants to find out if they&#39;ve continued to follow his advice. How have Down City, Classic American and Davide fared in his absence?</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:05AM: Epstein: Secrets, Power and... </p>
+<p>...Lies - with Emily Maitlis: Emily Maitlis investigates the Jeffrey Epstein scandal, meeting survivors and examining new evidence. Why did the truth stay hidden for so long? (Episode 1 of 2)</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:55AM: Epstein: Secrets, Power and... </p>
+<p>...Lies - with Emily Maitlis: Emily Maitlis delves deeper into the Epstein files and discovers how many men could potentially be charged. But why have so few faced justice? (Episode 2 of 2)</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Couples Come Dine with Me </p>
+<p>In Swansea, there are Turkish delights, Hawaiian shirts and a complicated dessert, as Leanne and Senol, Paul and Verity, and Catrin and Josh put their hosting skills to the test.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Hollyoaks Omnibus </p>
+<p>A blurted-out secret brings Tony&#39;s party to a halt. Cleo sets her sights on a former fling. And on New Year&#39;s Eve, Frankie and Lucas go on a mission to find out the truth...</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Chateau DIY: Win the Dream </p>
+<p>It&#39;s decision day, as one couple&#39;s French dream comes to an end. Chateau DIY&#39;s very own Stephanie joins Max to judge the entertainment spaces; whose dazzle and whose disappoint? (Episode 2 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Cheers </p>
+<p>Do Not Forsake Me, O My Postman: Cliff&#39;s ex-girlfriend Maggie returns to Cheers, heavily pregnant, saying that the baby is his. Rebecca wants a jingle to advertise the bar.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Cheers </p>
+<p>Teaching with the Enemy: Lilith tells Frasier that she&#39;s been having an affair with a colleague. Sam hires a bouncer when bikers start drinking at Cheers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40AM: Cheers </p>
+<p>The Girl in the Plastic Bubble: Frasier climbs out onto a high window ledge in protest when Lilith reveals that she plans to spend a year sealed in a biosphere with her lover.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Everybody Loves Raymond </p>
+<p>Blabbermouths: When Robert tells Ray that Amy filled him in on some juicy gossip about him, Ray decides to get even by sharing some nasty secrets of his own.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Everybody Loves Raymond </p>
+<p>The Model: A modelling agent tells Robert that he has a unique look and convinces him to pose for headshots with their in-house photographer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Everybody Loves Raymond </p>
+<p>The Mentor: A young man, Sam Gilula, arrives at Frank and Marie&#39;s, and everyone is surprised when he and Frank fondly embrace.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: Friends </p>
+<p>The One with George Stephanopolous: The guys go to a hockey game but end up at the hospital. Meanwhile, the women spy on President Clinton&#39;s top aide.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Friends </p>
+<p>The One with the East German Laundry Detergent: Phoebe and Chandler end their respective romances, while Ross and Rachel spend their first date doing the laundry.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Frasier </p>
+<p>The Matchmaker: Frasier invites the new station manager home for dinner to fix him up with Daphne. But he thinks it&#39;s Frasier who&#39;s interested in him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Frasier </p>
+<p>Flour Child: After helping a pregnant taxi driver to give birth, Niles practises being a father by cradling a sack of flour in his arms.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Frasier </p>
+<p>Duke&#39;s, We Hardly Knew Ye: Frasier and Niles accompany Martin to the closing of his favourite bar. But they soon realise they have shares in the company forcing its closure.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Channel 4 News Summary </p>
+<p>Channel 4&#39;s midday news summary.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: American Pickers </p>
+<p>Raze the Roof: With the roof caving in on his family stockpile, a Kentucky collector is keen to sell whatever he can before it&#39;s too late. Which is great news for Mike and Frank!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Find It, Fix It, Flog It </p>
+<p>In Cumbria, Henry Cole and Simon O&#39;Brien visit collector Paula, who needs some cash to fix her leaking roof. They restore a Morris Minor and turn unwanted wood into furniture.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Countdown: Champion of Champions </p>
+<p>Colin Murray, Rachel Riley and Susie Dent host the seventh round of Champion of Champions, with Pam Ayres in Dictionary Corner.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: A Place in the Sun </p>
+<p>Sally and Leonie, who&#39;ve been best friends for 45 years, want to buy a Costa Dorada holiday house together for £280k. Will a place with a secret James Bond basement be for their eyes only?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: A New Life in the Sun </p>
+<p>The new series continues. Rachel and Nick&#39;s gîte comes under the spotlight. Ellie and Dan&#39;s mobile coffee trailer gives them food for thought. Donna&#39;s apartments face scrutiny.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: A Place in the Sun </p>
+<p>The new run continues. Sharon and Andrew see what £165k can buy in Famagusta on Cyprus. Will a house with a Narnia-inspired en-suite open the door to their new chapter?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Four in a Bed </p>
+<p>Ray and John hope to dazzle at their &#39;five-star&#39; guest house, Chester House, in Cheshire. But unexpected under-the-bed antics, a Roman battle and a berated breakfast take the shine off.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: New: Come Dine with Me </p>
+<p>In Brighton, musician Seany hopes to strike the right chord with a Caribbean menu. Will his ackee be on key? Will his rice and peas please? And will tummies rumble for his crumble? (Episode 2 of 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Channel 4 News </p>
+<p>Channel 4&#39;s flagship news programme. Including the weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: What Not to Eat </p>
+<p>Professor Tim Spector and Dr Kandi Ejiofor help us navigate the world of ultra-processed foods. They help Sharon and Nathan join the dots between their diet and overall wellbeing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Taskmaster&#39;s New Year Treat </p>
+<p>The battle heats up as Little Alex Horne receives a playful slap from little Chesney Hawkes, and Francis Bourgeois reveals his love of dog poo bags... But who&#39;ll bag Greg&#39;s brows? (Episode 2 of 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Gogglebox Festive Special </p>
+<p>The Goggleboxers check out 2026&#39;s Christmas telly, from Bake Off to The Masked Singer, The 1% Club, Adrian Mole, Onwards and Sideways, Fall 2, Only Connect and Dynamo vs Houdini.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Gogglebox Festive Special </p>
+<p>The Goggleboxers check out 2026&#39;s Christmas telly, from Bake Off to The Masked Singer, The 1% Club, Adrian Mole, Onwards and Sideways, Fall 2, Only Connect and Dynamo vs Houdini.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: Gogglebox </p>
+<p>The Goggleboxers watch Bridgerton, The Apprentice, Secret Genius, Pole to Pole with Will Smith and Motorway Cops: Catching Britain&#39;s Speeders.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Ramsay&#39;s Kitchen Nightmares USA </p>
+<p>Gordon Ramsay revisits four restaurants he tried to help: the Spanish Pavillion in New Jersey, and Kingston Café, La Frite and Capri in California.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:20AM: Millionaire Hoarders </p>
+<p>Katie helps Denise and Brett, whose French chateau is full of chandeliers, suits of armour, books and jewellery. And Anita has one of the greatest royal collections in the world.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:10AM: All We Imagine as Light </p>
+<p>(2024) Payal Kapadia&#39;s poignantly poetic drama stars Kani Kusruti, Divya Prabha and Chhaya Kadam as three nurses facing different kinds of displacement among the lonely Mumbai crowds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10AM: Couples Come Dine with Me </p>
+<p>In Stoke, Robbie Williams superfan Trish and her husband Dave, quirky Patrick and Lizzie, and seasoned hosts John and Lynne compete in a week featuring wartime food and a good old knees-up.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Kirstie and Phil&#39;s Love It or... </p>
+<p>...List It: Brilliant Builds: Kirstie and Phil look back at how Carol and Andrew balanced house and garden to create a multigenerational space in their troublesome three-bed in Harrogate.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25AM: Kirstie and Phil&#39;s Love It or </p>
+<p>List It: Brilliant Builds: Kirstie and Phil look back at one of their biggest builds - Paul and Dawn&#39;s higgledy-piggledy Huddersfield home - where Kirstie got the sledgehammer out!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Chateau DIY: Win the Dream </p>
+<p>Max&#39;s latest renovation challenge pushes the remaining three pairs&#39; creativity, skill and nerves to the limit. As ambitions clash, who can keep their chateau dream alive? (Episode 3 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Cheers </p>
+<p>Ill-Gotten Gaines: Woody has Thanksgiving dinner with Kelly&#39;s family and realises that his father-in-law is having an affair. The rest of the gang celebrate at Cheers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Cheers </p>
+<p>Feelings... Whoa, Whoa, Whoa: Carla&#39;s love-hate relationship with John Hill gets out of hand when a passionate encounter gives him a heart attack. Cliff has a new neighbour.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40AM: Cheers </p>
+<p>Daddy&#39;s Little Middle-Aged Girl: Rebecca&#39;s dad tries to persuade her to move back into the family home in San Diego. Woody and Kelly can&#39;t agree about where to live.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Everybody Loves Raymond </p>
+<p>Golf for It: Robert and Ray end up with the mother of all guilt trips when they decide not to help Marie with a home project so that they can land a prime spot on the golf course.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Everybody Loves Raymond </p>
+<p>The Home: Frank and Marie announce that they&#39;re moving into a retirement home and sell their house to Robert and Amy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Everybody Loves Raymond </p>
+<p>Not So Fast: Ray and Debra are shocked to discover that Frank and Marie are going to be thrown out of their apartment.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: Friends </p>
+<p>The One with the Butt: Joey gets a film role as a stand-in for Al Pacino&#39;s backside, while Chandler has an affair with a married woman, and Ross tries to be less conservative.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Friends </p>
+<p>The One with the Blackout: A power failure traps Chandler in a bank lobby with a model (guest star Jill Goodacre). Ross tries to pluck up the courage to ask Rachel out properly.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Frasier </p>
+<p>The Botched Language of Cranes: After publicly denouncing Seattle as a &#39;soggy&#39; city, Frasier must battle the angry words and &#39;gifts&#39; of die-hard Seattleites.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Frasier </p>
+<p>The Candidate: There&#39;s father-son rivalry when Martin favours right-wing political candidate Holden Thorpe, while Frasier and Niles support his left-wing rival.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Frasier </p>
+<p>Adventures in Paradise (Part 1 of 2): Frasier and Madeline run away together to a cottage on remote Bora Bora. But then Lilith turns up...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Channel 4 News Summary </p>
+<p>Channel 4&#39;s midday news summary.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: American Pickers </p>
+<p>Big Boy Toys: Mike&#39;s like a kid in a toy store when he spots a retro boat and a BMW micro car that could be worth some serious coin. And the deals heat up at a rad radiator shop.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Find It, Fix It, Flog It </p>
+<p>In Suffolk, Henry Cole and Simon O&#39;Brien meet former agony aunt Janet, whose garden shed is crammed with goodies, including some rare furniture and a vintage tram bench.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Countdown: Champion of Champions </p>
+<p>Colin Murray, Rachel Riley and Susie Dent host the eighth round of Champion of Champions, with Pam Ayres in Dictionary Corner.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: A Place in the Sun </p>
+<p>Annette and Graham explore Spain&#39;s northern Costa Blanca to find their dream bolthole for £220k. After a rocky start, is the grass really greener? And will they find their perfect place?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: A New Life in the Sun </p>
+<p>The new series continues. Can Stephen and Susie make a splash with a boat charter business? Bookings fly in for Rachel and Nick&#39;s gîte. It&#39;s full steam ahead for Ellie and Dan.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: A Place in the Sun </p>
+<p>The new run continues. Frances and Jim look for a place in Torrevieja for £68k. Will a bungalow brimming with potential or appetising apartments appeal enough for them to make an offer?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Four in a Bed </p>
+<p>Dan and Dean&#39;s Castle by the Sea may be poised on the top of a cliff in Scarborough, but will their scores head downhill after cleanliness complaints and a bothersome brekkie?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: New: Come Dine with Me </p>
+<p>The third host in Brighton, Italian translator Martina, serves up a traditional taste of Italy, with help from her local deli! Can she win a pizza her guests&#39; hearts, and the dough? (Episode 3 of 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Channel 4 News </p>
+<p>Channel 4&#39;s flagship news programme. Including the weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Kirstie and Phil&#39;s Love It... </p>
+<p>...or List It: The dynamic duo return. In Romiley, Rob wants a bigger home but Eleanor wants to stay put. Can Kirstie make it work for them or can Phil tempt with a £600k stunner?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Patience </p>
+<p>The King&#39;s Heart: The crime drama set in York and starring Ella Maisy Purvis returns. When a plot to steal a royal ruby ends in murder, Patience looks to history for answers.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 24 Hours in A&amp;E </p>
+<p>In Nottingham, David&#39;s collapsed at home with a suspected stroke. Cecil&#39;s in A&amp;E after his motorbike crashed at 130mph. And Tanya&#39;s had a possible seizure on a night out.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: 24 Hours in A&amp;E </p>
+<p>In Nottingham, David&#39;s collapsed at home with a suspected stroke. Cecil&#39;s in A&amp;E after his motorbike crashed at 130mph. And Tanya&#39;s had a possible seizure on a night out.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: Super Surgeons: A Chance at Life </p>
+<p>Ex-navy pilot Rich has a huge 16cm tumour running from his jaw to his heart. Meanwhile, nearly all the organs in Tracy&#39;s pelvis need removal to combat her stage four bowel cancer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: The Great New Year Bake Off </p>
+<p>Ring in the new year with some Bake Off cheer as teams of Bake Off besties compete for the coveted cake stand. Who&#39;ll rise to the occasion to be crowned the winners?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:20AM: Ramsay&#39;s 24 Hours to Hell and Back </p>
+<p>Shanty on 19th: Gordon transforms Shanty on 19th, an iconic restaurant in the West End theatre district of Allentown in Pennsylvania, into a bright and airy contemporary bistro.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:05AM: Sequin in a Blue Room </p>
+<p>(2019) Coming-of-age drama about Sequin, a gay 16-year-old who becomes obsessed with a stranger at a party. Starring Conor Leach.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Kirstie and Phil&#39;s Love It or... </p>
+<p>...List It: Brilliant Builds: Kirstie and Phil look back at Catherine and Nigel&#39;s dated, 70s-style bungalow in Larne. Was the addition of a garage a love-it game changer?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Couples Come Dine with Me </p>
+<p>Rob and Rich, and Simon and Lauren, take on former World&#39;s Strongest Man, Eddie The Beast Hall, and his wife Alex, as they compete to host the best dinner party in Stoke-on-Trent.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55AM: Location, Location, Location </p>
+<p>Kirstie Allsopp and Phil Spencer catch up with couples Chris and Nicola, and Trudi and Steve almost a decade on from a property search that bridged two continents.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Sunday Brunch </p>
+<p>Some extra brunch as Tim Lovejoy and Simon Rimmer host the food and chat show.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Chateau DIY: Win the Dream </p>
+<p>After pouring everything into transforming their bedrooms, which pairs&#39; creativity and design will earn them a spot in the week&#39;s final challenge? And whose French dream is over? (Episode 4 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Cheers </p>
+<p>Love Me, Love My Car: When Sam hears that the friend who bought his beloved car has died, he plots and schemes to get it back. Rebecca takes to Woody and Kelly&#39;s pet pig.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Cheers </p>
+<p>Sunday Dinner: Cliff and Norm are hired to film a family celebration at the bar. Frasier&#39;s invited to Sunday dinner with Shauna, his temporary secretary.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40AM: Cheers </p>
+<p>Norm&#39;s Big Audit: Sam panics when the gang try to watch one of his old baseball games. Norm flirts with a tax authority official to avoid an audit.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Everybody Loves Raymond </p>
+<p>Angry Sex: Ray discovers that Debra becomes more passionate when she argues with Marie, so he concocts a series of lies in an attempt to boost his love life.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Everybody Loves Raymond </p>
+<p>P.T. &amp; A: Ray informs an incensed Debra that the Parent Teacher Association have criticised her dress sense.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Everybody Loves Raymond </p>
+<p>Ally&#39;s F: Debra wants Ally to pay more attention at school after she gets a poor mark, but Ray thinks that her teacher may be to blame.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: Friends </p>
+<p>The One Where Nana Dies Twice: Monica and Ross mourn the death of their grandmother. Meanwhile, Chandler is irritated by office speculation that he&#39;s gay.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Friends </p>
+<p>The One Where Underdog Gets Away: Monica&#39;s Thanksgiving dinner goes disastrously wrong. Joey becomes the poster boy for an STI campaign.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Frasier </p>
+<p>Adventures in Paradise (Part 2 of 2): Frasier&#39;s driven into a jealous rage by Lilith and her new boyfriend, but thinks he has the perfect opportunity for revenge.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Frasier </p>
+<p>Burying a Grudge: Martin discovers that Artie, a former cop and friend-turned-foe, is suffering in a hospital bed. Will the pair finally bury the hatchet?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Frasier </p>
+<p>Seat of Power: Frasier and Niles realise that the plumbers who are repairing their toilet bullied them when they were kids.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Channel 4 News Summary </p>
+<p>Channel 4&#39;s midday news summary.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: American Pickers </p>
+<p>Plymouth Rocks: Mike falls hard for a 100-year-old turbocharged hotrod. A gigantic garage serves up some sweet deals. And Frank rescues a vintage muscle car from a rusty demise.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Find It, Fix It, Flog It </p>
+<p>On the sunny Isle of Wight, Henry Cole and Simon O&#39;Brien find an unusual three-wheeled motorbike and unearth an old projector screen that Simon wants to turn into a work of art.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Countdown: Champion of Champions </p>
+<p>Colin Murray, Rachel Riley and Susie Dent host the first quarter-final of Champion of Champions, with Pam Ayres in Dictionary Corner.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: A Place in the Sun </p>
+<p>Phil and Paula scour Barcelona to bag a beloved bolthole. After viewing a place with the smallest sink in Spain, will they throw the kitchen sink at a place that feels like home?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: A New Life in the Sun </p>
+<p>The new series continues. There&#39;s a flurry of bookings at Donna&#39;s apartments. Stephen and Susie&#39;s boat business sets sail on its maiden voyage. Ellie and Dan brew up new business.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: A Place in the Sun </p>
+<p>The new run continues. Jenny and Dimitri are returning to their Greek roots and want a place on Rhodes for £300k. After a villa makes a splash, will an over-budget beauty create more waves?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Four in a Bed </p>
+<p>Rachael and Richard hope to impress at their glamping lodges, Hollins Farm Lodge Holidays in North Yorkshire. But the hot tub lands them in hot water. And will brekkie hamper their scores?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: New: Come Dine with Me </p>
+<p>Vocal coach Mitch hopes to hit the high notes with a British knees-up. His prawns may be small but his hopes are high. Will his dream of winning go up in smoke, along with his pies? (Episode 4 of 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Channel 4 News </p>
+<p>Channel 4&#39;s flagship news programme. Including the weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: The Hormone Fix with... </p>
+<p>...Davinia Taylor: Stress, cravings, bad sleep, low mood: is modern life messing with our hormones? Davinia Taylor tests the latest science to discover the impact on our internal chemistry.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: Patience </p>
+<p>Evans&#39; Gambit: When a grandmaster drops dead during a charity chess tournament, can Patience and the team figure out the killer&#39;s next move? And Joy makes an unexpected request.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 24 Hours in Police Custody </p>
+<p>The Death of Adolescence: The three-part story of the murder of 17-year-old Thomas Taylor - whose death reveals the devastating impact of knife crime and social media. (Episode 1 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: 24 Hours in Police Custody </p>
+<p>The Death of Adolescence: The three-part story of the murder of 17-year-old Thomas Taylor - whose death reveals the devastating impact of knife crime and social media. (Episode 1 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: 999: On the Front Line </p>
+<p>A young woman&#39;s hand is shaking and her speech is slightly slurred. A former nurse is living with extreme dizziness. And a pregnant woman has chest pains.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10AM: Taskmaster&#39;s New Year Treat </p>
+<p>Alison Hammond, Chesney Hawkes, Francis Bourgeois, Maryam Moshiri and Rob Rinder are in for a New Year Treat! Alex Horne chases them around like a lost puppy with a clipboard. (Episode 1 of 2)</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: The Great Pottery Throw Down </p>
+<p>The battle of the clay returns! The potters make a baking set and olive bowls that must survive the bucket of doom. Who bowls the judges over, and who&#39;ll be the first to leave?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: Ramsay&#39;s 24 Hours to Hell and Back </p>
+<p>Boardwalk 11: In Los Angeles, Gordon visits a gastropub and karaoke bar where the late-night singing entertainment has become more appealing than the dining experience.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">4:05AM: Millionaire Hoarders </p>
+<p>Retired artists Carole and Roger have crammed their nine-bed home with objects from around the world. Will they part with possessions to raise much-needed cash? (Episode 2 of 3)</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Couples Come Dine with Me </p>
+<p>In Berkshire, Emma and Sean host an OMG evening of acronyms, Sarb and Jasbir plan an authentic Indian night, and Mel and Tony serve up British classics - with a side order of squabbling...</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50AM: Kirstie and Phil&#39;s Love It or... </p>
+<p>...List It: Abi and her daughter Maddy&#39;s Victorian cottage in Surrey isn&#39;t working for them. Will Phil&#39;s fabulous houses win them over, or could Kirstie&#39;s renovation clinch it?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:45AM: Sunday Brunch </p>
+<p>Some extra brunch as Tim Lovejoy and Simon Rimmer host the food and chat show.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Chateau DIY: Win the Dream </p>
+<p>In the final showdown of heat one, the last two pairs must plan and host a real event at Château de Lalacelle. Who&#39;ll go through to the grand final? (Episode 5 of 20)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Cheers </p>
+<p>It&#39;s a Mad, Mad, Mad, Mad Bar: Robin Colcord returns to Cheers, claiming to be destitute, but implies that he&#39;s hidden a stash of money somewhere in the bar.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Cheers </p>
+<p>Loathe and Marriage: Carla&#39;s daughter Serafina announces that she has to get married because she&#39;s expecting a baby, and wants her dad to walk her down the aisle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40AM: Cheers </p>
+<p>Is There a Doctor in the Howe?: The gang try to cheer Frasier up when Lilith wants to start divorce proceedings.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Everybody Loves Raymond </p>
+<p>Boys&#39; Therapy: Debra and Marie pressure Ray and Frank to join Robert at one of his therapy sessions. Instead, they head to the racetrack.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Everybody Loves Raymond </p>
+<p>Debra&#39;s Parents: Debra invites her divorced parents over for Thanksgiving. When Ray walks in on them making love, he and Debra mistakenly assume that they&#39;re getting back together.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Everybody Loves Raymond </p>
+<p>A Job for Robert: Ray&#39;s jealous when Marie starts treating Robert better than him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: Friends </p>
+<p>The One with the Monkey: The friends agree to spend New Year&#39;s Eve together, without dates. But as the night approaches, they all break their promise, except for Ross.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Friends </p>
+<p>The One with Mrs Bing: Chandler&#39;s flamboyant mother visits, leaving a path of destruction behind her. Monica and Phoebe fall for the same guy, but he&#39;s in a coma.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: Frasier </p>
+<p>Roz in the Doghouse: After injuring Roz&#39;s foot, Bulldog offers her a job as his producer. She&#39;s worried about his advances, but then she and Frasier fall out...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Frasier </p>
+<p>Retirement Is Murder: When Martin continues his 20-year obsession with solving a murder, Frasier steps in with his own theory: that the killer was a monkey.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Frasier </p>
+<p>Fool Me Once, Shame on You, Fool Me Twice...: Frasier attempts to work his psychoanalysis on a self-confessed lazy criminal who&#39;s masquerading as the &#39;real&#39; Frasier Crane.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Channel 4 News Summary </p>
+<p>Channel 4&#39;s midday news summary.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: American Pickers </p>
+<p>Rocket Man: Mike and Frank make a scene when they hit the streets in a one-of-a-kind rocket car. But will the massive price tag send them crashing back down to earth?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Find It, Fix It, Flog It </p>
+<p>In Cockermouth, Henry Cole and Simon O&#39;Brien meet blacksmith Jon, who spent many years working on fairgrounds: can the boys find some spooky rides in his shed?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Countdown: Champion of Champions </p>
+<p>Colin Murray, Rachel Riley and Susie Dent host the second quarter-final of Champion of Champions, with Pam Ayres in Dictionary Corner.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: A Place in the Sun </p>
+<p>Alan and Caroline look for a place on gorgeous Malta. After a daunting doer-upper shows them what they don&#39;t want, will a luscious limestone, blue-shuttered beauty be the one?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: A New Life in the Sun </p>
+<p>The new series continues. Ellie and Dan take their coffee truck to a sporting event. Donna celebrates completing a penthouse. Stephen and Susie&#39;s boat business hits choppy waters.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: A Place in the Sun </p>
+<p>The new run continues. Ian and Marc look for a place in Dénia on the Costa Blanca for £340k, including at a complex where they tried to buy before. Will it be love at second sight?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Four in a Bed </p>
+<p>It&#39;s payment day and time to find out who&#39;s won the week, but not before some hosting hocus pocus: double, double, toil and trouble, who wants answers and to burst someone&#39;s bubble?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: New: Come Dine with Me </p>
+<p>The last host in Brighton, Kelly, hosts a Mad Hatter&#39;s Tea Party. After a head-spinning soiree full of flavoursome syringes, zoodles and gravy guzzling, it&#39;s hats off to the winner! (Episode 5 of 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Channel 4 News </p>
+<p>Channel 4&#39;s flagship news programme. Including the weather.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Paul Merton: Driving Amazing... </p>
+<p>...Trains: Paul Merton takes charge of iconic locomotives. On the Isle of Wight, Paul drives a heritage steam train and finds out how the island helped with D-Day. (Episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: New: 8 Out of 10 Cats Does... </p>
+<p>...Countdown: Jimmy Carr&#39;s at the helm as Jon Richardson and Sophie Willan take on Rob Beckett and Judi Love, while Josh Jones and Paddy Young join Susie Dent and Rachel Riley.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Sarah Millican: Late Bloomer </p>
+<p>When Sarah Millican was a bairn, she wouldn&#39;t say boo to a goose. But now? She&#39;s goose-booing all over the shop! Sarah&#39;s seventh stand-up special explores how one Sarah became the other.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

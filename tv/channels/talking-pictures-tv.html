@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talking Pictures TV listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Talking Pictures TV listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="TalkingPicturesTV.uk" data-remove="Remove Talking Pictures TV from favourites">Add Talking Pictures TV to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="talking-pictures-tv.docx">Word version</a></li>
+<li><a href="talking-pictures-tv.txt">Plain text version</a></li>
+<li><a href="talking-pictures-tv-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:30PM the day before: Voyage to the Planet of Prehistoric Women </p>
+<p>1968. Sci-fi. Director: Peter Bogdanovich. Stars Mamie Van Doren &amp; Mary Marr. When a group of astronauts land on Venus they are surprised to find dangerous creatures and beautiful women.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Freddie Davies: A Life in Show Business </p>
+<p>2017. Documentary. Freddie Davies allows Film Maker Martyn Tott a candid insight into his life story with rare photos and clips from his exceptional career.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: The Comic </p>
+<p>1969. Comedy/Drama. Directed by Carl Reiner. Stars Dick Van Dyke, Michele Lee &amp; Mickey Rooney. The intriguing story of an exceptional silent-film comic whose talent is overshadowed by his ego.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Castle Sinister </p>
+<p>1947. Drama. During the war, a British agent travels to the remote Glennye Castle in the wilds of Scotland to investigate a mysterious murder by a masked phantom. Directed by Oscar Burn.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Batman </p>
+<p>The Great Escape. 1968. Stars Adam West, Burt Ward &amp; Yvonne Craig. Shame escapes from prison, and together with Calamity Jan, goes to work on his newest caper.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Batman </p>
+<p>The Great Train Robbery. 1968. Stars Adam West, Burt Ward &amp; Yvonne Craig. After his previous battle with the Terrific Trio, Shame now has Batgirl as a hostage.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Hostage </p>
+<p>1956. Drama. A South American revolutionary is facing death for murder but the President&#39;s daughter in London is taken hostage. Starring Ron Randell.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Rogue&#39;s Yarn </p>
+<p>1956. Crime drama directed by Vernon Sewell. A husband plots to kill his rich wife. Does he have the perfect alibi? Starring Derek Bond and Hugh Latimer.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: William Tell </p>
+<p>The Avenger. 1959. Stars: Conrad Phillips, Willoughby Goddard &amp; Jennifer Jayne. Tell investigates why two envoys disappeared when on they&#39;re on a way to him to discuss a treaty of friendship.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: William at the Circus </p>
+<p>Lost Cinema Serial - Episode 6. 1948. Stars William Graham, Garry Marsh &amp; Jane Welsh. At the funfair, William finally gets a chance to speak to the Prime Minister and then goes to the circus.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50AM: Rêve de Noël </p>
+<p>1946. An award winning short film about a young girl who abandons her old ragdoll in favour of her new toys on Christmas Day, but that night she has a strange yet wondrous dream.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Hawkeye &amp; the Last of the Mohicans </p>
+<p>The Royal Grant. 1957. Directed by Sam Newfield. Stars John Hart, Lon Chaney Jr &amp; Brian Smyth. Cressing claims to have a royal grant giving him ownership of the town.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Lone Ranger </p>
+<p>Return of the Convict. 1949. Stars Clayton Moore &amp; Jay Silverheels. John Ames has been released from prison and vows to take revenge. The Lone Ranger is concerned for the town.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Supercar </p>
+<p>Crash Landing. 1961. Stars David Graham, George Murcell, Graydon Gould. Supercar crashes while on a test flight, stranding the team in a dangerous jungle overnight.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Adventures of Robin Hood </p>
+<p>The Path of True Love. 1957. Stars Richard Greene, Lionel Jeffries &amp; Hal Osmond. Robin discovers that Sir Charles plans to break an agreement made with his tenant farmers. Can he help them?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Davey Jones&#39; Locker </p>
+<p>1966. Family. Director: Frederic Goode. Stars Anthony Bate, Susan George, Stephen Craig. A group of children join a diving class while on holiday but one of them decides to explore on their own.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: I&#39;m All Right Jack </p>
+<p>1959. Comedy. Director: John Boulting. Stars Peter Sellers, Terry-Thomas &amp; Ian Carmichael. After leaving the army, upper class Windrush takes a job in industry. He then accidently starts a strike.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Scotland Yard </p>
+<p>1961. The Never Never Murder. Directed by Peter Duffell. Starring Russell Napier, Genine Graham and Maurice Good. A dead body sets the police on the track of a fraudster. (Series 1, episode 37)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: All Quiet on the Western Front </p>
+<p>1979. War. Directed by Delbert Mann. Stars Richard Thomas, Ernest Borgnine &amp; Donald Pleasence. Acclaimed World War I anti-war classic featuring the devastating story of a generation destroyed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Maigret </p>
+<p>The Madman of Vervac. 1962. Stars Rupert Davies, Ewen Solon &amp; Helen Shingler. Maigret must fall on unconventional methods to catch a madman after being wounded and confined to a hotel bed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05PM: Lillie </p>
+<p>Mr Jersey. 1978. Stars Francesca Annis, John Justin &amp; James Warwick. Lillie&#39;s affair with a rich jockey costs her friends and career, and after two years silence, she reconciles with Oscar Wilde.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10PM: Personal Services </p>
+<p>1987. Comedy. Director: Terry Jones. Stars Julie Walters, Alec McCowen, Shirley Stelfox. The story of the rise of a single mother from waitress to madam of a suburban brothel for older men.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20PM: EuroTrash </p>
+<p>1998. Hosted by Antoine de Caunes. Tonight, Lolo pushes a trolley, and let&#39;s meet Miss Travestie, Jane D, Angy Burri, The Wolfer, Uwe Ommer and take a look at the EuroTrans Beauty Pageant.</p>
+</li>
+<li>
+<p class="programme">11:55PM: Yanky Panky </p>
+<p>2000. Join country music persona Tina C as she uncovers the eccentric subcultures, bizarre personalities, and the rude, crude and lewd underbelly of American society.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Yanky Panky </p>
+<p>2000. Join country music persona Tina C as she uncovers the eccentric subcultures, bizarre personalities, and the rude, crude and lewd underbelly of American society.</p>
+</li>
+<li>
+<p class="programme">12:50AM: Doll&#39;s Eye </p>
+<p>1982. Drama. Director: Jan Worth. Stars Sandy Ratcliff, Paul Copley &amp; Bernice Stegers. The stories of three women: a researcher, a prostitute and a part-time switchboard operator.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: The Nightcomers </p>
+<p>1971. Horror. Directed by Michael Winner. Stars Stephanie Beacham, Marlon Brando &amp; Thora Hird. A groundskeeper of a country estate corrupts a virtuous governess and the children she looks after.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20AM: The Vise </p>
+<p>Money to Burn. 1955. Stars Ron Randell, Cyril Chamberlain &amp; John Gray. Deception and fraud are Steve Mannix&#39;s bedfellows. His life is changed forever when murder is added to his list of crimes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Who Do You Do? </p>
+<p>1972. With Freddie Starr and Peter Goodwright, guest acts such as Little &amp; Large, Roger Kitter and Dailey &amp; Wayne play a number of roles in a series of sketches and songs!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:25AM: One Step Beyond </p>
+<p>Delia. 1960. Stars Lee Philips, Barbara Lord &amp; Murray Matheson. An American holidaying in Central America meets and falls in love with an unusual woman.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Courageous Mr. Penn </p>
+<p>1942. Drama. Director: Lance Comfort. Stars Clifford Evans, Deborah Kerr &amp; Dennis Arundell. Mr. Penn&#39;s deeds are told in this portrait of the founder of the Quakers and the Pennsylvania Colony.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Star Performance: Autumn Carousel </p>
+<p>1956. Drama. Directed by Laslo Benedek. Stars Dick Powell, Beverly Washburn &amp; Catherine McLeod. A chance meeting on a train with a young girl causes a writer to re-evaluate his priorities.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Sherlock Holmes </p>
+<p>The Case of the Careless Suffragette. 1954. Starring: Ronald Howard, Howard Marion-Crawford &amp; Archie Duncan. A member of parliament is killed after a suffragette has her croquet ball bomb stolen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: The Small Voice </p>
+<p>1948. Drama. Director: Fergus McDonell. Stars. James Donald, Valerie Hobson, David Greene, Howard Keel. A couple come across a car crash, where they discover that the occupants are armed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: Gift Horse </p>
+<p>1952. Director: Compton Bennett. Stars Trevor Howard, Richard Attenborough, Sonny Tufts. In 1940, the Captain of an old Royal Navy destroyer struggles with his crew, as well as the Nazis.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Hobson&#39;s Choice </p>
+<p>1954. Drama. Director: David Lean. Stars Charles Laughton, John Mills &amp; Brenda de Banzie. Henry Hobson&#39;s three daughters want to marry, but he refuses as traditions require him to pay settlements.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20PM: Water World </p>
+<p>2001. Narrowboater Chris Coburn attempts to cross the English Channel. Lynda and Terry reveal why they sold their house to live on the canal. Presented by Timothy West.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: That&#39;s My Boy </p>
+<p>The Bypass. 1986. Stars Mollie Sugden, Christopher Blake &amp; Pearl Hackney. A new bypass threatens to bring chaos to the village; Ida and Robert decide to take action and end up Morris Dancing.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Star Performance: The Devil To Pay </p>
+<p>1955. Drama. Directed by Robert Florey. Stars Charles Boyer, Florenz Ames &amp; Joi Lansing. A successful businessman accepts a deal with the devil to modernise the administration of hell.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Man from U.N.C.L.E </p>
+<p>The King of Diamonds Affair. 1966. Stars Robert Vaughn &amp; Nancy Kovack. Solo and Illya enlist the help of a diamond thief in an effort to foil a gang who are destabilising the world diamond market.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Footage Detectives </p>
+<p>Happy New Year! For the first episode of 2027 we&#39;re going a cruise around the Med&#39; in the 30s, Disneyland in the 60s and we learn how to buy a bike.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Enemy At The Door </p>
+<p>Committee Man. 1980. Stars Alfred Burke, Bernard Horsfall &amp; Antonia Pemberton. Dr. Martel rejoins the controlling committee as a health officer after being asked by John Ambrose to do so.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05PM: The Blue Lamp </p>
+<p>1949. Crime. Directed by Basil Dearden. Stars Dirk Bogarde, Jack Warner &amp; Jimmy Hanley. A killer shoots a London policeman during a robbery.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:50PM: The Third Man </p>
+<p>1949. Director: Carol Reed. Stars Orson Welles, Joseph Cotten &amp; Alida Valli. A pulp novelist travels to Vienna only to find himself investigating the sudden death of old friend Harry Lime.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:55PM: The Heritage Chart Show with Mike Read </p>
+<p>A TOTP style TV Show for Heritage Artists based on the Heritage Chart which is voted on in over 80 countries. Songs you love from popular artists, live and on video with the odd interview.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The System </p>
+<p>1964. Drama. Director: Michael Winner. Stars Oliver Reed, Jane Merrow &amp; Barbara Ferris. On the British coast, the local young men mingle among the summer&#39;s tourists in search of sexual conquests.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: Meet John Doe </p>
+<p>1941. Drama. Directed by Frank Capra. Stars Gary Cooper, Barbara Stanwyck &amp; Edward Arnold. A drifter finds himself at the centre of a political movement after becoming part of a fraudulent story.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20AM: Tales of Frankenstein </p>
+<p>1958. Horror. Director: Curt Siodmak. Stars Anton Diffring, Helen Westcott &amp; Don Megowan. Dr. Frankenstein has finished his creation, but the monster is unresponsive. He must try something new...</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55AM: Cinebox Memories </p>
+<p>The fabulous actress and singer Debbie Reynolds performs the wonderful song We&#39;ll Sing in the Sunshine.</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Adventures of Robin Hood </p>
+<p>Hubert. 1956. Stars Richard Greene, Alexander Gauge &amp; Dorothy Bromiley. Sir Hubert seeks Robin Hood&#39;s help to reunite him with his true love before she is married off to another man.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Supercar </p>
+<p>The Tracking of Masterspy. 1961. Stars David Graham, George Murcell, Graydon Gould. Masterspy attempts to steal the secrets of Supercar and Dr Beaker lets him take everything he wants.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Vise </p>
+<p>The Dead Man&#39;s Evidence. 1955. Stars Ron Randell, John Stone &amp; Brian Worth. Blackmail and greed turn grave when Dick notices a secret affair. Things all change when a fight ends in manslaughter.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35AM: The Detectives </p>
+<p>The Old Gang. Captain Matt Holbrook (Robert Taylor) leads a squad of brave and tough detectives tackling crime. Also Stars: Tige Andrews, Russell Thorson, Adam West.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Tufty Club: Kerb Drill </p>
+<p>A lovely children&#39;s animation film featuring Tufty using the kerb drill in order to cross the road safely.</p>
+</li>
+<li>
+<p class="programme">7:15AM: The Crowded Day </p>
+<p>1954. Drama. Director: John Guillermin. Stars Joan Rice, Josephine Griffin, Freda Jackson. The story of the ups and downs of a group of salesgirls at a department store in the run up to Christmas.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Mr Therm&#39;s Gas Review 1955 </p>
+<p>1955. One of a short series of cinemagazines sponsored by the Gas Council. Richard Murdoch presents intriguing segments, including a look at The Chelsea Flower Show and the creation of playing cards.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Moment of Indiscretion </p>
+<p>1958. Drama. Director: Max Varnel. Stars Ronald Howard, Lana Morris &amp; John Van Eyssen. Not wanting to report a murder that she witnessed to her husband, Janet ends up being accused of the crime.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Z-Cars </p>
+<p>Hunch. 1976. Stars Shirley Allen &amp; Hetty Baynes. When a girl goes missing, door-to-door inquiries lead nowhere, but Haggar has a lead on stolen cameras, taking the case in an unexpected direction.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35AM: The Maltese Falcon </p>
+<p>1931. Crime. Director: Roy Del Ruth. Stars Bebe Daniels, Ricardo Cortez, Dudley Digges. A private detective is hired by a wealthy woman and becomes caught up in the mystery of a prized statuette.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: A Hill in Korea </p>
+<p>1956. War. Directed by Julian Amyes. Stars George Baker, Stanley Baker &amp; Michael Caine in his first credited film role. In the Korean war, British soldiers try to fight their way back to safety.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: SOS Pacific </p>
+<p>1959. Drama. Directed by Guy Green. Starring Richard Attenborough, Pier Angeli &amp; John Gregson. A flying boat fire forces its passengers, including a prisoner, to make a disastrous water landing.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Look At Life Power Needs No Passport </p>
+<p>1964. An interesting story about how Europe&#39;s increasing need for electricity is being solved.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: The Million Pound Note </p>
+<p>1954. Comedy. Director: Ronald Neame. Stars Gregory Peck, Wilfrid Hyde-White, Ronald Squire &amp; Joyce Grenfell. Two wealthy brothers loan a penniless man 1 million pounds, in the form of one note.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40PM: Look At Life For Crying Out </p>
+<p>... Loud. 1964. A fascinating survey of the advertising industry, with a focus on how it works and what it does.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Footage Detectives </p>
+<p>It&#39;s &#39;eyes down&#39; for a family story at the Rivoli Ballroom, then it&#39;s back to 1932 and the Croydon aerodrome and there&#39;s a fabulous fashion show from the 60s... all this plus a special guest!</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Maigret </p>
+<p>Maigret and the Fortune Hunter. 2001. Stars Bruno Cremer, Michael Lonsdale &amp; Renaud Danner. Maigret enters the world of canals and barges when a woman is found strangled in the stable at Lock 14.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50PM: Murders In... </p>
+<p>Murders in Martigues - Crime à Martigues. 2016. Stars Florence Pernel, Vincent Winterhalter, Florence Coste. Elisabeth Richard and Paul Jansac team up once again for an investigation in Martigues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50PM: The Executioner </p>
+<p>1970. Thriller. Directed by Sam Wanamaker. Stars George Peppard, Joan Collins &amp; Judy Geeson. A British agent is determined to prove that a respected colleague is really a Soviet spy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:50PM the day before: The Executioner </p>
+<p>1970. Thriller. Directed by Sam Wanamaker. Stars George Peppard, Joan Collins &amp; Judy Geeson. A British agent is determined to prove that a respected colleague is really a Soviet spy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: Body Double </p>
+<p>1984. Thriller. Directed by Brian De Palma. Stars Craig Wasson &amp; Melanie Griffith. A struggling actor&#39;s obsession with spying on a neighbour gets him caught up in a drastic series of events.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20AM: Today and Everyday </p>
+<p>1948. Factual. Directed by Cecil H Williamson, produced by E J Fancey and narrated by Frank Phillips. A rare short informative film with some superb vintage footage of locomotives.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Batman </p>
+<p>I&#39;ll Be a Mummy&#39;s Uncle. 1968. Stars Adam West, Burt Ward &amp; Yvonne Craig. While mining for a rare mineral found only under Wayne Manor, King Tut stumbles upon the Batcave.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Batman </p>
+<p>The Joker&#39;s Flying Saucer. 1968. Stars Adam West, Burt Ward &amp; Yvonne Craig. The Joker is back in Gotham City, this time with his sights set on worldwide domination.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Bigamist </p>
+<p>1953. Drama. Directed by Ida Lupino. Stars Joan Fontaine, Ida Lupino &amp; Edmund Gwenn. A man secretly married to two women begins to feel the pressure of his deception.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Dead Man&#39;s Evidence </p>
+<p>1963. Crime drama directed by Francis Searle and starring Conrad Phillips and Jane Griffiths. Phillips stars as a British secret agent investigating the discovery of a dead, washed up frogman.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:55AM: The Divorcee </p>
+<p>1930. Drama. Directed by Robert Z. Leonard. Stars Norma Shearer &amp; Robert Montgomery. When a woman discovers her husband has been unfaithful, she decides to teach him a lesson in the same way.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: The Hasty Heart </p>
+<p>1949. Richard Todd, Ronald Reagan &amp; Patricia Neal star in this sensitive adaptation of John Patrick&#39;s play about a soldier with little time left &amp; the friendships he makes with those around him.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40PM: Wanted For Murder </p>
+<p>1946. Drama. Directed by Lawrence Huntington. Stars Eric Portman, Dulcie Gray, Derek Farr &amp; Roland Culver. The son of a Victorian hangman is driven insane by thoughts of his father&#39;s profession...</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45PM: Hour of Decision </p>
+<p>1957. Crime. Stars Lionel Jeffries &amp; Hazel Court. Reporter Joe (Jeff Morrow) finds his wife is the prime suspect in a murder investigation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20PM: Witness In The Dark </p>
+<p>1959. Drama. A burglar murders an old woman but a blind girl &#39;witnesses&#39; the robber as he flees. Stars Patricia Dainton, Conrad Phillips, Nigel Green &amp; Richard O&#39;Sullivan.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35PM: Nine Men </p>
+<p>1943. War. Director: Harry Watt. Stars Gordon Jackson, Jack Lambert &amp; Frederick Piper. British soldiers are attacked when travelling across the desolate wastes of WWII Libya.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: The Man from U.N.C.L.E </p>
+<p>The King of Diamonds Affair. 1966. Stars Robert Vaughn &amp; Nancy Kovack. Solo and Illya enlist the help of a diamond thief in an effort to foil a gang who are destabilising the world diamond market.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Hannay </p>
+<p>The Terrors of the Earth. 1989. Stars Robert Powell, Gavin Richards &amp; Alex Kingston. As tension mounts in Europe, the British Government prepares antidotes against possible germ warfare.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05PM: Sherlock Holmes: The Eligible Bachelor </p>
+<p>1993. Director: Peter Hammond. Stars Jeremy Brett &amp; Edward Hardwicke. Sherlock Holmes is troubled by disturbing dreams but they prove to aid in the search for a missing bride.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10PM: The Story of Esther Costello </p>
+<p>1957. Drama. Director: David Miller. Stars Joan Crawford, Rossano Brazzi, Heather Sears. A wealthy woman with a broken marriage finds purpose after taking in a young, deaf and blind girl.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:10PM the day before: The Story of Esther Costello </p>
+<p>1957. Drama. Director: David Miller. Stars Joan Crawford, Rossano Brazzi, Heather Sears. A wealthy woman with a broken marriage finds purpose after taking in a young, deaf and blind girl.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: Au Grand Balcon </p>
+<p>1949. Adventure. Director: Henri Decoin. Stars George Marchal, Suzanne Dehelly &amp; Pierre Fresnay. Carbot, the head of a French aviation company, decides to expand his business into America.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:35AM: Nicole Kidman: Eyes Wide Open </p>
+<p>2023. Director: Patrick Boudet. Nicole Kidman became both a pop culture icon &amp; an actress. Her career is a body of work that mirrors her personal life, which is more political than it might seem.</p>
+</li>
+<li>
+<p class="programme">4:40AM: Laurel &amp; Hardy: Lucky Dog </p>
+<p>1917. Comedy. This silent film, directed by Jess Robbins, was the first ever film of Stan Laurel and Oliver Hardy performing together.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Batman </p>
+<p>The Entrancing Dr. Cassandra. 1968. Stars Adam West, Burt Ward &amp; Ida Lupino. Dr. Cassandra has a grand scheme against Gotham City with her invisibility pills merely the beginning of her tricks.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Batman </p>
+<p>Minerva, Mayhem and Millionaires. 1968. Stars Adam West, Burt Ward &amp; Zsa Zsa Gabor. Minerva has been using a &#39;&#39;Deepest Secret Extractor&#39;&#39; to find where her customers hide their valuables.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Hidden Homicide </p>
+<p>1959. Mystery. Directed by Tony Young. Stars Griffith Jones &amp; Patricia Laffan. A writer wakes up in a strange place with a gun in his hand and a dead body, but he doesn&#39;t remember what happened.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Juggernaut (1936) </p>
+<p>1936. Mystery. Director: Henry Edwards. Stars Boris Karloff, Joan Wyndham &amp; Mona Goya. An evil doctor and the greedy wife of a rich man plot to poison him so they can get their hands on his money.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45AM: Blonde Crazy </p>
+<p>1931. Romance/Drama. Directed by Roy Del Ruth. Stars James Cagney, Joan Blondell &amp; Noel Francis. The adventures of a conman and his glamorous girlfriend who scam their way to the top.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:25AM: The Late Edwina Black </p>
+<p>1951. Drama. Director: Maurice Elvey. Stars David Farrar, Geraldine Fitzgerald &amp; Roland Culver. When a Victorian woman dies, a postmortem reveals that her body contains a fatal dose of arsenic.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Brothers </p>
+<p>The Self Made Cross. 1975. Stars Robin Chadwick, Richard Easton &amp; Stanley Meadows. David finally comes to terms with Jill&#39;s death. Meanwhile, Brian&#39;s recent divorce is taking a toll on him.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Operation Amsterdam </p>
+<p>1958. War. Director: Michael McCarthy. Stars Peter Finch, Tony Britton &amp; Eva Bartok. An English Major and two diamond experts plan to take diamonds from Amsterdam before the Nazis invade.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Look At Life Rolling Home </p>
+<p>1960. A look at caravan holidays and the original residents of caravans.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: The Agony and the Ecstasy </p>
+<p>1965. Drama. Directed by Carol Reed. Stars Charlton Heston, Rex Harrison, Diane Cilento. The story of Michelangelo&#39;s troubles while painting the Sistine Chapel at the urging of Pope Julius II.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Rooms </p>
+<p>Bernard &amp; Ginnie P1. 1975. Stars Sylvia Kay, Bryan Marshall, Doyle Richmond. During a punch up at the pub, young barmaid, Ginnie, meets and becomes attracted to Bernard, despite their differences.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Rooms </p>
+<p>Bernard &amp; Ginnie P2. 1975. Stars Sylvia Kay, Bryan Marshall &amp; Doyle Richmond. It&#39;s the last straw for Dorothy Lawson when Bernard moves into the attic room with Ginnie.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Out of Town </p>
+<p>Charcoal Burners/Pigeon Shoot. 1986. Countryman Jack Hargreaves follows the men who produce charcoal and narrates an archive film of one of the largest pigeon flocks he had ever seen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Dick Turpin </p>
+<p>Deadlier Than the Male. 1980. Stars Richard O&#39;Sullivan &amp; Simon Rouse. Dick saves a serving girl from the ruthless Edward Faversham and later learns the nobleman is to marry another woman he saved.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05PM: Van der Valk </p>
+<p>Face Value. Stars Barry Foster, Joanna Dunham &amp; Nigel Stock. A dead painter and a valuable collection of pictures lead Van der Valk to look behind the scenes into the world of art forgery.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10PM: All Quiet on the Western Front </p>
+<p>1979. War. Directed by Delbert Mann. Stars Richard Thomas, Ernest Borgnine &amp; Donald Pleasence. Acclaimed World War I anti-war classic featuring the devastating story of a generation destroyed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">9:10PM the day before: All Quiet on the Western Front </p>
+<p>1979. War. Directed by Delbert Mann. Stars Richard Thomas, Ernest Borgnine &amp; Donald Pleasence. Acclaimed World War I anti-war classic featuring the devastating story of a generation destroyed.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10AM: Indiscretion of an American Wife </p>
+<p>1953. Drama. Directed by Vittorio De Sica. Stars Jennifer Jones, Montgomery Clift &amp; Richard Beymer. A married woman gets into an affair in Rome and is torn between her old life and new romance.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25AM: A Woman&#39;s Temptation </p>
+<p>1959. Drama. Director: Godfrey Grayson. Stars Patricia Driscoll, Robert Ayres &amp; John Pike. A widow struggling as a single mother is tempted by stolen money, but the thieves return to find it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35AM: Anthony Perkins... </p>
+<p>...The Actor Behind the Door. 2020. Director: Christophe Champclaux. Anthony Perkins, so abusively reduced to his role as Alfred Hitchcock, struggled in the shadows of his most famous character.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:40AM: Swamp Fire </p>
+<p>1946. Action. Director: William H. Pine. Stars Johnny Weissmuller, Virginia Grey &amp; Buster Crabbe. In the county of Louisiana, Johnny is haunted by recurring nightmares of his wartime experiences.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55AM: Mad Mel and Mister Gibson </p>
+<p>2021. The rise, fall and resurrection of Mel Gibson, one of the most successful but also controversial Hollywood stars. From Mad Max to The Passion of the Christ, from Lethal Weapon to Braveheart.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Directors </p>
+<p>Stanley Kubrick is considered one of the greatest and most influential directors in cinematic history. His cinematic masterpiece was to arrive in 1968 with the creation of 2001: A Space Odyssey.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: The Narrowing Circle </p>
+<p>1955. Crime. Directed by Charles Saunders and starring Paul Carpenter and Hazel Court. A magazine crime writer is passed over for promotion by a rival who also steals the girl, but is murdered.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Child in the House </p>
+<p>1956. Drama. Director: Cy Endfield. Stars Phyllis Calvert, Eric Portman &amp; Stanley Baker. A girl is left with her relatives while her mother is in hospital. Her father, a crook, pays her a visit.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Now Barabbas Was a Robber </p>
+<p>1949. Drama. Directed by Gordon Parry. Stars Richard Greene, Cedric Hardwicke &amp; Kathleen Harrison. Prison drama about a variety of criminals and their life behind bars in post-war Britain.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Crown Court </p>
+<p>To Suffer a Witch - Part 1. 1973. Stars Andre Van Gyseghem, Patricia Haines &amp; Charles West. Adelaide Vincent is accused of the manslaughter of Charles Laker. It is alleged that she cursed him.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20PM: Crown Court </p>
+<p>To Suffer a Witch - Part 2. 1973. Stars Gillian Hawser, Don Hawkins &amp; John Woodnutt. Anne Silk tells how maidens of the coven are to partake in certain activities and a reverend gives evidence.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55PM: Crown Court </p>
+<p>To Suffer a Witch - Part 3. 1973. Stars Patricia Haines, Earl Cameron &amp; Dorothy Vernon. Adelaide Vincent takes to the stand to make her claims and deny any involvement in the death of Charles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Duchess of Duke Street </p>
+<p>The Passing Show. 1977. Stars Gemma Jones, Christopher Cazenove &amp; T.P. McKenna. Louisa urges Charlie to get on with his life and a smooth and very suave actor beds Violet, who gets the sack.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35PM: Doctor at Sea </p>
+<p>1955. Comedy. Directed by Ralph Thomas. Stars Dirk Bogarde, Brigitte Bardot, James Robertson. A young man signs up to be a ship&#39;s doctor in an effort to bring some excitement into his life.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Star Performance: Press Conference </p>
+<p>1955. Drama. Directed by Arnold Laven. Stars Dennis Morgan &amp; Gordon Mills. A lawyer is selected to finish the term of a senator, but a reporter causes problems during his first press conference.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: The Flying Scot </p>
+<p>1957. Crime. Director: Compton Bennett. Stars Lee Patterson, Kay Callard &amp; Alan Gifford. After learning what&#39;s being transported on the Flying Scot, Ronnie plans the biggest robbery of all time.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25PM: Weir&#39;s Way </p>
+<p>Sydney Scroggie. 1987. Tom spends time with Sydney Scroggie, a man who was left blind and one-legged by a mine in World War 2, who remained passionate about the mountains despite losing his sight.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Strange Report with Anneke Wills </p>
+<p>Actress Anneke Wills introduces the brilliant crime drama series Strange Report and provides some wonderful memories about working on the programme.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Strange Report </p>
+<p>REPORT 5055: CULT - Murder Shrieks Out. 1969. Stars Anthony Quayle &amp; Anneke Wills. Adam Strange and his team are called in when a performer with links to a charity organisation is electrocuted.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05PM: Mark Saber </p>
+<p>Code to Murder. 1958. Stars Donald Gray, Neil McCallum &amp; Robert Dorning. An electronics expert sees his son shot to death and falls into a state of paralysis. Mark Saber is called to investigate.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35PM: The Wheeltappers and Shunters Social Club </p>
+<p>Episode 30. 1975. Lyn Paul sings &#39;Behind Closed Doors&#39; and &#39;It Oughta Sell a Million&#39;. Miki and Griff and Broken Hearts also perform.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15PM: Personal Services </p>
+<p>1987. Comedy. Director: Terry Jones. Stars Julie Walters, Alec McCowen, Shirley Stelfox. The story of the rise of a single mother from waitress to madam of a suburban brothel for older men.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25PM: Linda </p>
+<p>1960. Drama. Directed by Don Sharp. Stars Carol White, Alan Rothwell &amp; Lois Daine. A bored teenager finds excitement in the life of crime, but his interests change when he starts to fall in love.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:25PM the day before: Linda </p>
+<p>1960. Drama. Directed by Don Sharp. Stars Carol White, Alan Rothwell &amp; Lois Daine. A bored teenager finds excitement in the life of crime, but his interests change when he starts to fall in love.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35AM: Invasion of the Bee Girls </p>
+<p>1973. Sci-Fi Horror. Starring William Smith, Anitra Ford, Victoria Vetri. A cosmic force is turning earth girls into queen bees who &#39;love&#39; their men to death.</p>
+</li>
+<li>
+<p class="programme">2:20AM: Mr. Beamish Goes South </p>
+<p>1953. Mystery. Directed by Oscar Burn &amp; John Wall. Stars John Laurie &amp; Hector Ross. An amateur detective pursues a seaside serial killer who disposes of his female victims in an acid bath.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Sergeant Cork </p>
+<p>The Case of the Public Paragon. 1963. Stars John Barrie, William Gaunt &amp; John Richmond. An MP is killed in his living room. His wife and the maid see the killer fleeing through the front door...</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Burke&#39;s Law </p>
+<p>Who Killed Hamlet? 1965. Stars Gene Barry, Gary Conway &amp; Regis Toomey. An actor is killed while performing Hamlet. Amos and the unit investigate.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Target: The Corruptors </p>
+<p>The Million Dollar Dump. 1961. Stars Stephen McNally, Robert Harland &amp; Harold J. Stone. Investigative reporters Paul Marino &amp; Jack Flood investigate various cases of political corruption. (Series 1, episode 1)</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Adventures Of Jane </p>
+<p>1949. Comedy. Directed by Edward G. Whiting. Starring Christabel Leighton-Porter &amp; Stanelli. Jane is given a bracelet by an elderly admirer who plans to use Jane to smuggle diamonds into England.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: The Adventures of PC 49 </p>
+<p>1949. Crime. Directed by Godfrey Grayson. Stars Hugh Latimer, John Penrose &amp; Annette D. Simmonds. A policeman goes undercover to infiltrate a gang of thieves trading stolen tobacco and whisky.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: Home to Danger </p>
+<p>1951. Crime. Director: Terence Fisher. Stars Alan Wheatley, Guy Rolfe &amp; Stanley Baker. Barbara returns from abroad after her father ended his life. A changed will leaves Barbara in mortal danger.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:40AM: Final Appointment </p>
+<p>1954. Crime. Director Terence Fisher and starring John Bentley. Reporters investigate threats against a retired army officer and discover links to a series of murders that occurred during the war.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:55AM: Escape Route </p>
+<p>1952. Crime. Directed by Seymour Friedman &amp; Peter Graham Scott. Stars George Raft. Nuclear scientists are kidnapped. An FBI man and a British agent must find the culprit. Sally Gray&#39;s last film.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Passport To Treason </p>
+<p>1956. Crime Drama. Directed by Robert S. Baker. Stars Rod Cameron and Lois Maxwell. Clifford, an American private eye, stationed in London for the sake of a murdered friend, takes over a case.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: The Adventures of Robin Hood </p>
+<p>The Scientist. 1956. Stars Richard Greene, Alan Wheatley &amp; Archie Duncan. A scientist who is being hunted down, after developing a terrifying new weapon, seeks Robin&#39;s help.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Love Story </p>
+<p>1944. Romance. Director: Leslie Arliss. Stars: Margaret Lockwood, Stewart Granger, Patricia Roc. Knowing that she suffers from a heart condition, Margaret has one last fling with an RAF pilot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Look At Life Salute the Engineer </p>
+<p>1964. A look at the wide range of jobs engineers undertake. This film celebrates their vital work, as more and more engineers are needed to keep pace with developing industry.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: A Family At War </p>
+<p>Happy Returns. 1971. Created by John Finch. Stars Colin Campbell, Coral Atkins &amp; Alan Guy. The iconic seventies drama series continues with the third and final series. (Series 3, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:05PM: Paratrooper </p>
+<p>1954. War. Director: Terence Young. Stars Leo Genn, Alan Ladd &amp; Harry Andrews. Distraught over his role in a tragic training accident, a US Air Force officer secretly enlists in the British Army.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50PM: Look At Life... </p>
+<p>...The City&#39;s Built for Shooting. 1960. A look at the cities that are constructed for the world of cinema, featuring trips to Pinewood and Shepperton.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Public Eye </p>
+<p>1975. Detective &amp; Mystery Drama. The Fatted Calf. Stars Alfred Burke, Alun Armstrong &amp; Peter Settelen. Marker&#39;s search for a young university student brings him face to a group of revolutionaries.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Cellar Club with Caroline Munro </p>
+<p>Opening the Cellar Club tonight is Caroline Munro, here to introduce the 1980s horror film starring Jamie Lee Curtis, The Fog.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05PM: The Fog </p>
+<p>1980. Horror. Director: John Carpenter. Stars Jamie Lee Curtis, Adrienne Barbeau &amp; Janet Leigh. Local legend says that when the fog returns, victims will rise up from the depths seeking vengeance.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:55PM: Cellar Club with Caroline Munro </p>
+<p>Caroline Munro is here to bring the night to a close but not before she provides a peak at what is coming up next week.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: Bellman and True </p>
+<p>1987. Thriller. Directed by Richard Loncraine. Stars Bernard Jill, Derek Newark &amp; Richard Hope. A computer expert is forced to use his scientific genius to pull off a daring bank heist.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

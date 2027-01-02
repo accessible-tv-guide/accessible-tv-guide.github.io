@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTÉ2 +1 audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>RTÉ2 +1 audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="RTE2Plus1.ie" data-remove="Remove RTÉ2 +1 from favourites">Add RTÉ2 +1 to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="rte2-plus-1-audio-described.docx">Word version</a></li>
+<li><a href="rte2-plus-1-audio-described.txt">Plain text version</a></li>
+<li><a href="rte2-plus-1.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00PM the day before: The Commitments </p>
+<p>An unemployed Dublin boy decides to put together a soul band made up entirely of the Irish working class. Starring Robert Arkins, Michael Aherne and Angeline Ball.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Pablo Next Level </p>
+<p>Friendship Enquiry: Pablo hears Clio saying Anne is her best friend and gets into a panic that he is supposed to have a best friend too, an idea that Wren finds appalling.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:40AM: Pablo Next Level </p>
+<p>Jellyballs Rule: Pablo finds making eye contact extremely uncomfortable, so he tries to work out a way to get Mr Bird to change his rule about looking at him when he&#39;s speaking.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Louise Lives Large </p>
+<p>The class attends an anti-bullying workshop and Faith is upset when a roleplay appears to target her. In retaliation Faith frames Jess as a bully. Louise must clear Jess&#39;s name.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Louise Lives Large </p>
+<p>Louise is excited for her first school dance. And her dream comes true when Oisín asks her to go with him. But it&#39;s a nightmare for Rob, who now realises his feelings for her.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Jack Reacher: Never Go Back </p>
+<p>The vigilante tries to save an army major who has been framed for murder by a sinister conspiracy. Action thriller sequel, starring Tom Cruise and Cobie Smulders.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00PM the day before: Jack Reacher: Never Go Back </p>
+<p>The vigilante tries to save an army major who has been framed for murder by a sinister conspiracy. Action thriller sequel, starring Tom Cruise and Cobie Smulders.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: Wild Cherry </p>
+<p>I Don&#39;t Put Anything Past Teenage Girls: The net closes in on Grace and Allegra, while Juliet and Lorna make a shocking discovery that forces them to protect their daughters at all costs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Pablo Next Level </p>
+<p>To Throw, Or Not To Throw: As Pablo anticipates his turn to throw a ball in PE, his inner world is thrown into a turmoil of overthinking, impulse control and anxiety.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Pablo Next Level </p>
+<p>Mr Bird&#39;s Lipstick: Pablo is sent on an errand and discovers the quiet peace of the empty hallway, until Tang turns the outing into a search for a mysterious bear on a skateboard.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:50AM: The Unreal </p>
+<p>While staying at a spooky old hotel, Kevin catches sight of a ghostly boy. And when he and his family go on a ghost-hunt, they make a startling discovery.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">12:20PM: The Unreal </p>
+<p>Kevin comes face-to-face with the ghostly boy, but he&#39;s not at all what Kevin was expecting. Meanwhile, romance brews between Katie and Leo.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Serengeti </p>
+<p>Power: Duma is growing up fast, but when he tries to take on the vultures he ends up alone and lost. With Kali roaming nearby, it is a dangerous time to be without his mother</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: About A Boy </p>
+<p>A womaniser who poses as a father to meet single women changes his ways after befriending a lonely youngster. Romantic comedy, with Hugh Grant, Toni Collette and Nicholas Hoult.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:30AM: Breacaí </p>
+<p>An Sean-Iarthar: Agus í ar cuairt ar leathanach an tSean-Iarthair, feiceann Breacaí póstaeir ar fud na háite lena samhail féin. Tá bulaí an bhaile, Micí Mór Mac Bia, sa tóir uirthi!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Dizzy Deliveries </p>
+<p>Joe and Ozzy meet Billy and his Grandad on the way to the Farmer&#39;s Market where Joe makes deliveries to the stall holders and picks up a bracelet for Aisling.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Farmer Mo </p>
+<p>The To Do List: Farmer Mo is always caring for others, but forgets herself. Too tired to prepare for the Big Barn Dance, the animals help and surprise her with a magical celebration.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Farmer Mo </p>
+<p>Mo&#39;s Cold: Farmer Mo catches a cold, and the animals take over the farm. After mishaps, they learn how hard it is to care for Mo, and unite to prepare vegetables for the big vegetarian feast.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Hey Fuzzy Yellow </p>
+<p>Sunflower Sky Pillow: Fuzzy Yellow and Patoto wish for a different kind of rain that isn&#39;t wet. Wisp the cloud tries various surprising ways to fulfill that wish.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Pablo Next Level </p>
+<p>Friendship Enquiry: Pablo hears Clio saying Anne is her best friend and gets into a panic that he is supposed to have a best friend too, an idea that Wren finds appalling.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Flix </p>
+<p>At school, some of the cats aren&#39;t all that impressed that Flix is a dog, so he emBARKS on a mission to find his true super power by turning himself into Super Flix!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Flix </p>
+<p>At school, Flix is ready to live it up while the teachers are on an away day at Rulestock (a convention about boring school rules). But a substitute teacher arrives.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:30AM: Breacaí </p>
+<p>Ceol Ceathrair: Castar banna buachaillí brónacha ar Bhreacaí, Ceathrar Le Chéile. Tá ceolchoirm le bheith acu gan mhoill agus níl stáitse acu! Tá réiteach na faidhbe ag Breacaí.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Dizzy Deliveries </p>
+<p>Joe leaves the depot with a sore tooth but luckily his deliveries today are at the dentist.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Farmer Mo </p>
+<p>Farmer Mo&#39;s Market: Farmer Mo&#39;s market stall tumbles downhill thanks to Milo. Turning the mishap into jam, Mo discovers that mistakes can lead to wonderful surprises.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Farmer Mo </p>
+<p>The Recipe Book: When Farmer Mo can&#39;t find ingredients for Claudine&#39;s favourite meal, a recipe book inspires vegetable soup.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Hey Fuzzy Yellow </p>
+<p>Meatball Safe Mail: Fuzzy Yellow uses a catapult to feed meatballs to Buff. Extreme measures are taken to protect Moon&#39;s mailbox from the flying food.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Pablo Next Level </p>
+<p>Jellyballs Rule: Pablo finds making eye contact extremely uncomfortable, so he tries to work out a way to get Mr Bird to change his rule about looking at him when he&#39;s speaking.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Flix </p>
+<p>Flix&#39;s parents Colza and Zeno, are treating themselves to a special night out at a cattery hotel.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Flix </p>
+<p>It&#39;s National Dog Day and Flix wants to celebrate in style by going to Dog Town. But he finds out that his family&#39;s name is cat litter in Dog Town.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: How Are You? It&#39;s Alan (Partridge) </p>
+<p>Can nature heal a troubled mind? Alone in the Peaks with only a stick-cam, Alan draws on the teat of Mother Nature and unlocks a heroic side some people doubted he ever had.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">4:35AM: Na Féilte Tine </p>
+<p>Series exploring the four indigenous Irish festivals of Samhain, Imbolg, Bealtaine and Lúnasa. Programme 3 explores the festival of Bealtaine and the theme of Nature.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Breacaí </p>
+<p>Níos Airde agus Níos Airde: Déanann Breacaí marcaíochtaí fiáine de na marcaíochtaí is séimhe agus is simplí.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Dizzy Deliveries </p>
+<p>Joe and Ozzy meet Lucy and Mr. Rogers at the cinema where they help a customer find their glasses and Aisling meets them for a screening of the Adventures of Joe and Ozzy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Farmer Mo </p>
+<p>The Giant Pumpkin: Farmer Mo&#39;s prize pumpkin vanishes before the Big Pumpkin Competition. Mo and Harry find Cecil asleep beside it after hiding it from hungry crows. Everyone cheers, &#39;Hurray!&#39;</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Farmer Mo </p>
+<p>Team Sheep Dog: With Milo&#39;s leg sore, Farmer Mo must herd the sheep before dark.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Hey Fuzzy Yellow </p>
+<p>Map Universe Hat: A gang of mischievous Caviar make off with Bao Bao&#39;s hat collection, so Fuzzy Yellow and friends follow a map to get the hats back.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Pablo Next Level </p>
+<p>To Throw, Or Not To Throw: As Pablo anticipates his turn to throw a ball in PE, his inner world is thrown into a turmoil of overthinking, impulse control and anxiety.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Flix </p>
+<p>Disaster! Flix has lost his sense of smell! Flix is devastated. Having a great sense of smell is one of THE perks of being a dog.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Bridget Jones: The Edge Of Reason </p>
+<p>After finding love, Bridget Jones questions if she really has everything she&#39;d ever dreamed of having.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:30AM: Breacaí </p>
+<p>Breachtairí: Tá cás á fhiosrú ag an Bhleachtaire Breacaí, an &#39;Breach-taire&#39;! Tá duine éigin ag goid bia ó dhaoine eile agus is faoi Bhreacaí agus a cara Peann Luaidhe atá an gadaí a aimsiú!</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Dizzy Deliveries </p>
+<p>Joe and Ozzy get ready for an All Stars Training Session with Henry and his coach, Dafe.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Farmer Mo </p>
+<p>Mo&#39;s Got Talent: When performing geese go missing, Farmer Mo stages a talent show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25AM: Farmer Mo </p>
+<p>Robo Rabbit: Farmer Mo unveils Robo-Rabbit to fill hampers.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Hey Fuzzy Yellow </p>
+<p>Sunny Muscle Opera: Fuzzy Yellow and Bao Bao meet a little singing leaf and its Mama, a huge singing tree.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Pablo Next Level </p>
+<p>Mr Bird&#39;s Lipstick: Pablo is sent on an errand and discovers the quiet peace of the empty hallway, until Tang turns the outing into a search for a mysterious bear on a skateboard.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Flix </p>
+<p>Flix, Tabi and Munchkin, and their bully rival Burma Fang, find themselves in detention.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:35PM: Knives Out </p>
+<p>The apparent suicide of a wealthy crime novelist is investigated by a private detective. Comedy mystery, starring Daniel Craig and Chris Evans.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

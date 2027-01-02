@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBC Radio 4 LW listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to Radio listings by station</a></li>
+</ul>
+</nav>
+<main>
+<h1>BBC Radio 4 LW listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="BBCR4LW.uk" data-remove="Remove BBC Radio 4 LW from favourites">Add BBC Radio 4 LW to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="bbc-radio-4-lw.docx">Word version</a></li>
+<li><a href="bbc-radio-4-lw.txt">Plain text version</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: News Summary </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">12:03AM: How Houdini Made Magic - with Derren Brown </p>
+<p>Moral crusade or a publicity ploy? Derren Brown explores Houdini&#39;s war against fraudulent psychics and how his tragic final days cemented Houdini&#39;s myth.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Church Crawling by Rachel Morley </p>
+<p>Episode 5 of 5. The secret lives and hidden stories of England&#39;s churches.</p>
+</li>
+<li>
+<p class="programme">12:48AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">1:00AM: World Service </p>
+<p>BBC Radio 4 joins the BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:30AM: News Summary </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">5:33AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">5:43AM: Prayer for the Day </p>
+<p>Radio 4&#39;s daily prayer and reflection.</p>
+</li>
+<li>
+<p class="programme">5:45AM: One to One </p>
+<p>George &#39;Peckings&#39; Price was one of the first people to import reggae music into the UK. Aleighcia Scott speaks to George&#39;s son Chris about his father&#39;s work and legacy.</p>
+</li>
+<li>
+<p class="programme">6:00AM: News and Papers </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">6:07AM: This Natural Life </p>
+<p>The nature writer Robert Macfarlane brings Martha Kearney to a place he describes as a kind of Narnia: the restored chalk stream, the River Nar in Norfolk.</p>
+</li>
+<li>
+<p class="programme">6:35AM: Farming Today This Week </p>
+<p>Anna Hill sloshes through the Great Fen, where two nature reserves are joining to create 14 square miles of rewetted peat for wildlife, and a new type of farming.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Today </p>
+<p>News and current affairs, including Sports Desk, Weather and Thought for the Day.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Figuring It Out: The Reith Lectures </p>
+<p>Sarah Montague and Evan Davis explore solutions to climate change and nature breakdown.</p>
+</li>
+<li>
+<p class="programme">10:00AM: You&#39;re Dead to Me </p>
+<p>Greg Jenner is joined in ancient Athens by historian Professor Edith Hall and comedian Gianmarco Soresi to learn all about Greek theatre.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Soul Music </p>
+<p>Personal stories of joy, faith and discovery inspired by Jackie Wilson&#39;s 1967 classic (Your Love Keeps Lifting Me) Higher and Higher.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Radical with Gabriel Gatehouse </p>
+<p>An army veteran tells Gabriel about his campaign for psilocybin - the hallucinogenic drug found in magic mushrooms - to be used in the treatment of conditions like PTSD.</p>
+</li>
+<li>
+<p class="programme">11:30AM: From Our Own Correspondent </p>
+<p>Amid fuel shortages, increasing missile strikes, and a soaring death toll among Russian troops, Steve Rosenberg meets citizens now wondering what the war in Ukraine is really for.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Money Box Live </p>
+<p>Your guide to tackling high electricity and gas costs from energy saving to financial support.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Best of The News Quiz </p>
+<p>Andy looks back on some of the most memorable moments of 2026, with panellists including Mark Steel, Lucy Porter, Daliso Chaponda, Mhairi Black and Kiri Pritchard-McLean.</p>
+</li>
+<li>
+<p class="programme">1:00PM: News Bulletin </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Correspondents&#39; Look Ahead </p>
+<p>Alex Forsyth and a panel of BBC correspondents and editors predict the news in store for 2027 and the people and places to keep an eye on over the next 12 months.</p>
+</li>
+<li>
+<p class="programme">2:05PM: A Romanian Ransom </p>
+<p>In 1958, a planeload of pigs was smuggled out of England and into Romania. The plane was the first clue to a covert trade where farm animals were exchanged for Jewish lives.</p>
+</li>
+<li>
+<p class="programme">2:45PM: The Archers </p>
+<p>Three generations of Ambridge women relate their hopes for the future - but what will 2027 hold for each of them?</p>
+</li>
+<li>
+<p class="programme">3:00PM: Let Us Believe in the Dawn of the Cold Season </p>
+<p>Maryam Zohdi introduces the life and work of Forugh Farrokhzad - rebel, feminist, icon, film-maker and Iran&#39;s most beloved 20th-century poet.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Weekend Woman&#39;s Hour </p>
+<p>Celebrating 80 years of Woman&#39;s Hour with archive clips of much-loved funny women.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Saturday PM </p>
+<p>Full coverage of the day&#39;s news.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Toast </p>
+<p>What went wrong at Raleigh, Britain&#39;s best-known bicycle brand? Sean Farrington examines the rise and fall of the company that brought us bikes including the Chopper and Grifter.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Six O&#39;Clock News </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">6:15PM: Loose Ends </p>
+<p>Clive Anderson is joined by Gregor Fisher AKA Rab C. Nesbitt, actor Laurence O&#39;Fuarain, and comedian Kate Hammer. Plus music from Admiral Fallow and Pippa Blundell.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Profile </p>
+<p>Forty-year-old Pattinson is an established movie star who has appeared in some of the film world&#39;s most well-established franchises.</p>
+</li>
+<li>
+<p class="programme">7:15PM: This Cultural Life </p>
+<p>American film-maker Robert Eggers talks to John Wilson about his cultural influences and formative experiences.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Dan Farson Is Out of Step </p>
+<p>Nudists, UFOs and teenage coffee bars: Daniel Farson&#39;s 1950s TV programmes tackled taboo topics. Stephen Smith explores the rise and fall of an almost forgotten broadcasting hero.</p>
+</li>
+<li>
+<p class="programme">9:00PM: 1956: End of Illusion </p>
+<p>Omnibus edition of David Runciman&#39;s series exploring the intertwined events of 1956: the Suez Crisis, the Hungarian revolution the American presidential election.</p>
+</li>
+<li>
+<p class="programme">10:00PM: News Bulletin </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">10:15PM: The Food Programme </p>
+<p>Hugh Fearnley-Whittingstall and food writer Mallika Basu join Sheila Dillon and guests to share reasons to feel hopeful for 2027.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Greatest Living Writer </p>
+<p>John discovers an unauthorised biography is being written about him. He&#39;s not happy. Starring Bill Nighy. Written and directed by Richard Curtis.</p>
+</li>
+<li>
+<p class="programme">11:15PM: Doctors On Hold </p>
+<p>Episode 2 of 5. A letter from the Health Secretary asking for ideas on how to fix the NHS sends doctors Mike and Peter into a tailspin. Phil Hammond and Tony Gardner write and star.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Your Number&#39;s Up </p>
+<p>The number-crunching comedy quiz for Radio 4 hosted by comedian and YouTuber Max Fosh.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: News Summary </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">12:03AM: New Storytellers </p>
+<p>Episode 1 of 5. The personal story of how a single mother, Libby Liburd, and her young son found strength, belonging and community in the most unlikely of places - the world of boxing.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Take Four Books </p>
+<p>Barbara Kingsolver speaks to Take Four Books presenter James Crawford about her latest novel - Partita - and together they explore its connections to three other literary works.</p>
+</li>
+<li>
+<p class="programme">12:48AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">1:00AM: World Service </p>
+<p>BBC Radio 4 joins the BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:30AM: News Summary </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">5:33AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">5:43AM: Bells on Sunday </p>
+<p>Bells on Sunday comes from All Saints Elton, Cambridgeshire.</p>
+</li>
+<li>
+<p class="programme">5:45AM: In Touch </p>
+<p>In recent years, some of the larger sight loss charities have had to save funds, but it is a similar situation across the charity sector. In Touch explores the potential causes.</p>
+</li>
+<li>
+<p class="programme">6:00AM: News and Papers </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">6:07AM: Heart and Soul </p>
+<p>Colm Flynn meets Alice and Sheryl Cooper to explore the rock star&#39;s journey through addiction, the faith he credits with saving his life and the marriage that sustained him.</p>
+</li>
+<li>
+<p class="programme">6:37AM: On Your Farm </p>
+<p>Melanie Abbott travels to Northamptonshire to meet farmer Milly Fyffe, and find out why she opens her farm to the public.</p>
+</li>
+<li>
+<p class="programme">7:00AM: News and Sunday Papers </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Sunday </p>
+<p>A look at the ethical and religious issues of the week.</p>
+</li>
+<li>
+<p class="programme">7:56AM: The Radio 4 Appeal </p>
+<p>Former Traitors contestant Alexander Dragonetti makes the Radio 4 Appeal on behalf of Hands Around the World.</p>
+</li>
+<li>
+<p class="programme">8:00AM: News and Sunday Papers </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Sunday Worship </p>
+<p>A Service for Epiphany from Lambeth Palace, with the Archbishop of Canterbury, Sarah Mullally.</p>
+</li>
+<li>
+<p class="programme">8:48AM: Witness History </p>
+<p>On 31 December 1999, a piece of music started playing in a lighthouse in east London. It&#39;s called Longplayer, and it&#39;s set to keep going, without repeating, until the year 2999.</p>
+</li>
+<li>
+<p class="programme">8:58AM: Tweet of the Day </p>
+<p>Tweet of the Day is a series of fascinating stories about birds inspired by their calls, songs and behaviour.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Broadcasting House </p>
+<p>The Sunday morning news magazine programme. Presented by Paddy O&#39;Connell.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Reunion </p>
+<p>Kirsty Wark reunites the politicians and advisors from Tony Blair&#39;s 1997 landslide government - finding out what its like to move from opposition to power.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Archers Omnibus </p>
+<p>Akram has a potential solution and there&#39;s a New Year miracle for the Grundys.</p>
+</li>
+<li>
+<p class="programme">12:15PM: Profile </p>
+<p>Forty-year-old Pattinson is an established movie star who has appeared in some of the film world&#39;s most well-established franchises.</p>
+</li>
+<li>
+<p class="programme">12:30PM: I&#39;m Sorry I Haven&#39;t A Clue </p>
+<p>Episode 6 of 6. A return visit to the Harrogate Conference Centre, featuring panellists Tony Hawks, Henning Wehn, Pippa Evans and Stephen Mangan, with Jack Dee in the chair.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The World This Weekend </p>
+<p>A look at the week&#39;s big stories and preview of the week to come.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Gaza Birders Without Borders </p>
+<p>Meet identical twins Lara and Mandy, keen bird watchers finding hope in Gaza&#39;s wildlife.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Gardeners&#39; Question Time </p>
+<p>Kathy Clugston welcomes in the New Year with advice on planting an east-facing wall, protecting young shrubs through harsh winters and putting sheep&#39;s wool to good garden use.</p>
+</li>
+<li>
+<p class="programme">2:45PM: Opening Lines </p>
+<p>The opening lines of Rebecca by Daphne du Maurier are amongst the most famous in English literature. John Yorke discovers what makes it such a compelling and unsettling read.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Rebecca </p>
+<p>Episode 2 of 2. The second part of Daphne du Maurier&#39;s classic gothic novel. As the mystery unfolds, the second Mrs de Winter discovers truths about Rebecca which leads to tragedy and horror.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Bookclub </p>
+<p>Presented by James Naughtie, Korean-American author Min Jin Lee takes questions from a BBC Bookclub audience on her award-winning family saga of a novel, Pachinko.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Counterpoint </p>
+<p>Episode 1 of 8. Paul Gambaccini is in the chair as the ultimate music quiz returns, with questions on music of all varieties and eras.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Witness History </p>
+<p>In 1897, Paul Shishkoff lived next door to the great Russian playwright Anton Chekhov and inspired one of his most famous works.</p>
+</li>
+<li>
+<p class="programme">5:10PM: The Patch </p>
+<p>A 150-year-old milk round tells the remarkable story of a community on the outskirts of Oldham.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Six O&#39;Clock News </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">6:15PM: Pick of the Week </p>
+<p>Myra Anubi presents a weekly selection of the best bits of audio across the BBC.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Archers </p>
+<p>Esme takes the plunge, and Ben offers some home truths.</p>
+</li>
+<li>
+<p class="programme">7:15PM: Farewell, Syria </p>
+<p>Fourteen years ago, Aqeel Abdulla left Syria for a new life in Britain. Returning for the first time since, he faces the painful possibility of a homecoming and a final goodbye.</p>
+</li>
+<li>
+<p class="programme">7:45PM: The House at Number 48 </p>
+<p>Episode 7 of 11. Antony tries to find out what became of his family&#39;s business empire and properties. To help him he hires a brilliant young researcher.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Last Rights </p>
+<p>Audrey Gillan asks how, in death as in life, rough sleeper Tara McKerr could fall between the cracks of society.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Last Word </p>
+<p>Journalist and author David McKittrick, Athlete and IOC Vice-President Anita DeFrantz, Sculptor Bridget McCrum.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Money Box Live </p>
+<p>Your guide to tackling high electricity and gas costs from energy saving to financial support.</p>
+</li>
+<li>
+<p class="programme">9:30PM: From Our Own Correspondent </p>
+<p>Amid fuel shortages, increasing missile strikes, and a soaring death toll among Russian troops, Steve Rosenberg meets citizens now wondering what the war in Ukraine is really for.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Westminster Hour </p>
+<p>Radio 4&#39;s Sunday night political discussion programme.</p>
+</li>
+<li>
+<p class="programme">10:56PM: The Radio 4 Appeal </p>
+<p>Former Traitors contestant Alexander Dragonetti makes the Radio 4 Appeal on behalf of Hands Around the World.</p>
+</li>
+<li>
+<p class="programme">11:00PM: In Our Time </p>
+<p>Misha Glenny and guests discuss the life and music Johann Sebastian Bach, the composer whose work is now placed at the very pinnacle of achievements of the Baroque era.</p>
+</li>
+<li>
+<p class="programme">11:45PM: One to One </p>
+<p>Foreign Affairs journalist Ramita Navai talks to author Richard Osman about losing their fathers.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: News Summary </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">12:03AM: New Storytellers </p>
+<p>Episode 4 of 5. In Belfast during the 1970s, thousands of babies were taken from their unmarried mothers. This is the story of Dawn&#39;s search for her daughter told in her own words and music.</p>
+</li>
+<li>
+<p class="programme">12:15AM: BBC Inside Science </p>
+<p>What does 2027 have in store for science?</p>
+</li>
+<li>
+<p class="programme">12:45AM: Bells on Sunday </p>
+<p>Bells on Sunday comes from All Saints Elton, Cambridgeshire.</p>
+</li>
+<li>
+<p class="programme">12:48AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">1:00AM: World Service </p>
+<p>BBC Radio 4 joins the BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:00AM: News and Papers </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Last Word </p>
+<p>Journalist and author David McKittrick, Athlete and IOC Vice-President Anita DeFrantz, Sculptor Bridget McCrum.</p>
+</li>
+<li>
+<p class="programme">5:34AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">5:43AM: Prayer for the Day </p>
+<p>Radio 4&#39;s daily prayer and reflection.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Farming Today </p>
+<p>Scientists create a herd of digital cattle to mirror real ones and improve productivity and reduce emissions.</p>
+</li>
+<li>
+<p class="programme">5:57AM: Weather for Farmers </p>
+<p>The latest weather reports and forecasts for farmers.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Today </p>
+<p>News and current affairs, including Sports Desk, Weather and Thought for the Day.</p>
+</li>
+<li>
+<p class="programme">9:00AM: How Did We Get Here: The Welfare State </p>
+<p>Episode 1 of 5. Ben Wright and guests trace the development of the welfare state, from the 1601 Poor Law, through the Victorian workhouses to the brink of the First World War.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Farewell, Syria </p>
+<p>Fourteen years ago, Aqeel Abdulla left Syria for a new life in Britain. Returning for the first time since, he faces the painful possibility of a homecoming and a final goodbye.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Woman&#39;s Hour </p>
+<p>Why are people choosing to celebrate the birth of a new baby by planting a tree?</p>
+</li>
+<li>
+<p class="programme">11:00AM: Enlightenment Now </p>
+<p>Author and historian Matthew Sweet asks what was the Enlightenment, how it came under attack and do we need it now, more than ever, in our own age of conspiracy and disinformation?</p>
+</li>
+<li>
+<p class="programme">11:45AM: Living with the News </p>
+<p>Oliver Burkeman argues that not only is the way we&#39;ve come to consume news bad for us, it actually distorts our ability to be informed, hindering society rather than enabling it.</p>
+</li>
+<li>
+<p class="programme">12:00PM: You and Yours </p>
+<p>News and discussion of consumer affairs.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The World at One </p>
+<p>News, analysis and comment from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">1:45PM: The Hunger Game: Engineering Appetites </p>
+<p>Episode 1 of 5. Professor Giles Yeo meets Howard Moskowitz, the scientist who identified the precise combination of sugar, salt and fat that makes food taste most pleasurable.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Archers </p>
+<p>Esme takes the plunge, and Ben offers some home truths.</p>
+</li>
+<li>
+<p class="programme">2:15PM: Whatever Happened to Baby Jane Austen? </p>
+<p>Episode 2 of 4. Dawn French and Jennifer Saunders star as respected novelist Florence and movie star Selina, in a comedy series about two sisters at war, by Veep writer David Quantick.</p>
+</li>
+<li>
+<p class="programme">2:45PM: Opening Lines </p>
+<p>The opening lines of Rebecca by Daphne du Maurier are amongst the most famous in English literature. John Yorke discovers what makes it such a compelling and unsettling read.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Here for the History </p>
+<p>From Austen to Bridgerton - what&#39;s the pull?</p>
+</li>
+<li>
+<p class="programme">3:30PM: You&#39;re Dead to Me </p>
+<p>Greg Jenner is joined in ancient Athens by historian Professor Edith Hall and comedian Gianmarco Soresi to learn all about Greek theatre.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Gaza Birders Without Borders </p>
+<p>Meet identical twins Lara and Mandy, keen bird watchers finding hope in Gaza&#39;s wildlife.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Soul Music </p>
+<p>Personal stories of joy, faith and discovery inspired by Jackie Wilson&#39;s 1967 classic (Your Love Keeps Lifting Me) Higher and Higher.</p>
+</li>
+<li>
+<p class="programme">5:00PM: PM </p>
+<p>Full coverage of the day&#39;s news.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Six O&#39;Clock News </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Just a Minute </p>
+<p>Episode 1 of 6. Paul takes on Bob&#39;s your uncle and Emma reveals her favourite detective.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Archers </p>
+<p>Josh considers his options, and it&#39;s the morning after the night before for Helen.</p>
+</li>
+<li>
+<p class="programme">7:15PM: Front Row </p>
+<p>Live magazine programme on the worlds of arts, literature, film, media and music.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Rethink </p>
+<p>With recent attacks on fridge systems in Europe and warnings to stock up on food and water, Ben Ansell looks at our food supply and resilience and what can be done to guarantee it.</p>
+</li>
+<li>
+<p class="programme">8:30PM: BBC Inside Science </p>
+<p>What does 2027 have in store for science?</p>
+</li>
+<li>
+<p class="programme">9:00PM: Turning 50: Zen and the Art of Motorcycle Maintenance </p>
+<p>Half a century on from its publication, Christopher Harding journeys through Robert Pirsig&#39;s cult classic to discover the quality that keeps people reading the book today.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The World Tonight </p>
+<p>In-depth reporting, intelligent analysis and breaking news from a global perspective.</p>
+</li>
+<li>
+<p class="programme">10:45PM: The Importance of Being Mac... </p>
+<p>...Liammóir by Joseph O&#39;Connor. Episode 1 of 5. Back-stage at the Lyceum Theatre in London, Micheál Mac Liammóir prepares for his one-man show about Oscar Wilde. Read by Conleth Hill.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Silos </p>
+<p>Episode 4 of 5. &#39;We&#39;re missing our targets for renewable energy ...&#39; Nat discovers that everything is connected. But have they run out of time? By Anita Sullivan.</p>
+</li>
+<li>
+<p class="programme">11:30PM: The Friendly Virus </p>
+<p>Aeons before antibiotics stocked pharmacy shelves, bacteria were killed by viruses called Bacteriophages. Now, could these new/old weapons take up the global battle with superbugs?</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: News Summary </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">12:03AM: Newscast </p>
+<p>The week&#39;s biggest stories.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Living with the News </p>
+<p>Oliver Burkeman argues that not only is the way we&#39;ve come to consume news bad for us, it actually distorts our ability to be informed, hindering society rather than enabling it.</p>
+</li>
+<li>
+<p class="programme">12:48AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">1:00AM: World Service </p>
+<p>BBC Radio 4 joins the BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:00AM: News and Papers </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Gaza Birders Without Borders </p>
+<p>Meet identical twins Lara and Mandy, keen bird watchers finding hope in Gaza&#39;s wildlife.</p>
+</li>
+<li>
+<p class="programme">5:34AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">5:43AM: Prayer for the Day </p>
+<p>Radio 4&#39;s daily prayer and reflection.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Farming Today </p>
+<p>The latest news about food, farming and the countryside.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Today </p>
+<p>News and current affairs, including Sports Desk, Weather and Thought for the Day.</p>
+</li>
+<li>
+<p class="programme">9:00AM: How Did We Get Here: The Welfare State </p>
+<p>Episode 2 of 5. The hopes of &#39;homes for heroes&#39; are dashed after World War 1. Instead, there&#39;s high unemployment, hunger marches and economic depression. But in 1942 a new vision emerges.</p>
+</li>
+<li>
+<p class="programme">9:30AM: All in the Mind </p>
+<p>Take a deep breath... and let it go... Can slowing our breathing improve our mental health, help us make better decisions, and even have health benefits?</p>
+</li>
+<li>
+<p class="programme">10:00AM: Woman&#39;s Hour </p>
+<p>Women&#39;s voices and women&#39;s lives - topical conversations to inform, challenge and inspire.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Screenshot </p>
+<p>Ellen E Jones and Mark Kermode investigate the mysterious world of espionage onscreen, as they take a deep dive into spy films and TV.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Living with the News </p>
+<p>If our consumption of news is so problematic is abstinence the only solution? But how can you be a responsible, contributing member of society if you don&#39;t know what&#39;s going on?</p>
+</li>
+<li>
+<p class="programme">12:00PM: Call You and Yours </p>
+<p>News and discussion of consumer affairs.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The World at One </p>
+<p>News, analysis and comment from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">1:45PM: The Hunger Game: Engineering Appetites </p>
+<p>Episode 2 of 5. Professor Giles Yeo investigates how the texture of food can be just as important as its taste in driving us to overeat.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Archers </p>
+<p>Josh considers his options, and it&#39;s the morning after the night before for Helen.</p>
+</li>
+<li>
+<p class="programme">2:15PM: The Adventurers: Scenes from the East India Company </p>
+<p>Piracy, big business and the British Crown come together in Fin Kennedy&#39;s action packed drama about the origins of the East India Company.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Lady Killers with Lucy Worsley </p>
+<p>Lucy Worsley explores the case of a sixteen-year-old servant accused of committing a shocking crime in a remote castle in Wales.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Beyond Belief </p>
+<p>Exploring the place and nature of faith and health in today&#39;s world.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Reframing the Portrait </p>
+<p>Art historians Franny Moyle and Jacqueline Riding dissect the story of both sitter and painter in William Hogarth&#39;s famous portrait, Sarah Malcolm.</p>
+</li>
+<li>
+<p class="programme">4:30PM: What&#39;s Up Docs? </p>
+<p>Drs Chris and Xand van Tulleken explore what weight says about our health, in the first episode of the January series.</p>
+</li>
+<li>
+<p class="programme">5:00PM: PM </p>
+<p>Full coverage of the day&#39;s news.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Six O&#39;Clock News </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Kiri Pritchard-McLean: Tough Crowd </p>
+<p>In this inspiring special, multi award-winning comedian Kiri Pritchard-McLean shares how a chance radio advert changed her life and led to her becoming a foster carer.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Archers </p>
+<p>Usha takes her campaign too far, and one resident has an apology to make.</p>
+</li>
+<li>
+<p class="programme">7:15PM: Front Row </p>
+<p>Live magazine programme on the worlds of arts, literature, film, media and music.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Charities in Crisis </p>
+<p>Charities across the UK are under strain as a result of falling income, reduced volunteering and soaring demand. Is there a way out?</p>
+</li>
+<li>
+<p class="programme">8:40PM: In Touch </p>
+<p>News, views and information for people who are blind or partially sighted.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Motorway City </p>
+<p>Allan Little explores why Glasgow has more miles of urban motorway than any other UK city, and examines the legacy of constructing the M8 directly through its centre.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The World Tonight </p>
+<p>In-depth reporting, intelligent analysis and breaking news from a global perspective.</p>
+</li>
+<li>
+<p class="programme">10:45PM: The Importance of Being Mac... </p>
+<p>...Liammóir by Joseph O&#39;Connor. Episode 2 of 5. Micheál recounts his early career as a working actor and how he met his partner, Hilton Edwards. Read by Conleth Hill.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Uncanny </p>
+<p>Staff and guests at the Foxlydiate Hotel have reported possible paranormal encounters going back decades - can Danny and the team get to the bottom of what&#39;s going on?</p>
+</li>
+<li>
+<p class="programme">11:30PM: Today in Parliament </p>
+<p>News, views and features on today&#39;s stories in Parliament.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: News Summary </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">12:03AM: Newscast </p>
+<p>The week&#39;s biggest stories.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Living with the News </p>
+<p>If our consumption of news is so problematic is abstinence the only solution? But how can you be a responsible, contributing member of society if you don&#39;t know what&#39;s going on?</p>
+</li>
+<li>
+<p class="programme">12:48AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">1:00AM: World Service </p>
+<p>BBC Radio 4 joins the BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:00AM: News and Papers </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Yesterday in Parliament </p>
+<p>News, views and features on today&#39;s stories in Parliament.</p>
+</li>
+<li>
+<p class="programme">5:34AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">5:43AM: Prayer for the Day </p>
+<p>Radio 4&#39;s daily prayer and reflection.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Farming Today </p>
+<p>The latest news about food, farming and the countryside.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Today </p>
+<p>News and current affairs, including Sports Desk, Weather and Thought for the Day.</p>
+</li>
+<li>
+<p class="programme">9:00AM: How Did We Get Here: The Welfare State </p>
+<p>Episode 3 of 5. In 1951 the Conservatives just win the election. There&#39;s still general consensus over the welfare state, which expands through the 50s and 60s. But then comes the 1970s crisis.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Lockerbie </p>
+<p>Episode 3 of 6. Myles Bonnar speaks with Jim Swire, whose daughter Flora died in the explosion. He tells Myles he believes the real culprit is Iran.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Woman&#39;s Hour </p>
+<p>Women&#39;s voices and women&#39;s lives - topical conversations to inform, challenge and inspire.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Charities in Crisis </p>
+<p>Charities across the UK are under strain as a result of falling income, reduced volunteering and soaring demand. Is there a way out?</p>
+</li>
+<li>
+<p class="programme">11:40AM: This Week in History </p>
+<p>A murderous monk in Monaco, Galileo makes a cosmic discovery, and a postal revolution in the UK.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Living with the News </p>
+<p>Is the news making the world worse? - &#39;The news&#39; came about to speak truth to power and keep citizens engaged. What if the way we get news is now doing more harm than good?</p>
+</li>
+<li>
+<p class="programme">12:00PM: You and Yours </p>
+<p>News and discussion of consumer affairs.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The World at One </p>
+<p>News, analysis and comment from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">1:45PM: The Hunger Game: Engineering Appetites </p>
+<p>Episode 3 of 5. Professor Giles Yeo investigates how the soft drinks industry has learned to exploit the brain&#39;s relationship with sweetness.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Archers </p>
+<p>Usha takes her campaign too far, and one resident has an apology to make.</p>
+</li>
+<li>
+<p class="programme">2:15PM: The Handovers </p>
+<p>They had rules for divorce. Then life got in the way. A funny, heartfelt co-parenting drama unfolding over a year of service-station handovers. Stars Ophelia Lovibond &amp; Will Close.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Money Box Live </p>
+<p>The latest news from the world of personal finance.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Surrealism Remixed </p>
+<p>Episode 3 of 3. To mark 100 years of surrealism, Russell Tovey is exploring where this mind-bending art movement came from, where it travelled to, and how it has remained relevant.</p>
+</li>
+<li>
+<p class="programme">4:00PM: New Storytellers </p>
+<p>Episode 1 of 5. A moving and musical feature which tells the story of Sofiia, a 16-year-old refugee from Ukraine, and her escape from her war-torn homeland.</p>
+</li>
+<li>
+<p class="programme">4:15PM: The Media Show </p>
+<p>This is the programme about a revolution in media.</p>
+</li>
+<li>
+<p class="programme">5:00PM: PM </p>
+<p>Full coverage of the day&#39;s news.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Six O&#39;Clock News </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Why in the Name of Pierre Novellie </p>
+<p>5/4. Pleasingly tall comedian Pierre Novellie uses his unique style of erudite bafflement to focus on the deep and the shallow in a comedic answer to In Our Time.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Archers </p>
+<p>Vince takes surprising action, and there&#39;s a new partnership on the horizon for Jolene.</p>
+</li>
+<li>
+<p class="programme">7:15PM: Front Row </p>
+<p>Live magazine programme on the worlds of arts, literature, film, media and music.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Figuring It Out: the Reith Lectures </p>
+<p>Sarah Montague and Evan Davis explore solutions to climate change and nature breakdown.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Glasgow: Satellite City </p>
+<p>In recent years, Glasgow has become Europe&#39;s leading producer of small satellites. Technology journalist Shiona McCallum explores this little-known manufacturing success story.</p>
+</li>
+<li>
+<p class="programme">9:30PM: All in the Mind </p>
+<p>Take a deep breath... and let it go... Can slowing our breathing improve our mental health, help us make better decisions, and even have health benefits?</p>
+</li>
+<li>
+<p class="programme">10:00PM: The World Tonight </p>
+<p>In-depth reporting, intelligent analysis and breaking news from a global perspective.</p>
+</li>
+<li>
+<p class="programme">10:45PM: The Importance of Being Mac... </p>
+<p>...Liammóir by Joseph O&#39;Connor. Episode 3 of 5. As the time for the performance draws closer, Micheál recalls the life of a touring actor in Ireland. Read by Conleth Hill.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Island </p>
+<p>Episode 2 of 6. Stephen Mangan washes up on the actual island from Desert Island Discs and is starting to discover that some of the other famous castaways are more of a threat than a help.</p>
+</li>
+<li>
+<p class="programme">11:15PM: The Skewer </p>
+<p>Episode 1 of 6. A twisted comedy treat. The news remixed. Jon Holmes presents The Skewer. Headphones on.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Today in Parliament </p>
+<p>News, views and features on today&#39;s stories in Parliament.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: News Summary </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">12:03AM: Newscast </p>
+<p>The week&#39;s biggest stories.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Living with the News </p>
+<p>Is the news making the world worse? - &#39;The news&#39; came about to speak truth to power and keep citizens engaged. What if the way we get news is now doing more harm than good?</p>
+</li>
+<li>
+<p class="programme">12:48AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">1:00AM: World Service </p>
+<p>BBC Radio 4 joins the BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:00AM: News and Papers </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Yesterday in Parliament </p>
+<p>News, views and features on today&#39;s stories in Parliament.</p>
+</li>
+<li>
+<p class="programme">5:34AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">5:43AM: Prayer for the Day </p>
+<p>Radio 4&#39;s daily prayer and reflection.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Farming Today </p>
+<p>The latest news about food, farming and the countryside.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Today </p>
+<p>News and current affairs, including Sports Desk, Weather and Thought for the Day.</p>
+</li>
+<li>
+<p class="programme">9:00AM: How Did We Get Here: The Welfare State </p>
+<p>Episode 4 of 5. From Thatcher, through Blair and Brown and onto the austerity of the coalition government. A time when the language around benefits harshens.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Strong Message Here </p>
+<p>Armando Iannucci and guests decode the utterly baffling world of political language.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Woman&#39;s Hour </p>
+<p>Women&#39;s voices and women&#39;s lives - topical conversations to inform, challenge and inspire.</p>
+</li>
+<li>
+<p class="programme">11:00AM: This Cultural Life </p>
+<p>Actor, comedian and musician Hugh Laurie talks to John Wilson about his formative cultural influences.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Living with the News </p>
+<p>Oliver explores the impact of looking elsewhere for news. If you avoid the mainstream outlets how does that shape your view of the world and what&#39;s important.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Bottom Line </p>
+<p>Evan Davis hosts the business conversation show.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Radio 4 Appeal </p>
+<p>Former Traitors contestant Alexander Dragonetti makes the Radio 4 Appeal on behalf of Hands Around the World.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Sliced Bread </p>
+<p>Greg Foot investigates the so-called wonder products making bold claims.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The World at One </p>
+<p>News, analysis and comment from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">1:45PM: The Hunger Game: Engineering Appetites </p>
+<p>Episode 4 of 5. Professor Giles Yeo investigates how the modern food environment has been designed to encourage us to eat more.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Archers </p>
+<p>Vince takes surprising action, and there&#39;s a new partnership on the horizon for Jolene.</p>
+</li>
+<li>
+<p class="programme">2:15PM: A Short Walk </p>
+<p>Two friends walk the dog along the River Ouse in Norfolk on a quietly momentous day. Meera Syal and Wendy Nottingham star.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Ramblings </p>
+<p>Clare meets an energetic and purposeful walking group in Weobley, Herefordshire.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Word of Mouth </p>
+<p>Adam Aleksic, aka Etymology Nerd on Instagram, TikTok and YouTube, tells Michael Rosen how social media is changing us. New words are being invented to dodge online censorship.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Rethink </p>
+<p>Rethink looks at the issues of our time and considers how we can approach them differently.</p>
+</li>
+<li>
+<p class="programme">4:30PM: BBC Inside Science </p>
+<p>In search of Dark Matter, a trip 1km below the UK to Boulby mine&#39;s science facility.</p>
+</li>
+<li>
+<p class="programme">5:00PM: PM </p>
+<p>Full coverage of the day&#39;s news.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Six O&#39;Clock News </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Stand-Up Specials Showcase </p>
+<p>Edinburgh Comedy Awards winner Chris Cantrill hosts this two-part showcase of stand-up comedy from acts around the UK who&#39;ve made appearances across BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Archers </p>
+<p>There&#39;s drama at the art exhibition, and Neil faces some shocking news.</p>
+</li>
+<li>
+<p class="programme">7:15PM: Front Row </p>
+<p>Live magazine programme on the worlds of arts, literature, film, media and music.</p>
+</li>
+<li>
+<p class="programme">8:00PM: One to One </p>
+<p>Journalist Ramita Navai talks to psychology professor Mary-Frances O&#39;Connor about the impact of grief on our brains.</p>
+</li>
+<li>
+<p class="programme">8:15PM: The Media Show </p>
+<p>This is the programme about a revolution in media.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Loose Ends </p>
+<p>Clive Anderson is joined by Gregor Fisher AKA Rab C. Nesbitt, actor Laurence O&#39;Fuarain, and comedian Kate Hammer. Plus music from Admiral Fallow and Pippa Blundell.</p>
+</li>
+<li>
+<p class="programme">9:45PM: Strong Message Here </p>
+<p>Armando Iannucci and guests decode the utterly baffling world of political language.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The World Tonight </p>
+<p>In-depth reporting, intelligent analysis and breaking news from a global perspective.</p>
+</li>
+<li>
+<p class="programme">10:45PM: The Importance of Being Mac... </p>
+<p>...Liammóir by Joseph O&#39;Connor. Episode 4 of 5. Micheál&#39;s mind turns to the untold stories and unperformed roles of his past, including the Irish artist and activist Grace Gifford. Read by Conleth Hill.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Radical with Gabriel Gatehouse </p>
+<p>Open mind, critical lens. Conversations with radical people about ideas to change the world. Episodes every Monday and Thursday.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Today in Parliament </p>
+<p>News, views and features on today&#39;s stories in Parliament.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: News Summary </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">12:03AM: Newscast </p>
+<p>The week&#39;s biggest stories.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Living with the News </p>
+<p>Oliver explores the impact of looking elsewhere for news. If you avoid the mainstream outlets how does that shape your view of the world and what&#39;s important.</p>
+</li>
+<li>
+<p class="programme">12:48AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">1:00AM: World Service </p>
+<p>BBC Radio 4 joins the BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:00AM: News and Papers </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Yesterday in Parliament </p>
+<p>News, views and features on today&#39;s stories in Parliament.</p>
+</li>
+<li>
+<p class="programme">5:34AM: Shipping Forecast </p>
+<p>The latest weather reports and forecasts for UK shipping.</p>
+</li>
+<li>
+<p class="programme">5:43AM: Prayer for the Day </p>
+<p>Radio 4&#39;s daily prayer and reflection.</p>
+</li>
+<li>
+<p class="programme">5:45AM: Farming Today </p>
+<p>The latest news about food, farming and the countryside.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Today </p>
+<p>News and current affairs, including Sports Desk, Weather and Thought for the Day.</p>
+</li>
+<li>
+<p class="programme">9:00AM: How Did We Get Here: The Welfare State </p>
+<p>Episode 5 of 5. The furlough scheme pumped billions into the welfare system. But since Covid the budget has gone up, provoking more rows over how to cut it. The final episode of the series.</p>
+</li>
+<li>
+<p class="programme">9:30AM: One Week in Gaza: The Remix </p>
+<p>The daily realities and private thoughts of a young woman living through war, now interwoven with the music her diaries inspired.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Woman&#39;s Hour </p>
+<p>Women&#39;s voices and women&#39;s lives - topical conversations to inform, challenge and inspire.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Food Programme </p>
+<p>Jaega Wise explores ways to get healthy skin through the foods we eat, ingredients in skincare, and recipes to get that glow.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Living with the News </p>
+<p>So if going cold turkey isn&#39;t the solution to having a better relationship with the news Oliver asks how can you find the balance between being informed and not tyrannized by it.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Dan Farson Is Out of Step </p>
+<p>Nudists, UFOs and teenage coffee bars: Daniel Farson&#39;s 1950s TV programmes tackled taboo topics. Stephen Smith explores the rise and fall of an almost forgotten broadcasting hero.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The World at One </p>
+<p>News, analysis and comment from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">1:45PM: The Hunger Game: Engineering Appetites </p>
+<p>Episode 5 of 5. Are weight loss drugs finally forcing the food industry to rethink the highly engineered foods that have helped fuel the obesity crisis. Could the balance of power be shifting?</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Archers </p>
+<p>There&#39;s drama at the art exhibition, and Neil faces some shocking news.</p>
+</li>
+<li>
+<p class="programme">2:15PM: Unsolved </p>
+<p>Episode 2 of 6. Following in the footsteps of missing teenager, Alison Orr, the student investigators head into the Scottish wilderness.</p>
+</li>
+<li>
+<p class="programme">2:45PM: Animal </p>
+<p>Can you cure a fear of spiders? Writer and adventurer Blair Braverman presents the story of a phobia - of Scottish night terrors, Carly Simon, and an experiment in hypnosis.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Gardeners&#39; Question Time </p>
+<p>Horticultural programme featuring a group of gardening experts.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Short Works </p>
+<p>Original short fiction by Samatar Elmi. Read by Dean Rehman.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Last Word </p>
+<p>Radio 4&#39;s weekly obituary programme.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Second-hand Stories: Dominique and the Camel </p>
+<p>James Peak buys bits and pieces for Tony&#39;s antique stall in Enfield Town. In this episode, James meets a woman who had a terrible camel accident.</p>
+</li>
+<li>
+<p class="programme">5:00PM: PM </p>
+<p>Full coverage of the day&#39;s news.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Six O&#39;Clock News </p>
+<p>National and international news from BBC Radio 4.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The News Quiz </p>
+<p>Episode 1 of 8. Topical panel quiz show, taking its questions from the week&#39;s news stories.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Archers </p>
+<p>Alan faces a big decision, and Esme has the rug pulled from under her.</p>
+</li>
+<li>
+<p class="programme">7:15PM: Screenshot </p>
+<p>Ellen E Jones and Mark Kermode fall in love with the Big Apple on screen, from the tender first love of Jeremy to the offbeat second-chance romance of Moonstruck.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Any Questions? </p>
+<p>Topical discussion posing questions to a panel of political and media personalities.</p>
+</li>
+<li>
+<p class="programme">8:55PM: This Week in History </p>
+<p>A murderous monk in Monaco, Galileo makes a cosmic discovery, and a postal revolution in the UK.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Free Thinking </p>
+<p>What washes up on the shore? From shellmania to modern day plastics, the Scarborough Grand Hotel to California, Shahidha Bari and guests discuss the beach past, present and future.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The World Tonight </p>
+<p>In-depth reporting, intelligent analysis and breaking news from a global perspective.</p>
+</li>
+<li>
+<p class="programme">10:45PM: The Importance of Being Mac... </p>
+<p>...Liammóir by Joseph O&#39;Connor. Episode 5 of 5. Micheál Mac Liammóir confronts his audience and the truth is finally revealed. Read by Conleth Hill.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Americast </p>
+<p>Join Americast for insights and analysis on what&#39;s happening inside Trump&#39;s White House.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Today in Parliament </p>
+<p>News, views and features on today&#39;s stories in Parliament.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

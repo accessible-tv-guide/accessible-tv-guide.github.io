@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Arts ROI audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Arts ROI audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkyArts.ie" data-remove="Remove Sky Arts ROI from favourites">Add Sky Arts ROI to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-arts-roi-audio-described.docx">Word version</a></li>
+<li><a href="sky-arts-roi-audio-described.txt">Plain text version</a></li>
+<li><a href="sky-arts-roi.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:30AM: Freddie Mercury: The Untold Story </p>
+<p>Documentary profiling the life and achievements of the flamboyant Queen frontman Freddie Mercury. Featuring recollections of the legendary figure from friends and family.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Phil Collins: Classic Albums </p>
+<p>Face Value: Phil Collins reveals how he turned personal turmoil into an acclaimed debut solo album, which features arguably his most enduring hit, In The Air Tonight. (Series 1, episode 14)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Discovering: David Bowie </p>
+<p>Leading music critics and DJs discuss the life, music, legacy and larger-than-life stage characters of the glam rock legend.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20AM: Abba: The Movie </p>
+<p>A hapless radio DJ tries to land an interview with superstar Swedish pop group Abba during their famous week-long tour of Australia. (1977)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: The Hollies: Look Through Any Window 1963-1975 </p>
+<p>Original members Graham Nash, Allan Clarke, Tony Hicks and Bobby Elliott discuss the history of The Hollies, while reflecting on their most memorable performances.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:10PM: Michael Caine: The Becoming of a Hollywood Star </p>
+<p>An exploration of Sir Michael Caine&#39;s illustrious career, from his early days in 1950s British theatre to gaining fame for his legendary contribution to cinema.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">8:05AM: Artist Of The Year: Masterclass </p>
+<p>Painting On Wood: Instead of traditional canvas or paper, learn how to paint on wood with Portrait Artist of the Year Series 7 Semi Finalist Alvin Kofi. (Series 1, episode 31)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Artist Of The Year: Masterclass </p>
+<p>Painting on Black: Landscape Artist of the Year Series 9 Cat Croxford talks us through how to create a dramatic landscape by starting with a dark ground. (Series 1, episode 32)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tales Of The Unexpected </p>
+<p>The Verger: When devoted verger Albert is forced to resign, he sets out to build a new life. But can he succeed in a modern world that has little time for his old-fashioned ways? (Series 9, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Tales Of The Unexpected </p>
+<p>The Facts Of Life: When sheltered young man Nicholas travels to London to compete in a fencing competition, he gets caught up in a very strange adventure. (Series 9, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Discovering: Brad Pitt </p>
+<p>Brad Pitt: Se7en, Fight Club, Fury, World War Z and Troy; this man is no stranger to the big screen. Get to grips with the life and career of this Academy Award winner. (Series 15, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Tales Of The Unexpected </p>
+<p>Wink Three Times: When a timid provincial solicitor visits a smart London hotel on a business trip, he becomes embroiled in a curious case of mistaken identity. (Series 9, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Tales Of The Unexpected </p>
+<p>The Finger Of Suspicion: Happily married and living in the Middle East, American safe-cracker Steve is suddenly threatened with extradition for a crime he says he didn&#39;t commit. (Series 9, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Discovering: Matt Damon </p>
+<p>Matt Damon: Discover more about the life and career of one of Hollywood&#39;s most recognisable figures; the star of Good Will Hunting, The Martian and the Bourne franchise. (Series 15, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Tales Of The Unexpected </p>
+<p>A Time To Die: Yves&#39;s marriage has gone stale and his young mistress has announced that she is pregnant. But he then makes a decision which changes everyone&#39;s lives forever. (Series 9, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Tales Of The Unexpected </p>
+<p>Mr Know-All: When pretty hotel worker Elly is charmed by a guest, archaeologist Max Kelada, it seems that the Mr Know-All professor might not be the man he claims to be. (Series 9, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">4:00AM: Art Traffickers: Treasures Stolen From The Tombs </p>
+<p>Through a combination of interviews and studio reconstructions, recount the gripping stories behind those who have excavated and stolen masterpieces. (1 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Artist Of The Year: Masterclass </p>
+<p>Monochrome Palette: Learn how to create a portrait using different shades of just one colour with Series 8 Portrait Artist of the Year artist Amy Dury. (Series 1, episode 33)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Artist Of The Year: Masterclass </p>
+<p>Drawing with Coloured Pencils: The only artist to win the competition using coloured pencils, shares his techniques for using them to create portraits. (Series 1, episode 34)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tales Of The Unexpected </p>
+<p>Wink Three Times: When a timid provincial solicitor visits a smart London hotel on a business trip, he becomes embroiled in a curious case of mistaken identity. (Series 9, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Tales Of The Unexpected </p>
+<p>The Finger Of Suspicion: Happily married and living in the Middle East, American safe-cracker Steve is suddenly threatened with extradition for a crime he says he didn&#39;t commit. (Series 9, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Discovering: Matt Damon </p>
+<p>Matt Damon: Discover more about the life and career of one of Hollywood&#39;s most recognisable figures; the star of Good Will Hunting, The Martian and the Bourne franchise. (Series 15, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Tales Of The Unexpected </p>
+<p>A Time To Die: Yves&#39;s marriage has gone stale and his young mistress has announced that she is pregnant. But he then makes a decision which changes everyone&#39;s lives forever. (Series 9, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Tales Of The Unexpected </p>
+<p>Mr Know-All: When pretty hotel worker Elly is charmed by a guest, archaeologist Max Kelada, it seems that the Mr Know-All professor might not be the man he claims to be. (Series 9, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Discovering: Frances McDormand </p>
+<p>Frances McDormand: Learn about the life and career of an Academy Award-winning actress famed for her performances in Fargo and much, much more. (Series 15, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Tales Of The Unexpected </p>
+<p>The Man From The South: A young American couple on holiday meet a mysterious old gentleman who makes them a macabre wager. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Tales Of The Unexpected </p>
+<p>Mrs Bixby and the Colonel&#39;s Coat: Unable to show her dentist husband Cyril the fur coat her lover has given her, Mrs Bixby proceeds to hatch a clever plan. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Hidden Lives Of Works Of Art </p>
+<p>Hidden Lives of Works of Art: Da Vinci: Experts uncover hidden stories behind Leonardo da Vinci&#39;s Mona Lisa and other masterpieces at the Louvre. (1 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Beyond The Brush </p>
+<p>The Scream: More than a painting, The Scream provides a glimpse into Edvard Munch&#39;s mind. Learn his struggles with anxiety and the deterioration of his works over time. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Beyond The Brush </p>
+<p>Starry Night: Trace the tragedy of Van Gogh&#39;s short life, the brilliance born from pain and the legacy of a genius whose masterpiece continues to captivate and inspire. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:10AM: The Warhol Effect </p>
+<p>Film lifting the lid on the fascinating last decade of Andy Warhol&#39;s life and the legacy he left for future artists, through never-before-seen footage and interviews with insiders.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: The Pilgrimage Of Gilbert &amp; George </p>
+<p>Unpacking their walk through life, enjoy an insight into the world of Gilbert Prousch and George Passmore. Contains strong language and controversial, confrontational art.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Art Traffickers: Treasures Stolen from the Tombs </p>
+<p>Through a combination of interviews and studio reconstructions, recount the gripping stories behind those who have excavated and stolen masterpieces. (2 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Artist Of The Year: Masterclass </p>
+<p>Painting Hands: Brogan Bertie shares why hands play a significant role in his compositions and how they can convey the essence of a sitter. (Series 1, episode 35)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Artist Of The Year: Masterclass </p>
+<p>Painting with Gold Leaf: Artist Lorna May Wadsworth demonstrates that you don&#39;t have to be a professional guilder to use gold in your paintings. (Series 1, episode 36)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tales Of The Unexpected </p>
+<p>A Time To Die: Yves&#39;s marriage has gone stale and his young mistress has announced that she is pregnant. But he then makes a decision which changes everyone&#39;s lives forever. (Series 9, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Tales Of The Unexpected </p>
+<p>Mr Know-All: When pretty hotel worker Elly is charmed by a guest, archaeologist Max Kelada, it seems that the Mr Know-All professor might not be the man he claims to be. (Series 9, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Discovering: Frances McDormand </p>
+<p>Frances McDormand: Learn about the life and career of an Academy Award-winning actress famed for her performances in Fargo and much, much more. (Series 15, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Tales Of The Unexpected </p>
+<p>The Man From The South: A young American couple on holiday meet a mysterious old gentleman who makes them a macabre wager. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Tales Of The Unexpected </p>
+<p>Mrs Bixby and the Colonel&#39;s Coat: Unable to show her dentist husband Cyril the fur coat her lover has given her, Mrs Bixby proceeds to hatch a clever plan. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Discovering: Meg Ryan </p>
+<p>Meg Ryan: Learn about the life and career of Meg Ryan, an actress famed for her performances in When Harry Met Sally that led to Golden Globe and BAFTA nominations. (Series 15, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Tales Of The Unexpected </p>
+<p>William and Mary: When her husband William dies, Mary Pearl is shocked that his will stipulates that his brain should be kept alive - with interesting results. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Tales Of The Unexpected </p>
+<p>Lamb to the Slaughter: When Mary kills her husband with a frozen leg of lamb, she must think quickly to hide the evidence. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Julie Andrews Forever </p>
+<p>Film offering a glimpse into the career of the Oscar-winning Mary Poppins actress, and delving behind the squeaky-clean image to reveal a much more torturous career.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Sean Connery Vs James Bond </p>
+<p>Explore the eclectic career of Sean Connery, who, having become a star thanks to James Bond, never stopped trying to shed the image of a sexy, brutal macho that stuck to 007.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">4:05AM: Art Traffickers: Treasures Stolen from the Tombs </p>
+<p>Through a combination of interviews and studio reconstructions, recount the gripping stories behind those who have excavated and stolen masterpieces. (3 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Artist Of The Year: Masterclass </p>
+<p>Pushing Colour in Portraiture: Learn how to experiment with your palette and crank up the chroma with Portrait Artist of the Year Series 4 artist Tom Croft. (Series 1, episode 37)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Artist Of The Year: Masterclass </p>
+<p>Creating Textures in Charcoal Landscapes: A champion of charcoal, artist Stuart Jarvis shares his love of the medium and how to use it in your landscapes. (Series 1, episode 38)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tales Of The Unexpected </p>
+<p>The Man From The South: A young American couple on holiday meet a mysterious old gentleman who makes them a macabre wager. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Tales Of The Unexpected </p>
+<p>Mrs Bixby and the Colonel&#39;s Coat: Unable to show her dentist husband Cyril the fur coat her lover has given her, Mrs Bixby proceeds to hatch a clever plan. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Discovering: Meg Ryan </p>
+<p>Meg Ryan: Learn about the life and career of Meg Ryan, an actress famed for her performances in When Harry Met Sally that led to Golden Globe and BAFTA nominations. (Series 15, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Tales Of The Unexpected </p>
+<p>William and Mary: When her husband William dies, Mary Pearl is shocked that his will stipulates that his brain should be kept alive - with interesting results. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Tales Of The Unexpected </p>
+<p>Lamb to the Slaughter: When Mary kills her husband with a frozen leg of lamb, she must think quickly to hide the evidence. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Discovering: Angela Bassett </p>
+<p>Angela Bassett: Learn about the career of the gifted award-winning actress who rose to prominence through her depiction of Tina Turner in What&#39;s Love Got to Do with It. (Series 15, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Tales Of The Unexpected </p>
+<p>The Landlady: When a young man arrives in Bath, he is shocked to find his seemingly charming landlady has a dark side. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Tales Of The Unexpected </p>
+<p>Neck: A young lady is cut down to size by her husband&#39;s loyal butler when it is discovered she is having an affair. (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Movies </p>
+<p>The Golden Age Pt 1: A look at American cinema from the 1930s to the 1950s, when stars like Marilyn Monroe became icons and films like The Wizard of Oz made history. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Classic Movies: Brief Encounter </p>
+<p>Explore David Lean&#39;s heartbreaking masterpiece, starring Celia Johnson and Trevor Howard as two married strangers who fall impossibly for one another. (Series 2, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">4:00AM: Art Traffickers: Treasures Stolen From The Tombs </p>
+<p>Through a combination of interviews and studio reconstructions, recount the gripping stories behind those who have excavated and stolen masterpieces. (4 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Artist Of The Year: Masterclass </p>
+<p>Narrative in Portraiture: Semi-Finalist Jude Wainwright demonstrates how she creates symbolic portraits using imagery from her dreams. (Series 1, episode 39)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Artist Of The Year: Masterclass </p>
+<p>Improvising with Watercolour: Artist Charles Williams demonstrates how he creates compositions based on his childhood memories and artistic influences. (Series 1, episode 40)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tales Of The Unexpected </p>
+<p>William and Mary: When her husband William dies, Mary Pearl is shocked that his will stipulates that his brain should be kept alive - with interesting results. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Tales Of The Unexpected </p>
+<p>Lamb to the Slaughter: When Mary kills her husband with a frozen leg of lamb, she must think quickly to hide the evidence. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Discovering: Angela Bassett </p>
+<p>Angela Bassett: Learn about the career of the gifted award-winning actress who rose to prominence through her depiction of Tina Turner in What&#39;s Love Got to Do with It. (Series 15, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Tales Of The Unexpected </p>
+<p>The Landlady: When a young man arrives in Bath, he is shocked to find his seemingly charming landlady has a dark side. (Series 1, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Tales Of The Unexpected </p>
+<p>Neck: A young lady is cut down to size by her husband&#39;s loyal butler when it is discovered she is having an affair. (Series 1, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Discovering: Jeff Goldblum </p>
+<p>Jeff Goldblum: Learn about the career of the multi-talented Jurassic Park icon Jeff Goldblum - a man celebrated for his performances in The Fly, Independence Day and more. (Series 15, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Tales Of The Unexpected </p>
+<p>Edward the Conqueror: When Edward grows tired of his wife Louisa&#39;s obsession with a stray cat and decides to get rid of it, Louisa exacts her revenge. (Series 1, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Tales Of The Unexpected </p>
+<p>A Dip in the Pool: An American gambler must come up with a cunning plan to slow down a ship at sea in order to win a bet. (Series 1, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

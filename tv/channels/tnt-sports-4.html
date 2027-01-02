@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TNT Sports 4 listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>TNT Sports 4 listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="TNTSports4.uk" data-remove="Remove TNT Sports 4 from favourites">Add TNT Sports 4 to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="tnt-sports-4.docx">Word version</a></li>
+<li><a href="tnt-sports-4.txt">Plain text version</a></li>
+<li><a href="tnt-sports-4-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: PL Legends: Michael Owen </p>
+<p>This episode looks at the career of Michael Owen, who burst onto the scene as a teenager at Liverpool and went on to make his name as one of the most talented players of his time.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: PL Legends: Gianfranco Zola </p>
+<p>In the latest episode of Premier League Legends, take a look at Gianfranco Zola, the Italian forward who lit up Stamford Bridge between 1996 and 2003.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Ski Jumping World Cup </p>
+<p>Ski jumping&#39;s traditional New Year&#39;s Day showpiece from Garmisch-Partenkirchen, where Domen Prevc defends his title at the Four Hills Tournament&#39;s second stop.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Ultimate Pool </p>
+<p>This week sees the beginning of the Super 8s phase, as four of the previous groups&#39; winners take to the stage looking to punch their ticket to Finals Night.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Ultimate Pool </p>
+<p>This week sees the second group of the Super 8s phase, as four of the previous groups&#39; winners take to the stage looking to punch their ticket to Finals Night.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Ultimate Pool Finals Night </p>
+<p>The Ultimate Pool 36Vegas Champions League concludes as the final four players standing look to take down the prestigious 36Vegas Champions League title.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Gloucester Rugby v Bristol Bears </p>
+<p>George Skivington&#39;s Gloucester welcome Pat Lam&#39;s Bristol Bears to Kingsholm for a New Year&#39;s Day West Country derby in the Gallagher PREM.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Australia v NZ - 3rd Test Review </p>
+<p>A look back at the Boxing Day Test between Australia and New Zealand at the MCG, the third match of the first four-Test Trans-Tasman Trophy series.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Fishing: On the Bank </p>
+<p>Hughesey dives beneath the surface to see what really happens when you cast. Then Fordy heads to a rather special trout stillwater, 1000 feet above sea level on Exmoor.</p>
+</li>
+<li>
+<p class="programme">10:00AM: TNT Sports Reload </p>
+<p>The best bits from TNT Sports over the last week, including exclusive interviews, top action, and more.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Live: Biathlon World Cup </p>
+<p>Biathlon&#39;s World Cup rings in the new year for the women&#39;s relay.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: TNT Sports Cricket Reload </p>
+<p>A look back at the best of the batting from the Boxing Day Test at the MCG, as Australia and New Zealand met in the third match of the Trans-Tasman Trophy series.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: TNT Sports Cricket Reload </p>
+<p>The best of the bowling from the Boxing Day Test at the MCG, where Australia and New Zealand clashed in the third match of the series for the Trans-Tasman Trophy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15PM: TNT Sports Cricket Reload </p>
+<p>Highlights from the first ODI between India and Sri Lanka in Visakhapatnam. This run-fest featured four stunning centuries.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: TNT Sports Cricket Reload </p>
+<p>Highlights from Bengaluru, as Rohit Sharma&#39;s incredible 179 off 122 balls led the way for Shubman Gill&#39;s India in the second ODI against Sri Lanka.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: TNT Sports Cricket Reload </p>
+<p>We revisit the series-deciding third One Day International between India and Sri Lanka at the Narendra Modi Stadium in Ahmedabad.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Live: Biathlon World Cup </p>
+<p>Action from the men&#39;s relay at Pokljuka.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: What I Wore: Danny Welbeck </p>
+<p>Brighton forward Danny Welbeck describes his passion for football via the shirts which have defined his life.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45PM: Live: Xtra Time </p>
+<p>Post-match reaction and analysis following the Premier League showdown between Fabian Hurzeler&#39;s Brighton and Mauricio Pochettino&#39;s Manchester United.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: SailGP Highlights 2026 </p>
+<p>Highlights from the Rolex SailGP Championship in Portsmouth, where 13 national teams battled for victory on the tumultuous waters of the Solent.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: SailGP Highlights 2026 </p>
+<p>Highlights from the 2026 Germany Sail Grand Prix, a remarkable two days of racing in front of 15,000 fans in Sassnitz.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: SailGP Highlights 2026 </p>
+<p>Highlights from the 10th event of the 2026 Rolex SailGP Championship, which took place in the vibrant Spanish city of Valencia.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: SailGP Highlights 2026 </p>
+<p>Highlights from the 2026 Rolex SailGP Championship in Switzerland, where 13 national teams battled for glory on Lake Geneva.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15PM: SailGP Highlights 2026 </p>
+<p>Highlights from the Emirates Dubai Sail Grand Prix, which saw 13 national teams battle for vital points on the waters of Mina Rashid.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15PM: SailGP Highlights 2026 </p>
+<p>Highlights from the Mubadala Abu Dhabi Sail Grand Prix 2026 Season Grand Final, which took place at Emirates Palace Marina.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15PM: Fishing: On the Bank </p>
+<p>Hughesey dives beneath the surface to see what really happens when you cast. Then Fordy heads to a rather special trout stillwater, 1000 feet above sea level on Exmoor.</p>
+</li>
+<li>
+<p class="programme">10:15PM: TNT Sports Reload </p>
+<p>The best bits from TNT Sports over the last week, including exclusive interviews, top action, and more.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Ultimate Pool </p>
+<p>Ultimate Pool&#39;s brand new Monday Night competition showcases some of the game&#39;s best young rising talent, pairing them with Ultimate Pool pro players.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Ultimate Pool </p>
+<p>This week on NxtGen Future Stars, Tom Cousins pairs with Joey Mehmet, Casey Ranford-Norrey teams with Sophie White, and Jaden Billingham joins forces with Callum Nicholls.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Ultimate Pool </p>
+<p>This week on NxtGen Future Stars, Mark Boyle pairs with Jamie McPhearson Jr, Ian Ali teams with Aaron Newton, and father-son duo Liam and Teddy White complete the group.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Ultimate Pool </p>
+<p>This week on NxtGen Future Stars, Craig Waddingham pairs with Ali Bee Khan, Kyle Cope teams with Cohen Bradford, and brothers Charlie and Lucas Earnshaw look to progress.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: Ultimate Pool </p>
+<p>After four weeks of fantastic action, the inaugural NxtGen Future Stars competition reaches its climax with two semi-finals and then the big final.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Snooker Highlights: The Masters </p>
+<p>Snooker highlights from the final of the Johnstone&#39;s Paint Masters 2026 at Alexandra Palace as Kyren Wilson and John Higgins battle for glory. (18.01)</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fishing: On the Bank </p>
+<p>Hughesey dives beneath the surface to see what really happens when you cast. Then Fordy heads to a rather special trout stillwater, 1000 feet above sea level on Exmoor.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The Breakdown: Mauricio Pochettino </p>
+<p>Mauricio Pochettino talks to Owen Hargreaves about his tenure at Manchester United so far.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: Biathlon World Cup </p>
+<p>Action from the men&#39;s relay at Pokljuka.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: Biathlon World Cup </p>
+<p>Biathlon&#39;s World Cup rings in the new year for the women&#39;s relay.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Live: Biathlon World Cup </p>
+<p>Pokljuka&#39;s historic New Year weekend continues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Cyclo-cross: Gullegem </p>
+<p>The Superprestige bows out for another season at Gullegem, where the women&#39;s elite riders contest the final round of the series in West Flanders.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Live Cyclo-cross WC: Zonhoven </p>
+<p>The UCI Cyclo-cross World Cup heads to Zonhoven for round nine of 12, as the women&#39;s elite field takes on the famous sandpit known as De Kuil.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Playing For Our Future - Cycling </p>
+<p>What does the future hold for cycling in the battle against global warming? Reshmin Chowdhury meets people at all levels to discuss how cycling can be a positive force for change.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Live Cyclo-cross WC: Zonhoven </p>
+<p>The men&#39;s elite field battles through the sand at Zonhoven, where the legendary Kuil provides one of the stiffest tests of the World Cup season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: MotoGP: Catalunya Sprint Race </p>
+<p>Sprint race action from the 2026 MotoGP Grand Prix of Catalunya at the Circuit de Barcelona-Catalunya.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: MotoGP Rewind: Catalonia 2026 </p>
+<p>We take a look back at the 2026 MotoGP Grand Prix of Catalunya at Circuit de Barcelona-Catalunya, which featured an incredible comeback by Fabio Di Giannantonio.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: MotoGP: Italy Sprint Race </p>
+<p>Sprint race action from the 2026 MotoGP Grand Prix of Italy at Autodromo Internazionale del Mugello. Can Alex Marquez claim back-to-back Sprint wins?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: MotoGP Rewind </p>
+<p>A look back at the 2026 MotoGP Grand Prix of Italy at Autodromo Internazionale del Mugello, where Marco Bezzecchi put on a show for his home crowd.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: MotoGP: Hungary Sprint Race </p>
+<p>Sprint race action from the 2026 MotoGP Grand Prix of Hungary. Marc Marquez won here last year - can he top the podium again at Balaton Park?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: MotoGP Rewind: Hungary 2026 </p>
+<p>A look back at the best of the action from the 2026 MotoGP Grand Prix of Hungary at Balaton Park, as Marc Marquez got back to winning ways.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: MotoGP: Czechia Sprint Race </p>
+<p>Sprint race action from the MotoGP Grand Prix of Czechia at Automotodrom Brno. Marc Marquez held off a late charge from Pedro Acosta to win this race last season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: MotoGP Rewind: Czechia 2026 </p>
+<p>We rewind to round nine of the 2026 MotoGP season and the Grand Prix of Czechia at Automotodrom Brno, as Marc Marquez looked to secure back-to-back victories.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: MotoGP Classics: Suzuka 1995 </p>
+<p>We revisit the rainy 1995 Japan Grand Prix at the Suzuka Circuit. The unpredictable conditions made for an incident-packed race as riders fought hard to avoid crashing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: MotoGP Classics: Assen 1995 </p>
+<p>We revisit the enthralling 1995 Dutch Grand Prix at Assen. After a first season in the shadow of Mick Doohan, Alex Criville was quickly becoming a force to be reckoned with.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: MotoGP Classics: Buenos Aires 1995 </p>
+<p>We revisit the 1995 Argentinian Grand Prix in Buenos Aires, the penultimate race of the year. The title was still up-for-grabs, with Mick Doohan and Daryl Beattie in contention.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: TNT Sports Reload </p>
+<p>The best bits from TNT Sports over the last week, including exclusive interviews, top action, and more.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Ultimate Pool </p>
+<p>Action from the last 16 of the 36Vegas Mixed Pairs as Megan Proctor and Liam White seek to defend their crown in a tough group that also includes 2025&#39;s beaten finalists.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Ultimate Pool </p>
+<p>Action from the last 16 of the 36Vegas Mixed Pairs, as the two UP No.1s Declan Brennan and Beckie Watkins join forces to try and take down another title.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:30PM the day before: Ultimate Pool </p>
+<p>Action from the last 16 of the 36Vegas Mixed Pairs, as the two UP No.1s Declan Brennan and Beckie Watkins join forces to try and take down another title.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Ultimate Pool </p>
+<p>Action from the last 16 of the 36Vegas Mixed Pairs as 16x champion Tom Cousins partners Mary Talbot, and two-time British Open winner Cole Bedford teams with Sammi Hogg.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Ultimate Pool </p>
+<p>Action from the last 16 of the 36Vegas Mixed Pairs as teenage sensation Jaden Billingham enters alongside returning multiple UP Champion Kirsty-Lee Davies.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Ultimate Pool </p>
+<p>The 36Vegas Mixed Pairs reaches a climax as men and women team together to try and take down the prestigious title.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Biathlon World Cup </p>
+<p>Action from the men&#39;s relay at Pokljuka.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Biathlon World Cup </p>
+<p>Biathlon&#39;s World Cup rings in the new year for the women&#39;s relay.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Biathlon World Cup </p>
+<p>Pokljuka&#39;s historic New Year weekend continues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Biathlon World Cup </p>
+<p>Action from the Pokljuka teams.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Ski Jumping World Cup </p>
+<p>Ski jumping&#39;s traditional New Year&#39;s Day showpiece from Garmisch-Partenkirchen, where Domen Prevc defends his title at the Four Hills Tournament&#39;s second stop.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Ski Jumping World Cup </p>
+<p>Action from the HS128 Bergisel in Innsbruck, where the men contest the third leg of the 75th Four Hills Tournament before the finale in Bischofshofen.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Alpine Skiing World Cup - Men&#39;s </p>
+<p>The Vitranc Cup returns to Kranjska Gora for its 66th edition, with the men&#39;s giant slalom field taking on the Podkoren slope in the opening run.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Alpine Skiing World Cup - Men&#39;s </p>
+<p>The men&#39;s giant slalom is decided on the Podkoren slope in Kranjska Gora as the field returns for the second run of the 66th Vitranc Cup.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Alpine Skiing World Cup - Men&#39;s </p>
+<p>The Vitranc Cup weekend concludes in Kranjska Gora with the men&#39;s slalom, as the technical specialists take on the Podkoren slope in the opening run.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Alpine Skiing World Cup - Men&#39;s </p>
+<p>Second-run action from Kranjska Gora as the men&#39;s slalom stars head back down the Podkoren slope to settle the final race of the 66th Vitranc Cup.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Biathlon World Cup </p>
+<p>Action from the men&#39;s relay at Pokljuka.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Biathlon World Cup </p>
+<p>Biathlon&#39;s World Cup rings in the new year for the women&#39;s relay.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Biathlon World Cup </p>
+<p>Pokljuka&#39;s historic New Year weekend continues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Biathlon World Cup </p>
+<p>Action from the Pokljuka teams.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Cyclo-cross: Baal </p>
+<p>The X2O Badkamers Trophy reaches Baal for its traditional New Year&#39;s Day race, the GP Sven Nys, as the women&#39;s elite field takes on the Balenberg.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Cyclo-cross: Baal </p>
+<p>New Year&#39;s Day cyclocross from Baal, where the men&#39;s elite field tackles the Balenberg at the GP Sven Nys, round six of the X2O Badkamers Trophy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Cyclo-cross: Gullegem </p>
+<p>The Superprestige bows out for another season at Gullegem, where the women&#39;s elite riders contest the final round of the series in West Flanders.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Cyclo-cross: Gullegem </p>
+<p>The Superprestige season reaches its finale in Gullegem, as the men&#39;s elite field races the eighth and final round before the overall winner is crowned.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Cyclo-cross World Cup: Zonhoven </p>
+<p>The UCI Cyclo-cross World Cup heads to Zonhoven for round nine of 12, as the women&#39;s elite field takes on the famous sandpit known as De Kuil.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Cyclo-cross World Cup: Zonhoven </p>
+<p>The men&#39;s elite field battles through the sand at Zonhoven, where the legendary Kuil provides one of the stiffest tests of the World Cup season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Playing For Our Future - Rugby </p>
+<p>What does the future hold for rugby in the battle against global warming? Reshmin Chowdhury meets people at all levels to discuss how rugby can be a positive force for change.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Gloucester Rugby v Bristol Bears </p>
+<p>George Skivington&#39;s Gloucester welcome Pat Lam&#39;s Bristol Bears to Kingsholm for a New Year&#39;s Day West Country derby in the Gallagher PREM.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Saracens v Bath Rugby </p>
+<p>Joe Shaw&#39;s Saracens host Johann van Graan&#39;s Bath at the StoneX Stadium in north London as the Gallagher PREM rolls into the new year.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Leicester Tigers v Exeter Chiefs </p>
+<p>Geoff Parling&#39;s Leicester Tigers welcome Rob Baxter&#39;s Exeter Chiefs to Mattioli Woods Welford Road for a Gallagher PREM clash in the East Midlands.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:45PM: Newcastle Red Bulls v Harlequins </p>
+<p>Dan McFarland&#39;s Newcastle Red Bulls have the chance to close the gap on Jason Gilmore&#39;s Harlequins as the Gallagher PREM&#39;s bottom two meet at Kingston Park.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45PM: Northampton Saints v Sale Sharks </p>
+<p>Phil Dowson&#39;s champions Northampton Saints host Alex Sanderson&#39;s Sale Sharks at DPD Stadium at Franklin&#39;s Gardens, having beaten them home and away in the league last season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:45PM: The Gallagher PREM - The Wrap Up </p>
+<p>The biggest stories and best action from the PREM&#39;s New Year round, including Gloucester v Bristol at Kingsholm and Northampton&#39;s home clash with Sale.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Jaecoo PWR </p>
+<p>Oli Bishop&#39;s Exeter Chiefs head to Kingsholm to face Gloucester-Hartpury, who ran in six tries to beat them 38-20 on the same ground last March.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: UFC Reloaded </p>
+<p>A look back at the 2006 bout between Chuck Liddell and Tito Ortiz as the pair met for the second time for the light heavyweight championship.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45PM: UFC Reloaded </p>
+<p>A look back at a gripping encounter between Tony Ferguson and Kevin Lee for UFC&#39;s interim lightweight belt at UFC 216 in Las Vegas.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:45PM the day before: UFC Reloaded </p>
+<p>A look back at a gripping encounter between Tony Ferguson and Kevin Lee for UFC&#39;s interim lightweight belt at UFC 216 in Las Vegas.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15AM: UFC Reloaded </p>
+<p>A look back at a classic UFC encounter as Georges St-Pierre&#39;s return to the Octagon, after a four-year absence, ended in victory over rival Michael Bisping at UFC 217 in New York.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: The Gallagher PREM - The Wrap Up </p>
+<p>The biggest stories and best action from the PREM&#39;s New Year round, including Gloucester v Bristol at Kingsholm and Northampton&#39;s home clash with Sale.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: A-League Highlights </p>
+<p>Highlights from round 11 of the A-League, including Sydney FC v Brisbane Roar and Melbourne Victory v Perth Glory.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Ninja A-League Women Highlights </p>
+<p>Highlights from round 10 of the Ninja A-League Women, including Canberra United v Melbourne Victory and Newcastle Jets v Wellington Phoenix.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Cyclo-cross: Baal </p>
+<p>The X2O Badkamers Trophy reaches Baal for its traditional New Year&#39;s Day race, the GP Sven Nys, as the women&#39;s elite field takes on the Balenberg.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Cyclo-cross: Baal </p>
+<p>New Year&#39;s Day cyclocross from Baal, where the men&#39;s elite field tackles the Balenberg at the GP Sven Nys, round six of the X2O Badkamers Trophy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Cyclo-cross: Gullegem </p>
+<p>The Superprestige bows out for another season at Gullegem, where the women&#39;s elite riders contest the final round of the series in West Flanders.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Cyclo-cross: Gullegem </p>
+<p>The Superprestige season reaches its finale in Gullegem, as the men&#39;s elite field races the eighth and final round before the overall winner is crowned.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Cyclo-cross World Cup: Zonhoven </p>
+<p>The UCI Cyclo-cross World Cup heads to Zonhoven for round nine of 12, as the women&#39;s elite field takes on the famous sandpit known as De Kuil.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Cyclo-cross World Cup: Zonhoven </p>
+<p>The men&#39;s elite field battles through the sand at Zonhoven, where the legendary Kuil provides one of the stiffest tests of the World Cup season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Serving Sunshine </p>
+<p>This special traces the history of Florida&#39;s tennis boom, showing how champions such as Andre Agassi and Maria Sharapova developed their games in the Sunshine State.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: MotoGP Classics: Australia 2000 </p>
+<p>We revisit the 2000 Australian Grand Prix at Phillip Island. Two weeks after Kenny Roberts Jr secured the title, Max Biaggi locked horns with Loris Capirossi in a thrilling battle.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: MotoGP Classics: Donington 2000 </p>
+<p>We revisit the 2000 British Grand Prix at Donington. Despite a poor start, Valentino Rossi charged through the pack on a wet track to take his first victory in the 500cc class.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Premier League Netbusters </p>
+<p>Relive all the best goals and action from matchday 19 of the Premier League, including Brighton v Man United, Arsenal v Ipswich, Liverpool v Coventry, and Man City v Spurs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: A-League Highlights </p>
+<p>Highlights from round 11 of the A-League, including Sydney FC v Brisbane Roar and Melbourne Victory v Perth Glory.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Ninja A-League Women Highlights </p>
+<p>Highlights from round 10 of the Ninja A-League Women, including Canberra United v Melbourne Victory and Newcastle Jets v Wellington Phoenix.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Fishing: On the Bank </p>
+<p>The series comes to end with the traditional battle for the &#39;On The Bank&#39; pound. Our heroes join a stellar line-up fishing a Christmas match at Shearwater.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Fabio Quartararo: The Road To Redemption </p>
+<p>A documentary following Fabio Quartararo - one of MotoGP&#39;s most charismatic stars - and Yamaha as they strive to return to the pinnacle of the sport.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: MotoGP Rookies: Joining The Elite </p>
+<p>A special look at the highs and lows MotoGP rookies Fermin Aldeguer, Ai Ogura and Somkiat Chantra faced in their debut season.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: MotoGP Classics: Australia 2001 </p>
+<p>We revisit the 2001 Australian Grand Prix at Phillip Island. Not only was it the closest top nine of all time but it was also the race that sealed Valentino Rossi&#39;s first title.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: MotoGP Breakdown Show </p>
+<p>Our TNT Sports experts look back at the defining moments, stories and performances of the 2026 MotoGP season.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Cyclo-cross: Baal </p>
+<p>The X2O Badkamers Trophy reaches Baal for its traditional New Year&#39;s Day race, the GP Sven Nys, as the women&#39;s elite field takes on the Balenberg.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Cyclo-cross: Baal </p>
+<p>New Year&#39;s Day cyclocross from Baal, where the men&#39;s elite field tackles the Balenberg at the GP Sven Nys, round six of the X2O Badkamers Trophy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Cyclo-cross: Gullegem </p>
+<p>The Superprestige bows out for another season at Gullegem, where the women&#39;s elite riders contest the final round of the series in West Flanders.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Cyclo-cross: Gullegem </p>
+<p>The Superprestige season reaches its finale in Gullegem, as the men&#39;s elite field races the eighth and final round before the overall winner is crowned.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Cyclo-cross World Cup: Zonhoven </p>
+<p>The UCI Cyclo-cross World Cup heads to Zonhoven for round nine of 12, as the women&#39;s elite field takes on the famous sandpit known as De Kuil.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Cyclo-cross World Cup: Zonhoven </p>
+<p>The men&#39;s elite field battles through the sand at Zonhoven, where the legendary Kuil provides one of the stiffest tests of the World Cup season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Fishing: On the Bank </p>
+<p>The series comes to end with the traditional battle for the &#39;On The Bank&#39; pound. Our heroes join a stellar line-up fishing a Christmas match at Shearwater.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The UFC Breakdown: Best of &#39;26 </p>
+<p>A look back at the best of The UFC Breakdown from 2026, revisiting the standout analysis and talking points from the show&#39;s previews of the biggest cards.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: UFC Reloaded </p>
+<p>A look back at UFC 62 from 2006 in Las Vegas, featuring the thrilling headline light heavyweight bout between Chuck Liddell and Renato Sobral.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:30PM the day before: UFC Reloaded </p>
+<p>A look back at UFC 62 from 2006 in Las Vegas, featuring the thrilling headline light heavyweight bout between Chuck Liddell and Renato Sobral.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: UFC Reloaded </p>
+<p>Relive the heavyweight bout between Stipe Miocic and Francis Ngannou at UFC 220. Miocic looked to become the first heavyweight to successfully defend his title three times.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: UFC Reloaded </p>
+<p>We relive an action-packed UFC 221 as Yoel Romero went head-to-head with America&#39;s Luke Rockhold in Perth, Australia.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15AM: UCL Stories of the Finals </p>
+<p>A look back at the 2010 UEFA Champions League final between Inter Milan and Bayern Munich as Jose Mourinho became just the third man in history to lift the title with two clubs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: UCL Stories of the Finals </p>
+<p>We take a look back at Marseille&#39;s UEFA Champions League final against AC Milan&#39;s famous team in 1993 and Barcelona&#39;s victory over Juventus in the 2015 final.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Gloucester Rugby v Bristol Bears </p>
+<p>George Skivington&#39;s Gloucester welcome Pat Lam&#39;s Bristol Bears to Kingsholm for a New Year&#39;s Day West Country derby in the Gallagher PREM.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Saracens v Bath Rugby </p>
+<p>Joe Shaw&#39;s Saracens host Johann van Graan&#39;s Bath at the StoneX Stadium in north London as the Gallagher PREM rolls into the new year.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Leicester Tigers v Exeter Chiefs </p>
+<p>Geoff Parling&#39;s Leicester Tigers welcome Rob Baxter&#39;s Exeter Chiefs to Mattioli Woods Welford Road for a Gallagher PREM clash in the East Midlands.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Newcastle Red Bulls v Harlequins </p>
+<p>Dan McFarland&#39;s Newcastle Red Bulls have the chance to close the gap on Jason Gilmore&#39;s Harlequins as the Gallagher PREM&#39;s bottom two meet at Kingston Park.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Northampton Saints v Sale Sharks </p>
+<p>Phil Dowson&#39;s champions Northampton Saints host Alex Sanderson&#39;s Sale Sharks at DPD Stadium at Franklin&#39;s Gardens, having beaten them home and away in the league last season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Rugby Breakdown </p>
+<p>Access all areas at a Harlequins training day, as Danny Care and Chris Ashton speak to the biggest names at the club.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Groundbreaking: Stamford Bridge </p>
+<p>Stamford Bridge has been home to some of the most memorable and electric games in football history. We take a look back at some of these incredible matches.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45AM: Live: Cross Country Skiing WC </p>
+<p>The Tour de Ski reaches stage five of eight in Oberstdorf, where the women go head to head in the 5km heat mass start freestyle before the race moves to Italy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Alpine Skiing World Cup - Women&#39;s </p>
+<p>The women&#39;s slalom stars take to the floodlit Hermann Maier World Cup course for the first run of Flachau&#39;s famous night slalom.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Alpine Skiing World Cup - Women&#39;s </p>
+<p>Flachau&#39;s famous women&#39;s night slalom reaches its climax, with the second run on the floodlit Hermann Maier World Cup course deciding the winner.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15PM: Live: Cross Country Skiing WC </p>
+<p>The Tour de Ski returns to Oberstdorf after a four-year absence for stage five of eight, with the men going head to head in the 5km heat mass start freestyle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Jaecoo PWR </p>
+<p>Oli Bishop&#39;s Exeter Chiefs head to Kingsholm to face Gloucester-Hartpury, who ran in six tries to beat them 38-20 on the same ground last March.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Gloucester Rugby v Bristol Bears </p>
+<p>George Skivington&#39;s Gloucester welcome Pat Lam&#39;s Bristol Bears to Kingsholm for a New Year&#39;s Day West Country derby in the Gallagher PREM.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Saracens v Bath Rugby </p>
+<p>Joe Shaw&#39;s Saracens host Johann van Graan&#39;s Bath at the StoneX Stadium in north London as the Gallagher PREM rolls into the new year.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Leicester Tigers v Exeter Chiefs </p>
+<p>Geoff Parling&#39;s Leicester Tigers welcome Rob Baxter&#39;s Exeter Chiefs to Mattioli Woods Welford Road for a Gallagher PREM clash in the East Midlands.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Newcastle Red Bulls v Harlequins </p>
+<p>Dan McFarland&#39;s Newcastle Red Bulls have the chance to close the gap on Jason Gilmore&#39;s Harlequins as the Gallagher PREM&#39;s bottom two meet at Kingston Park.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Northampton Saints v Sale Sharks </p>
+<p>Phil Dowson&#39;s champions Northampton Saints host Alex Sanderson&#39;s Sale Sharks at DPD Stadium at Franklin&#39;s Gardens, having beaten them home and away in the league last season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: The Gallagher PREM - The Wrap Up </p>
+<p>The biggest stories and best action from the PREM&#39;s New Year round, including Gloucester v Bristol at Kingsholm and Northampton&#39;s home clash with Sale.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45PM: The Rugby Breakdown </p>
+<p>The latest episode of The Rugby Breakdown, featuring England and Harlequins star Marcus Smith.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Shanghai Masters Final Highlights </p>
+<p>Highlights from the final of the 2026 Shanghai Masters between defending champion Kyren Wilson and world number one Judd Trump. (02.08)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Snooker: China Open Highlights </p>
+<p>Snooker highlights from the final of the 2026 China Open as Mark Selby and Noppon Saengkham battled it out for the title.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Snooker Wuhan Open </p>
+<p>Snooker highlights from the final of the 2026 Wuhan Open between world number three Zhao Xintong and rising star Chang Bingyu.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: UCL Stories of the Finals </p>
+<p>We take a look back at Manchester United&#39;s historic UEFA Champions League final win over Bayern Munich in 1999 and Liverpool&#39;s epic victory over AC Milan in 2005.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: UCL Stories of the Finals </p>
+<p>We look back at Real Madrid&#39;s historic 2017 Champions League final success over Juventus. Plus, we remember Inter Milan&#39;s victory against Bayern Munich in 2010.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: UCL Stories of the Finals </p>
+<p>We revisit the dramatic all-English clash between Man United and Chelsea in 2008. Plus, we remember Real Madrid&#39;s victory against city rivals Atletico in 2014.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: UCL Stories of the Finals </p>
+<p>We look back as AC Milan gained revenge over Liverpool after their 2005 heartbreak and Chelsea stunned Bayern to clinch the title for the first time in 2012.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: FA Cup: Oxford City v Leicester </p>
+<p>Sixth tier Oxford City seek a massive upset against 2021 champions Leicester City in the first round of the Emirates FA Cup at MGroup Stadium.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: FA Cup: Peterborough v Reading </p>
+<p>FA Cup action as Peterborough United host League One rivals Reading. Posh manager Robbie Savage could face his son Charlie for the first time in a competitive fixture.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: FA Cup: Stafford Rangers v Grimsby </p>
+<p>After reaching the FA Cup first round proper for the first time in 20 years, eighth-tier Stafford Rangers hunt for an upset against David Artell&#39;s League Two side Grimsby Town.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: FA Cup: Cray Wanderers v Stockport </p>
+<p>League One high flyers Stockport County look to avoid an early exit from the FA Cup as they travel to face London&#39;s oldest football club - seventh-tier side Cray Wanderers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: FA Cup: Wimborne Town v Crawley </p>
+<p>Wimborne Town try to reach the FA Cup second round for the first time in their history as they host League Two strugglers Crawley Town at the Wyatt Homes Stadium.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: FA Cup: Oldham v Sheffield Wed </p>
+<p>Dave Challinor begins his Sheffield Wednesday reign with an FA Cup clash at Boundary Park, where the Owls face fellow sleeping giants Oldham Athletic.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: FA Cup: Plymouth P. v Berkhamsted </p>
+<p>Action from a historic tie at Bolitho Park as both Plymouth Parkway and Berkhamsted make their debuts in the first round proper of the Emirates FA Cup.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Gloucester Rugby v Bristol Bears </p>
+<p>George Skivington&#39;s Gloucester welcome Pat Lam&#39;s Bristol Bears to Kingsholm for a New Year&#39;s Day West Country derby in the Gallagher PREM.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Saracens v Bath Rugby </p>
+<p>Joe Shaw&#39;s Saracens host Johann van Graan&#39;s Bath at the StoneX Stadium in north London as the Gallagher PREM rolls into the new year.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Leicester Tigers v Exeter Chiefs </p>
+<p>Geoff Parling&#39;s Leicester Tigers welcome Rob Baxter&#39;s Exeter Chiefs to Mattioli Woods Welford Road for a Gallagher PREM clash in the East Midlands.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Newcastle Red Bulls v Harlequins </p>
+<p>Dan McFarland&#39;s Newcastle Red Bulls have the chance to close the gap on Jason Gilmore&#39;s Harlequins as the Gallagher PREM&#39;s bottom two meet at Kingston Park.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Northampton Saints v Sale Sharks </p>
+<p>Phil Dowson&#39;s champions Northampton Saints host Alex Sanderson&#39;s Sale Sharks at DPD Stadium at Franklin&#39;s Gardens, having beaten them home and away in the league last season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Gallagher PREM - The Wrap Up </p>
+<p>The biggest stories and best action from the PREM&#39;s New Year round, including Gloucester v Bristol at Kingsholm and Northampton&#39;s home clash with Sale.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:15PM: Jaecoo PWR </p>
+<p>Oli Bishop&#39;s Exeter Chiefs head to Kingsholm to face Gloucester-Hartpury, who ran in six tries to beat them 38-20 on the same ground last March.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15PM: UCL Stories of the Finals </p>
+<p>Take a look back at the 2007 UEFA Champions League final between AC Milan and Liverpool. The Italian side got their revenge for the Miracle of Istanbul two years earlier.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: UCL: Manchester City v PSG </p>
+<p>Luis Enrique&#39;s reigning champions Paris Saint-Germain head to the Etihad for a colossal UEFA Champions League showdown with Enzo Maresca&#39;s Manchester City.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: UCL: Roma v Real Madrid </p>
+<p>Jose Mourinho returns to Stadio Olimpico as his Real Madrid side face off against Gian Piero Gasperini&#39;s Roma.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: UCL: Aston Villa v Fenerbahce </p>
+<p>Action from Villa Park as Unai Emery&#39;s Aston Villa look to secure back-to-back league phase wins when they meet Ismail Kartal&#39;s Turkish giants Fenerbahce.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: UCL: Real Betis v Porto </p>
+<p>Action from the UEFA Champions League as Manuel Pellegrini&#39;s Real Betis go head-to-head with Portuguese giants Porto at Estadio de La Cartuja.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: UCL: Paris SG v Barcelona </p>
+<p>Two European heavyweights collide at Parc des Princes as Luis Enrique&#39;s reigning champions Paris Saint-Germain face Hansi Flick&#39;s Barcelona.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: UCL: Manchester City v AEK Athens </p>
+<p>After suffering defeat against PSG, Enzo Maresca&#39;s Manchester City look to get back to winning ways in the Champions League as they take on Greek champions AEK Athens.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: UCL: Napoli v Bodo/Glimt </p>
+<p>Fresh from a big win against Borussia Dortmund, Kjetil Knutsen&#39;s Bodo/Glimt hunt for another league phase upset as they face Massimiliano Allegri&#39;s winless Napoli.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: UCL: Lille v Galatasaray </p>
+<p>Davide Ancelotti&#39;s LOSC Lille face off against Okan Buruk&#39;s Galatasaray at Stade Pierre-Mauroy in a battle between two sides who are still searching for a first league phase win.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: UCL: Como v Manchester United </p>
+<p>Michael Carrick&#39;s Manchester United look for a response to their defeat against Atletico as they travel to face Cesc Fabregas&#39; Como at Stadio Giuseppe Sinigaglia.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: UCL: Bayern Munich v Arsenal </p>
+<p>Mikel Arteta&#39;s Arsenal head to the Allianz Arena for a heavyweight showdown with Vincent Kompany&#39;s Bayern Munich. Can the Gunners get the better of old foe Harry Kane?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: UCL: Real Madrid v RB Leipzig </p>
+<p>After their dramatic fightback against Roma, Jose Mourinho&#39;s Real Madrid look to register a third straight league phase win as they host Martin Demichelis&#39; RB Leipzig at the Bernabeu.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: UCL: Sporting CP v LASK </p>
+<p>Rui Borges&#39; Sporting CP, who have won their opening two league phase matches, host Austrian champions LASK at Estadio Jose Alvalade.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: UCL: Aston Villa v Viking </p>
+<p>Unai Emery&#39;s Aston Villa target a third consecutive league phase win as they host Norwegian champions Viking, who stunned Bayern with a dramatic draw last time out.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: UCL: Barcelona v Aston Villa </p>
+<p>Aston Villa make their first visit to Spotify Camp Nou since 1983 for a showdown with the Spanish champions. Can Unai Emery&#39;s side maintain their perfect start to the league phase?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: UCL: Atletico Madrid v Bayern </p>
+<p>Two European heavyweights collide at the Riyadh Air Metropolitano as Diego Simeone&#39;s Atletico Madrid take on Vincent Kompany&#39;s free-scoring Bayern Munich.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: UCL: Villarreal v Paris SG </p>
+<p>Paris Saint-Germain head to Estadio de la Ceramica to take on Inigo Perez&#39;s Villarreal. Can the Yellow Submarine hand the reigning champions their first defeat of the league phase?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: UCL: Feyenoord v Inter </p>
+<p>Cristian Chivu&#39;s Inter Milan look to build on their first win of the league phase as they travel to face Giovanni van Bronckhorst&#39;s Feyenoord at De Kuip.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: UCL: Fenerbahce v Liverpool </p>
+<p>More than 20 years after their unforgettable Champions League triumph in Istanbul, Liverpool return to the Turkish city to take on old favourite Dirk Kuyt and his Fenerbahce side.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: UCL: AEK Athens v Real Madrid </p>
+<p>15-time European champions Real Madrid head to Greece in pursuit of a fourth consecutive league phase win as they face Marko Nikolic&#39;s AEK Athens.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: UCL: Porto v Napoli </p>
+<p>FC Porto hunt for their first league phase win as they face an SSC Napoli side who edged Bodo/Glimt 4-3 in a thrilling encounter last time out.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Biathlon World Cup </p>
+<p>Ruhpolding&#39;s World Cup week continues with the men&#39;s 4x7.5km relay, as nations battle it out on the trails and the shooting range at the Chiemgau Arena.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: FA Cup: Wimborne Town v Bradford </p>
+<p>Seventh-tier Wimborne Town make their first-ever appearance in the FA Cup second round as they host Michael Duff&#39;s League One side Bradford City at the Wyatt Homes Stadium.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: FA Cup: Dover Athletic v Leicester </p>
+<p>Action from a David versus Goliath clash at the Megger Community Stadium as 2021 winners Leicester City look to avoid an upset against sixth-tier Dover Athletic.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: FA Cup: Barrow v Kidderminster </p>
+<p>Barrow boss Adam Murray welcomes his former side, Kidderminster Harriers, to Furness Building Society Stadium for a clash with a place in the FA Cup third round at stake.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: FA Cup: Salisbury v Blackpool </p>
+<p>League One side Blackpool make the long trip to Wiltshire for an FA Cup second-round showdown with sixth-tier Salisbury at Raymond McEnhill Stadium.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: FA Cup: Crewe v Plymouth Argyle </p>
+<p>Tom Cleverley&#39;s Plymouth Argyle fight for a place in the FA Cup third round as they travel to face Lee Bell&#39;s League Two side Crewe Alexandra at Gresty Road.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: FA Cup: AFC Fylde v Luton Town </p>
+<p>National League side AFC Fylde seek an FA Cup second-round upset as they welcome Jack Wilshere&#39;s League One side Luton Town to Mill Farm.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: FA Cup: Plymouth Parkway v Barnet </p>
+<p>Seventh-tier Plymouth Parkway compete in the FA Cup second round for the first time in their history as they host League Two high-flyers Barnet at Bolitho Park.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: FA Cup: Guiseley v Notts County </p>
+<p>Seventh-tier Guiseley hunt for an FA Cup second-round giant-killing as they host Martin Paterson&#39;s League One side Notts County at Nethermoor Park.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Fishing: On the Bank </p>
+<p>The series comes to end with the traditional battle for the &#39;On The Bank&#39; pound. Our heroes join a stellar line-up fishing a Christmas match at Shearwater.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: India v Zimbabwe - 2nd ODI </p>
+<p>The ODI series between India and Zimbabwe moves on to the Rajiv Gandhi International Cricket Stadium in Hyderabad for the second of three matches.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: MotoGP Classics: Sachsenring 2011 </p>
+<p>We revisit the 2011 German Grand Prix at the Sachsenring circuit. Dani Pedrosa was looking to narrow the gap on standings leader and Honda team-mate, Casey Stoner.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: MotoGP Classics: Motegi 2011 </p>
+<p>We revisit the 2011 Japan Grand Prix at the Twin Ring Motegi circuit. This tumultuous contest saw numerous crashes, run-offs and false starts throughout.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: MotoGP Classics: Valencia GP 2011 </p>
+<p>We revisit the 2011 Valencia Grand Prix at the Circuit Ricardo Tormo. Newly-crowned world champion Casey Stoner was looking to secure his 10th win of the season.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: MotoGP Films </p>
+<p>Marc Marquez&#39;s switch from Honda to Gresini Ducati was a headline-grabbing storyline all season long. We track his return to winning ways for the first time in 1043 days.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45PM: MotoGP Films </p>
+<p>Ducati&#39;s big decision is the focal point as the manufacturer&#39;s war to try to dethrone the Bologna factory begins.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: MotoGP Films </p>
+<p>Pedro Acosta made his much-anticipated MotoGP debut in 2024 and caught the attention of millions. We get unprecedented access to the Spaniard&#39;s campaign.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: MotoGP Films </p>
+<p>As rivals Francesco Bagnaia and Jorge Martin battle it out for the 2024 MotoGP title, we explore where each rider stands heading into the final stretch of races.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45PM: MotoGP Films </p>
+<p>We take a closer look at the title-defining races that led to Jorge Martin to become MotoGP World Champion for the first time.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: MotoGP Classics: Brno 2012 </p>
+<p>We revisit the historic 2012 Czech Republic Grand Prix in Brno when Cal Crutchlow became the first British rider to stand on the rostrum in a premier-class event for 12 years.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: MotoGP Classics: Misano 2012 </p>
+<p>We revisit the thrilling 2012 San Marino Grand Prix when Valentino Rossi produced his best ever ride on the Ducati on a weekend when MotoGP remembered the late Marco Simoncelli.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

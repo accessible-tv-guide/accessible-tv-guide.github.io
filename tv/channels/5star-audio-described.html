@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5STAR audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>5STAR audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="5Star.uk" data-remove="Remove 5STAR from favourites">Add 5STAR to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="5star-audio-described.docx">Word version</a></li>
+<li><a href="5star-audio-described.txt">Plain text version</a></li>
+<li><a href="5star.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">8:30AM: Call the Bailiffs: Time to Pay Up! </p>
+<p>Enforcement Agent Alex aims to collect a huge £35k debt, while Mark and Sam trail a woman who owes more than a year&#39;s worth of rent - a sizable £25k - to a previous landlord.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35AM: Call the Bailiffs: Time to... </p>
+<p>...Pay Up! From early-morning stakeouts to high-value commercial debts, agents track a debtor who owes service charges and help a hotel guest claim compensation for lost luggage.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:35AM: Call the Bailiffs: Time to... </p>
+<p>...Pay Up! Specialist Enforcement Agent Lewis must contend with the friends of a debtor when he pursues thousands of pounds in unpaid commercial rent.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">5:00PM: Police Interceptors </p>
+<p>Jacko leads the firearms squad against a man believed to own numerous weapons, and a suspected car thief gives Dicko the slip before running straight into Paul.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Police Interceptors </p>
+<p>Kev and Pete are in high-speed pursuit of our fine feathered friends, while Jimmy and his dog Boas have their hands and paws full.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Police Interceptors </p>
+<p>Paul Jackson has his work cut out stopping a runaway van driver who is causing havoc, and a street disturbance leads Paul Faulker and Lee Wilson to stare down the barrels of a gun.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Police Interceptors </p>
+<p>Ian &#39;Stappers&#39; Stapley pursues a trail of sparks left by a car thief with a burst front tyre, plus Kev Salter deals with a heroin user with a well-hidden stash.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:35AM: Ambulance: Code Red </p>
+<p>Twelve-year-old Lewis is seizing and vomiting due to a severe form of epilepsy. An elderly man is stranded on his bedroom floor after collapsing and breaking his ankle.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: GPs: Behind Closed Doors </p>
+<p>Documentary series. The GPs have a bout of baffling cases on their hands including one man with smelly sneezes, and a man who injured himself in a bizarre stepladder incident.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: Police Interceptors </p>
+<p>Action-packed observational documentary series. Andy has a high-speed chase through a housing estate and Kev pays an early-morning visit to a drug dealer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police Interceptors </p>
+<p>Jacko leads the firearms squad against a man believed to own numerous weapons, and a suspected car thief gives Dicko the slip before running straight into Paul.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Police Interceptors </p>
+<p>Kev and Pete are in high-speed pursuit of our fine feathered friends, while Jimmy and his dog Boas have their hands and paws full.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Police Interceptors </p>
+<p>Paul Jackson has his work cut out stopping a runaway van driver who is causing havoc, and a street disturbance leads Paul Faulker and Lee Wilson to stare down the barrels of a gun.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Home and Away </p>
+<p>Eden&#39;s good news is soured. Alf won&#39;t give up on finding his daughter. Mackenzie and Levi keep their engagement a secret.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: New: Home and Away </p>
+<p>David questions a witness to Roo&#39;s last sighting. Alf&#39;s hope is waning. Will Eden be given a lifeline?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: GPs: Behind Closed Doors </p>
+<p>Documentary series. Two teenagers, one who has survived cancer and one with a parent who has the disease, discuss their fears and concerns with the GPs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Ambulance: Code Red </p>
+<p>Heart-stopping emergencies on the M4 and Berkshire roads, as paramedics battle to save a collapsed pensioner and a critically injured crash victim at the roadside.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:00AM: 999: Killer on the Line </p>
+<p>After pub landlord Steven French murdered a customer at the Wisbech Arms, Cambridgeshire, he and his partner invented an elaborate cover story to avoid justice.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: GPs: Behind Closed Doors </p>
+<p>Documentary series. It&#39;s Eating Disorders Awareness Week, and Michelle has come in to see Dr Pelly about her bulimia.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police Interceptors </p>
+<p>Ian &#39;Stappers&#39; Stapley pursues a trail of sparks left by a car thief with a burst front tyre, plus Kev Salter deals with a heroin user with a well-hidden stash.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Police Interceptors </p>
+<p>A training exercise primes the interceptors for the real thing, leading to a bumper drug haul. A quad biker evades Jacko, before having a change of heart.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Police Interceptors </p>
+<p>Kev Salter takes drastic action to stop a vehicle the cops suspect has class A drugs on board, and a nasty street fight leads to a taser being drawn.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: GPs: Behind Closed Doors </p>
+<p>Documentary series. A couple arrive for a post-natal check up. A patient is showing symptoms of sepsis and a fit young man has an itchy annoying rash.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:00AM: 999: Killer on the Line </p>
+<p>The story of Alan Jermey, a martial arts expert from Surrey who murdered his partner after she told him she had fallen in love with her boss.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: GPs: Behind Closed Doors </p>
+<p>Documentary series. Cases include a man with back pain caused by lifting a TV, a Muslim whose dizzy spells are caused by the way that he prays and a blind man with whiplash.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police Interceptors </p>
+<p>Hoppsy goes after a disqualified driver who legs it over two fences, Damo gets his stinger out to stop a drunk driver and Kev solves the mystery of a car abandoned in a field.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Police Interceptors </p>
+<p>High-octane pursuits, including a car thief intent on causing carnage, an unlicensed driver through a housing estate and a stolen JCB.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Police Interceptors </p>
+<p>Ortis Deley rides with Kevin Salter&#39;s team for a night of non-stop action, as they seize over 500,000 of illegal drugs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: GPs: Behind Closed Doors </p>
+<p>Documentary series. Four patients tell their stories. Carrie has Body Dysmorphic Disorder. Alan and partner-carer John recall life when homosexuality was illegal.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Second Best Exotic Marigold Hotel </p>
+<p>Starring Judi Dench, Dev Patel and Maggie Smith. As the Best Exotic Marigold Hotel only has one remaining vacancy, Sonny pursues his expansionist dream of opening another hotel. (2015)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10PM: The Second Best Exotic Marigold Hotel </p>
+<p>Starring Judi Dench, Dev Patel and Maggie Smith. As the Best Exotic Marigold Hotel only has one remaining vacancy, Sonny pursues his expansionist dream of opening another hotel. (2015)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:35AM: 999: Killer on the Line </p>
+<p>The story of Paul Crymble, who was killed by his wife and her lover, who then lied to police about the chain of events, in the hope of escaping prosecution.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:25AM: Police Interceptors </p>
+<p>Action-packed observational documentary series. Interceptor Stu Chaney deals with an alleged assault and a missing crossbow, and Amanda Stokes discovers crack on the A19.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10AM: Police Interceptors </p>
+<p>Jacko leads the firearms squad against a man believed to own numerous weapons, and a suspected car thief gives Dicko the slip before running straight into Paul.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police Interceptors </p>
+<p>Tom tries to pull over a suspected petrol thief, Mike corners a criminal in a text-book manoeuvre and Jim deals with someone who can&#39;t control his tongue or his bladder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Police Interceptors </p>
+<p>Gordo and Dan unleash their tasers to help arrest a knife-wielding teenager, and Jim leads five units to box in a car suspected of carrying drugs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Police Interceptors </p>
+<p>Cases include a raid on a suspected drug user whose door won&#39;t budge, a chase after a souped-up hot hatch and a late-night reveller in Nantwich town centre.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: GPs: Behind Closed Doors </p>
+<p>Documentary series. The pitfalls of exercise are exposed, with the doctors attending to a bodybuilder who has sustained a barbell injury, and a bowls fiend with severe wrist pain.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Ambulance: Code Red </p>
+<p>Heart-stopping emergencies on the M4 and Berkshire roads, as paramedics battle to save a collapsed pensioner and a critically injured crash victim at the roadside.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Don&#39;t Tell the Doctor </p>
+<p>Reality series. Lucy suffers from explosive bowels which send her running for the nearest loo with little warning. Charlotte was hospitalized after too much exercise and dieting.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: 999: Killer on the Line </p>
+<p>The story of Jennifer Pan, who was found guilty of staging a home invasion with the intention of killing her parents.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: GPs: Behind Closed Doors </p>
+<p>Documentary series. Two teenagers, one who has survived cancer and one with a parent who has the disease, discuss their fears and concerns with the GPs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Traffic Cops </p>
+<p>With almost a fifth of fatal injuries on UK&#39;s roads caused by drink driving, cops face pressure to stop drivers under the influence. A biker is knocked off his bike by a drink driver.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Police Interceptors </p>
+<p>The Interceptors come under attack from a gang of violent, armed robbers, and the boys in the &#39;Big Blue Van&#39; respond to reports of bottles raining down on the streets.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Police Interceptors </p>
+<p>Interceptor Jim heads up a raid for a suspected drug dealer, and Dan and &#39;Gordy&#39; respond to reports of an alleyway attack.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Police Interceptors </p>
+<p>Tim and Tom team up with Merseyside police to raid a house, and taser-packing interceptors respond to an alleged assault with a meat cleaver.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: GPs: Behind Closed Doors </p>
+<p>Documentary series. Dr Pelly sees a patient suffering withdrawal symptoms from tramadol. A child&#39;s nighttime water requests are diagnosed as a behavioural issue.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U&amp;Yesterday listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>U&amp;Yesterday listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="UAndYesterday.uk" data-remove="Remove U&amp;Yesterday from favourites">Add U&amp;Yesterday to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="u-and-yesterday.docx">Word version</a></li>
+<li><a href="u-and-yesterday.txt">Plain text version</a></li>
+<li><a href="u-and-yesterday-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Flipping Bangers </p>
+<p>Reliant Kitten: Will and Gus find a Reliant Kitten that an engineer has given up on - the body is detached, it doesn&#39;t run and most of the bits it needs are in boxes in the boot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Antiques Road Trip </p>
+<p>Charlie Ross and James Braxton battle for profits among the orchards of Kent, before heading to an auction in Washington, West Sussex.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Abandoned Engineering </p>
+<p>Silent Cities: What is left behind when urban areas are abandoned? Hear about some remarkable ghost towns, including Pripyat - frozen in time after Chernobyl - and Hashima Island.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Great Coastal Railway Journeys </p>
+<p>Milford Haven to Fishguard: Michael Portillo reaches the most westerly station in Wales, on the final leg of his rail journey along its southern coastline.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35AM: Great Continental Railway Journeys </p>
+<p>Pula to Pazin: Michael Portillo journeys across Croatia and Bosnia and Herzegovina, starting out in Pula - where he visits a Roman amphitheatre - and ending in the town of Buzet.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Great Coastal Railway Journeys </p>
+<p>Forvie to Peterhead: Michael Portillo&#39;s Scottish railway journey reaches Aberdeen, from where he heads out to Forvie National Nature Reserve.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Great Coastal Railway Journeys </p>
+<p>Inverness to the Cairngorms: Michael Portillo crosses the Culloden Viaduct aboard the Caledonian Sleeper to arrive bright and early in Inverness.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>Preserving Our Past: An insight into Fred Dibnah&#39;s love of restoring engines and chimneys, highlighting one of his greatest triumphs - his stream traction engine.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>All Steamed Up: An insight into Fred Dibnah&#39;s passion for steam-powered engines and machinery, which prompted him to study their construction and history.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>Riches Beneath the Earth: Fred Dibnah&#39;s fascination with mining, which led him to dig his own coal mine in his back garden, and teach viewers about the dangers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>Changing the Landscape: Fred Dibnah&#39;s interest in industrial engineering, which was sparked by the canals, railways and bridges built near his Bolton home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Operation Gold Rush with Dan Snow </p>
+<p>Digging for Gold: The team arrives at Dawson City and sets up a mining camp in the gold fields - but they have just five days to find gold using only traditional 19th-century methods.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Locomotion: Dan Snow&#39;s History of Railways </p>
+<p>Not just for train buffs, Dan Snow&#39;s history of the tracks begins with a look at the development of the rail network and steam engines during the Industrial Revolution.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Canal Boat Diaries </p>
+<p>Wolverhampton to Anglesey Basin: It&#39;s Robbie&#39;s toughest trip yet as he battles through water weed on the Bradley Arm and gets stuck in silt on the Ridgacre Branch.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Canal Boat Diaries </p>
+<p>Great Barr to Atherstone: Robbie Cumming encounters a leaky lock pound on the Perry Barr Flight and gets marooned in the mud before travelling under Spaghetti Junction in Birmingham.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Canal Boat Diaries </p>
+<p>Shardlow to Stoke-on-Trent: Robbie Cumming journeys from Shardlow to Etruria Junction, Stoke on Trent, exploring the Trent and Mersey Canal.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Canal Boat Diaries </p>
+<p>Froghall to Bugsworth Basin: Robbie Cumming explores the English canal network. A low canal tunnel in Staffordshire proves to be problematic and Robbie helps out a stranded boater.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Canal Boat Diaries </p>
+<p>Marple to Huddersfield: Robbie Cumming continues across the Pennines from Marple to Huddersfield, where his journey is hampered by a fallen tree and a leaking lock pound.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Canal Boat Diaries </p>
+<p>Sowerby Bridge to Manchester: Robbie Cumming travels along the Rochdale Canal from Sowerby Bridge to Manchester, but disaster strikes when he runs aground.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Asia </p>
+<p>The Arid Heart: Animals that live in Asia&#39;s deserts and dry grasslands, including the Gobi bear, one of the rarest animals on Earth.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Asia </p>
+<p>Saving Asia: The series concludes with a look at the work of people striving to protect Asia&#39;s endangered wildlife, and what routes conservation could take in the future.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Planet Earth </p>
+<p>Coasts: David Attenborough showcases wildlife in coastal regions, from Cape fur seals on n South Africa&#39;s Robberg Peninsula to hungry lions on Namibia&#39;s infamous Skeleton Coast.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Bangers &amp; Cash: Restoring Classics </p>
+<p>Elan / BMW: The team take on one of their most ambitious projects to date - a 1963 Lotus Elan Series 1. Their second project could also amaze... by showing a profit... a 90&#39;s BMW 3 series.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bangers &amp; Cash </p>
+<p>Aston Martin DB6/Toyota Supra: Derek&#39;s in Bromsgrove on the trail of a rare mark 2 Aston Martin DB6. Plus, Jack and Charlie collect an even rarer Toyota Celica Supra in Cheshire.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Bangers &amp; Cash </p>
+<p>Bangers &amp; Cash at Christmas: It&#39;s Christmas in Pickering, with 100 guests arriving for a special one-off Yuletide auction, while Dave has been in search of a 1983 Morris Ital Post Office van.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: You Rang, M&#39;Lord? </p>
+<p>Labour or Love: Laughs with the lords and ladies, butlers and maids. Lord Meldrum wants Teddy to marry Madge. Meanwhile, Alf has his eyes on Lady Lavender&#39;s stash of money.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: You Rang, M&#39;Lord? </p>
+<p>Trouble At Mill: Classic comedy from Jimmy Perry and David Croft. A very important person is coming to dinner, but Teddy&#39;s flirtatious nature has caused a crisis at the mill.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: You Rang, M&#39;Lord? </p>
+<p>Money Talks: Laughs with the butlers, maids and eccentric toffs. Alf is slightly surprised when Lady Lavender throws her money out of her window.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Bangers &amp; Cash </p>
+<p>Jaguar Challenger XJ6: A beautiful looking sports car has been fooling the punters and intriguing Derek. It&#39;s a Challenger E-Type - a fibreglass replica created from an E-Type mould.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Bangers &amp; Cash </p>
+<p>Riley Falcon: Dave&#39;s in Lincolnshire picking up a 1935 Riley Falcon - a good-looking saloon car, with a pre-select gearbox.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Great Continental Railway Journeys </p>
+<p>Buzet to Pag: Michael Portillo travels from Buzet to Pag, hunting for truffles in the Istrian countryside and learning the history of a military coup led by an Italian poet.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35AM: Great Continental Railway Journeys </p>
+<p>Knin to Split: Michael Portillo travels from Knin to Split, visiting a renowned tailor to try on a traditional Dalmatian suit and discovering the importance of Catholicism to Croatians.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Great Coastal Railway Journeys </p>
+<p>Cullen to Cawdor: Michael Portillo travels by train north from Inverness to the Orkney Islands. Beginning on the Moray Firth, Michael admires the Cullen Viaduct.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Great Coastal Railway Journeys </p>
+<p>Invergordon to Tain: Michael Portillo&#39;s Scottish coastal railway journey reaches Invergordon on the Cromarty Firth, the third great inlet on the northeast coast of the Highlands.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>Great British Builders: Fred Dibnah offers demonstrations of building techniques as he shares his appreciation for the skills of the great British builders.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>Masters of Their Trade: An insight into Fred Dibnah&#39;s appreciation for the craftsmanship of the past and for the work of those people who still carry on the traditions.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>A Good Day&#39;s Work: The ex-steeplejack shares his enthusiasm for Britain&#39;s industrial heritage. In this final programme, Fred visits Warwick Castle and Ely Cathedral.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30AM: The Fred Dibnah Story </p>
+<p>Beginnings: The life of the Bolton steeplejack, explaining how his TV career began. This episode sees him working on the spectacular demolition that would set him on the road to fame. Ep1</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Michael Palin: Travels of a Lifetime </p>
+<p>A look back at how Michael first became an accidental traveller after accepting an offer to go around the world in 80 days, following the route in the classic Jules Verne story.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Michael Palin: Travels of a Lifetime </p>
+<p>Michael Palin looks back on the making of Pole to Pole, in which he travelled along a single line of longitude across the USSR, Africa and finally into Antarctica.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Man and Beast with Martin Clunes </p>
+<p>Comedy actor Martin Clunes travels to Nepal, where he meets a farmer whose cows not only provide milk, but also the fuel for lighting and cooking in his home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Man and Beast with Martin Clunes </p>
+<p>Martin Clunes meets doting dog owners in Tokyo, learns the truth behind snake-charming in Nepal and finds out how birds are used for gambling in Thailand.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Lakes with Simon Reeve </p>
+<p>Simon Reeve explores the beautiful and unique landscapes of the Lake District, beginning by meeting Cumbrians with different visions for its future.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Lakes with Simon Reeve </p>
+<p>Simon Reeve explores the impact of humans on the Lake District, discovering the high number of visitors to Scafell Pike is damaging the mountain and stretching rescue resources.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Mammals </p>
+<p>Heat: David Attenborough reveals the ways mammals survive the hottest places on earth, from camels storing water in humps to sijaka lemurs hugging trees.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Mammals </p>
+<p>Forest: David Attenborough reveals why forests are the ultimate test of survival for mammals, including a tiger who is put to the test in the heat of an Indian summer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Attenborough&#39;s Wonder of Song </p>
+<p>Sir David Attenborough chooses his favourite recordings from the natural world that have revolutionised our understanding of song.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Attenborough and the Mammoth Graveyard </p>
+<p>Sir David Attenborough joins biologist Prof. Ben Garrod and a team of archaeologists and palaeontologists as they carefully excavate a prehistoric crime scene.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bangers &amp; Cash: Restoring Classics </p>
+<p>Elan / BMW: The team take on one of their most ambitious projects to date - a 1963 Lotus Elan Series 1. Their second project could also amaze... by showing a profit... a 90&#39;s BMW 3 series.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Bangers &amp; Cash </p>
+<p>Aston Martin DB6/Toyota Supra: Derek&#39;s in Bromsgrove on the trail of a rare mark 2 Aston Martin DB6. Plus, Jack and Charlie collect an even rarer Toyota Celica Supra in Cheshire.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: You Rang, M&#39;Lord? </p>
+<p>The Meldrum Vases: Perry and Croft&#39;s hilarious sitcom set in the 1920s. Alf has concealed some stolen money in a vase which Lord Meldrum has donated to charity.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: You Rang, M&#39;Lord? </p>
+<p>The Wounds of War: Stately home sitcom from the fine comic minds of Jimmy Perry and David Croft. Ivy is delighted when James agrees to take her out on a date.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: You Rang, M&#39;Lord? </p>
+<p>Strangers in the Night: Sitcom with all your &#39;Hi-de-Hi&#39; and &#39;It Ain&#39;t Half Hot Mum&#39; favourites. James&#39;s father arrives at the house on the run from the police.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Bangers &amp; Cash </p>
+<p>1924 Rover 9HP Tourer: Paul collects a cherished 1924 Rover 9 that&#39;s been in the same family since the 1950s and only had one previous owner before that.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Bangers &amp; Cash </p>
+<p>1954 Morgan Plus 4 Coupe: Derek heads north to pick up a 1954 Morgan Plus 4 coupe in mint condition and believed to be just one of three still on the road.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Great Continental Railway Journeys </p>
+<p>Sarajevo: Michael Portillo reaches Sarajevo, capital of Bosnia, where he traces the fateful last journey in 1914 of the Archduke Franz Ferdinand and his wife, Sophie.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35AM: Great Continental Railway Journeys </p>
+<p>Mostar to Dubrovnik: Michael Portillo travels from Sarajevo to Mostar, descending 600 metres through the Dinaric Alps, reflecting on divisions which tore apart the old Yugoslavia.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Great Coastal Railway Journeys </p>
+<p>Lairg to Caithness: The latest stage of Michael Portillo&#39;s trek takes him past lochs and castles on the Far North Line to Britain&#39;s northernmost railway station at Thurso.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Great Coastal Railway Journeys </p>
+<p>Thurso to Orkney: Michael Portillo heads for the ferry port of Scrabster to cross the Pentland Firth to the Orkney Islands.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Bangers &amp; Cash </p>
+<p>Mini Cooper S/Chevy Pickup: Behind the scenes of a North Yorkshire-based, family-run historic car auction business. Featured vehicles include a Mini Cooper and Chevrolet Pick-up.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bangers &amp; Cash </p>
+<p>Sierra Cosworth/Teardrop Caravan: A rare 1980s Sierra Cosworth draws in a crowd of Ford fans, while a restorer delights buyers with his 1966 Sunbeam Rapier and Sarah takes a shine to a caravan.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The World at War </p>
+<p>Nemesis: The final death throes of the Third Reich described by Laurence Olivier. Hitler retreats to his bunker as Germany crumbles around him and Allied troops arrive in Berlin.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The World at War </p>
+<p>Japan: Japan&#39;s involvement in World War II is the focus of this watershed in documentary-making. Narrated by the great Laurence Olivier, incredible interviews also help set the scene.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Antiques Roadshow </p>
+<p>New. Firstsite 2: Fiona Bruce presents from Firstsite contemporary art gallery in Colchester, where treasures include a wartime wedding dress and a copper dish twice rescued from a skip.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Antiques Roadshow </p>
+<p>New. Botanic Gardens, Belfast 1: Fiona Bruce is at Belfast&#39;s Botanic Gardens, where treasures include a collection of football shirts worn by some of the world&#39;s most famous goalkeepers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Bangers &amp; Cash </p>
+<p>1968 Ford Cortina: Derek waxes lyrical about a pristine Jaguar XJ8 and a Ford Model T van tests his driving skills.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Bangers &amp; Cash </p>
+<p>Ford Cortina/GT Savage Estate: Derek travels to the Yorkshire coast to pick up a 1963 Austin J2 Paralanian campervan described as the Rolls Royce of campervans.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The World at War </p>
+<p>Nemesis: The final death throes of the Third Reich described by Laurence Olivier. Hitler retreats to his bunker as Germany crumbles around him and Allied troops arrive in Berlin.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The World at War </p>
+<p>Japan: Japan&#39;s involvement in World War II is the focus of this watershed in documentary-making. Narrated by the great Laurence Olivier, incredible interviews also help set the scene.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Antiques Roadshow </p>
+<p>Firstsite 2: Fiona Bruce presents from Firstsite contemporary art gallery in Colchester, where treasures include a wartime wedding dress and a copper dish twice rescued from a skip.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Great Coastal Railway Journeys </p>
+<p>New. Eastbourne to Rye: Michael Portillo explores the shores of the English Channel and the Thames and Medway estuaries. Along the way he visits the site of the Battle of Hastings and the Seven Sister</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Great Coastal Railway Journeys </p>
+<p>New. Folkestone to Le Touquet: Michael Portillo travels from Folkestone to Calais, and hears how an influx of lacemakers from Nottingham made Calais the centre of the French lace industry in the 19th-</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Scandinavia with Simon Reeve </p>
+<p>New. Simon travels from the fjords of Norway to Iceland, known as the land of fire and ice. On his journey across the north Atlantic, he considers the differences between the countries.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Gareth Edwards&#39; Great Welsh Adventure </p>
+<p>New. In the Brecon Beacons, Gareth and Maureen have a lesson in controlling a full-sized tank and get tips on clay pigeon shooting and photography.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Gareth Edwards&#39; Great Canal Adventure </p>
+<p>Gareth and Maureen take charge of a narrowboat on the Llangollen Canal, but Gareth&#39;s stress levels go soon through the roof as he tries to avoid hitting obstacles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Bangers &amp; Cash </p>
+<p>1968 Ford Cortina: Derek waxes lyrical about a pristine Jaguar XJ8 and a Ford Model T van tests his driving skills.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bangers &amp; Cash </p>
+<p>Ford Cortina/GT Savage Estate: Derek travels to the Yorkshire coast to pick up a 1963 Austin J2 Paralanian campervan described as the Rolls Royce of campervans.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Bangers &amp; Cash </p>
+<p>Mini Cooper S/Chevy Pickup: Behind the scenes of a North Yorkshire-based, family-run historic car auction business. Featured vehicles include a Mini Cooper and Chevrolet Pick-up.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Antiques Road Trip </p>
+<p>Charlie Ross and James Braxton travel to Sussex, Surrey and Hampshire to browse for items that they can sell for a profit at an auction in Wokingham.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Abandoned Engineering </p>
+<p>Mission: Space: The eerie world of abandoned Space Age projects. What became of the HARP gun in Barbados and the mountainside Barcroft Observatory in California? Find out today.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Great Continental Railway Journeys </p>
+<p>Bergen to Flam: Michael Portillo embarks on a Scandinavian railway adventure from the Norwegian port of Bergen to the Danish capital, Copenhagen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35AM: Great Continental Railway Journeys </p>
+<p>Myrdal to Heddal: Michael Portillo travels from Myrdal to Heddal, admiring the modernist architecture of Oslo and visiting the Vemork power station in Telemark along the way.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Great Coastal Railway Journeys </p>
+<p>Tynemouth to Bardon Mill: Michael Portillo sets off from Tynemouth on the first leg of a trip to Berwick, hearing about a tragedy that inspired a coastal rescue service.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Great Coastal Railway Journeys </p>
+<p>Newcastle to Lynemouth: Michael Portillo heads from Newcastle to Lynemouth, and is intrigued to hear of its part in Newcastle&#39;s early industrial development.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Bangers &amp; Cash </p>
+<p>Jowett Javelin/Ford Escort: Derek dives into the lost Jowett marque, as a 1952 Javelin finds an unexpected home. Paul and Dave find a Ford Escort that&#39;s been untouched for 30 years.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bangers &amp; Cash </p>
+<p>Bond Bug/Jag MK2: A 1970s Bond Bug three-wheeler divides opinion among Mathewsons customers, while a retired engineer reluctantly auctions off his father&#39;s treasured 60s Jaguar Mark 2.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The World at War </p>
+<p>Pacific: World War II in revealing detail, narrated by the great actor Laurence Olivier. Hear how the Americans fought their way across the Pacific towards Japan and the Philippines.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The World at War </p>
+<p>The Bomb: The critically acclaimed documentary series all about World War II. Hear about the Allied scientists&#39; controversial efforts to develop a new, immensely powerful weapon.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Antiques Roadshow </p>
+<p>New. Cromford Mills 3: Fiona Bruce returns to Cromford Mills in Derbyshire, where visitors include a pilot who has constructed her own planes and has a wooden propeller from a biplane.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Antiques Roadshow </p>
+<p>New. Beaumaris Castle 2: Fiona Bruce is at Beaumaris Castle on the island of Anglesey, where two antiques reveal how Welsh culture and language have been both suppressed and celebrated.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Bangers &amp; Cash </p>
+<p>Capri/Alpine/Lancia Fulvia Zagato: Derek heads to Sunderland to pick up a real Italian beauty - a 1972 Lancia Fulvia Zagato. Red and racy, the car has seen better days but he&#39;s still impressed.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Bangers &amp; Cash </p>
+<p>Austin Morris Minor: Up for sale at the Mathewson&#39;s auction is a 1275 Mini GT that&#39;s come from just down the road and could be a future British icon.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The World at War </p>
+<p>Pacific: World War II in revealing detail, narrated by the great actor Laurence Olivier. Hear how the Americans fought their way across the Pacific towards Japan and the Philippines.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The World at War </p>
+<p>The Bomb: The critically acclaimed documentary series all about World War II. Hear about the Allied scientists&#39; controversial efforts to develop a new, immensely powerful weapon.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Antiques Roadshow </p>
+<p>Cromford Mills 3: Fiona Bruce returns to Cromford Mills in Derbyshire, where visitors include a pilot who has constructed her own planes and has a wooden propeller from a biplane.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Great Coastal Railway Journeys </p>
+<p>New. Dover to Margate: Michael Portillo&#39;s journey continues into Dover, where he hears about the evacuation of soldiers from Dunkirk. In Canterbury, he learns about the impact of Thomas Becket&#39;s murde</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Great Coastal Railway Journeys </p>
+<p>New. Birchington-on-Sea to Whitstable: Michael Portillo&#39;s railway exploration of the Channel coastline and Thames estuary via Calais has reached the Isle of Thanet.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bangers &amp; Cash </p>
+<p>Sunbeam Alpine/Daimler Sovereign: Father and son duo Paul and Charlie are off on a road trip to Northampton, to extract a Daimler Sovereign, and a Sunbeam Alpine and that&#39;s been languishing in a garag</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Bangers &amp; Cash </p>
+<p>Aston Martin DB6/Toyota Supra: Derek&#39;s in Bromsgrove on the trail of a rare mark 2 Aston Martin DB6. Plus, Jack and Charlie collect an even rarer Toyota Celica Supra in Cheshire.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Bangers &amp; Cash </p>
+<p>Capri/Alpine/Lancia Fulvia Zagato: Derek heads to Sunderland to pick up a real Italian beauty - a 1972 Lancia Fulvia Zagato. Red and racy, the car has seen better days but he&#39;s still impressed.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bangers &amp; Cash </p>
+<p>Austin Morris Minor: Up for sale at the Mathewson&#39;s auction is a 1275 Mini GT that&#39;s come from just down the road and could be a future British icon.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Bangers &amp; Cash </p>
+<p>Jowett Javelin/Ford Escort: Derek dives into the lost Jowett marque, as a 1952 Javelin finds an unexpected home. Paul and Dave find a Ford Escort that&#39;s been untouched for 30 years.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Antiques Road Trip </p>
+<p>Charlie Ross and James Braxton&#39;s search for antiques takes them from Buckinghamshire to the Cotswolds, along the way finding out about codebreakers of the Second World War.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Abandoned Engineering </p>
+<p>Lost Bridges: Hear about some magnificent bridges that time forgot. A hurricane put paid to Goat Canyon Trestle in California, while Kinzua Viaduct was destroyed by a tornado.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Great Continental Railway Journeys </p>
+<p>Larvik to Holstebro: Michael Portillo travels from Larvik to Holstebro, investigating a distinctive blue rock named larvikite and visiting a 19th-century artists&#39; colony along the way.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35AM: Great Continental Railway Journeys </p>
+<p>Aarhus to Odense: Michael Portillo&#39;s Scandinavian rail adventure reaches Denmark&#39;s second city, Aarhus, an architectural playground with dazzling contemporary buildings.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Great Coastal Railway Journeys </p>
+<p>Morpeth to Amble: Michael Portillo explores the wild and rugged coastline of Northumberland by rail, beginning in Morpeth.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Great Coastal Railway Journeys </p>
+<p>Alnmouth to Bamburgh: Michael Portillo travels the length of the Northumbrian coastline, and visits the mighty Bamburgh Castle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Bangers &amp; Cash </p>
+<p>Standard Ensign/MG TC: Mathewsons agree to sell a vintage threshing machine and collection of tractors, but extracting them from a Yorkshire farm proves a bigger job than anticipated.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bangers &amp; Cash </p>
+<p>Moskovich/MGB GT: A Cold War Soviet classic goes under the hammer. Built like a tank, the Moskvitch gets few admirers for style, but finds a home with a fan of Eastern Bloc classics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The World at War </p>
+<p>Reckoning: Discover how the superpowers established a new political order at the end of World War II. Laurence Olivier&#39;s narration and interviews with statesmen paint a vivid picture.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The World at War </p>
+<p>Remember: Laurence Olivier narrates the iconic, 26-part documentary series about World War II. As peace descends in 1945, the series ends with a sombre reminder of the human cost.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Antiques Roadshow </p>
+<p>New. Botanic Gardens, Belfast 2: At Belfast&#39;s Botanic Gardens, treasures include a teddy bear made to mark the sinking of the Titanic and an early work by artist Norah McGuinness.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Antiques Roadshow </p>
+<p>New. Antiques Roadshow at Christmas: A look back at recent memorable items, including a brooch with a link to a renowned Parisian jeweller and a medal awarded for the ultimate sacrifice.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Bangers &amp; Cash </p>
+<p>Swift/Toyota Corona/Bedford Van: Derek goes to pick up a veteran 1904 Swift, there&#39;s an emotional farewell to a 1980s Bedford HA van, and a Toyota Corona finds a new home.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Bangers &amp; Cash </p>
+<p>MGYB / Yamaha / Quattro: Derek gives the once-over to a Royale Formula Ford race car, and Paul is on a marathon trip to pick up a 1953 MGYB, a Moggy Van, and an &#39;80s Yamaha 250RD motorbike.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The World at War </p>
+<p>Reckoning: Discover how the superpowers established a new political order at the end of World War II. Laurence Olivier&#39;s narration and interviews with statesmen paint a vivid picture.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The World at War </p>
+<p>Remember: Laurence Olivier narrates the iconic, 26-part documentary series about World War II. As peace descends in 1945, the series ends with a sombre reminder of the human cost.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Antiques Roadshow </p>
+<p>Botanic Gardens, Belfast 2: At Belfast&#39;s Botanic Gardens, treasures include a teddy bear made to mark the sinking of the Titanic and an early work by artist Norah McGuinness.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Great Coastal Railway Journeys </p>
+<p>New. Faversham to Chatham: Michael Portillo is on the north Kent coast, exploring the town of Faversham, and historic Chatham on the Medway River.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Great Coastal Railway Journeys </p>
+<p>New. Canvey Island to Wrabness: Michael Portillo embarks on a trip along the coast of the east of England, beginning in the Thames estuary, where creeks separate Canvey Island from the mainland. S3 Ep</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Simon Reeve&#39;s South America </p>
+<p>Simon Reeve journeys through the remote northeast of South America from the spectacular Mount Roraima in Venezuela through Guyana, Suriname, and French Guiana.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Robson Green: World&#39;s Most Amazing Walks </p>
+<p>Hadrian&#39;s Wall, England: In the first episode, Robson Green sets out on one of the most iconic walks in the UK, the Hadrian&#39;s Wall path.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Bangers &amp; Cash </p>
+<p>Swift/Toyota Corona/Bedford Van: Derek goes to pick up a veteran 1904 Swift, there&#39;s an emotional farewell to a 1980s Bedford HA van, and a Toyota Corona finds a new home.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bangers &amp; Cash </p>
+<p>MGYB / Yamaha / Quattro: Derek gives the once-over to a Royale Formula Ford race car, and Paul is on a marathon trip to pick up a 1953 MGYB, a Moggy Van, and an &#39;80s Yamaha 250RD motorbike.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Bangers &amp; Cash </p>
+<p>Standard Ensign/MG TC: Mathewsons agree to sell a vintage threshing machine and collection of tractors, but extracting them from a Yorkshire farm proves a bigger job than anticipated.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Antiques Road Trip </p>
+<p>Charlie Ross and James Braxton explore Somerset, travelling from Glastonbury to Frome via Exmoor. James hopes an antibacterial purchase will help him clean up at auction.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Abandoned Engineering </p>
+<p>Ghost Ships: Hear about some once-great triumphs of marine engineering, now left to rust. A ship graveyard in Maryland has been colonised by wildlife. We go inside a Cold War sub.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Great Continental Railway Journeys </p>
+<p>Roskilde to Copenhagen: Michael Portillo concludes his epic rail journey across southern Norway, the Jutland Peninsula and the Danish archipelago, travelling from Roskilde to Copenhagen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35AM: Great Continental Railway Journeys </p>
+<p>Maienfeld to the Rhine Gorge: Michael Portillo travels across Switzerland, beginning in the tiny Alpine village that was the setting for Heidi, and heading to the Rhine Gorge, known as the Swiss Grand</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Great Coastal Railway Journeys </p>
+<p>Farne Islands to Berwick-upon-Tweed: Michael Portillo&#39;s rail trek along the coast of Northumberland continues towards the Farne Islands.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Great Coastal Railway Journeys </p>
+<p>Fairlie to Port Glasgow: Michael Portillo sets off on the first leg of a trip from the Firth of Clyde to Lewis and Harris.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Bangers &amp; Cash </p>
+<p>Rover SD1/Jag 240: Derek collects a Mark 2 Jag and explains why they made such poor getaway cars for bank robbers. A customer considers a Morris Marina as a present for his wife.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bangers &amp; Cash </p>
+<p>AC Cobra/Volvo F8T8: The team have a record number of cars to auction, but Derek finds room for one more - a replica AC Cobra. A couple are reunited with their Volvo breakdown truck.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Hitler&#39;s Secret Bomb </p>
+<p>New. Part 1. How the race to develop the first atomic bomb was seen as critical to secure world dominance.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Secret Nazi Bases </p>
+<p>Lurking in the Shadows: Germany&#39;s preparations for WW2 began years before 1939. Under various guises, Germany began work on what would become their most technologically advanced front.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Antiques Roadshow </p>
+<p>New. A History of Food: We&#39;re joined by guests including Mary Berry to explore the history of food through objects revealing 400 years of cooking and eating, from farmhouse fare to banquets.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Antiques Roadshow </p>
+<p>New. Firstsite 3: Fiona Bruce is at Firstsite contemporary art gallery in Colchester, where finds include a creepy goblin figurine, a 17th-century amulet and a porcelain plaque.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Bangers &amp; Cash </p>
+<p>Thunderbird / Citroen SM / Punto / BMW: Derek travels to the Lancashire coast to pick up a rare 1972 Citroen SM, and Dave admires a two-decade-old Punto with just 42 miles on the clock.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Bangers &amp; Cash </p>
+<p>Ferrari Rep/Figaro/3 Tractors: Derek is on the road to pick up a funky little Nissan Figaro and a sublime Ferrari 250 GT tribute car, and Paul gets to try out his spanking new Scania T Cab.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Hitler&#39;s Secret Bomb </p>
+<p>Part 1. How the race to develop the first atomic bomb was seen as critical to secure world dominance.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Secret Nazi Bases </p>
+<p>Lurking in the Shadows: Germany&#39;s preparations for WW2 began years before 1939. Under various guises, Germany began work on what would become their most technologically advanced front.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Antiques Roadshow </p>
+<p>A History of Food: We&#39;re joined by guests including Mary Berry to explore the history of food through objects revealing 400 years of cooking and eating, from farmhouse fare to banquets.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Great Coastal Railway Journeys </p>
+<p>New. Woodbridge to Southwold: Michael Portillo travels from Woodbridge to Southwold. He takes part in a rafting challenge with sea scouts, and learns about Southwold&#39;s history of ale production. S3 Ep</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Great Coastal Railway Journeys </p>
+<p>New. Lowestoft to Great Yarmouth: Michael Portillo travels from Lowestoft to Great Yarmouth. He learns about the wreckage of a sunken ship, and discovers the skills involved in wooden boat building. S</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Bangers &amp; Cash </p>
+<p>Lotus Carlton Turbo/TR7 Special Edition: Derek&#39;s winging his way to Bingley to meet a kindred spirit who&#39;s parting with his TR7 after 32 years. Paul and Charlie head to Anglesey to collect a pair of L</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Bangers &amp; Cash: Restoring Classics </p>
+<p>Project X / Beach Cruiser: The team buy one of Derek&#39;s favourite Austin commercials and convert it to electric, and also snap up a super-rare 50&#39;s American beach bike.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Bangers &amp; Cash </p>
+<p>Thunderbird / Citroen SM / Punto / BMW: Derek travels to the Lancashire coast to pick up a rare 1972 Citroen SM, and Dave admires a two-decade-old Punto with just 42 miles on the clock.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bangers &amp; Cash </p>
+<p>Ferrari Rep/Figaro/3 Tractors: Derek is on the road to pick up a funky little Nissan Figaro and a sublime Ferrari 250 GT tribute car, and Paul gets to try out his spanking new Scania T Cab.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Bangers &amp; Cash </p>
+<p>Rover SD1/Jag 240: Derek collects a Mark 2 Jag and explains why they made such poor getaway cars for bank robbers. A customer considers a Morris Marina as a present for his wife.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Antiques Road Trip </p>
+<p>Charlie Ross and James Braxton head through Somerset, Devon and Dorset in search of bargain, before they face their final auction in Dorchester and the winner is declared.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Abandoned Engineering </p>
+<p>Quest for Power: Hear about the disused structures that were once at the forefront of power supply, including Budapest&#39;s Kelenfold Power Station and New York&#39;s Wardenclyffe Tower.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Great Continental Railway Journeys </p>
+<p>Sedrun to Schwyz: Michael Portillo travels from Sedrun to Schwyz, learning about the origins of Switzerland&#39;s political confederation and assembling a Swiss army knife along the way.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35AM: Great Continental Railway Journeys </p>
+<p>Zurich: In Zurich, Michael Portillo views the anarchic paintings and visits the artistic haunts of the Dadaists, a group of artists who found refuge in the city during the First World War.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Great Coastal Railway Journeys </p>
+<p>Helensburgh to Connel: Michael Portillo continues his exploration of Scotland&#39;s spectacular west coast, travelling from the town of Helensburgh to Connel Bridge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Great Coastal Railway Journeys </p>
+<p>Oban to Staffa: Onboard the West Highland Line, Michael Portillo explores the stunning scenery of Scotland&#39;s west coast and islands as he heads to the Hebridean archipelago.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Bangers &amp; Cash </p>
+<p>E Type S2/Escort RS Turbo: A classic car fan with a love of the Jaguar E-Type reluctantly sends his dream car to auction, hoping to buy a motorhome. Two Ford Escorts get Dave&#39;s pulse racing.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Bangers &amp; Cash </p>
+<p>Rolls Silver Shadow/Austin 7: A widow reluctantly parts with her husband&#39;s treasured collection of Rolls Royces and Bentleys, and an impulse buyer finds one of the cars a new home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Hitler&#39;s Secret Bomb </p>
+<p>New. Part 2. How the race to develop the first atomic bomb was seen as critical to secure world dominance.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Secret Nazi Bases </p>
+<p>Hitler&#39;s Secret Underground City: In Poland lies a forgotten Nazi complex which could have sheltered up to 27,244 people from Allied bombs, the purpose of which largely remains a mystery.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Antiques Roadshow </p>
+<p>New. Thirlestane Castle 3: Fiona Bruce is at Thirlestane Castle in the Scottish Borders, where treasures include a life-size leather tiger and an ice axe signed by famous mountaineers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Antiques Roadshow </p>
+<p>New. Beaumaris Castle 3: At Beaumaris Castle on the island of Anglesey, finds include trophies from the Isle of Man TT race, a dog collar from 1765 and work by artist Charles Tunnicliffe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Bangers &amp; Cash </p>
+<p>Bond Bugs/Westfalia/Renault 4/MGB: Derek checks out an abandoned 1985 Renault 4 and an MGB Roadster, and Jack heads to Rotherham to pick up a pair of rare Bond Bugs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Bangers &amp; Cash </p>
+<p>Mini Mayfair/NSU Quickly: In the 100th episode, Derek is in Northumberland to collect a rare 1975 NSU RO 80, Jack deals with a Mini Mayfair in a barn, and an Aston Martin DBS husk is auctioned.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Hitler&#39;s Secret Bomb </p>
+<p>Part 2. How the race to develop the first atomic bomb was seen as critical to secure world dominance.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Secret Nazi Bases </p>
+<p>Hitler&#39;s Secret Underground City: In Poland lies a forgotten Nazi complex which could have sheltered up to 27,244 people from Allied bombs, the purpose of which largely remains a mystery.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Antiques Roadshow </p>
+<p>Thirlestane Castle 3: Fiona Bruce is at Thirlestane Castle in the Scottish Borders, where treasures include a life-size leather tiger and an ice axe signed by famous mountaineers.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Great Coastal Railway Journeys </p>
+<p>New. West Runton to Burnham Market: Michael Portillo explores West Runton in Norfolk, samples the crab at Sheringham, and from Weybourne, he heads to Cley next the Sea.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Great Coastal Railway Journeys </p>
+<p>New. Wells-next-the-Sea to the Wash: Michael Portillo samples the world&#39;s smallest public railway, the Wells and Walsingham line.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Canal Boat Diaries </p>
+<p>Atherstone to Moira: Robbie Cumming discovers a mysterious message in a bottle on the Ashby Canal and calls in to meet a mate who lives on an old narrowboat.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Canal Boat Diaries </p>
+<p>Coventry to Weedon Bec: Robbie Cumming takes a tumble at Buckby Locks in Northamptonshire and has a problem with his power supply and battery bank.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Bangers &amp; Cash </p>
+<p>Bond Bugs/Westfalia/Renault 4/MGB: Derek checks out an abandoned 1985 Renault 4 and an MGB Roadster, and Jack heads to Rotherham to pick up a pair of rare Bond Bugs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Bangers &amp; Cash </p>
+<p>Mini Mayfair/NSU Quickly: In the 100th episode, Derek is in Northumberland to collect a rare 1975 NSU RO 80, Jack deals with a Mini Mayfair in a barn, and an Aston Martin DBS husk is auctioned.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

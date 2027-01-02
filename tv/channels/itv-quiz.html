@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITV Quiz listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>ITV Quiz listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="ITVQuiz.uk" data-remove="Remove ITV Quiz from favourites">Add ITV Quiz to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="itv-quiz.docx">Word version</a></li>
+<li><a href="itv-quiz.txt">Plain text version</a></li>
+<li><a href="itv-quiz-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which three players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which three players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning the 10,000 pound jackpot.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Deal or No Deal </p>
+<p>Stephen Mulhern hosts as Matt tries to outsmart the Banker and become the first jackpot winner.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Deal or No Deal </p>
+<p>Join Stephen Mulhern as Ozzy goes up against the Banker and tries to take a huge cash prize home.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which three players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which three players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning the 10,000 pound jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Riddiculous </p>
+<p>Ranvir Singh hosts the rapid and ruthless quiz as contestants Liam and Taylor, Louis and Gino, and Shayaan and Rahul take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Tenable </p>
+<p>Straight Off the Bat: A team of five table tennis enthusiasts attempt to top the Tenable Tower and take home a big cash prize in the quiz show hosted by Warwick Davis.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Lingo </p>
+<p>Pondering puzzlewords this time are twins Annie and Lydia from Solihull, Richard and his mum Sue from Milton Keynes, and brothers Saul and Dan from London.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Lingo </p>
+<p>Facing off this time are sisters Denice and Lisa-Marie from Hertfordshire and Essex, mates Kai and Dan from London, and Maxi with her grandson Dan from Pontefract.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Who Wants to Be a Millionaire? Celebrity Special </p>
+<p>Jeremy Clarkson is back and on hand hoping that Steph McGovern and Dion Dublin have got what it takes to walk away with one million pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Riddiculous </p>
+<p>Ranvir Singh hosts the rapid and ruthless quiz as contestants Izzy and Rebecca, Paige and Reece, and Connor and Ross take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Deal or No Deal </p>
+<p>Join host Stephen Mulhern for one of the most exciting gameshows of all time as one of his contestants takes on the infamous Banker for a life-changing cash prize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Lingo </p>
+<p>Chasing the jackpot this time are brothers Laurence and Ben from Hampshire, friends Karen and Helene from Scotland, and workmates Oliver and Franklyn from Huddersfield.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Lingo </p>
+<p>Battling it out this time are friends Rebecca and Rachel from Liverpool, married couple Kaz and Rich from North Wales, and Deb with her mum Emily from Solihull and London.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Who Wants to Be a Millionaire? </p>
+<p>Jeremy Clarkson returns to the host&#39;s chair as six contestants vie for a place in the famous hot seat and try to walk away with one million pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Who Wants to Be a Millionaire? </p>
+<p>15 questions are all that stand between six contestants and a life-changing jackpot of one million pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning the 10,000 pound jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning the 10,000 pound jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning the 10,000 pound jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Tenable </p>
+<p>Straight Off the Bat: A team of five table tennis enthusiasts attempt to top the Tenable Tower and take home a big cash prize in the quiz show hosted by Warwick Davis.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Deal or No Deal </p>
+<p>Join Stephen Mulhern as Ozzy goes up against the Banker and tries to take a huge cash prize home.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Deal or No Deal </p>
+<p>It&#39;s Taylor&#39;s turn to take on the Banker - join Stephen Mulhern to find out if he will take home a huge cash prize or become the latest member of the 1p Club.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Deal or No Deal </p>
+<p>Join Stephen Mulhern as Chisara goes up against the Banker in a bid to take home a huge cash prize.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning the 10,000 pound jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning the 10,000 pound jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning the 10,000 pound jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Riddiculous </p>
+<p>Ranvir Singh hosts the rapid and ruthless quiz as contestants Izzy and Rebecca, Paige and Reece, and Connor and Ross take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Tenable </p>
+<p>Dad Company: A dad and his four sons team up to answer a series of Top 10 list questions as they attempt to win 125,000 pounds in the quiz show hosted by Warwick Davis.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Lingo </p>
+<p>Chasing the jackpot this time are brothers Laurence and Ben from Hampshire, friends Karen and Helene from Scotland, and workmates Oliver and Franklyn from Huddersfield.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Lingo </p>
+<p>Battling it out this time are friends Rebecca and Rachel from Liverpool, married couple Kaz and Rich from North Wales, and Deb with her mum Emily from Solihull and London.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Who Wants to Be a Millionaire? </p>
+<p>15 questions are all that stand between six contestants and a life-changing jackpot of one million pounds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Riddiculous </p>
+<p>Ranvir Singh hosts the rapid and ruthless quiz as contestants Greg and Jamie, Gina and Kieran, and Chris and Nihad take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Deal or No Deal </p>
+<p>Stephen Mulhern hosts as one of the brave contestants takes on the infamous Banker and opens those iconic 22 red boxes with the chance of winning a life-changing cash prize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Lingo </p>
+<p>Seeking supremacy this time are sisters Hinisha and Darshika from Leicester, Brian and his son Paul from Runcorn, and best mates Tasha and Leanne from Basildon.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Lingo </p>
+<p>Facing the puzzlewords this time are couple Kate and Stu from Worcestershire and two teams from Wiltshire, couple Robbie and Aimee and Debs with her son Ben.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Millionaire Hot Seat </p>
+<p>Jeremy Clarkson hosts the quiz where six players race to answer timed questions and hope to win one million pounds, but it all comes down to who&#39;s in the Hot Seat at the end.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Millionaire Hot Seat </p>
+<p>Jeremy Clarkson hosts the quiz where six players race to answer timed questions and hope to win one million pounds, but it all comes down to who&#39;s in the Hot Seat at the end.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Beat the Chasers </p>
+<p>Bradley Walsh hosts as more contestants from across the country face The Sinnerman, The Beast, The Governess, The Menace, The Vixen and The Dark Destroyer and try to beat them.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Deal or No Deal: Celebrity Special </p>
+<p>Stephen Mulhern hosts a special edition of the iconic game show as Strictly Come Dancing&#39;s Motsi Mabuse and Dancing on Ice&#39;s Oti Mabuse join forces to take on the Banker.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning the 10,000 pound jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Tenable </p>
+<p>Dad Company: A dad and his four sons team up to answer a series of Top 10 list questions as they attempt to win 125,000 pounds in the quiz show hosted by Warwick Davis.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Deal or No Deal </p>
+<p>It&#39;s Ellie&#39;s turn to take on the Banker as Stephen Mulhern hosts the game show with only one question.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Tenable </p>
+<p>Playing to Windsor: A team of five from Windsor play to take home a big cash prize by answering a series of Top 10 list questions in the quiz show hosted by Warwick Davis.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning the 10,000 pound jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Riddiculous </p>
+<p>Ranvir Singh hosts the rapid and ruthless quiz as contestants Greg and Jamie, Gina and Kieran, and Chris and Nihad take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Celebrity Eggheads </p>
+<p>Can a team of TV doctors featuring Dr David Bull, Dr Ellie Cannon, Dr Linda Papadopoulos, Dr Ranj Singh and Dr Javid Abdelmoneim triumph over the general knowledge goliaths?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Celebrity Eggheads </p>
+<p>Can a team of antiques experts featuring David Harper, Gary Pe, Raj Bisram, Danny Sebastian and Caroline Hawley triumph over the trivia titans?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Celebrity Lingo </p>
+<p>Adil Ray hosts the game of words as Countdown&#39;s Rachel Riley and radio host Richie Anderson take on screen stars Lesley Joseph and Claire Sweeney in a battle in aid of charity.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Lingo </p>
+<p>Seeking supremacy this time are sisters Hinisha and Darshika from Leicester, Brian and his son Paul from Runcorn, and best mates Tasha and Leanne from Basildon.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Beat the Chasers </p>
+<p>Bradley Walsh hosts as more contestants from across the country face The Sinnerman, The Beast, The Governess, The Menace, The Vixen and The Dark Destroyer and try to beat them.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Riddiculous </p>
+<p>Ranvir Singh hosts the ruthless quiz as contestants Eloise and Dave, Gabriele and Besrat, and Catherine and Helen take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Deal or No Deal </p>
+<p>Stephen Mulhern hosts the exciting and iconic gameshow as another of his brave contestants takes on the infamous Banker for a chance to win a life-changing cash prize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Lingo </p>
+<p>Facing the puzzlewords this time are couple Kate and Stu from Worcestershire and two teams from Wiltshire, couple Robbie and Aimee and Debs with her son Ben.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Lingo </p>
+<p>Facing off this time are sisters Ann and Jan from Swansea Valley, Daniel with her mum Lynn from Telford, and Sandra with her mum Sasha from Buckinghamshire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Lingo </p>
+<p>This edition&#39;s teams are London pals Saffron and Marcel and two mother-daughter pairs - Beth and Margaret from Aberfeldy and Liverpool, and Stephanie and Catherine from Northwich.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Fastest Finger First </p>
+<p>Anita Rani hosts the quiz show where five contestants compete for a life-changing prize - a guaranteed place on the next series of Who Wants To Be A Millionaire?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Tenable </p>
+<p>Playing to Windsor: A team of five from Windsor play to take home a big cash prize by answering a series of Top 10 list questions in the quiz show hosted by Warwick Davis.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Celebrity Eggheads </p>
+<p>Can a team of TV doctors featuring Dr David Bull, Dr Ellie Cannon, Dr Linda Papadopoulos, Dr Ranj Singh and Dr Javid Abdelmoneim triumph over the general knowledge goliaths?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: Unwind with ITV </p>
+<p>Your daily escape designed to calm the mind and encourage relaxation and reflection.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Deal or No Deal </p>
+<p>Join Stephen Mulhern as Guy tries his best to beat the Banker and take the 100,000-pound jackpot home.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Tenable </p>
+<p>The Arabelles and Whistles: Warwick Davis hosts as a team of five university friends take on a series of Top 10 list questions, but have they got what it takes to win a cash prize?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Riddiculous </p>
+<p>Ranvir Singh hosts the ruthless quiz as contestants Eloise and Dave, Gabriele and Besrat, and Catherine and Helen take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Celebrity Eggheads </p>
+<p>Can a team of news presenters featuring Babita Sharma, Charlie Stayt, Sally Magnusson, Martin Croxall and Clive Myrie triumph over the walking encyclopaedias?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Celebrity Eggheads </p>
+<p>Can a team of sports commentators featuring Iwan Thomas, Martine Wright, Tania Nadarajah, Sean Rose and Steve Brown triumph over the general knowledge goliaths?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Celebrity Lingo </p>
+<p>Adil Ray hosts the game of words as Coronation Street stars Lucy Fallon, Julia Goulding, Jack P Shepherd and Colson Smith go head-to-head in a battle to win big money for charity.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Lingo </p>
+<p>Facing off this time are sisters Ann and Jan from Swansea Valley, Daniel with her mum Lynn from Telford, and Sandra with her mum Sasha from Buckinghamshire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Fastest Finger First </p>
+<p>Anita Rani hosts the quiz show where five contestants compete for a life-changing prize - a guaranteed place on the next series of Who Wants To Be A Millionaire?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Riddiculous </p>
+<p>Ranvir Singh hosts the rapid and ruthless quiz as contestants Zeus and Sam, Gary and Kim, and Nicola and Brad take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Deal or No Deal </p>
+<p>Stephen Mulhern hosts another exciting edition of the gameshow as one of his brave contestants takes on the infamous Banker and could be in with a chance of a life-changing prize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Lingo </p>
+<p>This edition&#39;s teams are London pals Saffron and Marcel and two mother-daughter pairs - Beth and Margaret from Aberfeldy and Liverpool, and Stephanie and Catherine from Northwich.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Lingo </p>
+<p>Three sets of friends battle it out in this edition - Marta and Shane from Dursley, Ann and Joyce from West Yorkshire, and David and Sumbul from St Albans and Durham.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Lingo </p>
+<p>Trying to Lingo all the way are cousins Danny and Alison from London and Cambridge, Andy with his son Dave from Dundee, and married couple Sue and Jane from Hebden Bridge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Fastest Finger First </p>
+<p>Anita Rani hosts the quiz show where five contestants compete for a life-changing prize - a guaranteed place on the next series of Who Wants To Be A Millionaire?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Tenable </p>
+<p>The Arabelles and Whistles: Warwick Davis hosts as a team of five university friends take on a series of Top 10 list questions, but have they got what it takes to win a cash prize?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Celebrity Eggheads </p>
+<p>Can a team of news presenters featuring Babita Sharma, Charlie Stayt, Sally Magnusson, Martin Croxall and Clive Myrie triumph over the walking encyclopaedias?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: Unwind with ITV </p>
+<p>Your daily escape designed to calm the mind and encourage relaxation and reflection.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Deal or No Deal </p>
+<p>Join Stephen Mulhern as footballer Jamie gets his chance to open the red boxes and tries to outmanoeuvre the Banker to win 100,000 pounds.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Deal or No Deal </p>
+<p>Stephen Mulhern hosts another exciting edition of the gameshow as one of his brave contestants takes on the infamous Banker and could be in with a chance of a life-changing prize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Riddiculous </p>
+<p>Ranvir Singh hosts the rapid and ruthless quiz as contestants Zeus and Sam, Gary and Kim, and Nicola and Brad take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Celebrity Catchphrase </p>
+<p>Natalie Cassidy, Sam Aston, and Lou Sanders join Stephen Mulhern as they try to &#39;say what they see&#39; and guess well-known phrases for their chance to win 50,000 pounds for charity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Riddiculous </p>
+<p>Ranvir Singh hosts the quiz where contestants take on the Riddlemaster in a bid to solve his riddles - how will Faisal and Daniel, Sara and Kaitlin, and Vicki and Richard cope?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Lingo </p>
+<p>Three sets of friends battle it out in this edition - Marta and Shane from Dursley, Ann and Joyce from West Yorkshire, and David and Sumbul from St Albans and Durham.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Fastest Finger First </p>
+<p>Anita Rani hosts the quiz show where five contestants compete for a life-changing prize - a guaranteed place on the next series of Who Wants To Be A Millionaire?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Riddiculous </p>
+<p>Ranvir Singh hosts the rapid-fire quiz as contestants Davina and Stephen, Catherine and Lisa, and Ben and Max take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Deal or No Deal </p>
+<p>Stephen Mulhern hosts the exciting and iconic gameshow as another of his brave contestants dares to take on the infamous Banker for a chance at a life-changing cash prize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Lingo </p>
+<p>Trying to Lingo all the way are cousins Danny and Alison from London and Cambridge, Andy with his son Dave from Dundee, and married couple Sue and Jane from Hebden Bridge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Lingo </p>
+<p>Working out words this time are friends Faye and Keir from Yorkshire, Louise and her auntie Jill from Coventry, and mates Sarah and Emma from Cumbria and Northumberland.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Lingo </p>
+<p>Fighting it out this time are sisters Rachel and Carla from Leicester, brothers Sulayman and Aasim from Manchester, and cousins Chelsea and Alain from Northampton and Manchester.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Fastest Finger First </p>
+<p>Anita Rani hosts the quiz show where fast fingers could mean a fast track on to the next series of Who Wants To Be A Millionaire?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Tenable for Soccer Aid </p>
+<p>The Teddy Bears: Quiz show hosted by Warwick Davis. Five teammates from Glasgow Rangers Women&#39;s FC get their chance to win some money for Soccer Aid for UNICEF.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Celebrity Eggheads </p>
+<p>Can a team of antiques experts featuring David Harper, Gary Pe, Raj Bisram, Danny Sebastian and Caroline Hawley triumph over the trivia titans?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: Unwind with ITV </p>
+<p>Your daily escape designed to calm the mind and encourage relaxation and reflection.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Deal or No Deal </p>
+<p>Join Stephen Mulhern as Paula, who is supported by her daughter, takes on the Banker and tries to take home a fortune.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Deal or No Deal </p>
+<p>Stephen Mulhern hosts the exciting and iconic gameshow as another of his brave contestants dares to take on the infamous Banker for a chance at a life-changing cash prize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Riddiculous </p>
+<p>Ranvir Singh hosts the rapid-fire quiz as contestants Davina and Stephen, Catherine and Lisa, and Ben and Max take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Celebrity Catchphrase </p>
+<p>Joe Swash, Joanna Page, and Angellica Bell join Stephen Mulhern as they try to &#39;say what they see&#39; and guess well-known phrases for their chance to win 50,000 pounds for charity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Riddiculous </p>
+<p>Ranvir Singh hosts the quiz where contestants take on the Riddlemaster in a bid to solve his riddles - how will Ross and Rebecca, Georgia and Jackie, and Lucy and Jade cope?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Lingo </p>
+<p>Working out words this time are friends Faye and Keir from Yorkshire, Louise and her auntie Jill from Coventry, and mates Sarah and Emma from Cumbria and Northumberland.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Fastest Finger First </p>
+<p>Anita Rani hosts the quiz show where fast fingers could mean a fast track on to the next series of Who Wants To Be A Millionaire?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Riddiculous </p>
+<p>Ranvir Singh hosts the rapid-fire quiz as contestants Mel and Heather, Harriet and Sam, and Khalid and Farzana take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Deal or No Deal </p>
+<p>Stephen Mulhern hosts the exciting and iconic gameshow as another of his brave contestants steps up to take on the infamous Banker for a chance at a life-changing cash prize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Lingo </p>
+<p>Fighting it out this time are sisters Rachel and Carla from Leicester, brothers Sulayman and Aasim from Manchester, and cousins Chelsea and Alain from Northampton and Manchester.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Lingo </p>
+<p>Looking to Lingo all the way this time are couple Michelle and Callum from Aberdeen, pals Chris and Mark from Gateshead, and neighbours Lindsay and Jordan from Shropshire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Lingo </p>
+<p>Fighting it out this time are married couple Daphne and Peter from Bognor Regis, neighbours Sarah and Sarah from Wales, and mates Charlie and Paige from Reading.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Fastest Finger First </p>
+<p>Anita Rani hosts the quiz show where fast fingers could mean a fast track on to the next series of Who Wants To Be A Millionaire?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Tenable </p>
+<p>Mammy&#39;s Boys: A mum and her four sons attempt to answer a series of Top 10 list questions for their chance to win a bumper cash prize in the quiz show hosted by Warwick Davis.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Celebrity Eggheads </p>
+<p>Can a team of sports commentators featuring Iwan Thomas, Martine Wright, Tania Nadarajah, Sean Rose and Steve Brown triumph over the general knowledge goliaths?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: Unwind with ITV </p>
+<p>Your daily escape designed to calm the mind and encourage relaxation and reflection.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Deal or No Deal </p>
+<p>Join Stephen Mulhern as it&#39;s Mickelle&#39;s turn to open the iconic red boxes and take on the Banker while trying to go all the way and win 100,000 pounds.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Deal or No Deal </p>
+<p>Stephen Mulhern hosts the exciting and iconic gameshow as another of his brave contestants steps up to take on the infamous Banker for a chance at a life-changing cash prize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Riddiculous </p>
+<p>Ranvir Singh hosts the rapid-fire quiz as contestants Mel and Heather, Harriet and Sam, and Khalid and Farzana take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Celebrity Catchphrase </p>
+<p>Samia Longchambon, Amy Dowden, and Will Best join Stephen Mulhern as they try to &#39;say what they see&#39; and guess well-known phrases for their chance to win 50,000 pounds for charity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Riddiculous </p>
+<p>Ranvir Singh hosts the quiz where contestants take on the Riddlemaster in a bid to solve his riddles - how will Clare and Matthew, Daniel and James, and Glenn and Mark cope?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Lingo </p>
+<p>Looking to Lingo all the way this time are couple Michelle and Callum from Aberdeen, pals Chris and Mark from Gateshead, and neighbours Lindsay and Jordan from Shropshire.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Fastest Finger First </p>
+<p>Anita Rani hosts the quiz show where fast fingers could mean a fast track on to the next series of Who Wants To Be A Millionaire?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Riddiculous </p>
+<p>Ranvir Singh hosts the rapid and ruthless quiz as contestants Ben and Sarah, Tracey and Warren, and Lucy and Sean take on Riddlemaster Henry Lewis in a bid to solve his riddles.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Deal or No Deal </p>
+<p>Stephen Mulhern hosts another episode of the exciting and iconic gameshow as a brave contestant takes on the infamous Banker for a chance at winning a life-changing cash prize.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Lingo </p>
+<p>Fighting it out this time are married couple Daphne and Peter from Bognor Regis, neighbours Sarah and Sarah from Wales, and mates Charlie and Paige from Reading.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Lingo </p>
+<p>Working out words this time are two married couples - Londoners Nestor and Andrew, and John and Sue from Liverpool - plus sisters Meg and Holly from Bolton and Chesterfield.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Lingo </p>
+<p>Facing off this time are couple Ange and Brian from Liverpool, brothers Warren and Darryll from Bedfordshire and Buckinghamshire, and married Londoners Sam and Bec.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Fastest Finger First </p>
+<p>Anita Rani hosts the quiz show where fast fingers could mean a fast track on to the next series of Who Wants To Be A Millionaire?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Tipping Point </p>
+<p>Ben Shephard hosts the quiz show in which four players take on an extraordinary machine in the hope of winning a cash jackpot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

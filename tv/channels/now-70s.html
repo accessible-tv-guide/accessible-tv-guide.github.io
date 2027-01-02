@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Now 70s listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Now 70s listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="Now70s.uk" data-remove="Remove Now 70s from favourites">Add Now 70s to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="now-70s.docx">Word version</a></li>
+<li><a href="now-70s.txt">Plain text version</a></li>
+<li><a href="now-70s-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: 50 Years On - 1977&#39;s Best Sellers! </p>
+<p>A complete rundown of the 30 biggest selling UK singles of 1977 - these were all hits 50 years ago! And if you thought punk dominated - David Soul had something to say about that!</p>
+</li>
+<li>
+<p class="programme">1:50AM: 50 Years Ago - It&#39;s 1977 Day! </p>
+<p>Experience the magic of 1977 &amp; dance yourself through a long year of disco, pop, soul, country, rock &amp; punk. With ELO &amp; Abba, Queen &amp; Kenny Rogers!</p>
+</li>
+<li>
+<p class="programme">2:00AM: Bruno&#39;s Can You Believe It?! </p>
+<p>Incredible facts and amazing trivia about some of the decade&#39;s most famous songs and videos! This is two hours of Radio 1 legend Bruno Brookes asking &#39;Can You Believe It?!&#39;</p>
+</li>
+<li>
+<p class="programme">3:35AM: It&#39;s A MASSIVE 70s Party Night! </p>
+<p>From hippies to punk rockers, via folk, funk, soul &amp; disco - these are the classic songs that made the 70s!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Morning Has Broken! </p>
+<p>From the era of glam rock, new wave and disco, it&#39;s all the hits from just one decade - the 1970s! Platform boots and flares at the ready?</p>
+</li>
+<li>
+<p class="programme">6:00AM: Party Hits &#39;76! with Dave Bartram </p>
+<p>Every song comes from that vintage year when the sun shone all summer &amp; Dave&#39;s band Showaddywaddy had their big number 1. Queen, Leo Sayer, Abba &amp; Smokie also kept the hits coming.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Morning Has Broken! </p>
+<p>From the era of glam rock, new wave and disco, it&#39;s all the hits from just one decade - the 1970s! Platform boots and flares at the ready?</p>
+</li>
+<li>
+<p class="programme">9:00AM: All Were Top 5 January Hits! 70-79 </p>
+<p>January&#39;s never a dull month in the world of pop, so stand by for three massive tunes from this time in each year of the 1970s, including a brilliant No.1 song. Every one&#39;s a gem!</p>
+</li>
+<li>
+<p class="programme">11:00AM: Retro Rewind! 70s Edition </p>
+<p>From hippies to punk rockers, via folk, funk, soul &amp; disco - these are the classic songs that made the 70s!</p>
+</li>
+<li>
+<p class="programme">12:00PM: Who Won Wot? 1970-1979 </p>
+<p>From The NME to The Grammys to the coveted &#39;Rear of the Year&#39; - Mark Goodier&#39;s 10 hour marathon of 70s award winners lasts nearly as long as the Oscars!</p>
+</li>
+<li>
+<p class="programme">9:15PM: 70s Rock - More Than A Feeling! </p>
+<p>Non-stop 70s feelgood rock and power ballads - they&#39;re more than a feeling!</p>
+</li>
+<li>
+<p class="programme">10:00PM: Killer Queen! 1974-1979 </p>
+<p>Along with Abba, Elton John and Rod Stewart, Queen dominated the 70s, and like them continue to resonate today! The songs are magnificent, and the videos are quite good too.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Punk &amp; New Wave 25! </p>
+<p>He&#39;s sung &amp; played bass with many over the years, but fame came as one of the original Sex Pistols in 1976. Glen Matlock picks his 25 punk &amp; new wave favourites.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: The Punk &amp; New Wave 25! </p>
+<p>He&#39;s sung &amp; played bass with many over the years, but fame came as one of the original Sex Pistols in 1976. Glen Matlock picks his 25 punk &amp; new wave favourites.</p>
+</li>
+<li>
+<p class="programme">12:45AM: Punk &amp; Disorderly! </p>
+<p>Non-stop 70s songs the cool kids were listening to in the latter half of the decade - expect skinny jeans, safety pins, guitars and just a few snarls!</p>
+</li>
+<li>
+<p class="programme">1:00AM: 1979 vs 1981: But Which Was Best?! </p>
+<p>It&#39;s post-punk and new wave vs the New Romantics and synthpop right here, with two hours of brilliant hits from two of music&#39;s most vibrant years for chart hits.</p>
+</li>
+<li>
+<p class="programme">2:35AM: Punk &amp; Disorderly! </p>
+<p>Non-stop 70s songs the cool kids were listening to in the latter half of the decade - expect skinny jeans, safety pins, guitars and just a few snarls!</p>
+</li>
+<li>
+<p class="programme">3:00AM: Pauline Black Ska &amp; Reggae Legends </p>
+<p>The Selecter&#39;s lead singer with 25 innovators &amp; trend-setters who made ska &amp; reggae such an essential part of the 70s. From Desmond Dekker to Eddie Grant via Bob Marley &amp; The Beat!</p>
+</li>
+<li>
+<p class="programme">4:30AM: Morning Has Broken! </p>
+<p>From the era of glam rock, new wave and disco, it&#39;s all the hits from just one decade - the 1970s! Platform boots and flares at the ready?</p>
+</li>
+<li>
+<p class="programme">6:00AM: The NOW Yearbook 1974 </p>
+<p>A year of Slade, streaking and strikes - with 2 UK elections and the 3 day week! However the uplifting music was a perfect antidote. Simon Bates leafs through it - month by month.</p>
+</li>
+<li>
+<p class="programme">8:20AM: 1974 Unleashed! </p>
+<p>Classic hits from just 1 year - 1974!</p>
+</li>
+<li>
+<p class="programme">9:00AM: 1975&#39;s Best Sellers! </p>
+<p>A complete rundown of the 30 biggest selling UK singles UK for 1975. And if you thought Abba were at number 1 - think again!</p>
+</li>
+<li>
+<p class="programme">11:10AM: 1975 Unleashed! </p>
+<p>Classic hits from just 1 year - 1975!</p>
+</li>
+<li>
+<p class="programme">12:00PM: 1976&#39;s Best Sellers! </p>
+<p>A complete rundown of the 30 biggest selling UK singles UK for 1976. And if you thought Abba were at number 1 - think again!</p>
+</li>
+<li>
+<p class="programme">2:10PM: 1976 Unleashed! </p>
+<p>Classic hits from just 1 year - 1976!</p>
+</li>
+<li>
+<p class="programme">3:00PM: 50 Years On - 1977&#39;s Best Sellers! </p>
+<p>A complete rundown of the 30 biggest selling UK singles of 1977 - these were all hits 50 years ago! And if you thought punk dominated - David Soul had something to say about that!</p>
+</li>
+<li>
+<p class="programme">5:15PM: 1977 Unleashed! </p>
+<p>Classic hits from just 1 year - 1977!</p>
+</li>
+<li>
+<p class="programme">6:00PM: The NOW Yearbook 1978 </p>
+<p>1978 was another top year in music, as rock stars sang disco, everyone caught a bit of Saturday Night Fever and &#34;Grease&#34; was the word! Simon Bates has the story - month by month.</p>
+</li>
+<li>
+<p class="programme">8:50PM: 1978 Unleashed! </p>
+<p>Classic hits from just 1 year - 1978!</p>
+</li>
+<li>
+<p class="programme">9:00PM: Mike Read&#39;s Pop Quiz: 1979 </p>
+<p>Time to show off your nerdy knowledge as Mike Read quizzes you on the stars and songs of 1979!</p>
+</li>
+<li>
+<p class="programme">10:50PM: 1979 Unleashed! </p>
+<p>Classic hits from just 1 year - 1979!</p>
+</li>
+<li>
+<p class="programme">11:00PM: All Were Top 5 January Hits! 70-79 </p>
+<p>January&#39;s never a dull month in the world of pop, so stand by for three massive tunes from this time in each year of the 1970s, including a brilliant No.1 song. Every one&#39;s a gem!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: All Were Top 5 January Hits! 70-79 </p>
+<p>January&#39;s never a dull month in the world of pop, so stand by for three massive tunes from this time in each year of the 1970s, including a brilliant No.1 song. Every one&#39;s a gem!</p>
+</li>
+<li>
+<p class="programme">1:00AM: It&#39;s 1974 Night! </p>
+<p>All night - classic hits from just 1 year - 1974!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Morning Has Broken! </p>
+<p>From the era of glam rock, new wave and disco, it&#39;s all the hits from just one decade - the 1970s! Platform boots and flares at the ready?</p>
+</li>
+<li>
+<p class="programme">6:00AM: Simon Bates NEW Golden Hour: 1976 </p>
+<p>Another 60 minutes of heatwave hits &amp; headlines from a year of contrasts - Punk, Dancing Queen, the Inter-City 125, the Honey Monster &amp; that year&#39;s top toy - Swingball!</p>
+</li>
+<li>
+<p class="programme">7:00AM: All Were Top 5 January Hits! 70-79 </p>
+<p>January&#39;s never a dull month in the world of pop, so stand by for three massive tunes from this time in each year of the 1970s, including a brilliant No.1 song. Every one&#39;s a gem!</p>
+</li>
+<li>
+<p class="programme">9:00AM: Glam Rock Day! </p>
+<p>All day - rewind to a time of big hair, outrageous makeup and platform shoes. The greatest gems of glam pop &amp; rock, including Alvin Stardust, Abba, Slade &amp; Wizzard.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Tony Blackburn&#39;s 70s Glam Pop! </p>
+<p>Big singalong choruses and outrageous outfits &amp; make-up - these were the guys &amp; gals that set the style of the 70s - and our man with the musical plan Tony Blackburn was there!</p>
+</li>
+<li>
+<p class="programme">11:50AM: Glam Rock Day! </p>
+<p>All day - rewind to a time of big hair, outrageous makeup and platform shoes. The greatest gems of glam pop &amp; rock, including Alvin Stardust, Abba, Slade &amp; Wizzard.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Wig-Wam-Bam-Glam 25! </p>
+<p>A hell-raising 90 minutes of Glam including some rare gems from Sweet, Slade, T.Rex, David Bowie &amp; Suzi Q. If the dress is inappropriate - then flaunt it!</p>
+</li>
+<li>
+<p class="programme">2:40PM: Glam Rock Day! </p>
+<p>All day - rewind to a time of big hair, outrageous makeup and platform shoes. The greatest gems of glam pop &amp; rock, including Alvin Stardust, Abba, Slade &amp; Wizzard.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Hellraisers! Sweet vs Slade </p>
+<p>Sixty minutes of glorious Glam Rock from the godfathers of the genre - from London we have The Sweet, and from the sunny uplands of Wolverhampton it&#39;s Slade!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Rosko&#39;s Glam Rock! 1971-1974 </p>
+<p>Wham bam glam craziness with The Emperor spreading the love from Los Angeles! 3 years of music - 1971 to 1974 - that defined a decade and forged our fabulous fashions!</p>
+</li>
+<li>
+<p class="programme">6:25PM: Glam Rock Day! </p>
+<p>All day - rewind to a time of big hair, outrageous makeup and platform shoes. The greatest gems of glam pop &amp; rock, including Alvin Stardust, Abba, Slade &amp; Wizzard.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Blockbusters! 50 Stomping Hits </p>
+<p>From disco to glam pop to stadium rock, these are 50 songs with 100% energy - every single one is a hell raiser!</p>
+</li>
+<li>
+<p class="programme">10:35PM: Glam Rock Night! </p>
+<p>All night - rewind to a time of big hair, outrageous makeup and platform shoes. The greatest gems of glam pop &amp; rock, including Alvin Stardust, Abba, Slade &amp; Wizzard.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Tony Blackburn&#39;s 70s Glam Pop! </p>
+<p>Big singalong choruses and outrageous outfits &amp; make-up - these were the guys &amp; gals that set the style of the 70s - and our man with the musical plan Tony Blackburn was there!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Tony Blackburn&#39;s 70s Glam Pop! </p>
+<p>Big singalong choruses and outrageous outfits &amp; make-up - these were the guys &amp; gals that set the style of the 70s - and our man with the musical plan Tony Blackburn was there!</p>
+</li>
+<li>
+<p class="programme">12:50AM: Glam Rock Night! </p>
+<p>All night - rewind to a time of big hair, outrageous makeup and platform shoes. The greatest gems of glam pop &amp; rock, including Alvin Stardust, Abba, Slade &amp; Wizzard.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Glam Slam! Top 40 </p>
+<p>Platform shoes, wild hair and lots of glitter - yes it&#39;s the early 70s! Getting all glammed up are Slade, Sweet, Bowie, Suzi Q, T.Rex, Sparks, Wizzard and Roxy Music.</p>
+</li>
+<li>
+<p class="programme">3:15AM: Glam Rock Night! </p>
+<p>All night - rewind to a time of big hair, outrageous makeup and platform shoes. The greatest gems of glam pop &amp; rock, including Alvin Stardust, Abba, Slade &amp; Wizzard.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Morning Has Broken! </p>
+<p>From the era of glam rock, new wave and disco, it&#39;s all the hits from just one decade - the 1970s! Platform boots and flares at the ready?</p>
+</li>
+<li>
+<p class="programme">6:00AM: Simon Bates NEW Golden Hour: 1970 </p>
+<p>Another 60 minutes of hits &amp; headlines from a year of firsts - 18 year olds were allowed to vote in the UK, Hawaii Five-O arrived on the TV &amp; the 747 Jumbo launched from Heathrow!</p>
+</li>
+<li>
+<p class="programme">7:00AM: 50 Years On - 1977&#39;s Best Sellers! </p>
+<p>A complete rundown of the 30 biggest selling UK singles of 1977 - these were all hits 50 years ago! And if you thought punk dominated - David Soul had something to say about that!</p>
+</li>
+<li>
+<p class="programme">9:15AM: 1977 Unleashed! </p>
+<p>Classic hits from just 1 year - 1977!</p>
+</li>
+<li>
+<p class="programme">10:00AM: Blackburn&#39;s 25 Blue Sky Belters! </p>
+<p>Tony Blackburn brings the sunshine to you - 70s style! Every vid is full of outdoor fun - with Dr Hook &amp; ELO, Elton &amp; ABBA, Bee Gees &amp; Boney M!</p>
+</li>
+<li>
+<p class="programme">12:10PM: Retro Rewind! 70s Edition </p>
+<p>From hippies to punk rockers, via folk, funk, soul &amp; disco - these are the classic songs that made the 70s!</p>
+</li>
+<li>
+<p class="programme">1:00PM: 25 Forgotten Favourites! </p>
+<p>Twenty-five videos you&#39;d probably forgotten, some of which you hoped you&#39;d never see again! Stand by for Boney M, David Soul, Mary MacGregor, Badfinger and Kate Bush.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Non-Stop 70s Number 1s! </p>
+<p>A choice selection of the 168 singles that reached the top of the UK charts in the 1970s!</p>
+</li>
+<li>
+<p class="programme">3:00PM: Pat Sharp&#39;s Forgotten No.1s </p>
+<p>Pat Man selects 30 chart toppers of the 70s that have probably slipped your mind! Expect lesser remembered hits from Mud, Dr Hook, David Cassidy, Lena Martell &amp; Brotherhood of Man.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Back To The 60s! </p>
+<p>We&#39;re grooving back to the swinging 60s for classic videos, legendary artists &amp; enough flower power to upset your local florist.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Essentials! 70s Folk Rock </p>
+<p>2 hours of superbly crafted songs inspired by different regions of the world. Including Simon &amp; Garfunkel, Cat Stevens, James Taylor, Janis Joplin, Bob Dylan &amp; Neil Young.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Back To The 60s! </p>
+<p>We&#39;re grooving back to the swinging 60s for classic videos, legendary artists &amp; enough flower power to upset your local florist.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Rick Wakeman&#39;s WILD Things! </p>
+<p>Remember when rock was WILD? From &#39;64 to &#39;74 the pioneering heroes presented by a man who was at the centre of it all - from The Kinks to The Beatles to Black Sabbath to Queen!</p>
+</li>
+<li>
+<p class="programme">11:00PM: Back To The 60s! </p>
+<p>We&#39;re grooving back to the swinging 60s for classic videos, legendary artists &amp; enough flower power to upset your local florist.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Best 60s No.1s! 1960-1969 </p>
+<p>From the Everly Brothers in 1960 to The Beatles in &#39;69 - here are 35 songs that topped the hit parade across the decade. Not &#39;arf pop pickers!</p>
+</li>
+<li>
+<p class="programme">1:45AM: Back To The 60s! </p>
+<p>We&#39;re grooving back to the swinging 60s for classic videos, legendary artists &amp; enough flower power to upset your local florist.</p>
+</li>
+<li>
+<p class="programme">3:00AM: 1970 Unleashed! </p>
+<p>Classic hits from just 1 year - 1970!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Morning Has Broken! </p>
+<p>From the era of glam rock, new wave and disco, it&#39;s all the hits from just one decade - the 1970s! Platform boots and flares at the ready?</p>
+</li>
+<li>
+<p class="programme">6:00AM: Simon Bates NEW Golden Hour: 1973 </p>
+<p>Another 60 minutes of hits and headlines served with a side order of flares! It was a busy year for the Queen as she opened the Sydney Opera House and the new London Bridge.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Chunks of Funk! 45 x 45s! </p>
+<p>45 soulful tunes from the 70s - with laid-back ballads, funky pop and devastating disco. This is the decade in 4 hours!</p>
+</li>
+<li>
+<p class="programme">10:25AM: All Day - We&#39;re Down at The Disco! </p>
+<p>Get on the Love train with some top tunes to satisfy those Boogie Nights!</p>
+</li>
+<li>
+<p class="programme">11:00AM: Simon Bates: Disco Inferno! </p>
+<p>From the early days when soul gained that disco beat in 1973, to the turn of the decade when Blondie and Diana Ross got in on the act! Simon Bates is your dancefloor host!</p>
+</li>
+<li>
+<p class="programme">2:15PM: All Day - We&#39;re Down at The Disco! </p>
+<p>Get on the Love train with some top tunes to satisfy those Boogie Nights!</p>
+</li>
+<li>
+<p class="programme">3:00PM: 25 Disco Divas! </p>
+<p>The ladies of disco - but who&#39;s going to be our number 1? With Tina Charles, Sheila B, The Emotions, Baccara, Gloria Gaynor &amp; Abba.</p>
+</li>
+<li>
+<p class="programme">4:45PM: All Day - We&#39;re Down at The Disco! </p>
+<p>Get on the Love train with some top tunes to satisfy those Boogie Nights!</p>
+</li>
+<li>
+<p class="programme">5:00PM: ABBA! Disco Gold </p>
+<p>Every glittering music video from ABBA&#39;s disco era, packed with iconic hits and timeless dance-floor magic. Sequins, rhythm, and pure &#39;70s nostalgia! And Dancing Queen.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Earth Wind &amp; Fire v Sunshine Band! </p>
+<p>45 minutes of funk &amp; disco from 2 of the biggest feelgood bands of the decade!</p>
+</li>
+<li>
+<p class="programme">6:40PM: All Day - We&#39;re Down at The Disco! </p>
+<p>Get on the Love train with some top tunes to satisfy those Boogie Nights!</p>
+</li>
+<li>
+<p class="programme">7:00PM: Pat Sharp&#39;s Disco Explosion! </p>
+<p>Get down to Studio 54 with Abba on songwriting duties, the Bee Gees on production, Chic&#39;s string section and Pat Sharp on rhythm guitar!</p>
+</li>
+<li>
+<p class="programme">9:25PM: Boogie Nights! </p>
+<p>If you don&#39;t get up and dance, you aren&#39;t human! Disco was the best floor show in town &amp; once again it&#39;s time to get up &amp; get lost in the pulse!</p>
+</li>
+<li>
+<p class="programme">10:00PM: Disco Bling! Top 25 </p>
+<p>25 of the campest &amp; glitziest disco videos known to man. Sunglasses at the ready &#39;cause you&#39;ll be blinded by the bright lights &amp; brilliant bling!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00PM the day before: Disco Bling! Top 25 </p>
+<p>25 of the campest &amp; glitziest disco videos known to man. Sunglasses at the ready &#39;cause you&#39;ll be blinded by the bright lights &amp; brilliant bling!</p>
+</li>
+<li>
+<p class="programme">4:00AM: The 70s Are Best: Forget the Rest! </p>
+<p>All 70s - 24/7 - feelgood pop from the decade of glam, disco, punk and new wave!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Morning Has Broken! </p>
+<p>From the era of glam rock, new wave and disco, it&#39;s all the hits from just one decade - the 1970s! Platform boots and flares at the ready?</p>
+</li>
+<li>
+<p class="programme">8:00AM: Sensational 70s! </p>
+<p>From the era of glam rock, new wave and disco, it&#39;s all the hits from just one decade - the 1970s! Platform boots and flares at the ready?</p>
+</li>
+<li>
+<p class="programme">5:00PM: The 5 O&#39;Clock Groovy Zone! </p>
+<p>Over-bearded men &amp; leftfield ladies - all with fabulous tunes! These are alternative hits from the west coast, the underground &amp; the counter culture of the 1970s.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Sensational 70s! </p>
+<p>From the era of glam rock, new wave and disco, it&#39;s all the hits from just one decade - the 1970s! Platform boots and flares at the ready?</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">6:00PM the day before: Sensational 70s! </p>
+<p>From the era of glam rock, new wave and disco, it&#39;s all the hits from just one decade - the 1970s! Platform boots and flares at the ready?</p>
+</li>
+<li>
+<p class="programme">4:00AM: The 70s Are Best: Forget the Rest! </p>
+<p>All 70s - 24/7 - feelgood pop from the decade of glam, disco, punk and new wave!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Morning Has Broken! </p>
+<p>From the era of glam rock, new wave and disco, it&#39;s all the hits from just one decade - the 1970s! Platform boots and flares at the ready?</p>
+</li>
+<li>
+<p class="programme">8:00AM: Sensational 70s! </p>
+<p>From the era of glam rock, new wave and disco, it&#39;s all the hits from just one decade - the 1970s! Platform boots and flares at the ready?</p>
+</li>
+<li>
+<p class="programme">5:00PM: The 5 O&#39;Clock Groovy Zone! </p>
+<p>Over-bearded men &amp; leftfield ladies - all with fabulous tunes! These are alternative hits from the west coast, the underground &amp; the counter culture of the 1970s.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Sensational 70s! </p>
+<p>From the era of glam rock, new wave and disco, it&#39;s all the hits from just one decade - the 1970s! Platform boots and flares at the ready?</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

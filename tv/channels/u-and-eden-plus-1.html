@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U&amp;Eden+1 listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>U&amp;Eden+1 listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="UAndEdenPlus1.uk" data-remove="Remove U&amp;Eden+1 from favourites">Add U&amp;Eden+1 to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="u-and-eden-plus-1.docx">Word version</a></li>
+<li><a href="u-and-eden-plus-1.txt">Plain text version</a></li>
+<li><a href="u-and-eden-plus-1-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:35PM the day before: Steptoe and Son </p>
+<p>The Offer: First episode of the vintage comedy, starring Harry H Corbett and Wilfrid Brambell. The son of a family-run rag-and-bone business is made an offer and threatens to leave.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Steptoe and Son </p>
+<p>The Bird: Harold has been going out in the evenings, making Albert suspicious. It turns out Harold has a &#39;bird&#39;, so Albert suggests he invite her round.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Steptoe and Son </p>
+<p>The Piano: Harold is offered a free piano by a wealthy man in an apartment, which seems too good to be true - and it is.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Steptoe and Son </p>
+<p>The Economist: Harold decides to start buying in bulk and shells out 50 quid for 4,000 pairs of false teeth, convinced he&#39;ll be able to make a handsome profit on them.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10AM: Steptoe and Son </p>
+<p>The Diploma: Tired of being a rag-and-bone man, Harold decides he wants to do something different and joins a course which will give him a diploma in TV repair.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: Steptoe and Son </p>
+<p>The Holiday: Albert wants to go to Bognor Regis on holiday - the same resort they have always been to - but Harold fancies something a more exotic holiday abroad.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25AM: Find It, Fix It, Flog It </p>
+<p>In Redditch, Henry Cole restores a 1970s Kawasaki motorbike, and Simon O&#39;Brien turns a pair of rusty cinema seat supports into a garden bench.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20AM: Find It, Fix It, Flog It </p>
+<p>In Wales, Henry Cole converts a Royal Enfield motorbike into a classic cafe racer and Simon O&#39;Brien gets an 1980s pinball machine back to its best.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10AM: River Walks </p>
+<p>River Lea: Sean Fletcher puts on his hiking boots to walk the eight-mile route along the River Lea, take in the landmarks of an industrial past, and discover what its future holds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35AM: Great American Railroad Journeys </p>
+<p>Santa Fe, New Mexico, to the Grand Canyon: Michael Portillo travels through New Mexico and Arizona, watching rehearsals at the Santa Fe Opera House and visiting the Grand Canyon.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Attenborough&#39;s Natural Curiosities </p>
+<p>Finding the Way: David Attenborough examines fascinating creatures. This episode features creatures who have an incredible ability with directions.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Flipping Bangers </p>
+<p>Spitfire: Will and Gus head to London to buy a &#39;73 Mk 4 Spitfire. It seems solid, but how it fares on the road remains to be seen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Flipping Bangers </p>
+<p>Golf: Will and Gus head to the West Country to buy a Golf GTI. Gus hates it on sight, but Will is smitten. They soon discover why the car is laid up - it has no engine.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Flipping Bangers </p>
+<p>Toyota MR2: Will and Gus look to make some quick cash as they fix and wrap a Toyota MR2 MK2. It&#39;s quick and it&#39;s cheap, but it&#39;s the lowest spec out there and it looks dowdy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Flipping Bangers </p>
+<p>Citroen: Will and Gus take on a Citroen BX with no brakes, bad paintwork and a rodent infestation - and they&#39;ve got five days to fix it and flog it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Flipping Bangers </p>
+<p>Alfa Romeo: Gus and Will hunt down an affordable Italian car, and eventually find an Alfa Romeo 155 hiding in a barn. Making space for an inspection proves a challenge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Flipping Bangers </p>
+<p>Porsche: Will and Gus buy a Porsche 923 with a cracked interior, bad paintwork and ripped seats. This driving legend is well past its best, but they still hope to turn a profit.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Flipping Bangers </p>
+<p>Spitfire: Will and Gus head to London to buy a &#39;73 Mk 4 Spitfire. It seems solid, but how it fares on the road remains to be seen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Flipping Bangers </p>
+<p>Golf: Will and Gus head to the West Country to buy a Golf GTI. Gus hates it on sight, but Will is smitten. They soon discover why the car is laid up - it has no engine.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Flipping Bangers </p>
+<p>Toyota MR2: Will and Gus look to make some quick cash as they fix and wrap a Toyota MR2 MK2. It&#39;s quick and it&#39;s cheap, but it&#39;s the lowest spec out there and it looks dowdy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Flipping Bangers </p>
+<p>Citroen: Will and Gus take on a Citroen BX with no brakes, bad paintwork and a rodent infestation - and they&#39;ve got five days to fix it and flog it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Flipping Bangers </p>
+<p>Alfa Romeo: Gus and Will hunt down an affordable Italian car, and eventually find an Alfa Romeo 155 hiding in a barn. Making space for an inspection proves a challenge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Flipping Bangers </p>
+<p>Porsche: Will and Gus buy a Porsche 923 with a cracked interior, bad paintwork and ripped seats. This driving legend is well past its best, but they still hope to turn a profit.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Flipping Bangers </p>
+<p>Spitfire: Will and Gus head to London to buy a &#39;73 Mk 4 Spitfire. It seems solid, but how it fares on the road remains to be seen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Flipping Bangers </p>
+<p>Golf: Will and Gus head to the West Country to buy a Golf GTI. Gus hates it on sight, but Will is smitten. They soon discover why the car is laid up - it has no engine.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Flipping Bangers </p>
+<p>Toyota MR2: Will and Gus look to make some quick cash as they fix and wrap a Toyota MR2 MK2. It&#39;s quick and it&#39;s cheap, but it&#39;s the lowest spec out there and it looks dowdy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Flipping Bangers </p>
+<p>Citroen: Will and Gus take on a Citroen BX with no brakes, bad paintwork and a rodent infestation - and they&#39;ve got five days to fix it and flog it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Flipping Bangers </p>
+<p>Alfa Romeo: Gus and Will hunt down an affordable Italian car, and eventually find an Alfa Romeo 155 hiding in a barn. Making space for an inspection proves a challenge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Flipping Bangers </p>
+<p>Porsche: Will and Gus buy a Porsche 923 with a cracked interior, bad paintwork and ripped seats. This driving legend is well past its best, but they still hope to turn a profit.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Flipping Bangers </p>
+<p>Spitfire: Will and Gus head to London to buy a &#39;73 Mk 4 Spitfire. It seems solid, but how it fares on the road remains to be seen.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Flipping Bangers </p>
+<p>Golf: Will and Gus head to the West Country to buy a Golf GTI. Gus hates it on sight, but Will is smitten. They soon discover why the car is laid up - it has no engine.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40AM: Flipping Bangers </p>
+<p>Toyota MR2: Will and Gus look to make some quick cash as they fix and wrap a Toyota MR2 MK2. It&#39;s quick and it&#39;s cheap, but it&#39;s the lowest spec out there and it looks dowdy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Attenborough&#39;s Natural Curiosities </p>
+<p>Extreme Babies: David Attenborough examines more fascinating creatures. Here David looks at some of nature&#39;s most extreme babies, including giant pandas.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Special Ops: Crime Squad UK </p>
+<p>Britain&#39;s most talented detectives pursue two gunmen killers in Northamptonshire, distraction burglars in sleepy Kent, and a multi-million-pound footwear scam in Manchester.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Special Ops: Crime Squad UK </p>
+<p>Britain&#39;s most talented detectives pursue a violent drug gang in Gloucester, an aggressive mugger in sleepy Kent, and a gang of men stealing Britain&#39;s history in Cheshire.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Special Ops: Crime Squad UK </p>
+<p>Britain&#39;s most talented detectives uncover human trafficking in Bristol, hunt the leader of a county lines gang in Surrey, and trawl through hours of CCTV to stop a vaccine fraudster in London.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Special Ops: Crime Squad UK </p>
+<p>Special police task forces tackle violent drug dealers in Gloucestershire, a fraudster in London, and a cruel gang making money illegally trading over two hundred wild birds from a pub.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Special Ops: Crime Squad UK </p>
+<p>Surrey police investigate a drug-dealing gang, farmers in Northamptonshire are targeted by a gang in the countryside, and a crime squad in Kent investigate residential burglaries.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Special Ops: Crime Squad UK </p>
+<p>Britain&#39;s most talented detectives pursue two gunmen killers in Northamptonshire, distraction burglars in sleepy Kent, and a multi-million-pound footwear scam in Manchester.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Special Ops: Crime Squad UK </p>
+<p>Britain&#39;s most talented detectives pursue a violent drug gang in Gloucester, an aggressive mugger in sleepy Kent, and a gang of men stealing Britain&#39;s history in Cheshire.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Special Ops: Crime Squad UK </p>
+<p>Britain&#39;s most talented detectives uncover human trafficking in Bristol, hunt the leader of a county lines gang in Surrey, and trawl through hours of CCTV to stop a vaccine fraudster in London.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Special Ops: Crime Squad UK </p>
+<p>Special police task forces tackle violent drug dealers in Gloucestershire, a fraudster in London, and a cruel gang making money illegally trading over two hundred wild birds from a pub.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Special Ops: Crime Squad UK </p>
+<p>Surrey police investigate a drug-dealing gang, farmers in Northamptonshire are targeted by a gang in the countryside, and a crime squad in Kent investigate residential burglaries.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Special Ops: Crime Squad UK </p>
+<p>Britain&#39;s most talented detectives pursue two gunmen killers in Northamptonshire, distraction burglars in sleepy Kent, and a multi-million-pound footwear scam in Manchester.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Special Ops: Crime Squad UK </p>
+<p>Britain&#39;s most talented detectives pursue a violent drug gang in Gloucester, an aggressive mugger in sleepy Kent, and a gang of men stealing Britain&#39;s history in Cheshire.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Special Ops: Crime Squad UK </p>
+<p>Britain&#39;s most talented detectives uncover human trafficking in Bristol, hunt the leader of a county lines gang in Surrey, and trawl through hours of CCTV to stop a vaccine fraudster in London.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Special Ops: Crime Squad UK </p>
+<p>Special police task forces tackle violent drug dealers in Gloucestershire, a fraudster in London, and a cruel gang making money illegally trading over two hundred wild birds from a pub.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Special Ops: Crime Squad UK </p>
+<p>Surrey police investigate a drug-dealing gang, farmers in Northamptonshire are targeted by a gang in the countryside, and a crime squad in Kent investigate residential burglaries.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Special Ops: Crime Squad UK </p>
+<p>Britain&#39;s most talented detectives pursue two gunmen killers in Northamptonshire, distraction burglars in sleepy Kent, and a multi-million-pound footwear scam in Manchester.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Special Ops: Crime Squad UK </p>
+<p>Britain&#39;s most talented detectives pursue a violent drug gang in Gloucester, an aggressive mugger in sleepy Kent, and a gang of men stealing Britain&#39;s history in Cheshire.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Special Ops: Crime Squad UK </p>
+<p>Britain&#39;s most talented detectives uncover human trafficking in Bristol, hunt the leader of a county lines gang in Surrey, and trawl through hours of CCTV to stop a vaccine fraudster in London.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Special Ops: Crime Squad UK </p>
+<p>Special police task forces tackle violent drug dealers in Gloucestershire, a fraudster in London, and a cruel gang making money illegally trading over two hundred wild birds from a pub.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: Special Ops: Crime Squad UK </p>
+<p>Surrey police investigate a drug-dealing gang, farmers in Northamptonshire are targeted by a gang in the countryside, and a crime squad in Kent investigate residential burglaries.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35AM: Special Ops: Crime Squad UK </p>
+<p>Britain&#39;s most talented detectives pursue two gunmen killers in Northamptonshire, distraction burglars in sleepy Kent, and a multi-million-pound footwear scam in Manchester.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Attenborough&#39;s Natural Curiosities </p>
+<p>Curious Counters: More amazing animals with David Attenborough. This edition asks whether creatures can count. Was a horse called Hans really a genius?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Two Ronnies </p>
+<p>More vintage levity from Barker and Corbett. The sketches include That&#39;s What I Said, Beans With Everything, Infidelity Not Quite Cricket, and Saturday Night Fervour.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Two Ronnies </p>
+<p>Featuring the Sid and George - It&#39;s a Duck! sketch. More classic comedy and cheeky musical numbers from the much-missed masters of mirth, Ronnies Corbett and Barker.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55AM: The Two Ronnies </p>
+<p>Another burst of bifocal comedy with the much-missed duo of Messrs Barker and Corbett. This time, the sketches include Coke Up, Sid and Lil, Bear Facts and a musical finale.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50PM: The Two Ronnies </p>
+<p>Another burst of bifocal comedy with the much-missed duo of Messrs Barker and Corbett. This time, the sketches include Coke Up, Sid and Lil, Bear Facts and a musical finale.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: The Two Ronnies </p>
+<p>Messrs Barker and Corbett offer up more bifocal comedy with witty wordplay and, of course, a delightfully digressive anecdote from Mr Corbett.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: The Two Ronnies </p>
+<p>Ronnie Corbett and Ronnie Barker offer up their special blend of spoof news items, meandering anecdotes, and brilliantly inventive sketches.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25PM: The Two Ronnies </p>
+<p>Bifocal comedy with Messrs Barker and Corbett, featuring the sketches All Change, Conversation Piece and Language Barrier.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: The Two Ronnies </p>
+<p>Mirthful fun with Ronnies Barker and Corbett. Among the classic sketches are &#39;Ham it Up&#39;, &#39;Last Mango in Paris&#39;, and &#39;League of Health and Beauty&#39;. The Manhattan Transfer sing &#39;Candy&#39;.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Two Ronnies </p>
+<p>Classic sketches and skits with Ronnies Barker and Corbett. The chucklesome highlights include Walk in Love, Sid and Lil, George and Eddie, and Yes Man.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: The Two Ronnies </p>
+<p>Featuring the Crossed Lines sketch. Inspired farce from Barker and Corbett, including the graduates&#39; river picnic and the men whose names are derived from where they were conceived.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35PM: The Two Ronnies </p>
+<p>Timeless comedy with the bifocal duo. Sketches include Pismonounciation, Short-sighted Daughter and Band of Slaves.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15PM: The Two Ronnies </p>
+<p>First class silliness from the bespectacled duo. Sketches include Pet Talk, Enormous Feet, Love Me, Love My Dog and musical finale Teeny Todd.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Two Ronnies </p>
+<p>Featuring the Chas and Dave sketch. A seasonal treat from 1981 as Ronnie Barker and Ronnie Corbett present a special Christmas show of sketches, spoof news and musical parody.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40PM: The Two Ronnies </p>
+<p>Featuring the Boring Man sketch. More bifocal laughs with Messrs Barker and Corbett, whose classic skits include Name Game, Invisible Man and the continuing saga of Band of Slaves.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25PM: The Two Ronnies </p>
+<p>More wonderful wit from the much-loved, much-missed duo. Featuring The Chars, Idiots Again, and the continuing saga of Band of Slaves.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10PM: The Two Ronnies </p>
+<p>More mirthsome moments courtesy of Ronnies Barker and Corbett. The highlights here include Fete Worse Than Death and Effingham Hall.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Two Ronnies </p>
+<p>Witty wordplay and superlative sketches with the comedy duo. Sketches include &#39;My Life Insurance&#39; and &#39;Idiot Wife Swap&#39;. Guest Elaine Paige sings &#39;If You Don&#39;t Want My Love&#39;.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:45PM: The Two Ronnies </p>
+<p>Featuring the Crossed Lines sketch. Inspired farce from Barker and Corbett, including the graduates&#39; river picnic and the men whose names are derived from where they were conceived.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:45PM the day before: The Two Ronnies </p>
+<p>Featuring the Crossed Lines sketch. Inspired farce from Barker and Corbett, including the graduates&#39; river picnic and the men whose names are derived from where they were conceived.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: The Two Ronnies </p>
+<p>Timeless comedy with the bifocal duo. Sketches include Pismonounciation, Short-sighted Daughter and Band of Slaves.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: The Two Ronnies </p>
+<p>First class silliness from the bespectacled duo. Sketches include Pet Talk, Enormous Feet, Love Me, Love My Dog and musical finale Teeny Todd.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: The Two Ronnies </p>
+<p>Featuring the Chas and Dave sketch. A seasonal treat from 1981 as Ronnie Barker and Ronnie Corbett present a special Christmas show of sketches, spoof news and musical parody.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:35AM: The Two Ronnies </p>
+<p>Featuring the Boring Man sketch. More bifocal laughs with Messrs Barker and Corbett, whose classic skits include Name Game, Invisible Man and the continuing saga of Band of Slaves.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: The Two Ronnies </p>
+<p>More wonderful wit from the much-loved, much-missed duo. Featuring The Chars, Idiots Again, and the continuing saga of Band of Slaves.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05AM: The Two Ronnies </p>
+<p>More mirthsome moments courtesy of Ronnies Barker and Corbett. The highlights here include Fete Worse Than Death and Effingham Hall.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45AM: The Two Ronnies </p>
+<p>Witty wordplay and superlative sketches with the comedy duo. Sketches include &#39;My Life Insurance&#39; and &#39;Idiot Wife Swap&#39;. Guest Elaine Paige sings &#39;If You Don&#39;t Want My Love&#39;.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20AM: The Two Ronnies </p>
+<p>Featuring the Crossed Lines sketch. Inspired farce from Barker and Corbett, including the graduates&#39; river picnic and the men whose names are derived from where they were conceived.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50AM: The Two Ronnies </p>
+<p>Timeless comedy with the bifocal duo. Sketches include Pismonounciation, Short-sighted Daughter and Band of Slaves.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:25AM: River Walks </p>
+<p>River Lea: Sean Fletcher puts on his hiking boots to walk the eight-mile route along the River Lea, take in the landmarks of an industrial past, and discover what its future holds.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">10:00AM: One Foot in the Grave </p>
+<p>Alive and Buried: The first ever episode with the original grumpy old man, Victor Meldrew. Replaced at work by a box, Victor embarks on his enforced retirement with some difficulty.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: One Foot in the Grave </p>
+<p>The Big Sleep: The majestic sitcom. Margaret gets Victor a book from the library on coping with old age. And maybe keep-fit classes will take his mind off his enforced retirement.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: One Foot in the Grave </p>
+<p>The Valley of Fear: Someone paints graffiti on Victor&#39;s house, the central heating system is making a din and there&#39;s a smell in the living room. Laughs with the old misery guts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: One Foot in the Grave </p>
+<p>I&#39;ll Retire to Bedlam: Classic surreal comedy with Richard Wilson. Only Victor and his long-suffering wife Margaret could get trapped in a garden shed with a swarm of bees outside.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40PM: One Foot in the Grave </p>
+<p>The Eternal Quadrangle: A classic episode of the surreal sitcom with poor old Mr Meldrew again frustrated by circumstance. Victor&#39;s new interest in art gives his wife cause for worry.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: One Foot in the Grave </p>
+<p>The Return of the Speckled Band: Richard Wilson is the disaster-prone Mr Meldrew in this classic sitcom. The Meldrews&#39; plans for a Greek holiday are distracted by a string of events.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: One Foot in the Grave </p>
+<p>In Luton Airport No-One Can Hear You Scream: The Meldrews return from a disastrous Greek holiday to discover that their home has burnt down. Six months later, their new home is ready.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: One Foot in the Grave </p>
+<p>We Have Put Her Living in the Tomb: A classic episode of solid gold comedy. Amid their decorating, Victor and Margaret are entrusted with the care of Kylie the tortoise for a week.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: One Foot in the Grave </p>
+<p>Dramatic Fever: National treasure Richard Wilson stars in the grouchy sitcom. While Margaret joins the local amateur dramatic society, Victor decides to be a comedy script writer.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: One Foot in the Grave </p>
+<p>Alive and Buried: The first ever episode with the original grumpy old man, Victor Meldrew. Replaced at work by a box, Victor embarks on his enforced retirement with some difficulty.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: One Foot in the Grave </p>
+<p>The Big Sleep: The majestic sitcom. Margaret gets Victor a book from the library on coping with old age. And maybe keep-fit classes will take his mind off his enforced retirement.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: One Foot in the Grave </p>
+<p>The Valley of Fear: Someone paints graffiti on Victor&#39;s house, the central heating system is making a din and there&#39;s a smell in the living room. Laughs with the old misery guts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: One Foot in the Grave </p>
+<p>I&#39;ll Retire to Bedlam: Classic surreal comedy with Richard Wilson. Only Victor and his long-suffering wife Margaret could get trapped in a garden shed with a swarm of bees outside.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:40PM: One Foot in the Grave </p>
+<p>The Eternal Quadrangle: A classic episode of the surreal sitcom with poor old Mr Meldrew again frustrated by circumstance. Victor&#39;s new interest in art gives his wife cause for worry.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:20PM: One Foot in the Grave </p>
+<p>The Return of the Speckled Band: Richard Wilson is the disaster-prone Mr Meldrew in this classic sitcom. The Meldrews&#39; plans for a Greek holiday are distracted by a string of events.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: One Foot in the Grave </p>
+<p>In Luton Airport No-One Can Hear You Scream: The Meldrews return from a disastrous Greek holiday to discover that their home has burnt down. Six months later, their new home is ready.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:40PM: One Foot in the Grave </p>
+<p>We Have Put Her Living in the Tomb: A classic episode of solid gold comedy. Amid their decorating, Victor and Margaret are entrusted with the care of Kylie the tortoise for a week.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20PM: One Foot in the Grave </p>
+<p>Dramatic Fever: National treasure Richard Wilson stars in the grouchy sitcom. While Margaret joins the local amateur dramatic society, Victor decides to be a comedy script writer.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: One Foot in the Grave </p>
+<p>Alive and Buried: The first ever episode with the original grumpy old man, Victor Meldrew. Replaced at work by a box, Victor embarks on his enforced retirement with some difficulty.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40PM: One Foot in the Grave </p>
+<p>The Big Sleep: The majestic sitcom. Margaret gets Victor a book from the library on coping with old age. And maybe keep-fit classes will take his mind off his enforced retirement.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20PM: One Foot in the Grave </p>
+<p>The Valley of Fear: Someone paints graffiti on Victor&#39;s house, the central heating system is making a din and there&#39;s a smell in the living room. Laughs with the old misery guts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: One Foot in the Grave </p>
+<p>I&#39;ll Retire to Bedlam: Classic surreal comedy with Richard Wilson. Only Victor and his long-suffering wife Margaret could get trapped in a garden shed with a swarm of bees outside.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40AM: One Foot in the Grave </p>
+<p>The Eternal Quadrangle: A classic episode of the surreal sitcom with poor old Mr Meldrew again frustrated by circumstance. Victor&#39;s new interest in art gives his wife cause for worry.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20AM: One Foot in the Grave </p>
+<p>The Return of the Speckled Band: Richard Wilson is the disaster-prone Mr Meldrew in this classic sitcom. The Meldrews&#39; plans for a Greek holiday are distracted by a string of events.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: One Foot in the Grave </p>
+<p>In Luton Airport No-One Can Hear You Scream: The Meldrews return from a disastrous Greek holiday to discover that their home has burnt down. Six months later, their new home is ready.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40AM: One Foot in the Grave </p>
+<p>We Have Put Her Living in the Tomb: A classic episode of solid gold comedy. Amid their decorating, Victor and Margaret are entrusted with the care of Kylie the tortoise for a week.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: One Foot in the Grave </p>
+<p>Dramatic Fever: National treasure Richard Wilson stars in the grouchy sitcom. While Margaret joins the local amateur dramatic society, Victor decides to be a comedy script writer.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: One Foot in the Grave </p>
+<p>Alive and Buried: The first ever episode with the original grumpy old man, Victor Meldrew. Replaced at work by a box, Victor embarks on his enforced retirement with some difficulty.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: One Foot in the Grave </p>
+<p>The Big Sleep: The majestic sitcom. Margaret gets Victor a book from the library on coping with old age. And maybe keep-fit classes will take his mind off his enforced retirement.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: One Foot in the Grave </p>
+<p>The Valley of Fear: Someone paints graffiti on Victor&#39;s house, the central heating system is making a din and there&#39;s a smell in the living room. Laughs with the old misery guts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:35AM: One Foot in the Grave </p>
+<p>I&#39;ll Retire to Bedlam: Classic surreal comedy with Richard Wilson. Only Victor and his long-suffering wife Margaret could get trapped in a garden shed with a swarm of bees outside.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:05AM: One Foot in the Grave </p>
+<p>The Eternal Quadrangle: A classic episode of the surreal sitcom with poor old Mr Meldrew again frustrated by circumstance. Victor&#39;s new interest in art gives his wife cause for worry.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:35AM: Attenborough&#39;s Natural Curiosities </p>
+<p>Incredible Shells: David Attenborough examines nature&#39;s most fascinating creatures. A look at animal shells that have proven to be winners in evolution.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Fred Dibnah&#39;s Railway Collection </p>
+<p>Midland Railway: Fred Dibnah visits the Midland Railway Centre in Derbyshire, is given a tour of the sheds and gets to have a go on the hydraulic riveter.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: Fred Dibnah&#39;s Railway Collection </p>
+<p>Severn Valley Railway: Fred Dibnah drives his own engine to Bridgnorth, Shropshire, to see an engine repair shed and purpose-built boiler shop.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Fred Dibnah&#39;s Railway Collection </p>
+<p>Great Central Railway: Fred visits the Great Central Railway, the only remaining main line railway in the country which still has steam locomotives, where he takes a footplate ride.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>The Industrial Landscape: Fred Dibnah traces the development of steam power from the earliest experiments in the ancient world to the modern nuclear power station.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>Backstreet Mechanic: A look at Fred Dibnah&#39;s back garden, which housed one of the best examples of a steam-powered engineering workshop in the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>The Machines That Changed the World: Fred Dibnah&#39;s interest in the Industrial Revolution, which elevated the profile of this significant period in British history.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>Men of Steel: A profile of some of Fred Dibnah&#39;s favourite Victorian engineers, reflecting his interest in their belief in the importance of hard work and enterprise.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>The Victorian Gentleman: Recalling Fred Dibnah&#39;s love of 19th-century life, as well as his admiration for great feats such as Tower Bridge and Eastnor Castle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Fred Dibnah&#39;s Railway Collection </p>
+<p>Midland Railway: Fred Dibnah visits the Midland Railway Centre in Derbyshire, is given a tour of the sheds and gets to have a go on the hydraulic riveter.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Fred Dibnah&#39;s Railway Collection </p>
+<p>Severn Valley Railway: Fred Dibnah drives his own engine to Bridgnorth, Shropshire, to see an engine repair shed and purpose-built boiler shop.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Fred Dibnah&#39;s Railway Collection </p>
+<p>Great Central Railway: Fred visits the Great Central Railway, the only remaining main line railway in the country which still has steam locomotives, where he takes a footplate ride.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>The Industrial Landscape: Fred Dibnah traces the development of steam power from the earliest experiments in the ancient world to the modern nuclear power station.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>Backstreet Mechanic: A look at Fred Dibnah&#39;s back garden, which housed one of the best examples of a steam-powered engineering workshop in the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>The Machines That Changed the World: Fred Dibnah&#39;s interest in the Industrial Revolution, which elevated the profile of this significant period in British history.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>Men of Steel: A profile of some of Fred Dibnah&#39;s favourite Victorian engineers, reflecting his interest in their belief in the importance of hard work and enterprise.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>The Victorian Gentleman: Recalling Fred Dibnah&#39;s love of 19th-century life, as well as his admiration for great feats such as Tower Bridge and Eastnor Castle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Fred Dibnah&#39;s Railway Collection </p>
+<p>Midland Railway: Fred Dibnah visits the Midland Railway Centre in Derbyshire, is given a tour of the sheds and gets to have a go on the hydraulic riveter.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Fred Dibnah&#39;s Railway Collection </p>
+<p>Severn Valley Railway: Fred Dibnah drives his own engine to Bridgnorth, Shropshire, to see an engine repair shed and purpose-built boiler shop.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Fred Dibnah&#39;s Railway Collection </p>
+<p>Great Central Railway: Fred visits the Great Central Railway, the only remaining main line railway in the country which still has steam locomotives, where he takes a footplate ride.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>The Industrial Landscape: Fred Dibnah traces the development of steam power from the earliest experiments in the ancient world to the modern nuclear power station.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>Backstreet Mechanic: A look at Fred Dibnah&#39;s back garden, which housed one of the best examples of a steam-powered engineering workshop in the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>The Machines That Changed the World: Fred Dibnah&#39;s interest in the Industrial Revolution, which elevated the profile of this significant period in British history.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>Men of Steel: A profile of some of Fred Dibnah&#39;s favourite Victorian engineers, reflecting his interest in their belief in the importance of hard work and enterprise.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>The Victorian Gentleman: Recalling Fred Dibnah&#39;s love of 19th-century life, as well as his admiration for great feats such as Tower Bridge and Eastnor Castle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Fred Dibnah&#39;s Railway Collection </p>
+<p>Midland Railway: Fred Dibnah visits the Midland Railway Centre in Derbyshire, is given a tour of the sheds and gets to have a go on the hydraulic riveter.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Fred Dibnah&#39;s Railway Collection </p>
+<p>Severn Valley Railway: Fred Dibnah drives his own engine to Bridgnorth, Shropshire, to see an engine repair shed and purpose-built boiler shop.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Fred Dibnah&#39;s Railway Collection </p>
+<p>Great Central Railway: Fred visits the Great Central Railway, the only remaining main line railway in the country which still has steam locomotives, where he takes a footplate ride.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>The Industrial Landscape: Fred Dibnah traces the development of steam power from the earliest experiments in the ancient world to the modern nuclear power station.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>Backstreet Mechanic: A look at Fred Dibnah&#39;s back garden, which housed one of the best examples of a steam-powered engineering workshop in the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>The Machines That Changed the World: Fred Dibnah&#39;s interest in the Industrial Revolution, which elevated the profile of this significant period in British history.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>Men of Steel: A profile of some of Fred Dibnah&#39;s favourite Victorian engineers, reflecting his interest in their belief in the importance of hard work and enterprise.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Fred Dibnah&#39;s World of Steam, Steel &amp; Stone </p>
+<p>The Victorian Gentleman: Recalling Fred Dibnah&#39;s love of 19th-century life, as well as his admiration for great feats such as Tower Bridge and Eastnor Castle.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Great American Railroad Journeys </p>
+<p>Philadelphia to Gettysburg: Michael Portillo travels through Philadelphia, and pays tribute its most famous fictional son, Rocky Balboa.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Great American Railroad Journeys </p>
+<p>Wilmington to Fort McHenry: Michael Portillo reaches the boundary between the northern and southern states - the Mason-Dixon line.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Great American Railroad Journeys </p>
+<p>Washington to Mount Vernon: Michael Portillo arrives in Washington, DC, the centre of political power in the US.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: Great American Railroad Journeys </p>
+<p>Manassas to Jamestown: Michael Portillo arrives in Manassas, Virginia, scene of two crucial battles during the American Civil War.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40AM: Great American Railroad Journeys </p>
+<p>Minneapolis - St Paul: Michael Portillo travels through Minneapolis and St Paul, where he explores how the power of the Mississippi helped Minneapolis become a great industrial centre.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Attenborough&#39;s Natural Curiosities </p>
+<p>Ferocious Fighters: More creatures that have fascinated people for centuries. This episode looks at Siamese fighting fish, a creature that fights its own reflection.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">10:00AM: D-Day To Berlin </p>
+<p>The Struggle to Break Out: Allied forces broke out from the Normandy beach-head in June 1944 and advanced across Europe, but tensions grew between Eisenhower and Montgomery.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: D-Day To Berlin </p>
+<p>Allies at War: Anglo-American relations toward the end of 1944 began to sour as the Allies fought in the conference chamber for the right to direct the final assault on Germany.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: D-Day To Berlin </p>
+<p>The Dream that Died: The last few months of the war involved final battles in Germany, the assault on Berlin, Hitler&#39;s death, and the emergence of a new dictator: Soviet leader Joseph Stalin.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Men and the Machines That Beat Hitler </p>
+<p>Mark Urban tells the incredible story of six heroic veterans who served in the Royal Tank Regiment in WWII, starting with their time in Dunkirk and North Africa.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Men and the Machines That Beat Hitler </p>
+<p>Mark Urban continues the story of men from the Fifth Royal Tank Regiment. This moving final episode covers D-Day, the battle for Normandy and eventual victory in Germany.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Last Heroes of D-Day with Dan Snow </p>
+<p>Part one of two. Dan Snow examines how meticulous planning, espionage and 3D aerial photos helped the Allied forces gain a foothold in northern France in June 1944.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Last Heroes of D-Day with Dan Snow </p>
+<p>Part two of two. Dan Snow&#39;s documentary tells the powerful and heroic stories of those who risked their lives on the beaches of Normandy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Great War Stories with Dan Snow </p>
+<p>A selection of previously untold accounts from the First World War, from the first civilian killed in the conflict to the letters from a frontline soldier to a little girl back home.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: D-Day To Berlin </p>
+<p>The Struggle to Break Out: Allied forces broke out from the Normandy beach-head in June 1944 and advanced across Europe, but tensions grew between Eisenhower and Montgomery.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: D-Day To Berlin </p>
+<p>Allies at War: Anglo-American relations toward the end of 1944 began to sour as the Allies fought in the conference chamber for the right to direct the final assault on Germany.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: D-Day To Berlin </p>
+<p>The Dream that Died: The last few months of the war involved final battles in Germany, the assault on Berlin, Hitler&#39;s death, and the emergence of a new dictator: Soviet leader Joseph Stalin.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Men and the Machines That Beat Hitler </p>
+<p>Mark Urban tells the incredible story of six heroic veterans who served in the Royal Tank Regiment in WWII, starting with their time in Dunkirk and North Africa.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Men and the Machines That Beat Hitler </p>
+<p>Mark Urban continues the story of men from the Fifth Royal Tank Regiment. This moving final episode covers D-Day, the battle for Normandy and eventual victory in Germany.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Last Heroes of D-Day with Dan Snow </p>
+<p>Part one of two. Dan Snow examines how meticulous planning, espionage and 3D aerial photos helped the Allied forces gain a foothold in northern France in June 1944.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Last Heroes of D-Day with Dan Snow </p>
+<p>Part two of two. Dan Snow&#39;s documentary tells the powerful and heroic stories of those who risked their lives on the beaches of Normandy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Great War Stories with Dan Snow </p>
+<p>A selection of previously untold accounts from the First World War, from the first civilian killed in the conflict to the letters from a frontline soldier to a little girl back home.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: D-Day To Berlin </p>
+<p>The Struggle to Break Out: Allied forces broke out from the Normandy beach-head in June 1944 and advanced across Europe, but tensions grew between Eisenhower and Montgomery.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: D-Day To Berlin </p>
+<p>Allies at War: Anglo-American relations toward the end of 1944 began to sour as the Allies fought in the conference chamber for the right to direct the final assault on Germany.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: D-Day To Berlin </p>
+<p>The Dream that Died: The last few months of the war involved final battles in Germany, the assault on Berlin, Hitler&#39;s death, and the emergence of a new dictator: Soviet leader Joseph Stalin.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50AM: The Men and the Machines That Beat Hitler </p>
+<p>Mark Urban tells the incredible story of six heroic veterans who served in the Royal Tank Regiment in WWII, starting with their time in Dunkirk and North Africa.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40AM: The Men and the Machines That Beat Hitler </p>
+<p>Mark Urban continues the story of men from the Fifth Royal Tank Regiment. This moving final episode covers D-Day, the battle for Normandy and eventual victory in Germany.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Attenborough&#39;s Natural Curiosities </p>
+<p>Stretched To The Limit: Sir David Attenborough looks at some amazing quirks of evolution. This time, we focus on the giraffe&#39;s neck and the chameleon&#39;s tongue.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Teleshopping </p>
+<p>Shopping from Home.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Steptoe and Son </p>
+<p>New. Wallah-Wallah Catsmeat: When Hercules the horse is ill, Harold is much cheered when the other rag and bone men bring good quality goods for him to sell since he can&#39;t go out himself.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Steptoe and Son </p>
+<p>New. The Bath: Albert decides to build a bathroom in a very inconvenient place for Harold, who is having a lady friend over for cocktails.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:20AM: Steptoe and Son </p>
+<p>New. The Stepmother: Albert decides to get married again, but despite the qualities of his future stepmother, Harold does everything to put a stop to it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Steptoe and Son </p>
+<p>New. Sixty-Five Today: Harold takes Albert on a big night out in the West End to celebrate his birthday, but the night soon turns into a disaster with no beer and horrible food.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:40PM: Steptoe and Son </p>
+<p>New. A Musical Evening: Harold plans a musical evening with some old 78rpm records, while Steptoe Sr. insists on noisily mending his shoes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:20PM: Steptoe and Son </p>
+<p>New. Full House: Albert is unhappy when Harold brings three new friends round to play cards, suspecting, rightly, that they are cheats taking advantage of Harold&#39;s gullibility.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Steptoe and Son </p>
+<p>New. Is That Your House Outside?: While out on his rounds Harold falls for a wealthy married woman. Albert is unimpressed and tries to talk Harold out of making a fool of himself.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Steptoe and Son </p>
+<p>Homes Fit For Heroes: Harold plans to join the crew of a sailing ship travelling the world for two years, so he puts a reluctant Albert into a nursing home in the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Steptoe and Son </p>
+<p>The Wooden Overcoats: Harold brings home a cart full of coffins and Albert, who&#39;s very superstitious, moves into the stable to sleep, leaving Harold alone in the house at night.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Steptoe and Son </p>
+<p>Wallah-Wallah Catsmeat: When Hercules the horse is ill, Harold is much cheered when the other rag and bone men bring good quality goods for him to sell since he can&#39;t go out himself.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: Steptoe and Son </p>
+<p>The Bath: Albert decides to build a bathroom in a very inconvenient place for Harold, who is having a lady friend over for cocktails.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10PM: Steptoe and Son </p>
+<p>The Stepmother: Albert decides to get married again, but despite the qualities of his future stepmother, Harold does everything to put a stop to it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Steptoe and Son </p>
+<p>Sixty-Five Today: Harold takes Albert on a big night out in the West End to celebrate his birthday, but the night soon turns into a disaster with no beer and horrible food.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Steptoe and Son </p>
+<p>A Musical Evening: Harold plans a musical evening with some old 78rpm records, while Steptoe Sr. insists on noisily mending his shoes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10PM: Steptoe and Son </p>
+<p>Full House: Albert is unhappy when Harold brings three new friends round to play cards, suspecting, rightly, that they are cheats taking advantage of Harold&#39;s gullibility.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50PM: Steptoe and Son </p>
+<p>Is That Your House Outside?: While out on his rounds Harold falls for a wealthy married woman. Albert is unimpressed and tries to talk Harold out of making a fool of himself.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Steptoe and Son </p>
+<p>Homes Fit For Heroes: Harold plans to join the crew of a sailing ship travelling the world for two years, so he puts a reluctant Albert into a nursing home in the country.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Steptoe and Son </p>
+<p>The Wooden Overcoats: Harold brings home a cart full of coffins and Albert, who&#39;s very superstitious, moves into the stable to sleep, leaving Harold alone in the house at night.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:35PM: Steptoe and Son </p>
+<p>Wallah-Wallah Catsmeat: When Hercules the horse is ill, Harold is much cheered when the other rag and bone men bring good quality goods for him to sell since he can&#39;t go out himself.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15PM: Steptoe and Son </p>
+<p>The Bath: Albert decides to build a bathroom in a very inconvenient place for Harold, who is having a lady friend over for cocktails.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:55PM: Steptoe and Son </p>
+<p>The Stepmother: Albert decides to get married again, but despite the qualities of his future stepmother, Harold does everything to put a stop to it.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:35PM: Steptoe and Son </p>
+<p>Sixty-Five Today: Harold takes Albert on a big night out in the West End to celebrate his birthday, but the night soon turns into a disaster with no beer and horrible food.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

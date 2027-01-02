@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5Drama audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>5Drama audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="5Drama.uk" data-remove="Remove 5Drama from favourites">Add 5Drama to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="5drama-audio-described.docx">Word version</a></li>
+<li><a href="5drama-audio-described.txt">Plain text version</a></li>
+<li><a href="5drama.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:30AM: Murder Before Evensong </p>
+<p>Murder mystery with Matthew Lewis. Neil disagrees with Daniel that the murder victims are connected by their interest in the war. Daniel realises Kath harbours a deep personal secret. (Episode 4 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Murder She Wrote </p>
+<p>Out on parole, Jessica&#39;s former publisher tries to woo her back into the fold.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Murder She Wrote </p>
+<p>An alleged Mark Twain manuscript begets greed, deception, arson, and murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Murder She Wrote </p>
+<p>Jessica pays a visit to Nashville to catch up with her blues singer friend, Patti Sue Diamond, but must investigate who poisoned Patti Sue and her husband.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Murder She Wrote </p>
+<p>Dennis Stanton investigates when a prominent pianist&#39;s wife is murdered shortly after the pianist&#39;s hands are badly burnt.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Murder She Wrote </p>
+<p>Jessica and Dr Seth Hazlitt are kidnapped by the vengeful son of a wounded mobster who died after Seth performed surgery on him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Murder She Wrote </p>
+<p>Time spent with a married old flame sees smooth Dennis Stanton suspected of a killing.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Murder She Wrote </p>
+<p>Jessica tries to clear the name of Cabot Cove&#39;s sheriff when he is accused of murdering the crooked son of an ambassador.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Murder She Wrote </p>
+<p>A fan from Texas poses as Jessica and investigates a possible case of cheating at a dog show, but winds up getting killed in a car crash after leaving jail.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Dalgliesh </p>
+<p>Dalgliesh finds evidence of a crucial conversation that Sally had before she died. And through a series of testing interrogations, he unearths the killer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">9:00AM: Murder Before Evensong </p>
+<p>Neil and Daniel&#39;s fledgling friendship is threatened as they argue. Audrey identifies the sender of malicious threats to Daniel. Daniel makes a breakthrough with a disturbing discovery. (Episode 5 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Madame Blanc Mysteries </p>
+<p>As Jean and Dom&#39;s Christmas Eve wedding draws closer, the village is shaken by the murder of the mayor in a case that stirs village politics and old loyalties. Starring Sally Lindsay.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Madame Blanc Mysteries </p>
+<p>Jean is drawn into a murder investigation when a dead woman is discovered wearing an exquisite Tahitian black pearl necklace that Jean sold only the previous day. Sally Lindsay stars.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Madame Blanc Mysteries </p>
+<p>Dom is delighted when old friend Freddie, a singer, arrives to perform, but their reunion turns deadly when Freddie&#39;s assistant is poisoned, leaving Jean to unravel the mystery.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Murder Most Puzzling </p>
+<p>It&#39;s Cora&#39;s birthday and she&#39;s itching for a case to solve. Becky hires her to investigate a convicted killer&#39;s plea of innocence, leading Cora into a tangled web of lies and secrets.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Murder Most Puzzling </p>
+<p>A famous face returns to Bakerbury, stirring up the past and triggering tensions. As emotions run high and secrets unravel, The Puzzle Lady faces one of her toughest challenges yet.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Forever Home </p>
+<p>Douglas Henshall stars in Graham Norton&#39;s bestseller. As her husband Robert starts to lose his memory, Carol (Amy Nuttall) attempts to untangle the mystery of his first wife&#39;s departure. (Episode 1 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Forever Home </p>
+<p>Amy Nuttall stars in this adaptation of Graham Norton&#39;s mystery. A shocking discovery leaves Carol terrified, especially as Robert&#39;s behaviour grows increasingly erratic and menacing. (Episode 2 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Forever Home </p>
+<p>As Carol searches for answers about Neil Barrie, she uncovers new information about the family&#39;s past, leading her to investigate a remote property where she believes Neil may be hiding. (Episode 3 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Forever Home </p>
+<p>Denise Welch and Douglas Henshall star in Graham Norton&#39;s bestseller. After Carol&#39;s shattering discovery, Kaden brings news of a cash buyer for Stable Row whose identity shocks everyone. (Episode 4 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Forever Home </p>
+<p>Robert receives a visitor who warns him to keep his mouth shut about what happened 20 years ago. Dan arrives at a chaotic fundraiser, ready to make an arrest for murder. (Episode 5 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Forever Home </p>
+<p>Amy Nuttall and Douglas Henshall star in the conclusion of Graham Norton&#39;s bestseller. Carol steps up her own investigation, leading her toward something far more disturbing than murder. (Episode 6 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Murder Before Evensong </p>
+<p>Gripping finale of the murder mystery. Daniel lays a trap for the killer, luring them to the bunker. But in the process he puts his life in grave danger. (Episode 6 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Murder Most Puzzling </p>
+<p>Crime drama series starring Phyllis Logan as Cora Felton, the Puzzle Lady. After the body of a teenage girl is found in a cemetery, a detective enlists Cora to help solve the mystery.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Murder She Wrote </p>
+<p>Jessica&#39;s night at a political fund-raiser becomes overshadowed by murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Murder She Wrote </p>
+<p>The owner of a new fitness club in Cabot Cove has secrets that lead to murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Good Ship Murder </p>
+<p>Two widows embark on a grief cruise to celebrate the lives of their departed loved ones. But after the pair visit a shrine, one is found murdered. Jack and Kate are on the case.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: All Creatures Great and Small </p>
+<p>James Herriot follows his dream to become a vet in the magnificent Yorkshire Dales. He soon discovers that treating the animals is as much about treating their owners.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Coma </p>
+<p>Gripping new drama starring Jason Watkins as Simon, a family man at breaking point who is being terrorised by local teenagers. A split-second decision has devastating consequences. (Episode 1 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:00PM: Murder She Wrote </p>
+<p>During a visit to St. Louis, Jessica must help a friend who is not only facing pressure from the IRS, but who is also suspected of murdering her husband.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Murder She Wrote </p>
+<p>Jessica Fletcher attends a party for a celebrated thoroughbred horse in Kentucky, where a feud between neighbours leads to murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Good Ship Murder </p>
+<p>In Malta, one of a pair of brothers is murdered during a scavenger hunt. Back on the ship, Kate is forced to take control of the bridge as Marlowe potentially puts the ship in peril.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: All Creatures Great and Small </p>
+<p>Skeldale House descends into chaos with the arrival of Siegfried&#39;s wayward brother Tristan. Helen provides James with a reason to stay in the Dales.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Coma </p>
+<p>Tensions heighten as Simon is hailed a local hero and has to keep up his lie, while Jordan remains in a coma. Paul starts his own digging, and the tangled web of lies starts to unravel. (Episode 2 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">3:00PM: Murder She Wrote </p>
+<p>Bonnie reunites with her father who disappeared 20 years earlier following a bank robbery. When he is found murdered, Bonnie&#39;s husband Dave becomes a suspect.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Murder She Wrote </p>
+<p>Insurance investigator Dennis Stanton becomes involved in a murder case while delving into the disappearance of a shy ventriloquist&#39;s dummy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Good Ship Murder </p>
+<p>After a nightclub owner&#39;s slimy business associate is murdered - by being pushed off the venue&#39;s balcony - Jack and Kate get on the case. Meanwhile, the pair reach a new understanding.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: All Creatures Great and Small </p>
+<p>Siegfried hopes to bag the job of Attending Vet at Darrowby Racecourse, by buttering up the head of the race course, General Ransom.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Coma </p>
+<p>While DS Evans and Paul search for the truth, Simon and his family seek a way out. Have the lies finally caught up with Simon? Jason Watkins stars. (Episode 3 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:10AM: Sight Unseen </p>
+<p>Former homicide detective Tess Avery, now blind, teams up with Sunny, a remote sighted guide and agoraphobe, to catch killers who elude police in this high-stakes thriller series.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: Sight Unseen </p>
+<p>When a victim from one of Tess&#39; unsolved cases wakes from a coma, her guide Sunny challenges her to get involved.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Murder She Wrote </p>
+<p>Jessica comes to the aid of an accused mother and son despite the woman&#39;s startling claims about the sleuth&#39;s late husband.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Murder She Wrote </p>
+<p>In search of a quilt, Jessica takes a trip into Amish country, where her companion is accused of murder.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Good Ship Murder </p>
+<p>When a crew member is murdered, Jack and a devastated Kate are on the case. And after Marlowe is arrested, an unconvinced Jack vows to bring the true culprit to justice.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: All Creatures Great and Small </p>
+<p>When Mrs Pumphrey&#39;s Tricki Woo takes a turn for the worse, James takes drastic action. But things do not go to as expected. Tristan prepares to return to Edinburgh University.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Coma </p>
+<p>Time is running out for Simon and Beth as their lies catch up with them, while Paul and his heavies aren&#39;t far behind. Is it time to finally give up and go to the police - or to run? (Episode 4 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:10AM: Sight Unseen </p>
+<p>Searching for her missing brother, Tess inserts herself into Jake&#39;s investigation to identify a John Doe, but finds his killer instead.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Sight Unseen </p>
+<p>After turning down a token job offer to come back to the force, Tess doubles down, secretly tackling a murder case with Sunny&#39;s assistance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Murder She Wrote </p>
+<p>A friend Jessica once helped clear of murder is accused of serving arsenic in her restaurant.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Murder She Wrote </p>
+<p>...Nick Cullhane. A representative for a brewery writes a book about the family&#39;s secrets and asks Jessica to read it - but the author is murdered.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Madame Blanc Mysteries </p>
+<p>Things take a dark turn for Jean when she discovers that along with her husband, all of their money has disappeared, their shop re-mortgaged to the hilt and the assets pawned off.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: All Creatures Great and Small </p>
+<p>James is pleased as punch to be the Attending Vet at the Darrowby Show, but Siegfried and Tristan take bets on how long he will last.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

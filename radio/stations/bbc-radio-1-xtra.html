@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBC Radio 1 Xtra listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to Radio listings by station</a></li>
+</ul>
+</nav>
+<main>
+<h1>BBC Radio 1 Xtra listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="BBCR1X.uk" data-remove="Remove BBC Radio 1 Xtra from favourites">Add BBC Radio 1 Xtra to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="bbc-radio-1-xtra.docx">Word version</a></li>
+<li><a href="bbc-radio-1-xtra.txt">Plain text version</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: 1Xtra&#39;s Friday Night Party with Izzy Bossy </p>
+<p>Izzy starts your year with the biggest riddims. She&#39;s asked a few of her friends including Beenie Man, Masicka and Chip to select the tunes to bring in 2027!</p>
+</li>
+<li>
+<p class="programme">12:30AM: 1Xtra&#39;s Friday Night Party with... </p>
+<p>...Izzy Bossy - The Bossy Mix. Izzy mixes up the riddims which soundtracked our year as we look ahead to the new one.</p>
+</li>
+<li>
+<p class="programme">1:00AM: 1Xtra&#39;s Rave Show with Jeremiah Asiamah </p>
+<p>Looking back on 26 Jerry is hitting play on the some of his favourite moments of the year.</p>
+</li>
+<li>
+<p class="programme">2:30AM: 1Xtra&#39;s Rave Show - The Rave Mix </p>
+<p>Revisiting Jerry&#39;s favourite Rave Mix of the year, Douvelle19 for 30 minutes of fire.</p>
+</li>
+<li>
+<p class="programme">3:00AM: 1Xtra&#39;s R&amp;B Show with Chuckie </p>
+<p>Chuckie presses play on his favourite R&amp;B releases and goes through numbers 20 to 16 for his Top 20 R&amp;B tracks of the year! Plus, this week&#39;s Chuckie&#39;s Chamber is R&amp;B band 112.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 1Xtra&#39;s R&amp;B Slow Jamz Mix with Chuckie </p>
+<p>Chuckie celebrates the R&amp;B groups. Playing hits from SWV, Dru Hill, 112, Jodeci, The Mint Collective and many more.</p>
+</li>
+<li>
+<p class="programme">5:00AM: 1Xtra Salutes... Alicia Keys </p>
+<p>1xtra Salutes Alicia Keys with her biggest tracks and collaborations back to back including Fallin&#39;, Empire State of Mind and Sleeping With a Broken Heart.</p>
+</li>
+<li>
+<p class="programme">6:00AM: 1Xtra&#39;s Throwback Party </p>
+<p>Keke brings your throwback hour rave honouring north London&#39;s very own, Ms. Dynamite, with a My G celebrating her career in UK music.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Swarzy </p>
+<p>Wake up with Swarzy for bold energy, fire tunes and one mystery game that always gets messy. Expect bangers, chaos and something you didn&#39;t see coming.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Fee Mak </p>
+<p>Happy New Year Y&#39;all! Also HB2U if it&#39;s your burfday today!</p>
+</li>
+<li>
+<p class="programme">1:00PM: Joelah Noble </p>
+<p>Joelah&#39;s giving 2027 a kick-start with her joy and great vibes!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Snoochie Shy and Manga Saint Hilare </p>
+<p>Snoochie Shy and Manga Saint Hilare hype up your Saturday afternoon. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">7:00PM: 1Xtra&#39;s Pre-Party Show with DJ Target </p>
+<p>DJ Target kick-starts the Saturday night party. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Kenny Allstar </p>
+<p>Kenny brings the party to you, with the biggest hits and bangers to kickstart your 2027! @1Xtra on social. Contains strong language.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 1Xtra&#39;s R&amp;B Show with Chuckie </p>
+<p>Chuckie starts 2027 with his favourite hits from the R&amp;B world. @1Xtra on social.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: 1Xtra&#39;s R&amp;B Show with Chuckie </p>
+<p>Chuckie starts 2027 with his favourite hits from the R&amp;B world. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">12:30AM: 1Xtra&#39;s R&amp;B Slow Jamz Mix with Chuckie </p>
+<p>Chuckie mixes up R&amp;B slow jams. Playing hits from SZA, Drake, Summer Walker, Masego and more.</p>
+</li>
+<li>
+<p class="programme">1:00AM: 1Xtra&#39;s Throwback Thursday </p>
+<p>Nothing but the best hip-hop Anthems. Certified.</p>
+</li>
+<li>
+<p class="programme">2:00AM: 1Xtra Salutes the UK: 2010s Black Music </p>
+<p>An hour of huge tracks from UK artists that helped shape the 2010s at home and abroad.</p>
+</li>
+<li>
+<p class="programme">3:00AM: 1Xtra Salutes... Metro Boomin </p>
+<p>Shouting out one of the biggest names in hip-hop with 60 minutes of his biggest tracks and collaborations - Metro Boomin!</p>
+</li>
+<li>
+<p class="programme">4:00AM: David Rodigan </p>
+<p>The best Sunday reggae vibes. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">6:00AM: 1Xtra&#39;s Throwback Party </p>
+<p>Keke brings your throwback hour rave honouring Bajan singer Rihanna with a My G celebrating her career in music.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Fee Mak </p>
+<p>Your Sunday breakfast reset. Fee&#39;s got big tunes, bold games and the stories you missed.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Trevor Nelson </p>
+<p>Trevor Nelson eases you into your day with classic R&amp;B and hip-hop gems. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">1:00PM: David Rodigan </p>
+<p>The best Sunday reggae vibes. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Official UK Afrobeats Chart Show with Eddie Kadi </p>
+<p>Eddie Kadi counts down The first Official UK Afrobeats Chart of 2027. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Rampage </p>
+<p>Three hours of hip-hop, dancehall, UKG, jungle and more in the mix from Rampage Sound. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Heartless Crew </p>
+<p>Sit back and catch a vibe with HLC, as we ease into the New Year with some new and classic songs!</p>
+</li>
+<li>
+<p class="programme">9:00PM: 1Xtra Talks with Richie Brave: The Music Is Black </p>
+<p>Richie Brave presents a The Music Is Black special. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC Introducing on 1Xtra with Theo Johnson </p>
+<p>Theo Johnson calls on BBC Introducing presenters from across the UK to help uncover and champion the next wave of emerging talent as they reveal their Ones to Watch for 2027!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: 1Xtra&#39;s Dancehall Show - Seani&#39;s Top Selector Mix </p>
+<p>Seani B celebrates Black History Month by spotlighting different decades of dancehall starting this week with the 2010s.</p>
+</li>
+<li>
+<p class="programme">12:30AM: 1Xtra&#39;s Dancehall Show - Seani&#39;s Top Selector Mix </p>
+<p>Seani hands over control of the Top Selector Mix to DJ MJ with a classic Reggae mix.</p>
+</li>
+<li>
+<p class="programme">1:00AM: 1Xtra Salutes... Trinidad and Tobago </p>
+<p>1Xtra Salutes the Caribbean as DJ Ana transports us to the 868 for the best in soca.</p>
+</li>
+<li>
+<p class="programme">3:00AM: 1Xtra Salutes... Kano </p>
+<p>1Xtra salutes Kano, a trailblazer in UK Black music whose impactful lyrics and unique style have helped shape the genre.</p>
+</li>
+<li>
+<p class="programme">4:00AM: 1Xtra&#39;s R&amp;B Slow Jamz Mix with Chuckie </p>
+<p>Chuckie plays R&amp;B hits from Jodeci, USHER, Keyshia Cole, Ginuwine and more.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 1Xtra&#39;s Throwback Thursday </p>
+<p>Be the superstar you really are. The stage is yours. Sing it like a mega star. You know the lyrics, now take the mic and give it all you&#39;ve got!</p>
+</li>
+<li>
+<p class="programme">5:30AM: 1Xtra&#39;s Throwback Party </p>
+<p>Keke brings your throwback hour rave with rapper and actor Ludacris!</p>
+</li>
+<li>
+<p class="programme">6:32AM: 1Xtra Playlists </p>
+<p>The sound of 1Xtra, uninterrupted...</p>
+</li>
+<li>
+<p class="programme">7:00AM: 1Xtra Breakfast with Nadia Jae </p>
+<p>Wake up with Nadia for the perfect mix of music, gossip and giggles! @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">10:00AM: DJ Day Day </p>
+<p>It&#39;s just a new week, new day! DJ Day Day soundtracks your mid-morning and tests your music knowledge. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Newsbeat @ 12:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Sian Anderson </p>
+<p>Sian helps you through your afternoon!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Remi Burgz </p>
+<p>Remi injects the best music, laughs and energy into your afternoon. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Newsbeat @ 17:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Remi Burgz </p>
+<p>It&#39;s Monday, so you know what that means - Pitch Perfect! Get your requests in! @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">7:00PM: DJ Target </p>
+<p>Target has 1Xtra&#39;s ultimate guide to new music. It&#39;s a brand new year and so of course DJ Target will be running through the best new releases. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Snoochie Shy </p>
+<p>Late-night music and mayhem with Snoochie. @1Xtra on social. Contains strong language and scenes of a sexual nature.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 1Xtra&#39;s AfroSounds Show with DJ Edu </p>
+<p>Edu reflects on some of his highlights from 2026, including interviews with the late Congolese Promoter Moko, Uganda superstar Shakeenah and Ghana&#39;s Dopenation.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: 1Xtra&#39;s AfroSounds Show with DJ Edu </p>
+<p>Edu reflects on some of his highlights from 2026, including interviews with the late Congolese Promoter Moko, Uganda superstar Shakeenah and Ghana&#39;s Dopenation.</p>
+</li>
+<li>
+<p class="programme">12:30AM: 1Xtra&#39;s AfroSounds Show with DJ Edu - The AfroSounds Mix </p>
+<p>DJ Edu replays one of his favourite Afrosounds Mixes of 2026, his Rave 2 Radio with Zimbabwe&#39;s Uncle Toxic and B Munii.</p>
+</li>
+<li>
+<p class="programme">1:00AM: 1Xtra&#39;s R&amp;B Show with Chuckie </p>
+<p>Chuckie goes through his top 10 R&amp;B tracks of 2026. Plus, his Chuckie&#39;s Chamber is from Mariah Carey. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">2:30AM: 1Xtra&#39;s R&amp;B Slow Jamz Mix with Chuckie </p>
+<p>Chuckie mixes up R&amp;B slow jams. Dedicating the Slow Jamz Mix to women in R&amp;B. Hits from SWV, Ashanti, Mariah The Scientist, Kehlani and more.</p>
+</li>
+<li>
+<p class="programme">3:00AM: 1Xtra Salutes... St Kitts and Nevis </p>
+<p>1Xtra Salutes the Caribbean with DJ Tero repping the 869.</p>
+</li>
+<li>
+<p class="programme">4:00AM: 1Xtra&#39;s Rave Show - The Rave Mix </p>
+<p>LEXII delivers a hot 30-minute mix.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 1Xtra&#39;s Throwback Thursday </p>
+<p>Name me a more iconic era for British music. I&#39;ll wait.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 1Xtra&#39;s Throwback Party </p>
+<p>Keke brings your Notting Hill Carnival throwback hour rave joined by her mum and honouring Jamaican artist, Beres Hammond with a My G celebrating his career in reggae music.</p>
+</li>
+<li>
+<p class="programme">6:32AM: 1Xtra Playlists </p>
+<p>The sound of 1Xtra, uninterrupted...</p>
+</li>
+<li>
+<p class="programme">7:00AM: 1Xtra Breakfast with Nadia Jae </p>
+<p>Wake up with Nadia for the perfect mix of music, gossip and giggles! @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">10:00AM: DJ Day Day </p>
+<p>Lively chat with DJ Day Day and the best soundtrack for your mid-morning! Get in touch. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Newsbeat @ 12:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Sian Anderson </p>
+<p>Sian helps you through your afternoon!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Remi Burgz </p>
+<p>Remi injects the best music, laughs and energy into your afternoon. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Newsbeat @ 17:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Remi Burgz </p>
+<p>Get your requests in, it&#39;s time for Traffic Jams! @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">7:00PM: DJ Target </p>
+<p>Target has 1Xtra&#39;s ultimate guide to new music. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">9:00PM: 1Xtra&#39;s Alternative Selection with CassKidd </p>
+<p>Electronic, experimental hip-hop plus emerging genres and moods from around the world. Contains strong language.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Manga Saint Hilare </p>
+<p>Manga gives you two hours of grime and takes the reign on The Step Up Selecta Mix. Contains strong language.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Manga Saint Hilare </p>
+<p>Manga gives you two hours of grime and takes the reign on The Step Up Selecta Mix. Contains strong language.</p>
+</li>
+<li>
+<p class="programme">1:00AM: 1Xtra&#39;s Rave Show with Jeremiah Asiamah </p>
+<p>Jeremiah celebrates some of the year&#39;s best Rave Show moments.</p>
+</li>
+<li>
+<p class="programme">2:30AM: 1Xtra&#39;s Rave Show - The Rave Mix </p>
+<p>Jerry is revisiting some of the best Rave Mixes of 2026 - Up first... Sommers.</p>
+</li>
+<li>
+<p class="programme">3:00AM: 1Xtra Salutes... Summer Walker </p>
+<p>1Xtra celebrates Summer Walker! Featuring an hour of her best tunes.</p>
+</li>
+<li>
+<p class="programme">4:00AM: 1Xtra&#39;s R&amp;B Slow Jamz Mix with Chuckie </p>
+<p>Chuckie celebrates the R&amp;B groups. Playing hits from SWV, Dru Hill, 112, Jodeci, The Mint Collective and many more.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 1Xtra&#39;s Throwback Thursday </p>
+<p>This party mix crosses all the party genres, funk, soul, disco, R&amp;B, hip hop, UK Garage and more.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 1Xtra&#39;s Throwback Party </p>
+<p>Keke brings your throwback hour rave honouring Jamaica&#39;s very own, Konshens, with a My G celebrating his career in dancehall music.</p>
+</li>
+<li>
+<p class="programme">6:32AM: 1Xtra Playlists </p>
+<p>The sound of 1Xtra, uninterrupted...</p>
+</li>
+<li>
+<p class="programme">7:00AM: 1Xtra Breakfast with Nadia Jae </p>
+<p>Wake up with Nadia for the perfect mix of music, gossip and giggles! @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">10:00AM: DJ Day Day </p>
+<p>Lively chat with DJ Day Day and the best soundtrack for your morning! @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Newsbeat @ 12:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Sian Anderson </p>
+<p>Sian helps you through your afternoon!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Remi Burgz </p>
+<p>Remi injects the best music, laughs and energy into your afternoon. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Newsbeat @ 17:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Remi Burgz </p>
+<p>Get your requests in, it&#39;s time for Traffic Jams! @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">7:00PM: DJ Target </p>
+<p>Target has 1Xtra&#39;s ultimate guide to new music. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">9:00PM: 1Xtra&#39;s AfroSounds Show with DJ Edu </p>
+<p>The hottest sounds out of Africa - Afrobeats from all corners of the motherland. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">10:30PM: 1Xtra&#39;s AfroSounds Show with DJ Edu - The AfroSounds Mix </p>
+<p>DJ Edu mixes up Afrobeats. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 1Xtra&#39;s Throwback Party </p>
+<p>The best hip-hop, R&amp;B, garage, dancehall hits and more from the 90s, 00s and 10s with Keke!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: 1Xtra&#39;s Throwback Thursday </p>
+<p>2007 was iconic. Soulja Boy had us dancing, Umbrella topped the charts and the iPhone changed the game. These bangers defined an era. Press play, turn it up and relive it all.</p>
+</li>
+<li>
+<p class="programme">1:00AM: 1Xtra&#39;s Friday Night Party with Izzy Bossy </p>
+<p>Izzy starts your year with the biggest riddims. She&#39;s asked a few of her friends including Beenie Man, Masicka and Chip to select the tunes to bring in 2027!</p>
+</li>
+<li>
+<p class="programme">2:30AM: 1Xtra&#39;s Friday Night Party with... </p>
+<p>...Izzy Bossy - The Bossy Mix. Izzy mixes up the riddims which soundtracked our year as we look ahead to the new one.</p>
+</li>
+<li>
+<p class="programme">3:00AM: 1Xtra Salutes... So Solid Crew </p>
+<p>1Xtra Salutes So Solid Crew! Featuring an hour of their greatest tunes and chats.</p>
+</li>
+<li>
+<p class="programme">4:00AM: 1Xtra&#39;s Rave Show - The Rave Mix </p>
+<p>Revisiting Jerry&#39;s favourite Rave Mix of the year, Douvelle19 for 30 minutes of fire.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 1Xtra&#39;s Throwback Thursday </p>
+<p>Celebrating the awesomeness of women all across the world.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 1Xtra&#39;s Throwback Party </p>
+<p>Keke brings your throwback hour rave honouring Southampton&#39;s very own, Craig David, with a My G celebrating his career in UK music.</p>
+</li>
+<li>
+<p class="programme">6:32AM: 1Xtra Playlists </p>
+<p>The sound of 1Xtra, uninterrupted...</p>
+</li>
+<li>
+<p class="programme">7:00AM: 1Xtra Breakfast with Nadia Jae </p>
+<p>Wake up with Nadia for the perfect mix of music, gossip and giggles! @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">10:00AM: DJ Day Day </p>
+<p>Join DJ Day Day for lively chat, great music and his Lyrical Genius challenge! @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Newsbeat @ 12:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Sian Anderson </p>
+<p>Sian helps you through your afternoon!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Remi Burgz </p>
+<p>Remi injects the best music, laughs and energy into your afternoon. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Newsbeat @ 17:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Remi Burgz </p>
+<p>Get your requests in, it&#39;s time for Traffic Jams! @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">7:00PM: DJ Target </p>
+<p>Target has 1Xtra&#39;s ultimate guide to new music. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">9:00PM: 1Xtra&#39;s Dancehall Show with Seani B </p>
+<p>Bashment party vibes from the Caribbean and beyond. Dancehall, reggae, soca and much more... @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">10:30PM: 1Xtra&#39;s Dancehall Show - Seani&#39;s Top Selector Mix </p>
+<p>Seani B goes in with a Top Selector Mix.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 1Xtra&#39;s Rave Show with Jeremiah Asiamah </p>
+<p>Jeremiah brings you the hottest new Black dance music.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: 1Xtra&#39;s Rave Show with Jeremiah Asiamah </p>
+<p>Jeremiah brings you the hottest new Black dance music.</p>
+</li>
+<li>
+<p class="programme">12:30AM: 1Xtra&#39;s Rave Show - The Rave Mix </p>
+<p>Jeremiah brings you the hottest names in Black dance music for a 30-minute mix.</p>
+</li>
+<li>
+<p class="programme">1:00AM: BBC Introducing on 1Xtra with Theo Johnson </p>
+<p>To celebrate Live Week on 1Xtra, Theo Johnson digs into the archive for some of the best live performances from BBC Introducing artists.</p>
+</li>
+<li>
+<p class="programme">3:00AM: 1Xtra Salutes... Black British Music </p>
+<p>1Xtra Salutes looks back at some of the biggest songs and moments from British Black music featuring Kano, Skepta and Ezra Collective.</p>
+</li>
+<li>
+<p class="programme">4:00AM: 1Xtra&#39;s R&amp;B Slow Jamz Mix with Chuckie </p>
+<p>Chuckie mixes up R&amp;B slow jams from Snoh Aalegra.</p>
+</li>
+<li>
+<p class="programme">4:30AM: 1Xtra&#39;s Throwback Thursday </p>
+<p>Throw it back with the ultimate mix of old skool bangers - packed with unforgettable classics, iconic hooks and feelgood nostalgia.</p>
+</li>
+<li>
+<p class="programme">5:30AM: 1Xtra&#39;s Throwback Party </p>
+<p>Keke brings your throwback hour rave, honouring London&#39;s very own Shy FX with a My G celebrating his career in music.</p>
+</li>
+<li>
+<p class="programme">6:32AM: 1Xtra Playlists </p>
+<p>The sound of 1Xtra, uninterrupted...</p>
+</li>
+<li>
+<p class="programme">7:00AM: 1Xtra Breakfast with Nadia Jae </p>
+<p>Wake up with Nadia for the perfect mix of music, gossip and giggles! @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">10:00AM: DJ Day Day </p>
+<p>Day Day tests your music knowledge and plays a New Year&#39;s mix from Winter! @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Newsbeat @ 12:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Sian Anderson </p>
+<p>Sian helps you through your afternoon!</p>
+</li>
+<li>
+<p class="programme">4:00PM: Remi Burgz </p>
+<p>Remi injects the best music, laughs and energy into your afternoon. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Newsbeat @ 17:45 </p>
+<p>The latest news from around the UK and around the world.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Remi Burgz </p>
+<p>Remi presses play on this week&#39;s AfroMEETS Mix. @1Xtra on social.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Kash &amp; Pharxoh </p>
+<p>Kash &amp; Pharxoh bring the Friday night party to 1Xtra. @1Xtra on socials.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Kash &amp; Pharxoh - The Triple Threat Mix </p>
+<p>Kash &amp; Pharxoh go in the mix.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Snoochie Shy </p>
+<p>The sounds of the streets with Snoochie Shy sitting in. @1Xtra on social. Contains strong language.</p>
+</li>
+<li>
+<p class="programme">10:30PM: The Official UK Rap Chart with Snoochie Shy </p>
+<p>Snoochie Shy brings you the brand new UK Rap Chart. Contains strong language.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 1Xtra&#39;s Friday Night Party with Izzy Bossy </p>
+<p>Izzy Bossy runs the riddims to keep your party rolling.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

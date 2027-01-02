@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBC World Service listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to Radio listings by station</a></li>
+</ul>
+</nav>
+<main>
+<h1>BBC World Service listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="BBCWorldService.uk" data-remove="Remove BBC World Service from favourites">Add BBC World Service to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="bbc-world-service.docx">Word version</a></li>
+<li><a href="bbc-world-service.txt">Plain text version</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06AM: Unexpected Elements </p>
+<p>A New Year has the Unexpected Elements team thinking about firsts and beginnings. From first kisses to our first lies to when did time start?</p>
+</li>
+<li>
+<p class="programme">1:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">1:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:32AM: The Global Story </p>
+<p>Why are men trying unproven methods to boost their sperm count?</p>
+</li>
+<li>
+<p class="programme">2:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">2:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:32AM: Stumped </p>
+<p>We go down memory lane with former South Africa fast bowler Fanie de Villiers as he recalls his match winning performance in the Proteas&#39; famous victory at the SCG in 1994.</p>
+</li>
+<li>
+<p class="programme">3:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:06AM: Outlook </p>
+<p>A unique whistling language saved from extinction; a whole new sound world is opened up for a young poet; and the woman with locked-in syndrome who communicates with her eyes.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Witness History </p>
+<p>In 1963, the English sitcom Dinner for One was recorded in Germany. It&#39;s now a New Year&#39;s Eve favourite across the world.</p>
+</li>
+<li>
+<p class="programme">4:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:06AM: Unexpected Elements </p>
+<p>A New Year has the Unexpected Elements team thinking about firsts and beginnings. From first kisses to our first lies to when did time start?</p>
+</li>
+<li>
+<p class="programme">5:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">5:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:32AM: Inheritance </p>
+<p>Episode 10 of 10. As John Elkann launches Fiat into a bold new era, the inheritance dispute with his mother spirals into something much bigger.</p>
+</li>
+<li>
+<p class="programme">5:50AM: More or Less </p>
+<p>A few More or Less friends of the programme set out their numbers of the year.</p>
+</li>
+<li>
+<p class="programme">6:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:06AM: Weekend </p>
+<p>A review of the week with the latest news.</p>
+</li>
+<li>
+<p class="programme">7:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06AM: Weekend </p>
+<p>A review of the week with the latest news.</p>
+</li>
+<li>
+<p class="programme">8:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06AM: Weekend </p>
+<p>A review of the week with the latest news.</p>
+</li>
+<li>
+<p class="programme">9:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06AM: BBC Conversations </p>
+<p>Why age is no barrier if you&#39;re determined to succeed.</p>
+</li>
+<li>
+<p class="programme">9:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:32AM: Americast </p>
+<p>Join Americast for insights and analysis on what&#39;s happening inside Trump&#39;s White House.</p>
+</li>
+<li>
+<p class="programme">10:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06AM: Not by the Playbook </p>
+<p>&#34;Some are born weird, some achieve it, others have weirdness thrust upon them.&#34; wrote former jockey and author Dick Francis. We celebrating some truly unforgettable characters.</p>
+</li>
+<li>
+<p class="programme">11:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">11:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:32AM: Health Check </p>
+<p>How our genes, experiences and culture influence our character.</p>
+</li>
+<li>
+<p class="programme">12:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06PM: Artists at Work </p>
+<p>We will be joined by V. E Schwab to discuss her novel The Invisible Life of Addie LaRue.</p>
+</li>
+<li>
+<p class="programme">1:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">2:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06PM: Sportsworld </p>
+<p>Live sport from around the world with news, interviews and analysis.</p>
+</li>
+<li>
+<p class="programme">6:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">6:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:32PM: Inheritance </p>
+<p>Episode 10 of 10. As John Elkann launches Fiat into a bold new era, the inheritance dispute with his mother spirals into something much bigger.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Sporting Witness </p>
+<p>In 1980, Nigeria hosted the Africa Cup of Nations. The Green Eagles&#39; national team was under immense pressure to perform.</p>
+</li>
+<li>
+<p class="programme">7:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06PM: Artists at Work </p>
+<p>A glittery showcase featuring the BBC new generation artists performing classics by Mozart, Chopin, Puccini and Prokofiev. Presented by Katie Derham.</p>
+</li>
+<li>
+<p class="programme">8:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06PM: The Arts Hour </p>
+<p>Host Daliso Chaponda presents &#39;The Arts Hour&#39;s annual international comedy show&#39;, introducing six of the best comedians from across the world performing with a live audience.</p>
+</li>
+<li>
+<p class="programme">9:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">10:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:32PM: This Is Africa </p>
+<p>This is Africa kicks off 2027 by taking stock of the journey that music from Africa has been on - and hears about the artists industry figures have got their eyes on.</p>
+</li>
+<li>
+<p class="programme">11:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06PM: Not by the Playbook </p>
+<p>&#34;Some are born weird, some achieve it, others have weirdness thrust upon them.&#34; wrote former jockey and author Dick Francis. We celebrating some truly unforgettable characters.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06AM: BBC Conversations </p>
+<p>Why age is no barrier if you&#39;re determined to succeed.</p>
+</li>
+<li>
+<p class="programme">12:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:32AM: The Documentary </p>
+<p>A new generation of clowns is reinventing one of the oldest forms of comedy.</p>
+</li>
+<li>
+<p class="programme">1:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">1:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:32AM: Inheritance </p>
+<p>Episode 10 of 10. As John Elkann launches Fiat into a bold new era, the inheritance dispute with his mother spirals into something much bigger.</p>
+</li>
+<li>
+<p class="programme">1:50AM: Sporting Witness </p>
+<p>In 1980, Nigeria hosted the Africa Cup of Nations. The Green Eagles&#39; national team was under immense pressure to perform.</p>
+</li>
+<li>
+<p class="programme">2:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">2:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:32AM: Health Check </p>
+<p>How our genes, experiences and culture influence our character.</p>
+</li>
+<li>
+<p class="programme">3:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:06AM: Artists at Work </p>
+<p>We will be joined by V. E Schwab to discuss her novel The Invisible Life of Addie LaRue.</p>
+</li>
+<li>
+<p class="programme">4:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:06AM: From Our Own Correspondent </p>
+<p>Amid high prices and a soaring military death toll, more Russians express doubts about war; cloth bags against plastic waste in Afghanistan; ageing powerfully in the Netherlands.</p>
+</li>
+<li>
+<p class="programme">4:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:32AM: BBC Inside Science </p>
+<p>What does 2027 have in store for science?</p>
+</li>
+<li>
+<p class="programme">5:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">5:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:32AM: Asia Specific </p>
+<p>The Iran war. A tech scandal. And a superpower showdown. 2026 threw a lot at Asia, so what&#39;s coming in 2027?</p>
+</li>
+<li>
+<p class="programme">5:50AM: Sporting Witness </p>
+<p>In 1980, Nigeria hosted the Africa Cup of Nations. The Green Eagles&#39; national team was under immense pressure to perform.</p>
+</li>
+<li>
+<p class="programme">6:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:06AM: Weekend </p>
+<p>A review of the week with the latest news.</p>
+</li>
+<li>
+<p class="programme">7:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06AM: Weekend </p>
+<p>A review of the week with the latest news.</p>
+</li>
+<li>
+<p class="programme">8:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06AM: Weekend </p>
+<p>A review of the week with the latest news.</p>
+</li>
+<li>
+<p class="programme">9:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06AM: From Our Own Correspondent </p>
+<p>Amid high prices and a soaring military death toll, more Russians express doubts about war; cloth bags against plastic waste in Afghanistan; ageing powerfully in the Netherlands.</p>
+</li>
+<li>
+<p class="programme">9:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:32AM: The Food Chain </p>
+<p>You&#39;re making good money and you&#39;re doing a job that makes your family proud - what happens when you decide to quit to pursue your passion?</p>
+</li>
+<li>
+<p class="programme">10:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06AM: People Fixing The World </p>
+<p>Can thinking like animals help us solve environmental challenges?</p>
+</li>
+<li>
+<p class="programme">10:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:32AM: More than the Score </p>
+<p>The two-hour barrier has been broken in the men&#39;s marathon - but how much lower could the world record go?</p>
+</li>
+<li>
+<p class="programme">10:50AM: Sporting Witness </p>
+<p>In 1980, Nigeria hosted the Africa Cup of Nations. The Green Eagles&#39; national team was under immense pressure to perform.</p>
+</li>
+<li>
+<p class="programme">11:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">11:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:32AM: Inheritance </p>
+<p>Episode 10 of 10. As John Elkann launches Fiat into a bold new era, the inheritance dispute with his mother spirals into something much bigger.</p>
+</li>
+<li>
+<p class="programme">11:50AM: More or Less </p>
+<p>A few More or Less friends of the programme set out their numbers of the year.</p>
+</li>
+<li>
+<p class="programme">12:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06PM: Artists at Work </p>
+<p>A glittery showcase featuring the BBC new generation artists performing classics by Mozart, Chopin, Puccini and Prokofiev. Presented by Katie Derham.</p>
+</li>
+<li>
+<p class="programme">1:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">2:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06PM: The Climate Question </p>
+<p>Stories on why we find it so hard to save our own planet, and how we might change that.</p>
+</li>
+<li>
+<p class="programme">2:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:32PM: The Happy Pod </p>
+<p>Positive news stories.</p>
+</li>
+<li>
+<p class="programme">3:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:06PM: Sportsworld </p>
+<p>Live sport from around the world with news, interviews and analysis.</p>
+</li>
+<li>
+<p class="programme">7:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">7:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:32PM: The Documentary </p>
+<p>Young Polish field-recordist Izabela Dluzyk travels to the Amazonian rainforest of Peru.</p>
+</li>
+<li>
+<p class="programme">8:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06PM: Unexpected Elements </p>
+<p>A New Year has the Unexpected Elements team thinking about firsts and beginnings. From first kisses to our first lies to when did time start?</p>
+</li>
+<li>
+<p class="programme">9:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">10:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:32PM: More than the Score </p>
+<p>The two-hour barrier has been broken in the men&#39;s marathon - but how much lower could the world record go?</p>
+</li>
+<li>
+<p class="programme">10:50PM: More or Less </p>
+<p>A few More or Less friends of the programme set out their numbers of the year.</p>
+</li>
+<li>
+<p class="programme">11:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06PM: The Climate Question </p>
+<p>Stories on why we find it so hard to save our own planet, and how we might change that.</p>
+</li>
+<li>
+<p class="programme">11:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:32PM: Assignment </p>
+<p>Unearthing one huge diamond in 2017 changed everything for one African village. But the lasting lessons were less clear.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06AM: From Our Own Correspondent </p>
+<p>Amid high prices and a soaring military death toll, more Russians express doubts about war; cloth bags against plastic waste in Afghanistan; ageing powerfully in the Netherlands.</p>
+</li>
+<li>
+<p class="programme">12:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:32AM: BBC Inside Science </p>
+<p>What does 2027 have in store for science?</p>
+</li>
+<li>
+<p class="programme">1:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">1:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:32AM: Discovery </p>
+<p>A contraceptive pill for men has been promised for decades. Dr Alex Lathbridge explores some of the methods in development and why it&#39;s taking so long to get them to market.</p>
+</li>
+<li>
+<p class="programme">2:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">2:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:32AM: CrowdScience </p>
+<p>Why does Mars have mountains that are so much bigger than those on Earth? Caroline Steel travels to the surface of the red planet to find out.</p>
+</li>
+<li>
+<p class="programme">3:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:06AM: People Fixing The World </p>
+<p>Can thinking like animals help us solve environmental challenges?</p>
+</li>
+<li>
+<p class="programme">3:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:32AM: The Happy Pod </p>
+<p>Positive news stories.</p>
+</li>
+<li>
+<p class="programme">4:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">4:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:32AM: A History Of The United States In 100 Objects </p>
+<p>How the greatest gadget in American History has endured in a changing world.</p>
+</li>
+<li>
+<p class="programme">5:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">6:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">7:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">8:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06AM: The Interview </p>
+<p>Afghan designer Abbas Mandegar on how his childhood working in Pakistani clothing factories inspires his work today, as he seeks to expose child labour in fast fashion.</p>
+</li>
+<li>
+<p class="programme">8:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:32AM: Business Daily </p>
+<p>From AI agents and mounting tech debt to robot taxis and smart glasses, Michelle Fleury and her guests look at the technology set to shape 2027 - and what might disappoint.</p>
+</li>
+<li>
+<p class="programme">8:50AM: Witness History </p>
+<p>In 2000, a 24.5km tunnel connecting Oslo and Bergen opened in Norway. Its innovative lighting has made it a tourist attraction.</p>
+</li>
+<li>
+<p class="programme">9:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">9:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:32AM: CrowdScience </p>
+<p>Why does Mars have mountains that are so much bigger than those on Earth? Caroline Steel travels to the surface of the red planet to find out.</p>
+</li>
+<li>
+<p class="programme">10:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06AM: The History Hour </p>
+<p>Wallace &amp; Gromit, the making of Die Hard, and the story behind New Zealand&#39;s biggest hit song, How Bizarre.</p>
+</li>
+<li>
+<p class="programme">11:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">11:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:32AM: The Global Story </p>
+<p>.</p>
+</li>
+<li>
+<p class="programme">12:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06PM: Outlook </p>
+<p>In 1970s Nottingham, Mark arrived from the Bahamas and fell in love with Penny. Then a hidden intervention changed both their lives.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Witness History </p>
+<p>In 2000, a 24.5km tunnel connecting Oslo and Bergen opened in Norway. Its innovative lighting has made it a tourist attraction.</p>
+</li>
+<li>
+<p class="programme">1:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">1:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:32PM: A History Of The United States In 100 Objects </p>
+<p>How the greatest gadget in American History has endured in a changing world.</p>
+</li>
+<li>
+<p class="programme">2:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">3:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:06PM: The Interview </p>
+<p>Afghan designer Abbas Mandegar on how his childhood working in Pakistani clothing factories inspires his work today, as he seeks to expose child labour in fast fashion.</p>
+</li>
+<li>
+<p class="programme">3:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:32PM: Business Daily </p>
+<p>From AI agents and mounting tech debt to robot taxis and smart glasses, Michelle Fleury and her guests look at the technology set to shape 2027 - and what might disappoint.</p>
+</li>
+<li>
+<p class="programme">3:50PM: World Business Express </p>
+<p>Finance, economy and business news from BBC journalists around the world.</p>
+</li>
+<li>
+<p class="programme">4:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:06PM: Outside Source </p>
+<p>A vibrant account of the day&#39;s events with explanation and reaction from those involved.</p>
+</li>
+<li>
+<p class="programme">5:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:06PM: Outside Source </p>
+<p>A vibrant account of the day&#39;s events with explanation and reaction from those involved.</p>
+</li>
+<li>
+<p class="programme">6:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:06PM: Outlook </p>
+<p>In 1970s Nottingham, Mark arrived from the Bahamas and fell in love with Penny. Then a hidden intervention changed both their lives.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Witness History </p>
+<p>In 2000, a 24.5km tunnel connecting Oslo and Bergen opened in Norway. Its innovative lighting has made it a tourist attraction.</p>
+</li>
+<li>
+<p class="programme">7:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">7:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:32PM: Sport Today </p>
+<p>BBC sports correspondents tell the story behind today&#39;s top sporting news, with interviews and reports from across the world.</p>
+</li>
+<li>
+<p class="programme">8:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06PM: From Our Own Correspondent </p>
+<p>Amid high prices and a soaring military death toll, more Russians express doubts about war; cloth bags against plastic waste in Afghanistan; ageing powerfully in the Netherlands.</p>
+</li>
+<li>
+<p class="programme">8:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:32PM: Discovery </p>
+<p>Can science provide a solution in the great race to save our native ash trees?</p>
+</li>
+<li>
+<p class="programme">9:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">10:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:32PM: World Business Report </p>
+<p>The latest business and finance news from around the world, on the BBC.</p>
+</li>
+<li>
+<p class="programme">11:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06PM: The Interview </p>
+<p>Afghan designer Abbas Mandegar on how his childhood working in Pakistani clothing factories inspires his work today, as he seeks to expose child labour in fast fashion.</p>
+</li>
+<li>
+<p class="programme">11:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:32PM: A History Of The United States In 100 Objects </p>
+<p>How the greatest gadget in American History has endured in a changing world.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06AM: The History Hour </p>
+<p>Wallace &amp; Gromit, the making of Die Hard, and the story behind New Zealand&#39;s biggest hit song, How Bizarre.</p>
+</li>
+<li>
+<p class="programme">1:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">1:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:32AM: The Global Story </p>
+<p>.</p>
+</li>
+<li>
+<p class="programme">2:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">2:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:32AM: Assignment </p>
+<p>Child marriage may be illegal in India but it is still widely practiced. Now some young women are fighting back in an unusual way - through sport.</p>
+</li>
+<li>
+<p class="programme">3:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:06AM: Outlook </p>
+<p>In 1970s Nottingham, Mark arrived from the Bahamas and fell in love with Penny. Then a hidden intervention changed both their lives.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Witness History </p>
+<p>In 2000, a 24.5km tunnel connecting Oslo and Bergen opened in Norway. Its innovative lighting has made it a tourist attraction.</p>
+</li>
+<li>
+<p class="programme">4:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">4:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:32AM: In the Studio </p>
+<p>What makes a city work in the modern world? According to architect and urban planner Tim Stonor, it starts with putting people before buildings.</p>
+</li>
+<li>
+<p class="programme">5:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">6:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">7:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">8:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06AM: People Fixing The World </p>
+<p>Could the Amazon&#39;s ancient cities tackle hunger?</p>
+</li>
+<li>
+<p class="programme">8:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:32AM: Business Daily </p>
+<p>Rahul Tandon is joined by the BBC&#39;s Beijing Correspondent Laura Bicker and BBC&#39;s Tokyo correspondent Kurumi Mori for a look ahead to 2027.</p>
+</li>
+<li>
+<p class="programme">8:50AM: Witness History </p>
+<p>In 1967, PhD student Dame Jocelyn Bell Burnell made a major astronomical discovery at the University of Cambridge.</p>
+</li>
+<li>
+<p class="programme">9:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">9:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:32AM: Assignment </p>
+<p>Child marriage may be illegal in India but it is still widely practiced. Now some young women are fighting back in an unusual way - through sport.</p>
+</li>
+<li>
+<p class="programme">10:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06AM: The Arts Hour </p>
+<p>Host Daliso Chaponda presents &#39;The Arts Hour&#39;s annual international comedy show&#39;, introducing six of the best comedians from across the world performing with a live audience.</p>
+</li>
+<li>
+<p class="programme">11:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">11:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:32AM: The Global Story </p>
+<p>.</p>
+</li>
+<li>
+<p class="programme">12:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06PM: Outlook </p>
+<p>For five years, teen artist Soraya Akhlaghi secretly filmed her everyday life and eventual escape from Iran in video diaries that would eventually become an Oscar-nominated film.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Witness History </p>
+<p>In 1967, PhD student Dame Jocelyn Bell Burnell made a major astronomical discovery at the University of Cambridge.</p>
+</li>
+<li>
+<p class="programme">1:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">1:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:32PM: In the Studio </p>
+<p>What makes a city work in the modern world? According to architect and urban planner Tim Stonor, it starts with putting people before buildings.</p>
+</li>
+<li>
+<p class="programme">2:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">3:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:06PM: People Fixing The World </p>
+<p>Could the Amazon&#39;s ancient cities tackle hunger?</p>
+</li>
+<li>
+<p class="programme">3:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:32PM: Business Daily </p>
+<p>Rahul Tandon is joined by the BBC&#39;s Beijing Correspondent Laura Bicker and BBC&#39;s Tokyo correspondent Kurumi Mori for a look ahead to 2027.</p>
+</li>
+<li>
+<p class="programme">3:50PM: World Business Express </p>
+<p>Finance, economy and business news from BBC journalists around the world.</p>
+</li>
+<li>
+<p class="programme">4:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:06PM: Outside Source </p>
+<p>A vibrant account of the day&#39;s events with explanation and reaction from those involved.</p>
+</li>
+<li>
+<p class="programme">5:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:06PM: Outside Source </p>
+<p>A vibrant account of the day&#39;s events with explanation and reaction from those involved.</p>
+</li>
+<li>
+<p class="programme">6:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:06PM: Outlook </p>
+<p>For five years, teen artist Soraya Akhlaghi secretly filmed her everyday life and eventual escape from Iran in video diaries that would eventually become an Oscar-nominated film.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Witness History </p>
+<p>In 1967, PhD student Dame Jocelyn Bell Burnell made a major astronomical discovery at the University of Cambridge.</p>
+</li>
+<li>
+<p class="programme">7:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">7:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:32PM: Sport Today </p>
+<p>BBC sports correspondents tell the story behind today&#39;s top sporting news, with interviews and reports from across the world.</p>
+</li>
+<li>
+<p class="programme">8:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06PM: Assignment </p>
+<p>Child marriage may be illegal in India but it is still widely practiced. Now some young women are fighting back in an unusual way - through sport.</p>
+</li>
+<li>
+<p class="programme">8:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:32PM: Tech Life </p>
+<p>We&#39;re bracing for 2027 to continue where last year left off - with a deluge of tech stories. Here&#39;s what to expect, with some friends of the show.</p>
+</li>
+<li>
+<p class="programme">9:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">10:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:32PM: World Business Report </p>
+<p>The latest business and finance news from around the world, on the BBC.</p>
+</li>
+<li>
+<p class="programme">11:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06PM: People Fixing The World </p>
+<p>Could the Amazon&#39;s ancient cities tackle hunger?</p>
+</li>
+<li>
+<p class="programme">11:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:32PM: In the Studio </p>
+<p>What makes a city work in the modern world? According to architect and urban planner Tim Stonor, it starts with putting people before buildings.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06AM: The Arts Hour </p>
+<p>Host Daliso Chaponda presents &#39;The Arts Hour&#39;s annual international comedy show&#39;, introducing six of the best comedians from across the world performing with a live audience.</p>
+</li>
+<li>
+<p class="programme">1:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">1:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:32AM: The Global Story </p>
+<p>.</p>
+</li>
+<li>
+<p class="programme">2:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">2:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:32AM: The Climate Question </p>
+<p>Stories on why we find it so hard to save our own planet, and how we might change that.</p>
+</li>
+<li>
+<p class="programme">3:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:06AM: Outlook </p>
+<p>For five years, teen artist Soraya Akhlaghi secretly filmed her everyday life and eventual escape from Iran in video diaries that would eventually become an Oscar-nominated film.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Witness History </p>
+<p>In 1967, PhD student Dame Jocelyn Bell Burnell made a major astronomical discovery at the University of Cambridge.</p>
+</li>
+<li>
+<p class="programme">4:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">4:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:32AM: 13 Minutes: Trouble with Hubble </p>
+<p>A devastating discovery is turning astronomy&#39;s crown jewel into an embarrassing failure.</p>
+</li>
+<li>
+<p class="programme">5:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">6:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">7:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">8:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06AM: The Interview </p>
+<p>Conversations with people shaping our world. The best interviews from the BBC.</p>
+</li>
+<li>
+<p class="programme">8:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:32AM: Business Daily </p>
+<p>With elections coming up in many European countries, what economic pressures are facing governments, businesses and voters, from living costs to jobs, to energy prices and AI.</p>
+</li>
+<li>
+<p class="programme">8:50AM: Witness History </p>
+<p>In 1986 the Bataan nuclear power plant was mothballed despite never producing electricity. The move followed a protest that became known in the Philippines as the People&#39;s Strike.</p>
+</li>
+<li>
+<p class="programme">9:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">9:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:32AM: The Climate Question </p>
+<p>Stories on why we find it so hard to save our own planet, and how we might change that.</p>
+</li>
+<li>
+<p class="programme">10:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06AM: Artists at Work </p>
+<p>We will be joined by V. E Schwab to discuss her novel The Invisible Life of Addie LaRue.</p>
+</li>
+<li>
+<p class="programme">11:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">11:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:32AM: The Global Story </p>
+<p>.</p>
+</li>
+<li>
+<p class="programme">12:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06PM: Outlook </p>
+<p>True stories of ordinary people and the extraordinary events that have shaped their lives.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Witness History </p>
+<p>In 1986 the Bataan nuclear power plant was mothballed despite never producing electricity. The move followed a protest that became known in the Philippines as the People&#39;s Strike.</p>
+</li>
+<li>
+<p class="programme">1:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">1:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:32PM: 13 Minutes: Trouble with Hubble </p>
+<p>A devastating discovery is turning astronomy&#39;s crown jewel into an embarrassing failure.</p>
+</li>
+<li>
+<p class="programme">2:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">3:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:06PM: The Interview </p>
+<p>Conversations with people shaping our world. The best interviews from the BBC.</p>
+</li>
+<li>
+<p class="programme">3:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:32PM: Business Daily </p>
+<p>With elections coming up in many European countries, what economic pressures are facing governments, businesses and voters, from living costs to jobs, to energy prices and AI.</p>
+</li>
+<li>
+<p class="programme">3:50PM: World Business Express </p>
+<p>Finance, economy and business news from BBC journalists around the world.</p>
+</li>
+<li>
+<p class="programme">4:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:06PM: Outside Source </p>
+<p>A vibrant account of the day&#39;s events with explanation and reaction from those involved.</p>
+</li>
+<li>
+<p class="programme">5:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:06PM: Outside Source </p>
+<p>A vibrant account of the day&#39;s events with explanation and reaction from those involved.</p>
+</li>
+<li>
+<p class="programme">6:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:06PM: Outlook </p>
+<p>True stories of ordinary people and the extraordinary events that have shaped their lives.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Witness History </p>
+<p>In 1986 the Bataan nuclear power plant was mothballed despite never producing electricity. The move followed a protest that became known in the Philippines as the People&#39;s Strike.</p>
+</li>
+<li>
+<p class="programme">7:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">7:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:32PM: Sport Today </p>
+<p>BBC sports correspondents tell the story behind today&#39;s top sporting news, with interviews and reports from across the world.</p>
+</li>
+<li>
+<p class="programme">8:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06PM: The Climate Question </p>
+<p>Stories on why we find it so hard to save our own planet, and how we might change that.</p>
+</li>
+<li>
+<p class="programme">8:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:32PM: Health Check </p>
+<p>Health issues and medical breakthroughs from around the world.</p>
+</li>
+<li>
+<p class="programme">9:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">10:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:32PM: World Business Report </p>
+<p>The latest business and finance news from around the world, on the BBC.</p>
+</li>
+<li>
+<p class="programme">11:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06PM: The Interview </p>
+<p>Conversations with people shaping our world. The best interviews from the BBC.</p>
+</li>
+<li>
+<p class="programme">11:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:32PM: 13 Minutes: Trouble with Hubble </p>
+<p>A devastating discovery is turning astronomy&#39;s crown jewel into an embarrassing failure.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06AM: Artists at Work </p>
+<p>We will be joined by V. E Schwab to discuss her novel The Invisible Life of Addie LaRue.</p>
+</li>
+<li>
+<p class="programme">1:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">1:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:32AM: The Global Story </p>
+<p>.</p>
+</li>
+<li>
+<p class="programme">2:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">2:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:32AM: The Documentary </p>
+<p>In Basel we meet some of the thousands of yodellers who descend on the city for Jodlerfest.</p>
+</li>
+<li>
+<p class="programme">3:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:06AM: Outlook </p>
+<p>True stories of ordinary people and the extraordinary events that have shaped their lives.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Witness History </p>
+<p>In 1986 the Bataan nuclear power plant was mothballed despite never producing electricity. The move followed a protest that became known in the Philippines as the People&#39;s Strike.</p>
+</li>
+<li>
+<p class="programme">4:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">4:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:32AM: The Food Chain </p>
+<p>Ruth Alexander rounds up the smartest nutrition advice from 2026 to help you live well.</p>
+</li>
+<li>
+<p class="programme">5:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">6:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">7:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">8:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06AM: The Conversation </p>
+<p>Two women talk about how they grew in self-confidence.</p>
+</li>
+<li>
+<p class="programme">8:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:32AM: Business Daily </p>
+<p>The daily drama of money and work from the BBC.</p>
+</li>
+<li>
+<p class="programme">8:50AM: Witness History </p>
+<p>In 2000, a graphic novel published in France explained the Iranian Revolution through the eyes of a young girl. It was the first book by author Marjane Satrapi.</p>
+</li>
+<li>
+<p class="programme">9:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">9:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:32AM: The Documentary </p>
+<p>In Basel we meet some of the thousands of yodellers who descend on the city for Jodlerfest.</p>
+</li>
+<li>
+<p class="programme">10:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06AM: The Explanation </p>
+<p>Where the world is explained. Making sense of the big stories - looking behind the spin.</p>
+</li>
+<li>
+<p class="programme">10:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:32AM: The Happy Pod </p>
+<p>Positive news stories.</p>
+</li>
+<li>
+<p class="programme">11:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">11:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:32AM: The Global Story </p>
+<p>.</p>
+</li>
+<li>
+<p class="programme">12:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06PM: Outlook </p>
+<p>True stories of ordinary people and the extraordinary events that have shaped their lives.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Witness History </p>
+<p>In 2000, a graphic novel published in France explained the Iranian Revolution through the eyes of a young girl. It was the first book by author Marjane Satrapi.</p>
+</li>
+<li>
+<p class="programme">1:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">1:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:32PM: The Food Chain </p>
+<p>Ruth Alexander rounds up the smartest nutrition advice from 2026 to help you live well.</p>
+</li>
+<li>
+<p class="programme">2:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">3:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:06PM: The Conversation </p>
+<p>Two women talk about how they grew in self-confidence.</p>
+</li>
+<li>
+<p class="programme">3:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:32PM: Business Daily </p>
+<p>The daily drama of money and work from the BBC.</p>
+</li>
+<li>
+<p class="programme">3:50PM: World Business Express </p>
+<p>Finance, economy and business news from BBC journalists around the world.</p>
+</li>
+<li>
+<p class="programme">4:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:06PM: Outside Source </p>
+<p>A vibrant account of the day&#39;s events with explanation and reaction from those involved.</p>
+</li>
+<li>
+<p class="programme">5:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:06PM: Outside Source </p>
+<p>A vibrant account of the day&#39;s events with explanation and reaction from those involved.</p>
+</li>
+<li>
+<p class="programme">6:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:06PM: Outlook </p>
+<p>True stories of ordinary people and the extraordinary events that have shaped their lives.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Witness History </p>
+<p>In 2000, a graphic novel published in France explained the Iranian Revolution through the eyes of a young girl. It was the first book by author Marjane Satrapi.</p>
+</li>
+<li>
+<p class="programme">7:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">7:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:32PM: Sport Today </p>
+<p>BBC sports correspondents tell the story behind today&#39;s top sporting news, with interviews and reports from across the world.</p>
+</li>
+<li>
+<p class="programme">8:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06PM: The Documentary </p>
+<p>In Basel we meet some of the thousands of yodellers who descend on the city for Jodlerfest.</p>
+</li>
+<li>
+<p class="programme">8:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:32PM: BBC Inside Science </p>
+<p>In search of Dark Matter, a trip 1km below the UK to Boulby mine&#39;s science facility.</p>
+</li>
+<li>
+<p class="programme">9:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">10:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:32PM: World Business Report </p>
+<p>The latest business and finance news from around the world, on the BBC.</p>
+</li>
+<li>
+<p class="programme">11:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06PM: The Conversation </p>
+<p>Two women talk about how they grew in self-confidence.</p>
+</li>
+<li>
+<p class="programme">11:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:32PM: The Food Chain </p>
+<p>Ruth Alexander rounds up the smartest nutrition advice from 2026 to help you live well.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06AM: The Explanation </p>
+<p>Where the world is explained. Making sense of the big stories - looking behind the spin.</p>
+</li>
+<li>
+<p class="programme">12:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:32AM: The Happy Pod </p>
+<p>Positive news stories.</p>
+</li>
+<li>
+<p class="programme">1:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">1:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:32AM: The Global Story </p>
+<p>.</p>
+</li>
+<li>
+<p class="programme">2:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">2:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:32AM: Tech Life </p>
+<p>We&#39;re bracing for 2027 to continue where last year left off - with a deluge of tech stories. Here&#39;s what to expect, with some friends of the show.</p>
+</li>
+<li>
+<p class="programme">3:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:06AM: Outlook </p>
+<p>True stories of ordinary people and the extraordinary events that have shaped their lives.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Witness History </p>
+<p>In 2000, a graphic novel published in France explained the Iranian Revolution through the eyes of a young girl. It was the first book by author Marjane Satrapi.</p>
+</li>
+<li>
+<p class="programme">4:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">4:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:32AM: Heart and Soul </p>
+<p>Shan Ng meets three Buddhist nuns from Thailand, Britain and the Himalayas.</p>
+</li>
+<li>
+<p class="programme">5:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">6:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">7:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06AM: Newsday </p>
+<p>Live news, business and sport from around the world.</p>
+</li>
+<li>
+<p class="programme">8:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06AM: The Interview </p>
+<p>Conversations with people shaping our world. The best interviews from the BBC.</p>
+</li>
+<li>
+<p class="programme">8:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:32AM: Business Daily </p>
+<p>The daily drama of money and work from the BBC.</p>
+</li>
+<li>
+<p class="programme">8:50AM: Witness History </p>
+<p>In 1978, after a fundraising campaign led by celebrities, the Hollywood sign was rebuilt.</p>
+</li>
+<li>
+<p class="programme">9:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">9:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:32AM: BBC Inside Science </p>
+<p>In search of Dark Matter, a trip 1km below the UK to Boulby mine&#39;s science facility.</p>
+</li>
+<li>
+<p class="programme">10:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06AM: Unexpected Elements </p>
+<p>The news you know, the science you don&#39;t.</p>
+</li>
+<li>
+<p class="programme">11:00AM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06AM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">11:30AM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:32AM: The Global Story </p>
+<p>.</p>
+</li>
+<li>
+<p class="programme">12:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">12:06PM: Outlook </p>
+<p>True stories of ordinary people and the extraordinary events that have shaped their lives.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Witness History </p>
+<p>In 1978, after a fundraising campaign led by celebrities, the Hollywood sign was rebuilt.</p>
+</li>
+<li>
+<p class="programme">1:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">1:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">1:32PM: Heart and Soul </p>
+<p>Shan Ng meets three Buddhist nuns from Thailand, Britain and the Himalayas.</p>
+</li>
+<li>
+<p class="programme">2:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">2:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">3:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:06PM: The Interview </p>
+<p>Conversations with people shaping our world. The best interviews from the BBC.</p>
+</li>
+<li>
+<p class="programme">3:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">3:32PM: Business Daily </p>
+<p>The daily drama of money and work from the BBC.</p>
+</li>
+<li>
+<p class="programme">3:50PM: World Business Express </p>
+<p>Finance, economy and business news from BBC journalists around the world.</p>
+</li>
+<li>
+<p class="programme">4:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">4:06PM: Outside Source </p>
+<p>A vibrant account of the day&#39;s events with explanation and reaction from those involved.</p>
+</li>
+<li>
+<p class="programme">5:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">5:06PM: Outside Source </p>
+<p>A vibrant account of the day&#39;s events with explanation and reaction from those involved.</p>
+</li>
+<li>
+<p class="programme">6:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">6:06PM: Outlook </p>
+<p>True stories of ordinary people and the extraordinary events that have shaped their lives.</p>
+</li>
+<li>
+<p class="programme">6:50PM: Witness History </p>
+<p>In 1978, after a fundraising campaign led by celebrities, the Hollywood sign was rebuilt.</p>
+</li>
+<li>
+<p class="programme">7:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">7:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">7:32PM: Sport Today </p>
+<p>BBC sports correspondents tell the story behind today&#39;s top sporting news, with interviews and reports from across the world.</p>
+</li>
+<li>
+<p class="programme">8:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:06PM: BBC Conversations </p>
+<p>How major news stories are affecting the lives of people around the world.</p>
+</li>
+<li>
+<p class="programme">8:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">8:32PM: CrowdScience </p>
+<p>CO2 levels in the atmosphere are increasing. So could we one day run out of oxygen?</p>
+</li>
+<li>
+<p class="programme">9:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">9:06PM: Newshour </p>
+<p>Interviews, news and analysis of the day&#39;s global events.</p>
+</li>
+<li>
+<p class="programme">10:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:06PM: The Newsroom </p>
+<p>The world&#39;s Newsroom brings you global events as they happen.</p>
+</li>
+<li>
+<p class="programme">10:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">10:32PM: World Business Report </p>
+<p>The latest business and finance news from around the world, on the BBC.</p>
+</li>
+<li>
+<p class="programme">11:00PM: BBC News </p>
+<p>The latest five minute news bulletin from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:06PM: The Interview </p>
+<p>Conversations with people shaping our world. The best interviews from the BBC.</p>
+</li>
+<li>
+<p class="programme">11:30PM: BBC News Summary </p>
+<p>The latest two minute news summary from BBC World Service.</p>
+</li>
+<li>
+<p class="programme">11:32PM: Heart and Soul </p>
+<p>Shan Ng meets three Buddhist nuns from Thailand, Britain and the Himalayas.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

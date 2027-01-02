@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITV2 HD listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>ITV2 HD listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="ITV2.uk" data-remove="Remove ITV2 HD from favourites">Add ITV2 HD to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="itv2-hd.docx">Word version</a></li>
+<li><a href="itv2-hd.txt">Plain text version</a></li>
+<li><a href="itv2-hd-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:05PM the day before: The Dark Knight </p>
+<p>Oscar-winning action crime drama film sequel starring Christian Bale and Heath Ledger, 2008. The Joker wreaks havoc on Gotham City to force Batman to reveal his true identity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: Family Guy </p>
+<p>This Little Piggy: Meg is thrilled to be recruited as a model, but it turns out to be for a very specific type of modelling. Meanwhile, Brian accompanies Stewie on an adventure.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Family Guy </p>
+<p>The Boys in the Band: Stewie and Brian form a children&#39;s band, but when a girl comes between them, the band quickly falls apart. Chris manages Quagmire&#39;s sex life.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: American Dad! </p>
+<p>Casino Normale: Animated comedy. Francine steals from the CIA and pretends to be a sexy supervillain to push Stan into being more seductive, and Roger plans to trap Jay Leno.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25AM: American Dad! </p>
+<p>Standard Deviation: Stan tries to teach Hayley to plan for the future. Jeff tries to invent a musical instrument after seeing it in a dream.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: Romesh Ranganathan&#39;s... </p>
+<p>...Parent&#39;s Evening: New Year&#39;s Day Special. Guz Khan and nephew Obi, Shaun Ryder and daughter Pearl, plus AJ Odudu and mum Florence join Romesh for a New Year&#39;s Day special.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55AM: Unwind with ITV </p>
+<p>Your daily escape designed to calm the mind and encourage relaxation and reflection.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Peter Andre&#39;s 60 Minute Makeover </p>
+<p>Welwyn: Home makeover series. Peter Andre and designer Ben Hillman are in Welwyn today, as teenagers Claire and Olly surprise their mum with a dining room and kitchen makeover.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Peter Andre&#39;s 60 Minute Makeover </p>
+<p>Shepperton: Home makeover series. Retired fireman Michael gets the surprise when Pete, John Amabile and the team give his lounge and bedroom a dramatic makeover.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Peter Andre&#39;s 60 Minute Makeover </p>
+<p>Eltham: Home makeover series. Peter Andre teams up with new interior designer Leah Hughes to bring Africa to the home of unsuspecting stepdad Trevor in Eltham.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:05AM: Deal or No Deal: Celebrity Special </p>
+<p>Stephen Mulhern hosts a special edition as comedian and actor Guz Khan takes on The Banker, supported on the wings by his friends, family and a few famous faces.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05AM: Deal or No Deal: Celebrity Special </p>
+<p>Stephen Mulhern hosts this special celebrity edition as TV and radio star Zoe Ball teams up with her friends and family to take on The Banker.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Deal or No Deal: Celebrity Special </p>
+<p>Stephen Mulhern hosts a special edition of the iconic game show as TV favourites Adam and Ryan Thomas go up against the infamous Banker.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Celebrity Catchphrase </p>
+<p>Stephen Mulhern hosts a celebrity special of the classic game show with Larry Lamb, Sam Quek, and Scarlett Moffatt all trying to &#39;say what they see&#39; in aid of their chosen charity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: The 1% Club New Year&#39;s Special </p>
+<p>The multi award-winning quiz show, presented by Lee Mack, returns with a brand-new New Year&#39;s special.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15PM: Ice Age: Continental Drift </p>
+<p>Animated adventure comedy film sequel featuring the voices of Ray Romano and Denis Leary, 2012. Manny, Diego and Sid embark on a new odyssey when their continent is set adrift.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: FYI Daily </p>
+<p>Latest news from the world of entertainment.</p>
+</li>
+<li>
+<p class="programme">3:25PM: Ice Age: Continental Drift </p>
+<p>Animated adventure comedy film sequel featuring the voices of Ray Romano and Denis Leary, 2012. Manny, Diego and Sid embark on a new odyssey when their continent is set adrift.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Hairspray </p>
+<p>Musical comedy-drama film remake starring John Travolta and Queen Latifah, 2007. A plump teenager teaches 1960s Baltimore a thing or two about integration on a local TV dance show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05PM: FYI Daily </p>
+<p>Latest news from the world of entertainment.</p>
+</li>
+<li>
+<p class="programme">5:10PM: Hairspray </p>
+<p>Musical comedy-drama film remake starring John Travolta and Queen Latifah, 2007. A plump teenager teaches 1960s Baltimore a thing or two about integration on a local TV dance show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Wonder Woman </p>
+<p>Action-adventure fantasy film starring Gal Gadot, 2017. The princess of an all-female Amazonian race ventures into the world of men to stop the god of war from destroying mankind.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25PM: FYI Daily </p>
+<p>Latest news from the world of entertainment.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Wonder Woman </p>
+<p>Action-adventure fantasy film starring Gal Gadot, 2017. The princess of an all-female Amazonian race ventures into the world of men to stop the god of war from destroying mankind.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Dark Knight Rises </p>
+<p>Action crime drama film sequel starring Christian Bale and Tom Hardy, 2012. An imposing terrorist attacks Gotham City and forces Bruce Wayne to become Batman once more.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15PM: FYI Daily </p>
+<p>Latest news from the world of entertainment.</p>
+</li>
+<li>
+<p class="programme">10:20PM: The Dark Knight Rises </p>
+<p>Action crime drama film sequel starring Christian Bale and Tom Hardy, 2012. An imposing terrorist attacks Gotham City and forces Bruce Wayne to become Batman once more.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:20PM the day before: The Dark Knight Rises </p>
+<p>Action crime drama film sequel starring Christian Bale and Tom Hardy, 2012. An imposing terrorist attacks Gotham City and forces Bruce Wayne to become Batman once more.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20AM: Family Guy </p>
+<p>Bookie of the Year: Animated comedy. Chris&#39;s baseball skills prove lucrative. In a show dedicated to his memory, Frank Sinatra Jr opens an Italian restaurant with Stewie and Brian.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: Family Guy </p>
+<p>Baking Bad: Animated comedy. Lois and Peter go into business together and open a cookie store, but things get messy when Peter comes up with his own way to get more customers.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: American Dad! </p>
+<p>Bazooka Steve: US animated comedy. Steve becomes a pariah after he convinces the star quarterback of the arena football team to retire, and Roger calls in his debts from Hayley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45AM: American Dad! </p>
+<p>Bahama Mama: Animated comedy. Stan is upset at the thought of becoming a grandfather when Hayley and Jeff announce that they are trying for a baby. Steve and Klaus join a gang.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15AM: Totally Bonkers Guinness World Records </p>
+<p>Matt Edmondson narrates this series about entertaining Guinness World Records, this time featuring the most kicks to the head in a minute and fast balloon-modelling.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: Unwind with ITV </p>
+<p>Your daily escape designed to calm the mind and encourage relaxation and reflection.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Totally Bonkers Guinness World Records </p>
+<p>Matt Edmondson narrates this series about the most entertaining Guinness World Records and the characters who set them as captured by TV shows around the globe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Peter Andre&#39;s 60 Minute Makeover </p>
+<p>St Helens: Home makeover series. Peter Andre and designer Linda Barker visit St Helens on Merseyside today, as they team up to give grandpa Ronald a gentlemen&#39;s club in his own lounge.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:25AM: Peter Andre&#39;s 60 Minute Makeover </p>
+<p>Abbots Langley, Hertfordshire: Home makeover series. Peter Andre and the team visit Abbots Langley in Hertfordshire to spring a surprise on a whole family today, with the help of designer John Amabile</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Deal or No Deal: Celebrity Special </p>
+<p>Stephen Mulhern hosts a special edition of the iconic game show as comedian Joe Lycett goes up against the notoriously tight-fisted Banker.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Deal or No Deal: Celebrity Special </p>
+<p>Stephen Mulhern hosts this celebrity special of the iconic game show as comedian Katherine Ryan goes head-to-head with the notorious Banker.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Masked Singer </p>
+<p>TV&#39;s craziest guessing game is back! In tonight&#39;s episode, the first six masked singers battle it out: Doner Kebab, Stink Bug, Red Herring, Dandelion, Hashtag and Pick &#39;n&#39; Mix.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55AM: Ant &amp; Dec&#39;s Holey Moley </p>
+<p>Eight crazy golfers join Ant &amp; Dec on Holey Moley&#39;s supersized course. Who will survive the incredible obstacles and leave with 10,000 pounds?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Celebrity Catchphrase </p>
+<p>Stephen Mulhern hosts a celebrity special of the classic game show with Sophie Ellis-Bextor, Sean Fletcher, and Ryan Thomas all trying to &#39;say what they see&#39; in aid of charity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Trolls Band Together </p>
+<p>Animated adventure comedy film sequel featuring the voices of Anna Kendrick and Justin Timberlake, 2023. Poppy and Branch embark on a quest to save one of Branch&#39;s old bandmates.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: FYI Daily </p>
+<p>Latest news from the world of entertainment.</p>
+</li>
+<li>
+<p class="programme">3:15PM: Trolls Band Together </p>
+<p>Animated adventure comedy film sequel featuring the voices of Anna Kendrick and Justin Timberlake, 2023. Poppy and Branch embark on a quest to save one of Branch&#39;s old bandmates.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Matilda </p>
+<p>Fantasy comedy film starring Mara Wilson and Danny DeVito, 1996. A girl gifted with a keen intellect and psychic powers uses her skills to deal with her family and free her school.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: FYI Daily </p>
+<p>Latest news from the world of entertainment.</p>
+</li>
+<li>
+<p class="programme">4:55PM: Matilda </p>
+<p>Fantasy comedy film starring Mara Wilson and Danny DeVito, 1996. A girl gifted with a keen intellect and psychic powers uses her skills to deal with her family and free her school.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Harry Potter and the Philosopher&#39;s Stone </p>
+<p>Fantasy film starring Daniel Radcliffe and Emma Watson, 2001. A young boy learns that he is the orphaned son of powerful wizards and has a special destiny...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55PM: FYI Daily </p>
+<p>Latest news from the world of entertainment.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Harry Potter and the Philosopher&#39;s Stone </p>
+<p>Fantasy film starring Daniel Radcliffe and Emma Watson, 2001. A young boy learns that he is the orphaned son of powerful wizards and has a special destiny...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Batman </p>
+<p>Epic action crime drama film reboot starring Robert Pattinson and Zoe Kravitz, 2022. A sadistic serial killer causes a superhero to investigate the corruption of his home city.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: FYI Daily </p>
+<p>Latest news from the world of entertainment.</p>
+</li>
+<li>
+<p class="programme">10:10PM: The Batman </p>
+<p>Epic action crime drama film reboot starring Robert Pattinson and Zoe Kravitz, 2022. A sadistic serial killer causes a superhero to investigate the corruption of his home city.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:10PM the day before: The Batman </p>
+<p>Epic action crime drama film reboot starring Robert Pattinson and Zoe Kravitz, 2022. A sadistic serial killer causes a superhero to investigate the corruption of his home city.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: Family Guy </p>
+<p>Brian the Closer: Animated comedy. Brian&#39;s cosmetic dental surgery leads him down a new career path as a real estate agent, which gets him into trouble with Quagmire.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Family Guy </p>
+<p>Turkey Guys: On the night before Thanksgiving, Brian and Peter drunkenly devour the holiday turkey and then must go out to find a replacement.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25AM: American Dad! </p>
+<p>Camp Campawanda: US animated comedy. Steve is unhappy at Snot for potentially ruining his summer, and Hayley and Jeff are suspicious of Roger&#39;s most recent plans.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: American Dad! </p>
+<p>Whole Slotta Love: US animated comedy. Stan&#39;s new obsession for slot car racing is a turn-off for Francine, and Roger gets a job as a stewardess to perform comedy on planes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20AM: Deal or No Deal: Banker&#39;s Best Battles </p>
+<p>James and Jack: Stephen Mulhern takes a trip back to revisit two thrilling battles between hopeful players James and Jack, and the infamous Banker.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: Unwind with ITV </p>
+<p>Your daily escape designed to calm the mind and encourage relaxation and reflection.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Backyard Builds </p>
+<p>Carly and Nate: Pooch Party Pavilion: Home improvement programme. Brian and Sarah create a bar and lounge for pet and owner gatherings alongside a stylish outdoor entertainment area.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:25AM: Dinner Date </p>
+<p>Saidat: Culinary dating show. Saidat from London picks three men to go on blind dates based on their menus, but will she fall for any of them?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Real Housewives and the Menopause </p>
+<p>Seema and Nicole are on a mission to get the other Housewives talking all things menopause! But are the other Housewives ready to embark on this journey too?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: Real Housewives and the Menopause </p>
+<p>With plans for Seema&#39;s &#39;HotMess&#39; menopause event underway, the Housewives are feeling inspired to get behind the campaign and spread the message...</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: The Only Way is Essex </p>
+<p>Real-life soap focusing on a group of Essex characters; Mark, a club promoter, Jordan lookalike Amy, club owner Kirk, girl band star Jessica, and bar workers Candy and Michael.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20AM: Dawson&#39;s Creek </p>
+<p>100 Light Years From Home: US teen drama series. When Dawson sets out for New York to meet an agent interested in his film, he changes his mind and decides to call on Joey instead.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Charmed </p>
+<p>Centennial Charmed: The 100th episode of the classic US supernatural drama. Cole casts a spell that alters reality by wiping Paige&#39;s existence and destroying the Power of Three.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Deal or No Deal </p>
+<p>Sarah joins Stephen Mulhern in the hot seat and hopes to bag herself the 100,000-pound jackpot while avoiding become the latest member of the 1p Club.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:10PM: Deal or No Deal: Soccer Aid Special </p>
+<p>Stephen Mulhern hosts a Soccer Aid for UNICEF edition of the iconic game show as Lioness Jill Scott steps up to take on The Banker. But can she score the jackpot for charity?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:10PM: Celebrity Catchphrase </p>
+<p>Stephen Mulhern hosts a celebrity special of the classic game show and asks Shirley Ballas, Bhavna Limbachia, and Dr Ranj Singh to &#39;say what they see&#39; in aid of charity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: The Only Way Is Essex </p>
+<p>Excitement builds as the Albania trip approaches, but fractured friendships threaten to overshadow the holiday. Junaid searches for the perfect engagement ring for Joe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10PM: The Real Housewives of New York City </p>
+<p>New Era, New York: Reality series. Meet Brynn, Erin, Jenna, Jessel, Sai and Ubah as they have a champagne playdate, dish over coffee, and have a confrontation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Real Housewives of New York City </p>
+<p>Oh Christmas Tree!: Reality series. Erin hosts the group at her sprawling Hamptons home, but champagne and caviar leaves some of the ladies hangry for more.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Celebrity Catchphrase </p>
+<p>Natalie Cassidy, Sam Aston, and Lou Sanders join Stephen Mulhern as they try to &#39;say what they see&#39; and guess well-known phrases for their chance to win 50,000 pounds for charity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Wheel of Fortune </p>
+<p>Graham Norton invites civil servant Becca, programme insights lead Kurt, and police analyst Soraya to spin the wheel and avoid bankrupts to win a possible 50,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The 1% Club Rollover </p>
+<p>Lee Mack hosts the quiz show spin-off where those who make it through to the one per cent question can play again and win up to 500,000 pounds if it is not answered correctly.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: New: Sam &amp; Pete: Dying to Look Good </p>
+<p>From hammering cheekbones to injecting steroids, Sam and Pete explore how far young men go to look good. Sam debates getting a hair transplant.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Family Guy </p>
+<p>American Gigg-Olo: Animated comedy. With airline pilots on strike, Quagmire decides to become a gigolo to earn money. Brian gets a job at a hardware store for the health insurance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Family Guy </p>
+<p>Inside Family Guy: Animated US comedy. Special episode offering a behind-the-scenes peek at a production week of the series to see what goes into the making of the show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Family Guy </p>
+<p>Stewie, Chris and Brian&#39;s Excellent Adventure: Stewie and Brian employ the time travel machine to help Chris ace his history class. Unsurprisingly, they get stuck.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: American Dad! </p>
+<p>Julia Rogerts: Stan hurts Roger&#39;s feelings, prompting him to run away to a small town in his new Julia Roberts persona. Plus, Steve plans a meeting between Barry and Jeff.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: American Dad! </p>
+<p>A Nice Night for a Drive: Animated comedy series. When Klaus gets sick, he steals Stan&#39;s SUV and gets the CIA to transfer his brain into the SUV&#39;s navigation computer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: American Dad! </p>
+<p>A Nice Night for a Drive: Animated comedy series. When Klaus gets sick, he steals Stan&#39;s SUV and gets the CIA to transfer his brain into the SUV&#39;s navigation computer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: Bob&#39;s Burgers </p>
+<p>These Boots Are Made for Stalking: Animated comedy. Tina tries desperately to connect with cool teenagers who visit the restaurant, and Gene and Louise face off in a strange duel.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: Bob&#39;s Burgers </p>
+<p>The Show (and Tell) Must Go On: Animated comedy. Louise takes a risk for her last show and tell by trying to recover a War of 1812-era cannonball from a beach cave at a high tide.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25AM: Piglets </p>
+<p>Wrong Reasons: The first episode of the sitcom. A fresh intake arrives at Norbourne Police Training College, but some of them have more legitimate reasons to be there than others.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: Deal or No Deal </p>
+<p>Sarah joins Stephen Mulhern in the hot seat and hopes to bag herself the 100,000-pound jackpot while avoiding become the latest member of the 1p Club.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: Unwind with ITV </p>
+<p>Your daily escape designed to calm the mind and encourage relaxation and reflection.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Backyard Builds </p>
+<p>France and Marc: Sports and Social Zone: Home improvement show. Brian and Sarah convert a family&#39;s rundown garage into a place where they can work, relax and kick a ball around.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Dinner Date </p>
+<p>Will: Dating series with a delicious twist. Will from Essex dines with three lucky ladies, but which one will he come back to for seconds?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Real Housewives of New York City </p>
+<p>New Era, New York: Reality series. Meet Brynn, Erin, Jenna, Jessel, Sai and Ubah as they have a champagne playdate, dish over coffee, and have a confrontation.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: The Real Housewives of New York City </p>
+<p>Oh Christmas Tree!: Reality series. Erin hosts the group at her sprawling Hamptons home, but champagne and caviar leaves some of the ladies hangry for more.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: The Only Way is Essex </p>
+<p>Reality drama following gorgeous and glamorous characters living it large in Essex. Follow the fallout from Lauren&#39;s party and find out how Mark&#39;s speed-dating event turns out.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: The Only Way is Essex </p>
+<p>Real-life Essex soap. Will Kirk&#39;s plan to woo Amy pay off, can girl group Lola follow their dream to reach the top, and can Lauren move on from Mark and find real love?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Dawson&#39;s Creek </p>
+<p>Separate Ways (Worlds Apart): US teen drama series. Pacey is promoted to the role of head chef by his amorous new boss, Oliver and Dawson reach New York, and Joey faces a dilemma.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Charmed </p>
+<p>House Call: Classic US supernatural drama. Glen returns to Paige&#39;s life with a big surprise as the Halliwells summon a witch doctor to dispatch all the evil that surrounds the Manor.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Deal or No Deal </p>
+<p>Stephen Mulhern welcomes Nicole to the table as she tries her best to beat the Banker at his own game and take home the huge jackpot.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Wheel of Fortune </p>
+<p>Graham Norton invites civil servant Becca, programme insights lead Kurt, and police analyst Soraya to spin the wheel and avoid bankrupts to win a possible 50,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Celebrity Catchphrase </p>
+<p>Natalie Cassidy, Sam Aston, and Lou Sanders join Stephen Mulhern as they try to &#39;say what they see&#39; and guess well-known phrases for their chance to win 50,000 pounds for charity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: The Only Way Is Essex </p>
+<p>As everyone settles into the Albanian sunshine, friendships are tested and loyalties are questioned. Junaid reveals his secret engagement plans to Ella and Jodie.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: The Real Housewives of New York City </p>
+<p>Two Truths and No Shakshuka: Reality series. The women confront Jenna for sneaking out during the night, Brynn arrives in the Hamptons, and the women grill Jessel.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Real Housewives of New York City </p>
+<p>The Most Brynnteresting Girl in the Room: Reality series. Erin checks in on a renovation in the city, and Jenna shares what Jessel really thought of the trip with Erin.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Celebrity Catchphrase </p>
+<p>Joe Swash, Joanna Page, and Angellica Bell join Stephen Mulhern as they try to &#39;say what they see&#39; and guess well-known phrases for their chance to win 50,000 pounds for charity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Wheel of Fortune </p>
+<p>Graham Norton welcomes three new players - social media coach Hannah, fragrance expert Samuel, and hairdresser Sophie - as they face a series of puzzles to win 50,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The 1% Club Rollover </p>
+<p>Lee Mack hosts a spin-off of the quiz where it doesn&#39;t matter if you&#39;re not usually good at quizzes as 100 contestants try to win a prize pot of anything up to 500,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Accidental Tourist </p>
+<p>Stephen Mulhern heads to Bali, where Ant and Dec help him overcome his fear of animals by booking him on jungle expeditions, wildlife encounters and unusual wellness rituals.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Family Guy </p>
+<p>Chris Has Got a Date, Date, Date, Date, Date: US animated comedy. Taylor Swift agrees to go to the homecoming dance with Chris, while Peter decides to become an Uber driver.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Family Guy </p>
+<p>Hot Shots: US animated comedy series. Peter and Lois decide not to vaccinate Stewie after reading about the potential side effects, and the rest of Quahog soon follows suit.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Family Guy </p>
+<p>Our Idiot Brian: Meg convinces Brian to take exams for her, but when he tests poorly, everyone starts to suspect that Brian might not be that smart after all.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: American Dad! </p>
+<p>The Life and Times of Stan Smith: US animated comedy. Stan gets addicted to dying after Roger tricks him into thinking that he had a heart attack, and Klaus takes Steve to college.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: American Dad! </p>
+<p>Casino Normale: Animated comedy. Francine steals from the CIA and pretends to be a sexy supervillain to push Stan into being more seductive, and Roger plans to trap Jay Leno.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: Bob&#39;s Burgers </p>
+<p>What a (April) Fool Believes: Animated comedy. When Mr Fischoeder challenges Bob to prank him on April Fools&#39; Day or face eviction, Bob grows suspicious of who is pranking whom.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Bob&#39;s Burgers </p>
+<p>Crows Encounters of the Bird Kind: Animated comedy. Tina tries to get a birdwatching badge for her Thundergirls sash but runs afoul of a ranger and endangers some local birds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25AM: Piglets </p>
+<p>Triggers: Sitcom set in a fictional police training college. Difficult situations must be diffused, someone faces the risk of expulsion, and there&#39;s an unexpected staff sacking.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: Deal or No Deal </p>
+<p>Stephen Mulhern welcomes Nicole to the table as she tries her best to beat the Banker at his own game and take home the huge jackpot.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: Unwind with ITV </p>
+<p>Your daily escape designed to calm the mind and encourage relaxation and reflection.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Backyard Builds </p>
+<p>Amy and Terry: Mid-Century Poolside Retreat: Home improvement programme. Brian and Sarah build a dream enclosure for summer nights with a swimming pool change room and a new deck.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Dinner Date </p>
+<p>Emma: Culinary dating show. Emma from London chooses three dates from five menus. When the dinners have been eaten and the dates are done, who will she want to see for seconds?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Real Housewives of New York City </p>
+<p>Two Truths and No Shakshuka: Reality series. The women confront Jenna for sneaking out during the night, Brynn arrives in the Hamptons, and the women grill Jessel.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: The Real Housewives of New York City </p>
+<p>The Most Brynnteresting Girl in the Room: Reality series. Erin checks in on a renovation in the city, and Jenna shares what Jessel really thought of the trip with Erin.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: The Only Way is Essex </p>
+<p>True-life Essex soap. Will Kirk&#39;s date with Amy seal their romance, how does Mark cope when temptation and jealousy enter the frame, and can Lauren become an independent woman?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: The Only Way is Essex </p>
+<p>Real-life soap. Preparations get underway for Essex Fashion Week, but will Mark lose his heart to a new mystery woman and can Lauren get over him with some serious dating?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Dawson&#39;s Creek </p>
+<p>After Hours: US teen drama series. Pacey finds it increasingly hard to resist the advances of his new boss, Joey and Jack cram for their finals, and Dawson has a romantic encounter.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Charmed </p>
+<p>Sand Francisco Dreamin&#39;: Classic US supernatural drama about three sister witches. A demon attacks the Charmed Ones with dream dust and causes their nightmares to come to life.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Deal or No Deal </p>
+<p>Chantel is the latest player to try to win a life-changing jackpot and beat the Banker in the process - join Stephen Mulhern to find out if she succeeds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Wheel of Fortune </p>
+<p>Graham Norton welcomes three new players - social media coach Hannah, fragrance expert Samuel, and hairdresser Sophie - as they face a series of puzzles to win 50,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Celebrity Catchphrase </p>
+<p>Joe Swash, Joanna Page, and Angellica Bell join Stephen Mulhern as they try to &#39;say what they see&#39; and guess well-known phrases for their chance to win 50,000 pounds for charity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: The Only Way Is Essex </p>
+<p>The group&#39;s holiday in Albania continues. Saff celebrates her birthday with a beach club trip, and Junaid proposes to Joe - but will he say yes?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: The Real Housewives of New York City </p>
+<p>Fashionably Absent: Reality series. Sai shares her content creation journey, and Jessel hosts a charity event attended by a fashion elite but which excludes Jenna Lyons.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Real Housewives of New York City </p>
+<p>Anniversorry, Not Sorry: Reality series. A bored Brynn stirs the pot as Sai gets upset about the lack of food at Erin and Abe&#39;s tenth anniversary party.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Celebrity Catchphrase </p>
+<p>Samia Longchambon, Amy Dowden, and Will Best join Stephen Mulhern as they try to &#39;say what they see&#39; and guess well-known phrases for their chance to win 50,000 pounds for charity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Wheel of Fortune </p>
+<p>Graham Norton welcomes three new players - cleaner Fillie, business manager Craig, and university graduate Becky - as they spin the Wheel while solving puzzles to win cash prizes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The 1% Club Rollover </p>
+<p>Lee Mack hosts the spin-off of the quiz where the questions have nothing to do with remembering facts as 100 contestants try to earn a chance to win anything up to 500,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Romesh Ranganathan&#39;s... </p>
+<p>...Parent&#39;s Evening: New Year&#39;s Day Special. Guz Khan and nephew Obi, Shaun Ryder and daughter Pearl, plus AJ Odudu and mum Florence join Romesh for a New Year&#39;s Day special.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Family Guy </p>
+<p>High School English: Animated comedy series. Peter imagines the residents of Quahog re-enacting roles from The Great Gatsby, The Adventures of Huckleberry Finn and Of Mice and Men.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Family Guy </p>
+<p>This Little Piggy: Meg is thrilled to be recruited as a model, but it turns out to be for a very specific type of modelling. Meanwhile, Brian accompanies Stewie on an adventure.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Family Guy </p>
+<p>The Boys in the Band: Stewie and Brian form a children&#39;s band, but when a girl comes between them, the band quickly falls apart. Chris manages Quagmire&#39;s sex life.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: American Dad! </p>
+<p>The Bitchin&#39; Race: US animated comedy. The family competes on a reality show but end up in a Tunisian labour camp after Stan and Hayley ditch the less-motivated Steve and Francine.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: American Dad! </p>
+<p>Bazooka Steve: US animated comedy. Steve becomes a pariah after he convinces the star quarterback of the arena football team to retire, and Roger calls in his debts from Hayley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: Bob&#39;s Burgers </p>
+<p>Gift Card or Buy Trying: Animated comedy. The family decide to split a gift card five ways but have trouble settling on purchases, and Gene tries to avoid a former friend.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Bob&#39;s Burgers </p>
+<p>Crab-solutely Fabulous: Animated comedy. The Belcher kids recruit Teddy as a nemesis when they put together a costumed wrestling act for the Crustacean Nation Wrestling Federation.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25AM: Piglets </p>
+<p>Uniform: Sitcom set in a fictional police training college. The excited recruits get to wear their uniforms for the first time and Dev reveals a deeply personal issue to Steph.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">1:55AM: Deal or No Deal </p>
+<p>Chantel is the latest player to try to win a life-changing jackpot and beat the Banker in the process - join Stephen Mulhern to find out if she succeeds.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: Unwind with ITV </p>
+<p>Your daily escape designed to calm the mind and encourage relaxation and reflection.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Backyard Builds </p>
+<p>Comfy Campground: Home improvement programme. Brian and Sarah perform some backyard surgery and build a cosy campground retreat for a pair of doctors who are also parents.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Dinner Date </p>
+<p>Wesley: Culinary dating show. Wesley from York chooses three dates from five mouth-watering menus. When the three dates are over, who will he want to see for seconds?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Real Housewives of New York City </p>
+<p>Fashionably Absent: Reality series. Sai shares her content creation journey, and Jessel hosts a charity event attended by a fashion elite but which excludes Jenna Lyons.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20AM: The Real Housewives of New York City </p>
+<p>Anniversorry, Not Sorry: Reality series. A bored Brynn stirs the pot as Sai gets upset about the lack of food at Erin and Abe&#39;s tenth anniversary party.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:15AM: The Only Way is Essex </p>
+<p>True-life soap following a group of real Essex characters. Essex Fashion Week arrives, but can Sam, Amy or Jessica bag the prize for being the most glamorous Essex girl?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45AM: The Only Way is Essex </p>
+<p>True-life soap following a glamorous cast of real Essex characters. It is VIP night at the opening of Mark&#39;s new club, but will the evening go smoothly?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Dawson&#39;s Creek </p>
+<p>The Abby: US teen drama series. Pacey stages a revolt at work, and Joey decides to visit her father in jail but is unaware that he was let out on parole months before.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Charmed </p>
+<p>The Day the Magic Died: Classic US supernatural drama. Piper is put on bed rest for high blood pressure as Phoebe and Paige try to find out why all magic has suddenly disappeared.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Deal or No Deal </p>
+<p>Stephen Mulhern hosts as Mick joins him at the table in a bid to take home a life-changing jackpot courtesy of the Banker.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Wheel of Fortune </p>
+<p>Graham Norton welcomes three new players - cleaner Fillie, business manager Craig, and university graduate Becky - as they spin the Wheel while solving puzzles to win cash prizes.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Celebrity Catchphrase </p>
+<p>Samia Longchambon, Amy Dowden, and Will Best join Stephen Mulhern as they try to &#39;say what they see&#39; and guess well-known phrases for their chance to win 50,000 pounds for charity.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: The Only Way Is Essex </p>
+<p>Junaid and Joe&#39;s engagement announcement is met with mixed reactions. As the drama continues, an overwhelmed Harry has a surprise visitor.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: The Real Housewives of New York City </p>
+<p>You Wreath What You Sow: Reality series. Brynn invites the women to a Christmas wreath-making session where Erin confronts her about her antics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Real Housewives of New York City </p>
+<p>Business Classy: Reality series. Jenna&#39;s brother visits as Brynn connects with her brother over Christmas, and Sai and Ubah shop for a group getaway to Anguilla.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Celebrity Catchphrase </p>
+<p>Aisling Bea, Chris Packham, and Kate Lawler join Stephen Mulhern hoping to &#39;say what they see&#39; and guess well-known phrases for a chance to win 50,000 pounds for their charities.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Wheel of Fortune </p>
+<p>Graham Norton hosts as engineer John, safeguarding coordinator Roxy, and content writer Lewis all try to claim a possible 50,000 pounds by spinning the Wheel and solving puzzles.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The 1% Club Rollover </p>
+<p>Lee Mack hosts the spin-off from the quiz for the whole family where those who make it through to the one per cent question can play again and win up to 500,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Romesh Ranganathan&#39;s Parents&#39; Evening </p>
+<p>Romesh Ranganathan hosts the celebrity game show as Gabby Logan, Pete Wicks, Krishnan Guru-Murthy and their families compete for charity.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Family Guy </p>
+<p>Carter and Tricia: US animated comedy series. Peter becomes a whistleblower when Carter buys the Pawtucket Brewery and decides to cut corners to save money.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Family Guy </p>
+<p>Bookie of the Year: Animated comedy. Chris&#39;s baseball skills prove lucrative. In a show dedicated to his memory, Frank Sinatra Jr opens an Italian restaurant with Stewie and Brian.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Family Guy </p>
+<p>American Gigg-Olo: Animated comedy. With airline pilots on strike, Quagmire decides to become a gigolo to earn money. Brian gets a job at a hardware store for the health insurance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: American Dad! </p>
+<p>Family Plan: Stan&#39;s love of American Pickers results in him becoming a picker, while Francine reconnects with her birth family to help with her craving for a large family.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: American Dad! </p>
+<p>Camp Campawanda: US animated comedy. Steve is unhappy at Snot for potentially ruining his summer, and Hayley and Jeff are suspicious of Roger&#39;s most recent plans.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:25AM: Bob&#39;s Burgers </p>
+<p>Radio No You Didn&#39;t: Animated comedy. The unearthing of an old radio in Bob and Linda&#39;s bedroom cupboard leads Bob to tell his family a story of Second World War espionage.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: Bob&#39;s Burgers </p>
+<p>Mother Author Laser Pointer: Animated comedy. Linda&#39;s anxieties over the children growing up cause her to obsessively harass a famous children&#39;s book author to the point of terror.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:25AM: Sam &amp; Pete: Dying to Look Good </p>
+<p>From hammering cheekbones to injecting steroids, Sam and Pete explore how far young men go to look good. Sam debates getting a hair transplant.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:20AM: Piglets </p>
+<p>Tests: Sitcom set in a police training college. Geeta freaks out about the dreaded bleep test, Bob gets in touch with his inner Spider-Man, and Paul gets a final warning.</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: Unwind with ITV </p>
+<p>Your daily escape designed to calm the mind and encourage relaxation and reflection.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Teleshopping </p>
+<p>Shopping from home.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Backyard Builds </p>
+<p>Nana&#39;s Wonderland: Home improvement programme. Brian and Sarah build a fun kid zone in a backyard - but which is also a sophisticated adult area - for a grandmother to nine children.</p>
+<p class="available">Subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Dinner Date </p>
+<p>Sasha: Culinary dating show. Sasha from London chooses three dates from five menus. When the dinners have been eaten and the dates are done, who will she want to see for seconds?</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Real Housewives of New York City </p>
+<p>You Wreath What You Sow: Reality series. Brynn invites the women to a Christmas wreath-making session where Erin confronts her about her antics.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:25AM: The Real Housewives of New York City </p>
+<p>Business Classy: Reality series. Jenna&#39;s brother visits as Brynn connects with her brother over Christmas, and Sai and Ubah shop for a group getaway to Anguilla.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: The Only Way is Essex </p>
+<p>True-life soap meets observational documentary in this glamorous and scandalous series about real Essex characters. What is going on with Mark, Amy, Sam, Kirk and Jessica?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50AM: The Only Way is Essex </p>
+<p>Sam and Amy hatch a plan to add some glamour to Bonfire Night, Harry dresses up especially for the occasion, and Mark tries to ensure that his evening goes with a bang.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20AM: Dawson&#39;s Creek </p>
+<p>Swan Song: US teen drama series. When the college year ends and everyone eagerly makes plans for the summer, it&#39;s Joey and Pacey who are left twiddling their thumbs in Capeside.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Charmed </p>
+<p>Baby&#39;s First Demon: Classic US supernatural drama. Paige goes undercover as a bounty hunter at an occult black market when the sisters must stop two demons pursuing Piper&#39;s son.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Deal or No Deal </p>
+<p>Maz joins Stephen Mulhern to take on the Banker and show him who&#39;s boss - find out if she succeeds and become a jackpot winner.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: Wheel of Fortune </p>
+<p>Graham Norton hosts as engineer John, safeguarding coordinator Roxy, and content writer Lewis all try to claim a possible 50,000 pounds by spinning the Wheel and solving puzzles.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: Celebrity Catchphrase </p>
+<p>Aisling Bea, Chris Packham, and Kate Lawler join Stephen Mulhern hoping to &#39;say what they see&#39; and guess well-known phrases for a chance to win 50,000 pounds for their charities.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:05PM: The Only Way Is Essex </p>
+<p>Joe attempts to reunite Lauren and Junaid after his outburst following the engagement. Elsewhere, Dani and Jonnie&#39;s relationship faces more turmoil.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:05PM: The Real Housewives of New York City </p>
+<p>Nothing Vanilla About Anguilla: Reality series. Jenna continues to open up in Anguilla, Sai gets vulnerable, and Jessel&#39;s story of her upbringing causes confusion.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Real Housewives of New York City </p>
+<p>Naughty-ical by Nature: Reality series. Jessel clashes with Erin and Sai while Brynn and Jenna get closer than ever during the group&#39;s picture-perfect boat day.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Celebrity Catchphrase </p>
+<p>Stephen Mangan, Kemi Rodgers and Tom Allen join Stephen Mulhern as they &#39;say what they see&#39; and guess well-known phrases for a chance to win 50,000 pounds for their charities.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Wheel of Fortune </p>
+<p>Graham Norton welcomes three new players - business strategist Mubeen, theatre technician Emma, and ambulance controller Paddy - as they face off for a chance to win 50,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The 1% Club Rollover </p>
+<p>Lee Mack hosts the spin-off from the quiz where the questions are all about logic and common sense as 100 contestants try to win a jackpot of anything up to 500,000 pounds.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Suicide Squad </p>
+<p>Action-adventure film featuring an all-star cast, 2016. A secret US government agency recruits some very dangerous incarcerated supervillains to form a defensive task force.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: FYI Daily </p>
+<p>Latest news from the world of entertainment.</p>
+</li>
+<li>
+<p class="programme">10:10PM: Suicide Squad </p>
+<p>Action-adventure film featuring an all-star cast, 2016. A secret US government agency recruits some very dangerous incarcerated supervillains to form a defensive task force.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:25PM: Family Guy </p>
+<p>Passenger Fatty-Seven: US animated series. Quagmire&#39;s skills as a pilot are questioned when he scores free tickets for a guys&#39; trip to San Francisco.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:55PM: Family Guy </p>
+<p>Inside Family Guy: Animated US comedy. Special episode offering a behind-the-scenes peek at a production week of the series to see what goes into the making of the show.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

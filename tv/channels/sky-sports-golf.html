@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Sports Golf listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Sports Golf listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkySportsGolf.uk" data-remove="Remove Sky Sports Golf from favourites">Add Sky Sports Golf to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-sports-golf.docx">Word version</a></li>
+<li><a href="sky-sports-golf.txt">Plain text version</a></li>
+<li><a href="sky-sports-golf-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: Open Championship Film 2026 </p>
+<p>The official film of the 154th Open Championship, staged at Royal Birkdale. It was to be Ryan Fox who claimed the Claret Jug to become Champion Golfer of the Year.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Players 2026 Official Film </p>
+<p>The official film of the 2026 Players Championship, held at TPC Sawgrass. It was to be a memorable tournament for Cameron Young, going toe to toe with Matt Fitzpatrick for the win.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: Fitz 26 </p>
+<p>Exploring their family bond, shared ambition and support system, retrace a breakthrough 2026 season for brothers Matt and Alex Fitzpatrick with unprecedented access on and off the course.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45AM: My Ryder Cup: David Howell </p>
+<p>A member of Europe&#39;s victorious Ryder Cup sides in 2004 and 2006, David Howell recalls his memories of the event.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: The Open: Round 1 Highlights </p>
+<p>The opening round of the 154th Open Championship, staged at Royal Birkdale. A year on from Scottie Scheffler&#39;s Portrush masterclass, the Claret Jug is up for grabs once more. (16.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: The Open: Round 2 Highlights </p>
+<p>The second round of the 154th Open Championship, staged at Royal Birkdale. (17.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: The Open: Round 3 Highlights </p>
+<p>The third round of the 154th Open Championship, staged at Royal Birkdale. (18.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Open: Final Round Hlts </p>
+<p>The final round of the 154th Open Championship, staged at Royal Birkdale. (19.07)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Masters Film: Faldo 1996 </p>
+<p>A chance to relive the 1996 Masters Tournament from Augusta. England&#39;s Nick Faldo recovered a six-shot deficit to beat Aussie rival Greg Norman and seal the sixth Major title of his career.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Masters Film: Willett 2016 </p>
+<p>A chance to relive the 2016 Masters Tournament from Augusta. Danny Willett became the first Englishman to win here in 20 years, following his stunning comeback on the final day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Masters Film: Garcia 2017 </p>
+<p>The official film of the 2017 Masters Tournament at Augusta National Golf Club. A memorable event was capped off by a remarkable play-off win for a charismatic Spanish golfer.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Masters Official Film - Woods 2019 </p>
+<p>The official film of the 2019 Masters from the Augusta National Golf Club. It was to be a memorable event capped by one of the most remarkable sporting comebacks of all time.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Masters Film - 2022 Scheffler </p>
+<p>The official film of the 2022 Masters at Augusta National, the year that Scottie Scheffler of America dominated the field to become the first Major winner of the year.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Masters Official Film 2024 </p>
+<p>Revisit Scottie Scheffler&#39;s virtuoso performance at Augusta National with the official film of the 2024 Masters.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: McIlroy&#39;s Masterpiece </p>
+<p>Rory McIlroy sits down with CBS commentator Jim Nantz to recap his famous victory at the 2025 Masters which saw the Northern Irishman complete golf&#39;s career Grand Slam.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Masters Official Film 2026 </p>
+<p>The official film of the 2026 Masters from Augusta National, where Rory McIlroy wrote another special chapter in a truly remarkable career.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: TGL Highlights:Boston v Motor City </p>
+<p>At the SoFi Center, Boston Common and Motor City get the TGL season underway. (27.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: TGL Highlights: Jupiter Links v LA </p>
+<p>The opening exchanges of the 2027 TGL season, Tiger Woods&#39; Jupiter Links Golf Club face defending SoFi Cup champion Los Angeles Golf Club. (27.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Masters Round 1 Highlights </p>
+<p>Round one of The Masters from Augusta National Golf Club. Last year, Rory McIlroy completed his masterpiece, defeating Justin Rose in a play-off to achieve the career Grand Slam. (09.04)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Masters Round 2 Highlights </p>
+<p>Round two of The Masters from Augusta National. Rory McIlroy held a share of Thursday&#39;s lead with Sam Burns as past winners Patrick Reed and Scottie Scheffler enjoyed strong starts. (10.04)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Masters Round 3 Highlights </p>
+<p>Round three of The Masters. Rory McIlroy holds the largest 36-hole margin in Masters history as the rest of field, including 2025 runner-up Justin Rose, play catch up. (11.04)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Masters Final Round Highlights </p>
+<p>On a wide-open Sunday at Augusta, a number of Major champions lie in wait as Rory McIlroy, who shared the third-round lead with Cameron Young, attempts to retain his Green Jacket. (12.04)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Masters: Faldo &#39;96 </p>
+<p>A special film celebrating Sir Nick Faldo&#39;s Masters victory 30 years ago.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: 1986 </p>
+<p>Believed to be finished at the top of the game, Jack Nicklaus defied all expectations at the 1986 Masters on his way to a sixth Green Jacket. This special celebrates the remarkable story.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Last Nine on Sunday </p>
+<p>A special programme looking at the particular importance of the back nine on Sunday at the Masters, and how it can be make-or-break for a golfer&#39;s Masters aspirations.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Masters Films: Woosnam 1991 </p>
+<p>A chance to relive the 1991 Masters Tournament from Augusta. Welshman Ian Woosnam produced two stunning rounds to seal the only Major title of his career.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Masters Film: Langer 1993 </p>
+<p>A chance to relive the 1993 Masters Tournament from Augusta. Germany&#39;s Bernhard Langer claimed his second Masters crown here, eight years after his first.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Masters Films: O&#39;Meara 1998 </p>
+<p>A chance to relive the 1998 Masters Tournament from the Augusta National Golf Club. It was a remarkable performance by Mark O&#39;Meara, who seized his maiden major title by a single shot.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Masters Film: Olazabal 1999 </p>
+<p>The official film of the 1999 Masters at Augusta National. Jose María Olazabal, Davis Love III and Greg Norman were in the mix to land the title.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Masters Film: Singh 2000 </p>
+<p>A chance to relive the 2000 edition of the Masters from Augusta National Golf Club. Spain&#39;s Jose Maria Olazabal came in as defending champion from 1999.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Best of the 2026 PGA Tour </p>
+<p>The opening event of the 2026 PGA Tour season - the Sony Open in Hawaii - comes to an end from Waialae Country Club with the final day. (18.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Best of the 2026 PGA Tour </p>
+<p>The final day of the 2026 American Express - a PGA Tour event taking place in La Quinta, California. Austria&#39;s Sepp Straka claimed his third tour win here in 2025. (25.01)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Best of the 2026 PGA Tour </p>
+<p>The last day of the PGA Tour&#39;s Farmers Insurance Open, held at Torrey Pines Golf Course in San Diego. Last year, Harris English ended a four-year wait for a win here.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Best of the 2026 PGA Tour </p>
+<p>The final day of the AT&amp;T Pebble Beach Pro-Am, a PGA Tour event staged in California. Rory McIlroy finished two clear of Shane Lowry to claim victory a year ago. (15.02)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Best of the 2026 PGA Tour </p>
+<p>The concluding day of the PGA Tour&#39;s Genesis Invitational at the Riviera Country Club. Last year, Ryder Cup star Ludvig Åberg claimed victory. (22.02)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Best of the 2026 PGA Tour </p>
+<p>The fourth and final day of the Arnold Palmer Invitational, held in Orlando, Florida. Last year belonged to Russell Henley, claiming one of the biggest wins of his career. (08.03)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: TGL Highlights:Boston v Motor City </p>
+<p>At the SoFi Center, Boston Common and Motor City get the TGL season underway. (27.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: TGL Highlights: Jupiter Links v LA </p>
+<p>The opening exchanges of the 2027 TGL season, Tiger Woods&#39; Jupiter Links Golf Club face defending SoFi Cup champion Los Angeles Golf Club. (27.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: Live TGL: The Bay v NYGC </p>
+<p>The Bay Golf Club go toe to toe with New York Golf Club in the third match of the 2027 TGL season at the SoFi Center.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Masters: Faldo &#39;96 </p>
+<p>A special film celebrating Sir Nick Faldo&#39;s Masters victory 30 years ago.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Justin Rose: Chasing Forever </p>
+<p>Chasing the ultimate dream of lifting the Claret Jug, this is Justin Rose&#39;s story. Told through four decades of tournament footage, this documentary unpacks his defining moments.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Open Films: Johnson 2015 </p>
+<p>The official film of The 2015 Open Championship, held on the Old Course at St Andrews. It would be a memorable week in Scotland for a former Masters winner.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Open Official Film: Molinari </p>
+<p>The official film of the 2018 Open Championship from Carnoustie. It was to be a memorable year for an Italian golfer who took home a first Major title.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Open Championship Film 2024 </p>
+<p>The official film of the 152nd Open at Royal Troon, where Xander Schauffele separated himself from the rest of the field to become Champion Golfer of the Year.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: How The Ryder Cup Was Won </p>
+<p>A look back at The 1997 Ryder Cup at Valderrama. This was the first time Europe had played on home soil outside of the British Isles in the event. Tiger Woods made his debut for America.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Masters Film: Weir 2003 </p>
+<p>A chance to relive the 2003 Masters Tournament from Augusta. Canadian Mike Weir triumphed in a playoff to win his first and only Major, and become the first from his country to do so.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Masters Film: Immelman 2008 </p>
+<p>The Official Film of the 2008 Masters Tournament at the Augusta National Golf Club. American Zach Johnson came into the tournament from 2007 as the defending champion.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Fitz 26 </p>
+<p>Exploring their family bond, shared ambition and support system, retrace a breakthrough 2026 season for brothers Matt and Alex Fitzpatrick with unprecedented access on and off the course.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Best of the 2026 PGA Tour </p>
+<p>The concluding day of the PGA Tour&#39;s Genesis Invitational at the Riviera Country Club. Last year, Ryder Cup star Ludvig Åberg claimed victory. (22.02)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Best of the 2026 PGA Tour </p>
+<p>The fourth and final day of the Arnold Palmer Invitational, held in Orlando, Florida. Last year belonged to Russell Henley, claiming one of the biggest wins of his career. (08.03)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30AM: Players Championship Final Round </p>
+<p>The final round of the 2026 Players Championship. Ludvig Aberg leads heading into Sunday at TPC Sawgrass, with second-year pro Michael Thorbjornsen the Swede&#39;s closest challenger.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Justin Rose: Chasing Forever </p>
+<p>Chasing the ultimate dream of lifting the Claret Jug, this is Justin Rose&#39;s story. Told through four decades of tournament footage, this documentary unpacks his defining moments.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: TGL Highlights:Boston v Motor City </p>
+<p>At the SoFi Center, Boston Common and Motor City get the TGL season underway. (27.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: TGL Highlights: Jupiter Links v LA </p>
+<p>The opening exchanges of the 2027 TGL season, Tiger Woods&#39; Jupiter Links Golf Club face defending SoFi Cup champion Los Angeles Golf Club. (27.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: TGL Highlights: The Bay v NYGC </p>
+<p>The Bay Golf Club go toe to toe with New York Golf Club in the third match of the 2027 TGL season at the SoFi Center. (03.01)</p>
+</li>
+<li>
+<p class="programme">9:00PM: PGA Tour Year in Review </p>
+<p>An in-depth review of the 2026 PGA Tour season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Solheim Cup Day 1 Highlights </p>
+<p>Highlights from the opening day of foursomes and fourballs action at the 2026 Solheim Cup at Bernardus Golf in the Netherlands. Team Europe bid to reclaim the trophy from the USA. (11.09)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Solheim Cup Day 2 Highlights </p>
+<p>Highlights from day two&#39;s foursomes and fourballs action at the 2026 Solheim Cup at Bernardus Golf in the Netherlands. (12.09)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Solheim Cup Day 3 Highlights </p>
+<p>Highlights from the third and final day of the 2026 Solheim Cup at Bernardus Golf in the Netherlands. (13.09)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Masters Film: Langer 1993 </p>
+<p>A chance to relive the 1993 Masters Tournament from Augusta. Germany&#39;s Bernhard Langer claimed his second Masters crown here, eight years after his first.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Masters Film: Woods 2005 </p>
+<p>The story of the 2005 Masters from Augusta National Golf Club in Georgia. Phil Mickelson was victorious the previous year, doing enough to edge out South African Ernie Els.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Best of the 2026 PGA Tour </p>
+<p>Day four of the 2026 Valspar Championship, held at Innisbrook Resort and Golf Club. Viktor Hovland clinched victory at this event a year ago, ending his two-year wait for a PGA Tour win.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Best of the 2026 PGA Tour </p>
+<p>The final day of the 2026 Texas Children&#39;s Houston Open, taking place at Memorial Park Golf Course. Min Woo Lee claimed last year&#39;s title in record-setting fashion.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Best of the 2026 PGA Tour </p>
+<p>The final round of the PGA Tour&#39;s RBC Heritage, held at Harbour Town Golf Links in South Carolina. Justin Thomas ended his three-year wait for a tour win here last year.</p>
+</li>
+<li>
+<p class="programme">10:00PM: PGA Tour Year in Review </p>
+<p>An in-depth review of the 2026 PGA Tour season.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: TGL Highlights:Boston v Motor City </p>
+<p>At the SoFi Center, Boston Common and Motor City get the TGL season underway. (27.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: TGL Highlights: Jupiter Links v LA </p>
+<p>The opening exchanges of the 2027 TGL season, Tiger Woods&#39; Jupiter Links Golf Club face defending SoFi Cup champion Los Angeles Golf Club. (27.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: TGL Highlights: The Bay v NYGC </p>
+<p>The Bay Golf Club go toe to toe with New York Golf Club in the third match of the 2027 TGL season at the SoFi Center. (03.01)</p>
+</li>
+<li>
+<p class="programme">2:00AM: Live TGL: Atlanta Drive v The Bay </p>
+<p>In the fourth match of the 2027 TGL season, Atlanta Drive Golf Club take on the Bay Golf Club at the SoFi Center.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Masters Films: Z. Johnson 2007 </p>
+<p>A chance to relive the 2007 Masters from Augusta National Golf Club. The eventual winner here seized his first major title in what was only his second win on the PGA Tour.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Masters Film: Mickelson 2010 </p>
+<p>A chance to relive 2010&#39;s Masters Tournament from Augusta. The competition belonged to American Phil Mickelson, who claimed the fourth Major title of his career.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Best of the 2026 LET </p>
+<p>The fourth and final day of the PIF Saudi Ladies International, an LET event staged at Riyadh Golf Club. In a league of her own last season, Jeeno Thitikul cruised to victory.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: Best of the 2026 LET </p>
+<p>The final day of the PIF London Championship at Centurion Club in St Albans. Canada&#39;s Anna Huang, a three-time LET winner at just 17-years-old, leads the way by a three-shot margin.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Best of the 2026 LET </p>
+<p>Tournament highlights from the VP Bank Swiss Ladies Open, an LET event staged at Migros Golfpark Holzhausern. England&#39;s Alice Hewson claimed last season&#39;s victory at this event.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Solheim Cup Day 3 Highlights </p>
+<p>Highlights from the third and final day of the 2026 Solheim Cup at Bernardus Golf in the Netherlands. (13.09)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: TGL Highlights:Boston v Motor City </p>
+<p>At the SoFi Center, Boston Common and Motor City get the TGL season underway. (27.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: TGL Highlights: Jupiter Links v LA </p>
+<p>The opening exchanges of the 2027 TGL season, Tiger Woods&#39; Jupiter Links Golf Club face defending SoFi Cup champion Los Angeles Golf Club. (27.12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: TGL Highlights: The Bay v NYGC </p>
+<p>The Bay Golf Club go toe to toe with New York Golf Club in the third match of the 2027 TGL season at the SoFi Center. (03.01)</p>
+</li>
+<li>
+<p class="programme">8:00PM: TGL Highlights: Atlanta v The Bay </p>
+<p>In the fourth match of the 2027 TGL season, Atlanta Drive Golf Club take on the Bay Golf Club at the SoFi Center. (06.01)</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Greatest Solheim </p>
+<p>Take a look back at a dramatic 2019 Solheim Cup from the famous Gleneagles in Scotland, featuring interviews from the key players involved in the drama that saw Europe win back the trophy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Hall or Nothing: Georgia&#39;s Story </p>
+<p>In 2018, Georgia Hall became the first home champion of the Women&#39;s British Open in nine years - her very first Tour win. This documentary presents her remarkable journey in the sport.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: How The Ryder Cup Was Won </p>
+<p>A look back at the 2002 Ryder Cup at the Belfry. Sam Torrance captained Europe brilliantly, as Paul McGinley sealed his place in Ryder Cup folklore by sealing the win for the hosts.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: The Open - Official Film 2021 </p>
+<p>Royal St George&#39;s played host to the 149th Open Championship - a venue that waited 12 months longer than expected, but culminated in a glorious moment for the USA&#39;s Collin Morikawa.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: School of Golf </p>
+<p>The School of Golf offers tips and tricks on how to improve your golfing game. Ep 17.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: School of Golf </p>
+<p>The School of Golf offers tips and tricks on how to improve your golfing game. Here, how to chip effectively close to the green. Ep 18.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Golf Academy:Woosnam Scoring Irons </p>
+<p>Professional golfers give advice on how to improve your game across all aspects, from the tee to the green. Here, former Masters champion Ian Woosnam on scoring well with irons.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Golf Academy </p>
+<p>Professional golfers give advice on how to improve your game across all aspects, from the tee to the green. Here, former Masters champion Ian Woosnam on the short game.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Best of the 2026 PGA Tour </p>
+<p>The fourth and final day of the PGA Tour&#39;s Zurich Classic of New Orleans, a team event at TPC Louisiana. Andrew Novak and Ben Griffin triumphed last year.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Best of the 2026 PGA Tour </p>
+<p>The fourth and final day of the PGA Tour&#39;s Cadillac Championship, held at Trump National Doral in Miami. This is the fifth Signature Event during the 2026 season.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Best of the 2026 PGA Tour </p>
+<p>Day four of the PGA Tour&#39;s Truist Championship, taking place at Quail Hollow Club. Sepp Straka outfought Shane Lowry for the win at this event a year ago.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: The Big 5 Roundtable </p>
+<p>Join four icons of European golf - Sir Nick Faldo, Bernhard Langer, Sandy Lyle and Ian Woosnam - as Iona Stephen guides the discussion about an era that reshaped the sport.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:30PM the day before: The Big 5 Roundtable </p>
+<p>Join four icons of European golf - Sir Nick Faldo, Bernhard Langer, Sandy Lyle and Ian Woosnam - as Iona Stephen guides the discussion about an era that reshaped the sport.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Masters: Faldo &#39;96 </p>
+<p>A special film celebrating Sir Nick Faldo&#39;s Masters victory 30 years ago.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Masters Final Round Highlights </p>
+<p>On a wide-open Sunday at Augusta, a number of Major champions lie in wait as Rory McIlroy, who shared the third-round lead with Cameron Young, attempts to retain his Green Jacket. (12.04)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: The Open Films: Lyle 1985 </p>
+<p>A look at some of the best contests at The Open in years gone by. Here, a look at The 1985 Open at Royal St George&#39;s Golf Club, where a surprise winner would upset a prestigious field.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: School of Golf </p>
+<p>The School of Golf offers tips and tricks on how to improve your golfing game. Here, look at how to make adjustments to your backswing. Ep 20.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: School of Golf </p>
+<p>The School of Golf offers tips and tricks on how to improve your golfing game. Here, learn how to emulate professional players to refine your technique. Ep 21.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Golf Academy: Bjorn Short Game </p>
+<p>The Golf Academy offers guidance and all the key tips and tricks on how to make your golfing game even stronger. Here, former Ryder Cup captain Thomas Bjorn gives short game tips.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Golf Academy: Poulter: Short Game </p>
+<p>The Golf Academy offers guidance and all the key tips and tricks on how to make your golfing game better. Here, Ian Poulter discusses improvements to the short game.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Best of the 2026 PGA Tour </p>
+<p>The fourth and final day of the 2026 Memorial Tournament from Dublin, Ohio. (07.06)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Best of the 2026 PGA Tour </p>
+<p>The final day of the PGA Tour&#39;s Travelers Championship at TPC River Highlands. Last year, Keegan Bradley claimed a one-shot victory over Harris English and Tommy Fleetwood.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: Best of the 2026 PGA Tour </p>
+<p>The final day of the PGA Tour&#39;s Travelers Championship at TPC River Highlands. Last year, Keegan Bradley claimed a one-shot victory over Harris English and Tommy Fleetwood. (28.06)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: Masters Final Round Highlights </p>
+<p>On a wide-open Sunday at Augusta, a number of Major champions lie in wait as Rory McIlroy, who shared the third-round lead with Cameron Young, attempts to retain his Green Jacket. (12.04)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Masters: Faldo &#39;96 </p>
+<p>A special film celebrating Sir Nick Faldo&#39;s Masters victory 30 years ago.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Justin Rose: Chasing Forever </p>
+<p>Chasing the ultimate dream of lifting the Claret Jug, this is Justin Rose&#39;s story. Told through four decades of tournament footage, this documentary unpacks his defining moments.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Big 5 Roundtable </p>
+<p>Join four icons of European golf - Sir Nick Faldo, Bernhard Langer, Sandy Lyle and Ian Woosnam - as Iona Stephen guides the discussion about an era that reshaped the sport.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

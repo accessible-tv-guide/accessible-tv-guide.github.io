@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virgin Media Three listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Virgin Media Three listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="VirginMediaThree.ie" data-remove="Remove Virgin Media Three from favourites">Add Virgin Media Three to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="virgin-media-three.docx">Word version</a></li>
+<li><a href="virgin-media-three.txt">Plain text version</a></li>
+<li><a href="virgin-media-three-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Cilla </p>
+<p>A young, unknown typist, Priscilla White, sings with local Liverpool bands as the Merseybeat music scene explodes in the early 1960&#39;s.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Cilla </p>
+<p>With Cilla and Bobby reunited, Cilla&#39;s confidence returns and she is once again dazzling crowds with her amazing voice.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50AM: Cilla </p>
+<p>Cilla&#39;s success continues but a failed attempt to break the American market; her tumultuous relationship and the unravelling of Brian&#39;s private life threaten to derail her career.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">6:20AM: Heartbeat </p>
+<p>Members of the local constabulary patrol the town of Ashfordly and the nearby village of Aidensfield, keeping the peace whilst also dealing with local loveable rogues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:15AM: Heartbeat </p>
+<p>Members of the local constabulary patrol the town of Ashfordly and the nearby village of Aidensfield, keeping the peace whilst also dealing with local loveable rogues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:10AM: Heartbeat </p>
+<p>Members of the local constabulary patrol the town of Ashfordly and the nearby village of Aidensfield, keeping the peace whilst also dealing with local loveable rogues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Agatha Christie&#39;s Poirot </p>
+<p>The dapper detective accepts an invitation to spend yuletide at the house of an elderly millionaire who seems intent on provoking his money-grubbing sons into murdering him.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Kavanagh QC S2 </p>
+<p>John Thaw (Goodnight Mister Tom, Inspector Morse) dons the silks of a barrister as James Kavanagh QC, one of the most highly respected criminal advocates in London.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Counter Space </p>
+<p>These days, food is news. Amid the throes of a global pandemic and a changing climate, Sophia Roe uses food as a lens to explore our changing world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10PM: Eat Shop Save </p>
+<p>The expert team help families manage their budgets and their lives more effectively with the aim of cutting household stress, getting more time together and saving a bit of cash!</p>
+</li>
+<li>
+<p class="programme">5:40PM: Hairy Bikers Go West </p>
+<p>The boys reunite to travel down the west coast of the UK, starting in Scotland and ending in Devon.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Posh Pawn </p>
+<p>This series goes behind-the-scenes with the kings of high-end pawn broking. Just where do the rich sell their fast cars, fine wines and designer goods when they need money?</p>
+</li>
+<li>
+<p class="programme">8:00PM: Gary Barlow&#39;s Wine </p>
+<p>Driven by his obsession for fantastic wines, Gary Barlow is taking us on tour with him to explore South Africa, sharing his appetite for amazing culture and great food.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Life Begins </p>
+<p>Poignant comedy drama from Mike Bullen, which follows the trials and tribulations of a woman struggling to rediscover herself after her husband unexpectedly walks out.</p>
+</li>
+<li>
+<p class="programme">10:00PM: All Quiet on the Western Front </p>
+<p>In 1914, Paul Bäumer and his classmates enlist in Germany&#39;s army, but soon face the brutal reality of war on the battlefield.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00PM the day before: All Quiet on the Western Front </p>
+<p>In 1914, Paul Bäumer and his classmates enlist in Germany&#39;s army, but soon face the brutal reality of war on the battlefield.</p>
+</li>
+<li>
+<p class="programme">1:15AM: The Bay </p>
+<p>As the team press on with the investigation, Lisa and Med dig deeper into the family and discover not all relationships with the victim were amicable.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05AM: The Bay </p>
+<p>Following an unexpected turn in the case, Lisa and the team struggle to keep their heads in the game as they are forced to accept help from a new unit.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:50AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">6:10AM: Heartbeat </p>
+<p>Members of the local constabulary patrol the town of Ashfordly and the nearby village of Aidensfield, keeping the peace whilst also dealing with local loveable rogues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Heartbeat </p>
+<p>Members of the local constabulary patrol the town of Ashfordly and the nearby village of Aidensfield, keeping the peace whilst also dealing with local loveable rogues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:15AM: Heartbeat </p>
+<p>Members of the local constabulary patrol the town of Ashfordly and the nearby village of Aidensfield, keeping the peace whilst also dealing with local loveable rogues.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:20AM: Agatha Christie&#39;s Poirot </p>
+<p>When a spate of petty thefts culminates in a series of murders at a student hostel, the Belgian sleuth is called in to investigate.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Kavanagh QC S3 </p>
+<p>John Thaw (Goodnight Mister Tom, Inspector Morse) dons the silks of a barrister as James Kavanagh QC, one of the most highly respected criminal advocates in London.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Counter Space </p>
+<p>These days, food is news. Amid the throes of a global pandemic and a changing climate, Sophia Roe uses food as a lens to explore our changing world.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10PM: Marcus Wareing Simply Provence </p>
+<p>Super chef Marcus Wareing is discovering the secrets to the very best and simplest French cooking in Provence, the garden of France.</p>
+</li>
+<li>
+<p class="programme">5:45PM: The Real Marigold Hotel </p>
+<p>In a new social experiment, a group of celebrity pensioners head to India to love under one roof for a summer of discovery.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Posh Pawn </p>
+<p>This series goes behind-the-scenes with the kings of high-end pawn broking. Just where do the rich sell their fast cars, fine wines and designer goods when they need money?</p>
+</li>
+<li>
+<p class="programme">8:00PM: Gary Barlow&#39;s Wine </p>
+<p>Driven by his obsession for fantastic wines, Gary Barlow is taking us on tour with him to explore South Africa, sharing his appetite for amazing culture and great food.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: NFL Live </p>
+<p>The Detroit Lions travel to Soldier Field to face their fierce NFC North rivals, the Chicago Bears, in a crucial divisional showdown.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">9:00PM the day before: NFL Live </p>
+<p>The Detroit Lions travel to Soldier Field to face their fierce NFC North rivals, the Chicago Bears, in a crucial divisional showdown.</p>
+</li>
+<li>
+<p class="programme">12:30AM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Mr Bates... </p>
+<p>...Vs The Post Office: The Impact. The key subpostmasters portrayed in drama series Mr Bates vs The Post Office talk about the impact in this glossy, premium documentary.</p>
+</li>
+<li>
+<p class="programme">2:18AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Agatha Christie&#39;s Marple </p>
+<p>Miss Jane Marple, an elderly lady, learns of various mysterious and dangerous crimes and murders in her town. She sets out to help the local police solve the cases.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Alex Polizzi: Chef For Hire </p>
+<p>A culinary format that turns up the heat to find a brilliant new chef.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: John &amp; Lisa&#39;s Weekend Kitchen </p>
+<p>Celebrity chef Lisa Faulker and `MasterChef&#39; star John Torode open up their kitchen to create exciting new dishes and inspire cooks of all levels with easy-to-follow recipes.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Marcus Wareing: Tales from a.. </p>
+<p>This series follows Marcus - chef extraordinaire and successful restaurateur - as he follows his dream of living, and cooking, in the English countryside.</p>
+</li>
+<li>
+<p class="programme">12:45PM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:50PM: Upstairs, Downstairs </p>
+<p>The magnificent costume drama series about the lives of the Bellamy family and their servants.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: The Royal </p>
+<p>Matron hits the roof when she discovers what Susie has been up to. Dr Burnett wrestles with a dilemma on two fronts.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Lewis </p>
+<p>Inspector Robert Lewis and his younger sidekick, Detective Sergeant James Hathaway, solve many crimes that the inhabitants of Oxford throw at them.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Cold Feet </p>
+<p>The award winning series Cold Feet follows the lives of three couples, as they try to overcome life&#39;s hurdles and maintain their relationships, careers and sanity.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Tom Jones </p>
+<p>Immersing viewers in 18th century England - from its pastoral landscapes to high society London - the story follows the fortunes of foundling and outsider Tom Jones.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Tom Jones </p>
+<p>Immersing viewers in 18th century England - from its pastoral landscapes to high society London - the story follows the fortunes of foundling and outsider Tom Jones.</p>
+</li>
+<li>
+<p class="programme">12:10AM: Bump </p>
+<p>The smash-hit original drama Bump returns for its final full-length series, finding Oly unemployed and newly pregnant, and Angie facing a return of her cancer.</p>
+</li>
+<li>
+<p class="programme">12:50AM: Bump </p>
+<p>The smash-hit original drama Bump returns for its final full-length series, finding Oly unemployed and newly pregnant, and Angie facing a return of her cancer.</p>
+</li>
+<li>
+<p class="programme">1:20AM: Me and My Tourette&#39;s </p>
+<p>A warm documentary following three people with Tourette syndrome as they reach turning points in their lives at a camp that could change everything for them and their families.</p>
+</li>
+<li>
+<p class="programme">2:17AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Agatha Christie&#39;s Marple </p>
+<p>Miss Jane Marple, an elderly lady, learns of various mysterious and dangerous crimes and murders in her town. She sets out to help the local police solve the cases.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Alex Polizzi: Chef For Hire </p>
+<p>A culinary format that turns up the heat to find a brilliant new chef.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: John &amp; Lisa&#39;s Weekend Kitchen </p>
+<p>Celebrity chef Lisa Faulker and `MasterChef&#39; star John Torode open up their kitchen to create exciting new dishes and inspire cooks of all levels with easy-to-follow recipes.</p>
+</li>
+<li>
+<p class="programme">12:10PM: Marcus Wareing: Tales from a.. </p>
+<p>This series follows Marcus - chef extraordinaire and successful restaurateur - as he follows his dream of living, and cooking, in the English countryside.</p>
+</li>
+<li>
+<p class="programme">12:50PM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:55PM: Upstairs, Downstairs </p>
+<p>The magnificent costume drama series about the lives of the Bellamy family and their servants.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Heathrow: Britain&#39;s Busiest Airport </p>
+<p>This documentary series follows the daily activity at Britain&#39;s largest international airport, London Heathrow.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Call The Cleaners </p>
+<p>From hoarders to squalid homes to toxic toilets, join the trained specialist cleaners as they pull on the rubber gloves and tackle domestic dirt like you&#39;ve never seen before.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: The Royal </p>
+<p>Susie&#39;s quick thinking saves the day when Matron reaches her lowest ebb. Weatherill gets to the bottom of a would-be priest&#39;s problem - but how can she break the bad news?</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:55PM: Lewis </p>
+<p>Inspector Robert Lewis and his younger sidekick, Detective Sergeant James Hathaway, solve many crimes that the inhabitants of Oxford throw at them.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Vera </p>
+<p>Detective Vera is obsessed with her work and fights her inner demons while solving cases withe her trusted colleague Sergeant Joe.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Loch </p>
+<p>A murder shocks a small town, pushing detective Annie Redford into her first major case. With DCI Quigley leading and new gruesome clues emerging, danger and doubt escalate.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:55AM: The Loch </p>
+<p>At dawn, Craig Petrie dumps a dead man&#39;s phone in Loch Ness. As Annie struggles with family worries, Jonjo&#39;s disappearance and new clues deepen the mystery and raise the stakes.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: Agatha Christie&#39;s Marple </p>
+<p>Miss Jane Marple, an elderly lady, learns of various mysterious and dangerous crimes and murders in her town. She sets out to help the local police solve the cases.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50AM: Alex Polizzi: Chef For Hire </p>
+<p>A culinary format that turns up the heat to find a brilliant new chef.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: John &amp; Lisa&#39;s Weekend Kitchen </p>
+<p>Celebrity chef Lisa Faulker and `MasterChef&#39; star John Torode open up their kitchen to create exciting new dishes and inspire cooks of all levels with easy-to-follow recipes.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Marcus Wareing: Tales from a.. </p>
+<p>This series follows Marcus - chef extraordinaire and successful restaurateur - as he follows his dream of living, and cooking, in the English countryside.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Upstairs, Downstairs </p>
+<p>The magnificent costume drama series about the lives of the Bellamy family and their servants.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Heathrow: Britain&#39;s Busiest Airport </p>
+<p>This documentary series follows the daily activity at Britain&#39;s largest international airport, London Heathrow.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Call The Cleaners </p>
+<p>From hoarders to squalid homes to toxic toilets, join the trained specialist cleaners as they pull on the rubber gloves and tackle domestic dirt like you&#39;ve never seen before.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: The Royal </p>
+<p>Susie makes a decision about her future. Dr Burnett warns Bobby not to let his heart rule his head. Brigid tries to secure a future for Moira and her baby.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Inspector Morse </p>
+<p>John Thaw stars in the first-ever episode of the crime drama, in which the detective meets his new sergeant (Kevin Whately) and sets about investigating a mysterious suicide.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Darkness </p>
+<p>Based on the best-selling thriller series, The Darkness follows Detective Inspector Hulda as she investigates a shocking murder case whilst dealing with her own personal traumas.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Long Call </p>
+<p>Inspired by the bestselling novel of the same name, this atmospheric crime drama brings to life a new deeply engrossing mystery from Ann Cleeves, creator of Vera and Shetland.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Long Call </p>
+<p>Inspired by the bestselling novel of the same name, this atmospheric crime drama brings to life a new deeply engrossing mystery from Ann Cleeves, creator of Vera and Shetland.</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Bay S5 </p>
+<p>When 23-year-old university student Hannah is found dead on the edge of the docks, Morecambe&#39;s MIU team has another high-stakes case to solve in the new fifth season of this drama.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:57AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50AM: A Touch Of Frost </p>
+<p>In the first episode of the police drama series, the search for a missing child unearths a crime that took place thirty years earlier.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50AM: Alex Polizzi: Chef For Hire </p>
+<p>A culinary format that turns up the heat to find a brilliant new chef.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: John &amp; Lisa&#39;s Weekend Kitchen </p>
+<p>John Torode and Lisa Faulkner invite us into their kitchen for a morning of feel good food.</p>
+</li>
+<li>
+<p class="programme">12:05PM: Marcus Wareing: Tales from a.. </p>
+<p>This series follows Marcus - chef extraordinaire and successful restaurateur - as he follows his dream of living, and cooking, in the English countryside.</p>
+</li>
+<li>
+<p class="programme">12:40PM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Upstairs, Downstairs </p>
+<p>The magnificent costume drama series about the lives of the Bellamy family and their servants.</p>
+</li>
+<li>
+<p class="programme">2:50PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: Heathrow: Britain&#39;s Busiest Airport </p>
+<p>This documentary series follows the daily activity at Britain&#39;s largest international airport, London Heathrow.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Call The Cleaners </p>
+<p>From hoarders to squalid homes to toxic toilets, join the trained specialist cleaners as they pull on the rubber gloves and tackle domestic dirt like you&#39;ve never seen before.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: The Royal </p>
+<p>The Ormerods accompany Sister Brigid to Ireland for Moira&#39;s funeral where married Sergeant O&#39;Malley is among the mourners. It becomes clear that he is baby Aisling&#39;s father.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Inspector Morse </p>
+<p>The first series of Inspector Morse comprises three movie-length mysteries</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: ER </p>
+<p>Hathaway is suspended after a fatal admission. Benton learns his girlfriend is pregnant, and Carter makes a career changing decision.</p>
+</li>
+<li>
+<p class="programme">10:00PM: ER </p>
+<p>Ethical dilemmas surface as Ross treats a teen who wants to die. Romance grows for Jeanie, and Greene&#39;s love life spirals.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Malpractice </p>
+<p>The MIU ask serious questions when they investigate a doctor who was torn between two patients and the shocking consequences of his actions.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Malpractice </p>
+<p>Pressure mounts as Dr Ford clashes with colleagues, and the MIU investigation takes an unexpected turn when an unlikely source reveals new evidence.</p>
+</li>
+<li>
+<p class="programme">1:58AM: Off Air </p>
+<p>This channel is currently off air.</p>
+</li>
+<li>
+<p class="programme">6:50AM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: A Touch Of Frost </p>
+<p>There are threats, deaths, arson and a staff shortage at the police station. But for Frost, anything has to be better than staying at home.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:50AM: Alex Polizzi: Chef For Hire </p>
+<p>A culinary format that turns up the heat to find a brilliant new chef.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: John &amp; Lisa&#39;s Weekend Kitchen </p>
+<p>John Torode and Lisa Faulkner invite us into their kitchen for a morning of feel good food.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Marcus Wareing: Tales from a.. </p>
+<p>This series follows Marcus - chef extraordinaire and successful restaurateur - as he follows his dream of living, and cooking, in the English countryside.</p>
+</li>
+<li>
+<p class="programme">12:35PM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40PM: Upstairs, Downstairs </p>
+<p>The magnificent costume drama series about the lives of the Bellamy family and their servants.</p>
+</li>
+<li>
+<p class="programme">2:40PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Heathrow: Britain&#39;s Busiest Airport </p>
+<p>This documentary series follows the daily activity at Britain&#39;s largest international airport, London Heathrow.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Call The Cleaners </p>
+<p>From hoarders to squalid homes to toxic toilets, join the trained specialist cleaners as they pull on the rubber gloves and tackle domestic dirt like you&#39;ve never seen before.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: The Royal </p>
+<p>The Ormerods relieve a troubled Sister Brigid,who was considering leaving the veil to bring up Aisling, when they agree to adopting the little girl.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Inspector Morse </p>
+<p>The first series of Inspector Morse comprises three movie-length mysteries.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:55PM: Heartbeat </p>
+<p>Heartbeat is a television drama series set in the 1960&#39;s and follows the day to day lives of the North Riding Police Force in and around the fictional village of Aidensfield</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: A Cruel Love: The Ruth </p>
+<p>Ruth&#39;s lawyer has 24 hours to save her life as we flash back to the weeks leading up to David&#39;s murder, understanding more clearly how his death came about.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Appropriate Adult </p>
+<p>Dominic West and Emily Watson star in this haunting real-life drama. Fred and Rosemary West&#39;s heinous crimes appall the nation. Can a social worker help bring them to justice?</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Documentaries listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Documentaries listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkyDocumentaries.uk" data-remove="Remove Sky Documentaries from favourites">Add Sky Documentaries to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-documentaries.docx">Word version</a></li>
+<li><a href="sky-documentaries.txt">Plain text version</a></li>
+<li><a href="sky-documentaries-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: God Bless Ozzy Osbourne </p>
+<p>Celebrate the life of Ozzy Osbourne with this intimate documentary following the Black Sabbath frontman on tour. Featuring anecdotes from friends, family and more. With strong language.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Fatboy Slim: Right Here, Right Now </p>
+<p>Fatboy Slim&#39;s Big Beach Boutique II made history for good and bad reasons. Interviews with the rave-goers, plus old and unseen footage, take us back to a unique point in time.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Hitsville: The Making Of Motown </p>
+<p>Rare performances, interviews and rarely seen footage come together to paint a picture of the history and origins of Motown.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: I Am Bruce Lee </p>
+<p>An insightful film documenting the life of actor and martial artist Bruce Lee, with insight from his family shedding light on who he really was. Pete McCormack (Facing Ali) directs.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Wild Wild Space </p>
+<p>Witness the modern, celestial land grab - a fast-paced, high-stakes race in which companies compete to blast satellite-carrying rockets into low Earth orbit.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: UFO </p>
+<p>A 2017 New York Times piece reveals that the Pentagon has spent years studying UFOs. Has first contact already been made? If so, why is the US government covering it up? (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: UFO </p>
+<p>When a team of elite Navy pilots encounter an unidentified aerial phenomena in 2004, conversations around UFOs moves from the fringes to the centre of the Pentagon. (Series 1, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: UFO </p>
+<p>With the world reeling from the New York Times bombshell, some begin to wonder if the government may be using the alien narrative to cover up something more sinister. (Series 1, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: UFO </p>
+<p>In the season finale, an acclaimed psychiatrist named John Mack begins an investigation into alien abductions and what he discovers is shocking. (Series 1, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Apollo 11 </p>
+<p>Over 50 years on from the Apollo 11 mission, remember one of humanity&#39;s greatest achievements with this documentary, including never-before-seen footage.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50PM: JFK Revisited: Through The Looking Glass </p>
+<p>Newly declassified and re-examined footage help acclaimed director Oliver Stone shine more light on the horrific event that shaped a generation.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Pembrokeshire Murderer </p>
+<p>A Crack in the Case: Two Pembrokeshire locals investigate killer John Cooper&#39;s conviction, tracing the case from a robbery that led police to his door for the Scoveston murders. (1 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Pembrokeshire Murderer </p>
+<p>The Wild Man: Sleuths Andy and Hayley begin to question John Cooper&#39;s guilt, while detectives reveal how their painstaking investigation closed in on their prime suspect. (2 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Pembrokeshire Murderer </p>
+<p>I Am Not a Murderer: Andy and Hayley explore the integrity of the damning forensic evidence against John Cooper, as the police stand by their case. Is his conviction safe? (3 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Essex Murders: Who Killed Goldfinger </p>
+<p>The Curse of Brink-Mat: Gangster John Palmer is gunned down in his garden. Ten years later, investigators probe his role in the notorious Brink&#39;s-Mat gold heist. (1 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Essex Murders: Who Killed Goldfinger </p>
+<p>Empire in the Sun: The search for Palmer&#39;s killer leads to Tenerife, where he built a timeshare empire. Undercover stings and mob ties expose the scale of his power. (2 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Essex Murders: Who Killed Goldfinger </p>
+<p>The Assassin: A professional hitman is suspected in Palmer&#39;s murder. Evidence points to a cartel and an Eastern European enforcer but who paid to kill Goldfinger? (3 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Touching The Void </p>
+<p>The true story of two climbers and their perilous journey up the west face of Siula Grande in the Peruvian Andes in 1985.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Man On Wire </p>
+<p>Oscar-winning documentary about Philippe Petit&#39;s daring high-wire routine between the twin towers of New York&#39;s World Trade Center in 1974.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: The Loneliest Whale </p>
+<p>Dive beneath the waves and discover the lonely tale of the &#39;52 Hz Whale&#39;, whose calls at 52Hz go unanswered thanks to their frequency, which is unrecognisable for every other whale.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Discovering: George Clooney </p>
+<p>George Clooney: The story of the life and career of an Academy Award-winning star of the silver screen and television, known for his roles in Ocean&#39;s Eleven and Syriana. (Series 15, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Steve McQueen: The Lost Movie </p>
+<p>David Letterman narrates this film that through never before seen footage and archive, examines the fate of McQueen&#39;s lost motor racing movie.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:50AM: Lancaster </p>
+<p>Discover the story of the legendary bomber synonymous with the Dambusters, the night raids against Nazi Germany and the brave service men and women who made them possible.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Spitfire </p>
+<p>The story of the iconic plane that became a symbol of wartime resilience, told in the words of some of the last-surviving World War II veterans. Charles Dance narrates.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Ghost Of Richard Harris </p>
+<p>Explore the legacy of Richard Harris with this moving documentary that includes contributions from his sons, BAFTA-winning actor Jared Harris, Jamie Harris and Damian Harris.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: David Holmes: The Boy Who Lived </p>
+<p>In 2009, Daniel Radcliffe&#39;s Harry Potter stunt double was paralysed after a tragic accident. This Sky Original documentary tells David Holmes&#39; coming-of-age story.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: My Icon: Tanni Grey Thompson Pt 1 </p>
+<p>One of Britain&#39;s most decorated Paralympians, former wheelchair racer Tanni Grey-Thompson speaks about the individuals that have inspired her throughout her life. Part 1.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: I&#39;m Chevy Chase And You&#39;re... </p>
+<p>Step beyond the bravado of a comedy genius who once ruled SNL and Hollywood for a look into a complex and contradictory psyche, brimming with outsized gifts and infuriating flaws.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Rik Mayall: Magnificent B&#39;Stard </p>
+<p>From early sketches to standout performances, Mayall&#39;s comedy bursts with energy and intent, capturing a pivotal moment in British comedy while delivering pure entertainment.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Katie Price: Nothing To Hide </p>
+<p>Becoming Jordan: Katie Price transforms herself into Jordan, a tabloid sensation, but the fame she craves begins to reshape the lives of those around her. (1 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: Katie Price: Nothing To Hide </p>
+<p>Jordan v Katie: As Katie becomes mum to Harvey, a secret romance with Gareth Gates and public scrutiny make her public enemy number one, before I&#39;m A Celebrity changes everything. (2 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10PM: Katie Price: Nothing To Hide </p>
+<p>Jordan&#39;s Dead: As Katie and Peter Andre become a celebrity power-couple, a carefully orchestrated rebrand kills off Jordan, threatening her identity, relationship and future. (3 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:10PM the day before: Katie Price: Nothing To Hide </p>
+<p>Jordan&#39;s Dead: As Katie and Peter Andre become a celebrity power-couple, a carefully orchestrated rebrand kills off Jordan, threatening her identity, relationship and future. (3 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Katie Price: Nothing To Hide </p>
+<p>The Black Sheep: Determined to recreate the family life she had with Peter, Katie enters a turbulent period of her life, leaving her family and children to navigate the fallout. (4 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Becoming Madonna </p>
+<p>Madonna&#39;s coming-of-age story is one of the greatest in entertainment history. This immersive documentary traces her transformation from outsider to controversial star. Strong language/sex.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20AM: Look Away </p>
+<p>Women who were groomed in their early teen years come forward to tell their stories as this BAFTA-nominated film exposes sex crimes committed by some of the music industry&#39;s biggest stars.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10AM: Discovering: Meg Ryan </p>
+<p>Meg Ryan: Learn about the life and career of Meg Ryan, an actress famed for her performances in When Harry Met Sally that led to Golden Globe and BAFTA nominations. (Series 15, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Disasters From Space </p>
+<p>Disasters From Space 6: From New York&#39;s catastrophic Ida flooding to a deadly cruise ship disaster, satellite investigators uncover the hidden forces behind tragedy. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Discovering: Tom Cruise </p>
+<p>Tom Cruise: The story of the life and career of the Academy Award-nominated star of Jerry Maguire, Magnola, the Mission: Impossible franchise and many more films. (Series 14, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: John Sturges: The Directors </p>
+<p>A fascinating look at the life and career of Oscar-nominated director John Sturges, the mind behind classic films such as The Great Escape and The Magnificent Seven. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Rolling Stone: Stories From The Edge </p>
+<p>This eye-opening series takes an inside look at Rolling Stone magazine&#39;s cultural impact over the last 50 years. Contains nudity and adult themes. (1 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Vietnam War </p>
+<p>Deja Vu (1858-1961): After nearly a century of French colonial rule, Vietnam emerges independent, but divided. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Vegas: The Story of Sin City </p>
+<p>From Sand to Strip: The mafia transforms Las Vegas from a frontier town into a glamorous entertainment capital filled with legendary stars. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Fog Of War </p>
+<p>Oscar-winning documentary lifting the lid on the life and times of controversial former US Secretary of Defence, Robert McNamara.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Touching The Void </p>
+<p>The true story of two climbers and their perilous journey up the west face of Siula Grande in the Peruvian Andes in 1985.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Discovering: Tom Cruise </p>
+<p>Tom Cruise: The story of the life and career of the Academy Award-nominated star of Jerry Maguire, Magnola, the Mission: Impossible franchise and many more films. (Series 14, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: John Sturges: The Directors </p>
+<p>A fascinating look at the life and career of Oscar-nominated director John Sturges, the mind behind classic films such as The Great Escape and The Magnificent Seven. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Vietnam War </p>
+<p>Deja Vu (1858-1961): After nearly a century of French colonial rule, Vietnam emerges independent, but divided. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05PM: Vegas: The Story of Sin City </p>
+<p>From Sand to Strip: The mafia transforms Las Vegas from a frontier town into a glamorous entertainment capital filled with legendary stars. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Body Next Door </p>
+<p>Act 1 - The Body: The discovery of a body wrapped in plastic sends shockwaves through the quiet village of Beddau. (1 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Body Next Door </p>
+<p>Act 2 - The Secret: While forensic officers search for evidence, the investigation uncovers a complex web of lies. (2 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Body Next Door </p>
+<p>Act 3 - The Truth: As a prime suspect is determined, the race to learn the victim&#39;s identity reveals a dark narrative. (3 of 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Chimp Crazy </p>
+<p>Monkey Love: Nurse-turned-exotic animal broker Tonia Haddix fights to retain custody of her &#39;kids&#39; - seven chimpanzees bred for entertainment. (1 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Chimp Crazy </p>
+<p>Gone Ape: When former Hollywood chimp Tonka disappears, PETA launches an investigation and a high-stakes legal battle escalates. (2 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Chimp Crazy </p>
+<p>Head Shot: As Alan Cumming doubles the existing reward for Tonka&#39;s whereabouts, the filmmakers face an ethical dilemma. (3 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Chimp Crazy </p>
+<p>Fantasy Island: While Tonka&#39;s fate becomes clearer, Tonia struggles to let go and dreams of opening her own island sanctuary where she can live among chimpanzees. (4 of 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Val </p>
+<p>An intimate portrait of actor Val Kilmer, whose documentation of his life and craft over four decades comes together for a unique and heartfelt film.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Discovering: Tom Cruise </p>
+<p>Tom Cruise: The story of the life and career of the Academy Award-nominated star of Jerry Maguire, Magnola, the Mission: Impossible franchise and many more films. (Series 14, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Disasters From Space </p>
+<p>Disasters From Space 7: Deadly earthquakes, catastrophic floods, toxic spills and an invisible Everest shockwave. Satellite analysis reveals the causes of disaster. (Series 1, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Discovering: Kevin Costner </p>
+<p>Kevin Costner: A look at the life and career of the two-time Academy Award-winning star of Dances with Wolves, The Bodyguard, Man of Steel and more. (Series 14, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Sidney Lumet: The Directors </p>
+<p>An intriguing look into the life and career of Academy Award-winning film director Sidney Lumet. (Series 3, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Rolling Stone: Stories From The Edge </p>
+<p>Exploring the unique relationship between John Lennon and the magazine, and how coverage of Nixon&#39;s re-election campaign disrupted political journalism. (2 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Vietnam War </p>
+<p>Riding The Tiger (1961-1963): President John F Kennedy and his advisors consider how deeply the USA should get involved in South Vietnam. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Vegas: The Story of Sin City </p>
+<p>The Golden Age: The Rat Pack&#39;s legendary 1960 Sands Casino show ushers in Las Vegas&#39; Golden Age, led by the cool of Frank Sinatra. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Hijacked: Flight 73 </p>
+<p>Feature documentary telling the story of Pan Am Flight 73&#39;s hijacking in 1986, one of the most shocking terrorist acts in history. From BAFTA-winning director Ben Anthony.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Villeneuve Pironi - Racing&#39;s Untold Tragedy </p>
+<p>Discover the tragic story of Formula 1 legends, Gilles Villeneuve and Didier Pironi, who were torn apart by a historic and hugely controversial event. Documentary.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Discovering: Kevin Costner </p>
+<p>Kevin Costner: A look at the life and career of the two-time Academy Award-winning star of Dances with Wolves, The Bodyguard, Man of Steel and more. (Series 14, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Sidney Lumet: The Directors </p>
+<p>An intriguing look into the life and career of Academy Award-winning film director Sidney Lumet. (Series 3, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Vietnam War </p>
+<p>Riding The Tiger (1961-1963): President John F Kennedy and his advisors consider how deeply the USA should get involved in South Vietnam. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05PM: Vegas: The Story of Sin City </p>
+<p>The Golden Age: The Rat Pack&#39;s legendary 1960 Sands Casino show ushers in Las Vegas&#39; Golden Age, led by the cool of Frank Sinatra. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Pembrokeshire Murderer </p>
+<p>A Crack in the Case: Two Pembrokeshire locals investigate killer John Cooper&#39;s conviction, tracing the case from a robbery that led police to his door for the Scoveston murders. (1 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Pembrokeshire Murderer </p>
+<p>The Wild Man: Sleuths Andy and Hayley begin to question John Cooper&#39;s guilt, while detectives reveal how their painstaking investigation closed in on their prime suspect. (2 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: The Pembrokeshire Murderer </p>
+<p>I Am Not a Murderer: Andy and Hayley explore the integrity of the damning forensic evidence against John Cooper, as the police stand by their case. Is his conviction safe? (3 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Kill. Bury. Print. </p>
+<p>A family-run newspaper in Oklahoma faces retaliation after exposing allegations of sex, drugs and violence within the local sheriff&#39;s office, sparking a fierce battle for truth and justice.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Kill. Bury. Print. </p>
+<p>A family-run newspaper in Oklahoma faces retaliation after exposing allegations of sex, drugs and violence within the local sheriff&#39;s office, sparking a fierce battle for truth and justice.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:50AM: 2000 Meters To Andriivka </p>
+<p>A Ukrainian platoon&#39;s mission: traverse a heavily fortified mile of forest to liberate a strategic village from Russian forces. From Oscar-winning director Mstyslav Chernov.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Lennox Lewis: The Untold Story </p>
+<p>The incredible story of Lennox Lewis, who rose from humble beginnings in London&#39;s West Ham to become regarded as one of the greatest heavyweight boxers of all time.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Discovering: Kevin Costner </p>
+<p>Kevin Costner: A look at the life and career of the two-time Academy Award-winning star of Dances with Wolves, The Bodyguard, Man of Steel and more. (Series 14, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Disasters From Space </p>
+<p>Disasters From Space 8: A nuclear crisis, a giant mud volcano, a tornado swarm and a shipping disaster. Satellite analysis reveals the forces behind chaos. (Series 1, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Discovering: Glenn Close </p>
+<p>Glenn Close: A deep dive into the life of the eight-time Academy Award-nominated star, whose notable roles include Cruella de Vil in 101 Dalmatians and its sequel. (Series 14, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Don Siegel: The Directors </p>
+<p>An in-depth look at the life and career of American film director Don Siegel, known for the sci-fi film Invasion of the Body Snatchers and his work with Clint Eastwood. (Series 3, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Rolling Stone: Stories From The Edge </p>
+<p>An inside look at the magazine&#39;s probing 1975 report on Patty Hearst&#39;s kidnappers, the arrival of The Sex Pistols, and John Lennon&#39;s final days. (3 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Vietnam War </p>
+<p>Hell Come to Earth (January 1964-December 1965): Fearing Saigon&#39;s collapse, President Lyndon B Johnson authorizes the bombing of North Vietnam, and sends USA troops to the south. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Vegas: The Story of Sin City </p>
+<p>Shuffling the Deck: As America changes, Elvis&#39; Vegas comeback helps cement the city&#39;s reputation as a global entertainment destination. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Mr. Dynamite: The Rise Of James Brown </p>
+<p>Produced by Mick Jagger and directed by Alex Gibney, this documentary features never-before-seen footage and interviews that tell the story of soul legend James Brown.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15PM: Steve McQueen: The Lost Movie </p>
+<p>David Letterman narrates this film that through never before seen footage and archive, examines the fate of McQueen&#39;s lost motor racing movie.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Discovering: Glenn Close </p>
+<p>Glenn Close: A deep dive into the life of the eight-time Academy Award-nominated star, whose notable roles include Cruella de Vil in 101 Dalmatians and its sequel. (Series 14, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Don Siegel: The Directors </p>
+<p>An in-depth look at the life and career of American film director Don Siegel, known for the sci-fi film Invasion of the Body Snatchers and his work with Clint Eastwood. (Series 3, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Vietnam War </p>
+<p>Hell Come to Earth (January 1964-December 1965): Fearing Saigon&#39;s collapse, President Lyndon B Johnson authorizes the bombing of North Vietnam, and sends USA troops to the south. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05PM: Vegas: The Story of Sin City </p>
+<p>Shuffling the Deck: As America changes, Elvis&#39; Vegas comeback helps cement the city&#39;s reputation as a global entertainment destination. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Bee Gees: How Can You Mend A Broken Heart </p>
+<p>The story of the iconic trio and the triumphs and hurdles of their career, with insight from many musicians including oldest brother Barry.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15PM: I Am Johnny Cash </p>
+<p>Insight from loved ones and classic concert footage come together to paint a picture of the larger-than-life Johnny Cash as this film explores his musical and artistic expression.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Kurt Cobain: Montage Of Heck </p>
+<p>Filmmaker Brett Morgen explores the Nirvana frontman&#39;s childhood, career and tragic death, using material from the Cobain&#39;s personal archives.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30AM: Pete Doherty: Stranger In My Own Skin </p>
+<p>Experience Libertines rock star Pete Doherty&#39;s struggle with drug addiction, captured through raw footage over a period of 10 years. Contains strong language, drug use and flashing images.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30AM: PL Legends: Zola </p>
+<p>Series profiling some of the greatest players to grace the Premier League. Here the focus is on former Chelsea forward Gianfranco Zola.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Discovering: Glenn Close </p>
+<p>Glenn Close: A deep dive into the life of the eight-time Academy Award-nominated star, whose notable roles include Cruella de Vil in 101 Dalmatians and its sequel. (Series 14, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Disasters From Space </p>
+<p>Disasters From Space 9: From a deadly tsunami to a runaway train inferno, satellite investigators uncover the hidden causes behind catastrophic disasters. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Discovering: Tim Robbins </p>
+<p>Tim Robbins: A deep dive into the life and career of Academy Award-winning The Shawshank Redemption star, who has also played notable roles in The Player, Mystic River and more. (Series 14, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Directors </p>
+<p>A look at the life and career of master of the musical Stanley Donen, who directed Hollywood greats like Singin&#39; in the Rain, Royal Wedding and On the Town. (Series 3, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Rolling Stone: Stories From The Edge </p>
+<p>Rolling Stone moves to New York, Elvis dies, Hunter S Thompson covers the Pulitzer divorce case, and televangelists attack the magazine. (4 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Vietnam War </p>
+<p>Doubt (January 1966-June1967): North Vietnamese troops defy US air power on the Ho Chi Minh Trail as anti-war protests grow at home. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Vegas: The Story of Sin City </p>
+<p>The Greatest Show on Earth: The Strip evolves with family-friendly resorts, casinos and megastars, reinventing itself to remain a global entertainment hotspot. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Lancaster </p>
+<p>Discover the story of the legendary bomber synonymous with the Dambusters, the night raids against Nazi Germany and the brave service men and women who made them possible.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Spitfire </p>
+<p>The story of the iconic plane that became a symbol of wartime resilience, told in the words of some of the last-surviving World War II veterans. Charles Dance narrates.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Discovering: Tim Robbins </p>
+<p>Tim Robbins: A deep dive into the life and career of Academy Award-winning The Shawshank Redemption star, who has also played notable roles in The Player, Mystic River and more. (Series 14, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Directors </p>
+<p>A look at the life and career of master of the musical Stanley Donen, who directed Hollywood greats like Singin&#39; in the Rain, Royal Wedding and On the Town. (Series 3, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Vietnam War </p>
+<p>Doubt (January 1966-June1967): North Vietnamese troops defy US air power on the Ho Chi Minh Trail as anti-war protests grow at home. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05PM: Vegas: The Story of Sin City </p>
+<p>The Greatest Show on Earth: The Strip evolves with family-friendly resorts, casinos and megastars, reinventing itself to remain a global entertainment hotspot. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: David Holmes: The Boy Who Lived </p>
+<p>In 2009, Daniel Radcliffe&#39;s Harry Potter stunt double was paralysed after a tragic accident. This Sky Original documentary tells David Holmes&#39; coming-of-age story.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:45PM: My Icon: Tanni Grey Thompson Pt 2 </p>
+<p>One of Britain&#39;s most decorated Paralympians, former wheelchair racer Tanni Grey-Thompson speaks about the individuals that have inspired her throughout her life. Part 2.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Cantona: Flower Of Evil </p>
+<p>With testimonies from Sir Alex and Eric, this tale of friendship reveals how the legendary manager channelled the brilliance of this captivating player. Flashing images and strong language.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00PM the day before: Cantona: Flower Of Evil </p>
+<p>With testimonies from Sir Alex and Eric, this tale of friendship reveals how the legendary manager channelled the brilliance of this captivating player. Flashing images and strong language.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10AM: The United Way </p>
+<p>The story of Manchester United Football Club, co-written and narrated by Eric Cantona and featuring insight from David Beckham, Peter Schmeichel, Teddy Sheringham and more.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Busby </p>
+<p>An intimate portrayal of former Manchester United manager Sir Matt Busby, a football icon who transformed the sport through a career of great talent - and tragedy.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: The Directors </p>
+<p>A look at the life and career of master of the musical Stanley Donen, who directed Hollywood greats like Singin&#39; in the Rain, Royal Wedding and On the Town. (Series 3, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Discovering: Tim Robbins </p>
+<p>Tim Robbins: A deep dive into the life and career of Academy Award-winning The Shawshank Redemption star, who has also played notable roles in The Player, Mystic River and more. (Series 14, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Disasters From Space </p>
+<p>Disasters From Space 10: A deadly tsunami, a runaway train inferno and a bridge collapse. Satellite investigators reveal the hidden forces behind catastrophe. (Series 1, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Discovering: Michael Keaton </p>
+<p>Michael Keaton: From Batman to Spider-Man, Michael Keaton has done it all. This is a glimpse into the Hollywood star&#39;s life and career. (Series 14, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: George Stevens: The Directors </p>
+<p>A look at the life and career of three-time Academy Award-winning film director George Stevens. His best known films include A Place in the Sun and The Diary of Anne Frank. (Series 3, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Rolling Stone: Stories From The Edge </p>
+<p>The explosive 1993 interview with Bill Clinton, the embrace of hip-hop, and the 2008 cover-story &#39;Britney Spears: Inside An American Tragedy&#39;. (5 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Vietnam War </p>
+<p>This Is What We Do (July-December 1967): As casualties mount on both sides, American soldiers face deadly ambushes. Contains strong language/violence/distressing scenes. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: Urban Secrets </p>
+<p>Alan heads across the Irish Sea to Dublin where he succumbs to the city&#39;s famous charm, shares a pint with Sharon Corr and unlocks a mystery in Ireland&#39;s oldest library. (7/8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: I&#39;m Carl Lewis </p>
+<p>Nine-time Olympic gold medallist Carl Lewis transformed athletics. Explore the triumphs, controversies and legacy of a sporting icon.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Surviving Ohio State </p>
+<p>Academy Award-winning filmmaker Eva Orner dives into the sexual abuse scandal surrounding athletics doctor Richard Strauss, who abused hundreds of students over 20 years.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Discovering: Michael Keaton </p>
+<p>Michael Keaton: From Batman to Spider-Man, Michael Keaton has done it all. This is a glimpse into the Hollywood star&#39;s life and career. (Series 14, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: George Stevens: The Directors </p>
+<p>A look at the life and career of three-time Academy Award-winning film director George Stevens. His best known films include A Place in the Sun and The Diary of Anne Frank. (Series 3, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Vietnam War </p>
+<p>This Is What We Do (July-December 1967): As casualties mount on both sides, American soldiers face deadly ambushes. Contains strong language/violence/distressing scenes. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05PM: Urban Secrets </p>
+<p>The series concludes as Alan visits Glasgow. Starting at the Necropolis, the actor&#39;s journey takes him from the world&#39;s oldest music hall to tea with a movie star. (8/8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Capturing Bigfoot </p>
+<p>A long-lost film resurfaces with extraordinary footage that could rewrite the story of the mythical creature and challenge long-held beliefs.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Bowling For Columbine </p>
+<p>Oscar-winning film from Michael Moore investigating the circumstances that lead up to the 1999 Columbine High School massacre, and the root cause of America&#39;s high homicide rate.</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

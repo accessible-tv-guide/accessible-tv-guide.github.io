@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movies24 listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Movies24 listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="Movies24.uk" data-remove="Remove Movies24 from favourites">Add Movies24 to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="movies24.docx">Word version</a></li>
+<li><a href="movies24.txt">Plain text version</a></li>
+<li><a href="movies24-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Merry Ex-Mas </p>
+<p>In an awkward turn of events, a man gets snowed in at Christmas with his ex-wife, her wealthy suitor, his former mother in law and his daughter. (2014)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Tidings For The Season </p>
+<p>A serious TV newscaster&#39;s life changes when he meets his young superfan and the boy&#39;s hardworking single mum, but a career opportunity forces him to choose between ambition and love. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: The Christmas Bookshop </p>
+<p>The story of a structured Christmas expert and a laid-back bookstore owner who clash, but their rivalry blossoms into a heart-warming romance. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Christmas At The Catnip Cafe </p>
+<p>Olivia, discovers her late great aunt&#39;s cat café, which she believes will be a Christmas miracle. Helping plan fundraising events, gaining appreciation for the feline inhabitants. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: The More The Merrier </p>
+<p>Alice, an ER doctor, volunteers to work Christmas Eve. During a snowy Christmas, Alice and Brian, a top-rated cardiologist, help deliver three baby booms, sparking a lasting bond. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Our Holiday Story </p>
+<p>A loving couple shares the story of how they met and fell in love when their daughter&#39;s boyfriend comes to meet them for the first time at Christmas. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Miles To Christmas </p>
+<p>Stranded by a snowstorm, a straight laced businesswoman joins a trucker on a festive road trip, where unexpected connections spark romance. (2026)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Christmas In Maple Hills </p>
+<p>Valerie teams up with a dashing veteran to track down the original owner of her father&#39;s land to preserve the legacy of her family. Festive romance. (2023)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: A Christmas For The Ages </p>
+<p>Prompted by their youngest granddaughter, four generations of women celebrate Christmas and family in the style of the 40s, 60s, 90s and today. (2023)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Sugarplummed </p>
+<p>When Emily wishes for a perfect Christmas like the ones found in the popular Sugarplum movies, she&#39;s shocked when Sugarplum herself appears to help her fulfil it. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Santa Tell Me </p>
+<p>When Olivia finds a letter from Santa promising she&#39;ll meet the love of her life by Christmas Eve - and that his name will be Nick - she&#39;s stunned by three potential suitors. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Holiday Touchdown: A Chief&#39;s... </p>
+<p>Chiefs superfan Alana tries to win the Fan of the Year Award as a Christmas gift for her family, falling in love with someone from the Chiefs&#39; front office along the way. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Holiday Touchdown: A Chief&#39;s... </p>
+<p>Chiefs superfan Alana tries to win the Fan of the Year Award as a Christmas gift for her family, falling in love with someone from the Chiefs&#39; front office along the way. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: The Spirit Of Christmas Station </p>
+<p>With a deadline looming, editor Isabell retreats to her family&#39;s cabin for inspiration. A local helps her revive the Christmas Festival and discover the ending to her own story. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Season&#39;s Greetings From... </p>
+<p>Across three different eras, different families occupy a family home, leaving their own festive mark throughout the years despite life&#39;s challenges. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: All I Need For Christmas </p>
+<p>Looking for inspiration, singer songwriter Maggie travels home and finds a spark with app developer Archer, who&#39;s trying to repair his relationship with his sister. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: A Cowboy Christmas Romance </p>
+<p>Real estate closer Lexie returns to her hometown in Arizona one week before Christmas to try and convince a horse-whispering rancher to part ways with his family&#39;s land. (2023)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Trivia At St Nick&#39;s </p>
+<p>At a local bar&#39;s trivia tournament at the end of the semester, two mismatched students team up to win the coveted prize - and fall in love along the way. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Holiday Crashers </p>
+<p>During the holiday season, Toni and Bri decide to shake up their mundane world by creating new identities to crash the Christmas parties from the shop&#39;s confidential invitations. (2023)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Single On The 25th </p>
+<p>The story follows a 30-something who spends Christmas alone in the city, only to find unexpected companionship with a handsome neighbour. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: A Christmas In New Hope </p>
+<p>An aspiring influencer and mother of a girl living with Down syndrome enters a home improvement competition to save her bungalow before Christmas. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Tidings For The Season </p>
+<p>A serious TV newscaster&#39;s life changes when he meets his young superfan and the boy&#39;s hardworking single mum, but a career opportunity forces him to choose between ambition and love. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: A Carol For Two </p>
+<p>When talented singer Violette takes a job as a waitress in New York, things get complicated when her duet partner sets her up with a friend but starts developing feelings himself. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Mistletoe In Montana </p>
+<p>Cowgirl Merry has been unlucky in love, but is she right to hope that her fortunes have changed when single dad Mark gallops onto her ranch and lassoes her heart? (2021)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Mistletoe In Montana </p>
+<p>Cowgirl Merry has been unlucky in love, but is she right to hope that her fortunes have changed when single dad Mark gallops onto her ranch and lassoes her heart? (2021)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: A Newport Christmas </p>
+<p>A socialite from 1905 is swept to 2025, where she falls in love and must choose between a new future and preserving the life she left behind. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: The More The Merrier </p>
+<p>Alice, an ER doctor, volunteers to work Christmas Eve. During a snowy Christmas, Alice and Brian, a top-rated cardiologist, help deliver three baby booms, sparking a lasting bond. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Our Holiday Story </p>
+<p>A loving couple shares the story of how they met and fell in love when their daughter&#39;s boyfriend comes to meet them for the first time at Christmas. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Deck The Halls On Cherry... </p>
+<p>Three generations on Cherry Lane experience life-changing Christmases, from a mistaken address leading to a live TV special, to a family facing their last holiday together. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: A Cowboy Christmas </p>
+<p>A young executive is sent to a ranch in Canada to pitch to a high-profile CEO there on holiday. She arrives ready for business, but not for the ranch&#39;s rustic charm. (2024)(85 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Sugarplummed </p>
+<p>When Emily wishes for a perfect Christmas like the ones found in the popular Sugarplum movies, she&#39;s shocked when Sugarplum herself appears to help her fulfil it. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Santa Tell Me </p>
+<p>When Olivia finds a letter from Santa promising she&#39;ll meet the love of her life by Christmas Eve - and that his name will be Nick - she&#39;s stunned by three potential suitors. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Snow Globe Town </p>
+<p>A woman planning her sister&#39;s Christmas engagement finds unexpected romance with a sceptical journalist in a town known for festive proposals. (2026)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Christmas Quest </p>
+<p>When an archaeologist begins a search for an ancient Christmas treasure, she must team up with her ex-husband - who is an expert in Nordic languages - to find it. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Holiday Touchdown: A Chief&#39;s... </p>
+<p>Chiefs superfan Alana tries to win the Fan of the Year Award as a Christmas gift for her family, falling in love with someone from the Chiefs&#39; front office along the way. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Christmas Brew </p>
+<p>While buying a small brewery, Tori falls for the owner - and the town&#39;s tight-knit community. When she discovers her boss plans to bankrupt it, she sets out to save the business. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: The Christmas Brew </p>
+<p>While buying a small brewery, Tori falls for the owner - and the town&#39;s tight-knit community. When she discovers her boss plans to bankrupt it, she sets out to save the business. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: All I Need For Christmas </p>
+<p>Looking for inspiration, singer songwriter Maggie travels home and finds a spark with app developer Archer, who&#39;s trying to repair his relationship with his sister. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Christmas Above The Clouds </p>
+<p>Eager to avoid Christmas, Ella, a CEO, books an international trip that skips the holiday, until spirits journey Ella through her life to rediscover her Christmas spirit. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Trivia At St Nick&#39;s </p>
+<p>At a local bar&#39;s trivia tournament at the end of the semester, two mismatched students team up to win the coveted prize - and fall in love along the way. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Holiday Crashers </p>
+<p>During the holiday season, Toni and Bri decide to shake up their mundane world by creating new identities to crash the Christmas parties from the shop&#39;s confidential invitations. (2023)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Single On The 25th </p>
+<p>The story follows a 30-something who spends Christmas alone in the city, only to find unexpected companionship with a handsome neighbour. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Tidings For The Season </p>
+<p>A serious TV newscaster&#39;s life changes when he meets his young superfan and the boy&#39;s hardworking single mum, but a career opportunity forces him to choose between ambition and love. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: A Carol For Two </p>
+<p>When talented singer Violette takes a job as a waitress in New York, things get complicated when her duet partner sets her up with a friend but starts developing feelings himself. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Designing Christmas With You </p>
+<p>With her career on the line, a decorator must work with an unexpected partner to showcase a house for an upcoming Christmas gala. (2023)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: A Newport Christmas </p>
+<p>A socialite from 1905 is swept to 2025, where she falls in love and must choose between a new future and preserving the life she left behind. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: A Grand Ole Opry Christmas </p>
+<p>Gentry, who gave up music after her father&#39;s death, must confront her past when the Grand Ole Opry invites her to honour her late country star dad at their Christmas celebration. (2025)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Holiday Unplugged </p>
+<p>A screen-free Christmas helps Sally reconnect with her family and find new love, as they learn to cherish old memories and make new ones. (2026)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: Holiday Unplugged </p>
+<p>A screen-free Christmas helps Sally reconnect with her family and find new love, as they learn to cherish old memories and make new ones. (2026)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: An Alpine Holiday </p>
+<p>Estranged sisters Faith and Kelly reunite to fulfil their grandmother&#39;s last wish as they travel to the French Alps for Christmas, bonding and finding love along the way. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Deck The Halls On Cherry... </p>
+<p>Three generations on Cherry Lane experience life-changing Christmases, from a mistaken address leading to a live TV special, to a family facing their last holiday together. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Sugarplummed </p>
+<p>When Emily wishes for a perfect Christmas like the ones found in the popular Sugarplum movies, she&#39;s shocked when Sugarplum herself appears to help her fulfil it. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Santa Tell Me </p>
+<p>When Olivia finds a letter from Santa promising she&#39;ll meet the love of her life by Christmas Eve - and that his name will be Nick - she&#39;s stunned by three potential suitors. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Holiday Touchdown: A Chief&#39;s... </p>
+<p>Chiefs superfan Alana tries to win the Fan of the Year Award as a Christmas gift for her family, falling in love with someone from the Chiefs&#39; front office along the way. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Christmas Quest </p>
+<p>When an archaeologist begins a search for an ancient Christmas treasure, she must team up with her ex-husband - who is an expert in Nordic languages - to find it. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Deck The Walls </p>
+<p>Interior designer, Rose DeMonte, uses her skills back in her hometown to renovate a Christmas Charity Home for her brother Sal and his contractor Brysen&#39;s home flipping company. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Christmas Under The Lights </p>
+<p>Emily reluctantly returns home to her family&#39;s rescue ranch to organise the Christmas Carnival to honour her mother, meeting a handsome artist along the way. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Trading Up Christmas </p>
+<p>Keri desperately needs a new home and her sister Michelle hatches a plan to help. With only a Christmas stocking, she sets out to trade her way up to something far greater-a house. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Christmas Above The Clouds </p>
+<p>Eager to avoid Christmas, Ella, a CEO, books an international trip that skips the holiday, until spirits journey Ella through her life to rediscover her Christmas spirit. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">1:00AM: Three Wiser Men And A Boy </p>
+<p>The Brenner brothers are back and putting on a holiday pageant for young Thomas, while trying to cope with life&#39;s curveballs, including their mum&#39;s new boyfriend. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Holiday Crashers </p>
+<p>During the holiday season, Toni and Bri decide to shake up their mundane world by creating new identities to crash the Christmas parties from the shop&#39;s confidential invitations. (2023)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Single On The 25th </p>
+<p>The story follows a 30-something who spends Christmas alone in the city, only to find unexpected companionship with a handsome neighbour. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Tidings For The Season </p>
+<p>A serious TV newscaster&#39;s life changes when he meets his young superfan and the boy&#39;s hardworking single mum, but a career opportunity forces him to choose between ambition and love. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: A Carol For Two </p>
+<p>When talented singer Violette takes a job as a waitress in New York, things get complicated when her duet partner sets her up with a friend but starts developing feelings himself. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: A Newport Christmas </p>
+<p>A socialite from 1905 is swept to 2025, where she falls in love and must choose between a new future and preserving the life she left behind. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: A Grand Ole Opry Christmas </p>
+<p>Gentry, who gave up music after her father&#39;s death, must confront her past when the Grand Ole Opry invites her to honour her late country star dad at their Christmas celebration. (2025)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Holiday Touchdown: A Bills Love Story </p>
+<p>Sparks fly between two lifelong Buffalo Bills fans as they try to discover the identity of a mysterious Christmas gift-giver. (2025)(87 mins)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: An Alpine Holiday </p>
+<p>Estranged sisters Faith and Kelly reunite to fulfil their grandmother&#39;s last wish as they travel to the French Alps for Christmas, bonding and finding love along the way. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Deck The Halls On Cherry... </p>
+<p>Three generations on Cherry Lane experience life-changing Christmases, from a mistaken address leading to a live TV special, to a family facing their last holiday together. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: A Very Vermont Christmas </p>
+<p>A local champion skier and Vermont brew master teams up with an unlikely match to create a seasonal microbrew to save her family&#39;s business before Christmas. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00PM the day before: A Very Vermont Christmas </p>
+<p>A local champion skier and Vermont brew master teams up with an unlikely match to create a seasonal microbrew to save her family&#39;s business before Christmas. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: A Dance in the Snow </p>
+<p>Melanie&#39;s autistic daughter, Jenny, plans a party with friends while Melanie works with Jenny&#39;s teacher to create an inclusive school dance, leading to romantic sparks. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Santa Tell Me </p>
+<p>When Olivia finds a letter from Santa promising she&#39;ll meet the love of her life by Christmas Eve - and that his name will be Nick - she&#39;s stunned by three potential suitors. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">5:30AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Teleshopping 2027 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Teleshopping 2026 </p>
+<p>Teleshopping.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Christmas Quest </p>
+<p>When an archaeologist begins a search for an ancient Christmas treasure, she must team up with her ex-husband - who is an expert in Nordic languages - to find it. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Holiday Touchdown: A Chief&#39;s... </p>
+<p>Chiefs superfan Alana tries to win the Fan of the Year Award as a Christmas gift for her family, falling in love with someone from the Chiefs&#39; front office along the way. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: Christmas Under The Lights </p>
+<p>Emily reluctantly returns home to her family&#39;s rescue ranch to organise the Christmas Carnival to honour her mother, meeting a handsome artist along the way. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Deck The Walls </p>
+<p>Interior designer, Rose DeMonte, uses her skills back in her hometown to renovate a Christmas Charity Home for her brother Sal and his contractor Brysen&#39;s home flipping company. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Christmas Above The Clouds </p>
+<p>Eager to avoid Christmas, Ella, a CEO, books an international trip that skips the holiday, until spirits journey Ella through her life to rediscover her Christmas spirit. (2025)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: To Have And To Holiday </p>
+<p>Celeste and Jason get engaged and ask her pastor father - who&#39;s not ready to let his daughter go - to officiate their Christmas wedding. (2024)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: Three Wiser Men And A Boy </p>
+<p>The Brenner brothers are back and putting on a holiday pageant for young Thomas, while trying to cope with life&#39;s curveballs, including their mum&#39;s new boyfriend. (2024)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Snow Globe Town </p>
+<p>A woman planning her sister&#39;s Christmas engagement finds unexpected romance with a sceptical journalist in a town known for festive proposals. (2026)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Saving The Christmas Ranch </p>
+<p>When the accountant for Carrie&#39;s family&#39;s Christmas lodge makes off with all of their money, Carrie has just two days to come up with nine months of missing mortgage payments. (2025)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

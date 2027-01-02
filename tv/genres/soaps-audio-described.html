@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soaps: audio described TV listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by genre</a></li>
+</ul>
+</nav>
+<main>
+<h1>Soaps: audio described TV listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<ul role="list" class="links">
+<li><a href="soaps-audio-described.docx">Word version</a></li>
+<li><a href="soaps-audio-described.txt">Plain text version</a></li>
+<li><a href="soaps.html">Show all programmes</a></li>
+</ul>
+<p>Genres are worked out automatically, so some may be wrong. Regional channels are not included, so some programmes may be missing.</p>
+
+<section>
+<h2 class="group">Today, Saturday 2 January 2027</h2>
+
+<h3>RTÉ One +1</h3>
+<ul role="list">
+<li>
+<p class="programme">9:50AM: EastEnders </p>
+<p>Flashforward events begin to unfold as New Year&#39;s Day arrives in Walford, and police move in on Max, who is eventually caught and questioned.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>RTÉ One HD</h3>
+<ul role="list">
+<li>
+<p class="programme">8:50AM: EastEnders </p>
+<p>Flashforward events begin to unfold as New Year&#39;s Day arrives in Walford, and police move in on Max, who is eventually caught and questioned.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media Three</h3>
+<ul role="list">
+<li>
+<p class="programme">11:30AM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2 class="group">Tomorrow, Sunday 3 January 2027</h2>
+
+<h3>ITV1 London HD</h3>
+<ul role="list">
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>Set in the heart of the beautiful countryside of the Yorkshire Dales, this realistic down-to-earth drama superbly chronicles the joys and the heartbreaks of a tight-knit community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>The story of everyday life in a small and tightly-knit community is the core of the world&#39;s longest-running primetime drama serial and the highest-rating programme in the UK.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>E4 HD</h3>
+<ul role="list">
+<li>
+<p class="programme">6:00AM: Hollyoaks Omnibus </p>
+<p>A blurted-out secret brings Tony&#39;s party to a halt. Cleo sets her sights on a former fling. And on New Year&#39;s Eve, Frankie and Lucas go on a mission to find out the truth...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>E4</h3>
+<ul role="list">
+<li>
+<p class="programme">6:00AM: Hollyoaks Omnibus </p>
+<p>A blurted-out secret brings Tony&#39;s party to a halt. Cleo sets her sights on a former fling. And on New Year&#39;s Eve, Frankie and Lucas go on a mission to find out the truth...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>E4 +1</h3>
+<ul role="list">
+<li>
+<p class="programme">7:00AM: Hollyoaks Omnibus </p>
+<p>A blurted-out secret brings Tony&#39;s party to a halt. Cleo sets her sights on a former fling. And on New Year&#39;s Eve, Frankie and Lucas go on a mission to find out the truth...</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media One</h3>
+<ul role="list">
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media One +1</h3>
+<ul role="list">
+<li>
+<p class="programme">9:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media Three</h3>
+<ul role="list">
+<li>
+<p class="programme">11:30AM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2 class="group">Monday 4 January 2027</h2>
+
+<h3>BBC One London HD</h3>
+<ul role="list">
+<li>
+<p class="programme">7:30PM: EastEnders </p>
+<p>The flash-forward builds to a dramatic climax as tensions reach breaking point.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV1 London HD</h3>
+<ul role="list">
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>Set in the heart of the beautiful countryside of the Yorkshire Dales, this realistic down-to-earth drama superbly chronicles the joys and the heartbreaks of a tight-knit community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>The story of everyday life in a small and tightly-knit community is the core of the world&#39;s longest-running primetime drama serial and the highest-rating programme in the UK.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV3 HD</h3>
+<ul role="list">
+<li>
+<p class="programme">3:40PM: Classic Emmerdale </p>
+<p>Nikhil and Jai clash when they hold interviews at the sweet factory, Gennie resolves to make her date with Jamie a success, and Ryan asks Katie out for a spin in his new car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Classic Emmerdale </p>
+<p>Jamie is devastated when Gennie reveals that she slept with Bob, Chas has second thoughts about living at Mill Cottage, and Katie suspects Ryan&#39;s motives when his car breaks down.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Classic Coronation Street </p>
+<p>Fiz is forced to choose between her brother and the man she loves, while Luke realises he has been set up and tries to explain to Michelle why Rosie is half-naked in his flat.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Classic Coronation Street </p>
+<p>Fiz tries to persuade Chesney to give his blessing to her marriage. Luke fires Rosie, who threatens to take him to a tribunal, and Teresa tells Amber why Darryl is going to Spain.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>E4 HD</h3>
+<ul role="list">
+<li>
+<p class="programme">4:30AM: Hollyoaks Omnibus </p>
+<p>A blurted-out secret brings Tony&#39;s party to a halt. Cleo sets her sights on a former fling. And on New Year&#39;s Eve, Frankie and Lucas go on a mission to find out the truth...</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Hollyoaks </p>
+<p>Frankie is on a mission to become Caleb&#39;s primary caregiver. Dee Dee catches Leela sneaking out of Tony&#39;s room. And Darren tries to cheer up Maddox.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Hollyoaks </p>
+<p>It&#39;s New Year&#39;s Eve in Hollyoaks, and Frankie ropes in Lucas on a mission to find out the truth. Meanwhile, residents ring in the new year at The Dog, and Maddox extends an olive branch.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Hollyoaks </p>
+<p>With Jonah backed into a corner, Caleb makes a confession to Frankie, and a worried Maddox breaks down on a livestream. Elsewhere, Lucas spots a former friend lurking in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>5STAR</h3>
+<ul role="list">
+<li>
+<p class="programme">6:00PM: Home and Away </p>
+<p>Eden&#39;s good news is soured. Alf won&#39;t give up on finding his daughter. Mackenzie and Levi keep their engagement a secret.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: New: Home and Away </p>
+<p>David questions a witness to Roo&#39;s last sighting. Alf&#39;s hope is waning. Will Eden be given a lifeline?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>5STAR+1</h3>
+<ul role="list">
+<li>
+<p class="programme">7:00PM: Home and Away </p>
+<p>Eden&#39;s good news is soured. Alf won&#39;t give up on finding his daughter. Mackenzie and Levi keep their engagement a secret.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: New: Home and Away </p>
+<p>David questions a witness to Roo&#39;s last sighting. Alf&#39;s hope is waning. Will Eden be given a lifeline?</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>E4</h3>
+<ul role="list">
+<li>
+<p class="programme">4:30AM: Hollyoaks Omnibus </p>
+<p>A blurted-out secret brings Tony&#39;s party to a halt. Cleo sets her sights on a former fling. And on New Year&#39;s Eve, Frankie and Lucas go on a mission to find out the truth...</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Hollyoaks </p>
+<p>Frankie is on a mission to become Caleb&#39;s primary caregiver. Dee Dee catches Leela sneaking out of Tony&#39;s room. And Darren tries to cheer up Maddox.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Hollyoaks </p>
+<p>It&#39;s New Year&#39;s Eve in Hollyoaks, and Frankie ropes in Lucas on a mission to find out the truth. Meanwhile, residents ring in the new year at The Dog, and Maddox extends an olive branch.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Hollyoaks </p>
+<p>With Jonah backed into a corner, Caleb makes a confession to Frankie, and a worried Maddox breaks down on a livestream. Elsewhere, Lucas spots a former friend lurking in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>E4 +1</h3>
+<ul role="list">
+<li>
+<p class="programme">5:30AM: Hollyoaks Omnibus </p>
+<p>A blurted-out secret brings Tony&#39;s party to a halt. Cleo sets her sights on a former fling. And on New Year&#39;s Eve, Frankie and Lucas go on a mission to find out the truth...</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Hollyoaks </p>
+<p>Frankie is on a mission to become Caleb&#39;s primary caregiver. Dee Dee catches Leela sneaking out of Tony&#39;s room. And Darren tries to cheer up Maddox.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Hollyoaks </p>
+<p>It&#39;s New Year&#39;s Eve in Hollyoaks, and Frankie ropes in Lucas on a mission to find out the truth. Meanwhile, residents ring in the new year at The Dog, and Maddox extends an olive branch.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Hollyoaks </p>
+<p>With Jonah backed into a corner, Caleb makes a confession to Frankie, and a worried Maddox breaks down on a livestream. Elsewhere, Lucas spots a former friend lurking in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV3+1</h3>
+<ul role="list">
+<li>
+<p class="programme">4:40PM: Classic Emmerdale </p>
+<p>Nikhil and Jai clash when they hold interviews at the sweet factory, Gennie resolves to make her date with Jamie a success, and Ryan asks Katie out for a spin in his new car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Classic Emmerdale </p>
+<p>Jamie is devastated when Gennie reveals that she slept with Bob, Chas has second thoughts about living at Mill Cottage, and Katie suspects Ryan&#39;s motives when his car breaks down.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Classic Coronation Street </p>
+<p>Fiz is forced to choose between her brother and the man she loves, while Luke realises he has been set up and tries to explain to Michelle why Rosie is half-naked in his flat.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Classic Coronation Street </p>
+<p>Fiz tries to persuade Chesney to give his blessing to her marriage. Luke fires Rosie, who threatens to take him to a tribunal, and Teresa tells Amber why Darryl is going to Spain.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>RTÉ One +1</h3>
+<ul role="list">
+<li>
+<p class="programme">8:30PM: EastEnders </p>
+<p>The flashforward builds to a climax as tensions reach breaking point.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>RTÉ One HD</h3>
+<ul role="list">
+<li>
+<p class="programme">7:30PM: EastEnders </p>
+<p>The flashforward builds to a climax as tensions reach breaking point.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media One</h3>
+<ul role="list">
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media One +1</h3>
+<ul role="list">
+<li>
+<p class="programme">9:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media Three</h3>
+<ul role="list">
+<li>
+<p class="programme">12:30AM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:55PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:25PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:25PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2 class="group">Tuesday 5 January 2027</h2>
+
+<h3>BBC One London HD</h3>
+<ul role="list">
+<li>
+<p class="programme">7:30PM: EastEnders </p>
+<p>A surprise turn of events changes the course of the day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV1 London HD</h3>
+<ul role="list">
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>Set in the heart of the beautiful countryside of the Yorkshire Dales, this realistic down-to-earth drama superbly chronicles the joys and the heartbreaks of a tight-knit community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>The story of everyday life in a small and tightly-knit community is the core of the world&#39;s longest-running primetime drama serial and the highest-rating programme in the UK.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV3 HD</h3>
+<ul role="list">
+<li>
+<p class="programme">6:00AM: Classic Emmerdale </p>
+<p>Nikhil and Jai clash when they hold interviews at the sweet factory, Gennie resolves to make her date with Jamie a success, and Ryan asks Katie out for a spin in his new car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Classic Emmerdale </p>
+<p>Jamie is devastated when Gennie reveals that she slept with Bob, Chas has second thoughts about living at Mill Cottage, and Katie suspects Ryan&#39;s motives when his car breaks down.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Classic Coronation Street </p>
+<p>Fiz is forced to choose between her brother and the man she loves, while Luke realises he has been set up and tries to explain to Michelle why Rosie is half-naked in his flat.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Classic Coronation Street </p>
+<p>Fiz tries to persuade Chesney to give his blessing to her marriage. Luke fires Rosie, who threatens to take him to a tribunal, and Teresa tells Amber why Darryl is going to Spain.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:40PM: Classic Emmerdale </p>
+<p>Aaron finds everything has changed upon his return from Ibiza, Gennie is devastated when Jamie refuses to give her a second chance and Bob panics that Viv will find out his secret.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Classic Emmerdale </p>
+<p>Faye uses Cain to make Mark jealous, Chas tells Carl she is uncertain about the future of their relationship, and Jamie holds back from telling Viv that Bob was unfaithful to her.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Classic Coronation Street </p>
+<p>Fiz considers leaving Weatherfield to escape the sniping and gossip about John. Dev and Darryl each try to regain Amber&#39;s trust, and Eileen realises Jesse fancies Julie.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Classic Coronation Street </p>
+<p>Chesney&#39;s fury leaves Fiz even more depressed and she breaks down on a visit to John. Molly and Kevin admit the extent of their feelings, and Julie refuses to be sacked.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Channel 4 London HD</h3>
+<ul role="list">
+<li>
+<p class="programme">4:45AM: Hollyoaks Omnibus </p>
+<p>A blurted-out secret brings Tony&#39;s party to a halt. Cleo sets her sights on a former fling. And on New Year&#39;s Eve, Frankie and Lucas go on a mission to find out the truth...</p>
+<p class="available">Audio description, subtitles and signing available.</p>
+</li>
+</ul>
+
+<h3>E4 HD</h3>
+<ul role="list">
+<li>
+<p class="programme">6:00AM: Hollyoaks </p>
+<p>It&#39;s New Year&#39;s Eve in Hollyoaks, and Frankie ropes in Lucas on a mission to find out the truth. Meanwhile, residents ring in the new year at The Dog, and Maddox extends an olive branch.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Hollyoaks </p>
+<p>With Jonah backed into a corner, Caleb makes a confession to Frankie, and a worried Maddox breaks down on a livestream. Elsewhere, Lucas spots a former friend lurking in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Hollyoaks </p>
+<p>Frankie&#39;s world crashes down around her as Caleb&#39;s confession leaves her in disbelief. Beth is suspicious of Jonah. And Lucas wants a fresh start.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>E4</h3>
+<ul role="list">
+<li>
+<p class="programme">6:00AM: Hollyoaks </p>
+<p>It&#39;s New Year&#39;s Eve in Hollyoaks, and Frankie ropes in Lucas on a mission to find out the truth. Meanwhile, residents ring in the new year at The Dog, and Maddox extends an olive branch.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Hollyoaks </p>
+<p>With Jonah backed into a corner, Caleb makes a confession to Frankie, and a worried Maddox breaks down on a livestream. Elsewhere, Lucas spots a former friend lurking in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Hollyoaks </p>
+<p>Frankie&#39;s world crashes down around her as Caleb&#39;s confession leaves her in disbelief. Beth is suspicious of Jonah. And Lucas wants a fresh start.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>E4 +1</h3>
+<ul role="list">
+<li>
+<p class="programme">7:00AM: Hollyoaks </p>
+<p>It&#39;s New Year&#39;s Eve in Hollyoaks, and Frankie ropes in Lucas on a mission to find out the truth. Meanwhile, residents ring in the new year at The Dog, and Maddox extends an olive branch.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Hollyoaks </p>
+<p>With Jonah backed into a corner, Caleb makes a confession to Frankie, and a worried Maddox breaks down on a livestream. Elsewhere, Lucas spots a former friend lurking in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Hollyoaks </p>
+<p>Frankie&#39;s world crashes down around her as Caleb&#39;s confession leaves her in disbelief. Beth is suspicious of Jonah. And Lucas wants a fresh start.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV3+1</h3>
+<ul role="list">
+<li>
+<p class="programme">7:00AM: Classic Emmerdale </p>
+<p>Nikhil and Jai clash when they hold interviews at the sweet factory, Gennie resolves to make her date with Jamie a success, and Ryan asks Katie out for a spin in his new car.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Classic Emmerdale </p>
+<p>Jamie is devastated when Gennie reveals that she slept with Bob, Chas has second thoughts about living at Mill Cottage, and Katie suspects Ryan&#39;s motives when his car breaks down.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Classic Coronation Street </p>
+<p>Fiz is forced to choose between her brother and the man she loves, while Luke realises he has been set up and tries to explain to Michelle why Rosie is half-naked in his flat.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Classic Coronation Street </p>
+<p>Fiz tries to persuade Chesney to give his blessing to her marriage. Luke fires Rosie, who threatens to take him to a tribunal, and Teresa tells Amber why Darryl is going to Spain.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Classic Emmerdale </p>
+<p>Aaron finds everything has changed upon his return from Ibiza, Gennie is devastated when Jamie refuses to give her a second chance and Bob panics that Viv will find out his secret.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Classic Emmerdale </p>
+<p>Faye uses Cain to make Mark jealous, Chas tells Carl she is uncertain about the future of their relationship, and Jamie holds back from telling Viv that Bob was unfaithful to her.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Classic Coronation Street </p>
+<p>Fiz considers leaving Weatherfield to escape the sniping and gossip about John. Dev and Darryl each try to regain Amber&#39;s trust, and Eileen realises Jesse fancies Julie.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Classic Coronation Street </p>
+<p>Chesney&#39;s fury leaves Fiz even more depressed and she breaks down on a visit to John. Molly and Kevin admit the extent of their feelings, and Julie refuses to be sacked.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>RTÉ One +1</h3>
+<ul role="list">
+<li>
+<p class="programme">4:00PM: EastEnders </p>
+<p>The flashforward builds to a climax as tensions reach breaking point.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: EastEnders </p>
+<p>A surprise turn of events changes the course of the day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>RTÉ One HD</h3>
+<ul role="list">
+<li>
+<p class="programme">3:00PM: EastEnders </p>
+<p>The flashforward builds to a climax as tensions reach breaking point.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: EastEnders </p>
+<p>A surprise turn of events changes the course of the day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media One</h3>
+<ul role="list">
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media One +1</h3>
+<ul role="list">
+<li>
+<p class="programme">9:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media Three</h3>
+<ul role="list">
+<li>
+<p class="programme">3:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2 class="group">Wednesday 6 January 2027</h2>
+
+<h3>BBC One London HD</h3>
+<ul role="list">
+<li>
+<p class="programme">7:30PM: EastEnders </p>
+<p>Devastating consequences leave one resident reeling.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV1 London HD</h3>
+<ul role="list">
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>Set in the heart of the beautiful countryside of the Yorkshire Dales, this realistic down-to-earth drama superbly chronicles the joys and the heartbreaks of a tight-knit community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>The story of everyday life in a small and tightly-knit community is the core of the world&#39;s longest-running primetime drama serial and the highest-rating programme in the UK.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV3 HD</h3>
+<ul role="list">
+<li>
+<p class="programme">6:00AM: Classic Emmerdale </p>
+<p>Aaron finds everything has changed upon his return from Ibiza, Gennie is devastated when Jamie refuses to give her a second chance and Bob panics that Viv will find out his secret.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Classic Emmerdale </p>
+<p>Faye uses Cain to make Mark jealous, Chas tells Carl she is uncertain about the future of their relationship, and Jamie holds back from telling Viv that Bob was unfaithful to her.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Classic Coronation Street </p>
+<p>Fiz considers leaving Weatherfield to escape the sniping and gossip about John. Dev and Darryl each try to regain Amber&#39;s trust, and Eileen realises Jesse fancies Julie.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Classic Coronation Street </p>
+<p>Chesney&#39;s fury leaves Fiz even more depressed and she breaks down on a visit to John. Molly and Kevin admit the extent of their feelings, and Julie refuses to be sacked.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:40PM: Classic Emmerdale </p>
+<p>Faye&#39;s delight in making Mark jealous is cut short when Cain warns her never to use him again. Chas tries to speak to Aaron, and Gennie begs Jamie to give her another chance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Classic Emmerdale </p>
+<p>Mark&#39;s feelings of jealousy over Faye are laid bare after a confrontation with Cain in the Woolpack, and Debbie arranges a secret meeting with Michael in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Classic Coronation Street </p>
+<p>Sally is incensed when everyone receives letters from John asking for their support. Kevin arranges a romantic break with Molly, and frustration gets the better of Ashley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Classic Coronation Street </p>
+<p>Fiz stands up to Sally at the residents&#39; meeting and tries to persuade her neighbours to show compassion. An embarrassing discovery almost stops Kevin and Molly in their tracks.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>E4 HD</h3>
+<ul role="list">
+<li>
+<p class="programme">6:00AM: Hollyoaks </p>
+<p>With Jonah backed into a corner, Caleb makes a confession to Frankie, and a worried Maddox breaks down on a livestream. Elsewhere, Lucas spots a former friend lurking in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Hollyoaks </p>
+<p>Frankie&#39;s world crashes down around her as Caleb&#39;s confession leaves her in disbelief. Beth is suspicious of Jonah. And Lucas wants a fresh start.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Hollyoaks </p>
+<p>Misbah turns up at the Keanes&#39;s to see Caleb after Beth&#39;s concerns, and Frankie has a life-changing decision to make. Meanwhile, a worried Cindy encourages Maddox to face his family.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>E4</h3>
+<ul role="list">
+<li>
+<p class="programme">6:00AM: Hollyoaks </p>
+<p>With Jonah backed into a corner, Caleb makes a confession to Frankie, and a worried Maddox breaks down on a livestream. Elsewhere, Lucas spots a former friend lurking in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Hollyoaks </p>
+<p>Frankie&#39;s world crashes down around her as Caleb&#39;s confession leaves her in disbelief. Beth is suspicious of Jonah. And Lucas wants a fresh start.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Hollyoaks </p>
+<p>Misbah turns up at the Keanes&#39;s to see Caleb after Beth&#39;s concerns, and Frankie has a life-changing decision to make. Meanwhile, a worried Cindy encourages Maddox to face his family.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>E4 +1</h3>
+<ul role="list">
+<li>
+<p class="programme">7:00AM: Hollyoaks </p>
+<p>With Jonah backed into a corner, Caleb makes a confession to Frankie, and a worried Maddox breaks down on a livestream. Elsewhere, Lucas spots a former friend lurking in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Hollyoaks </p>
+<p>Frankie&#39;s world crashes down around her as Caleb&#39;s confession leaves her in disbelief. Beth is suspicious of Jonah. And Lucas wants a fresh start.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: New: Hollyoaks </p>
+<p>Misbah turns up at the Keanes&#39;s to see Caleb after Beth&#39;s concerns, and Frankie has a life-changing decision to make. Meanwhile, a worried Cindy encourages Maddox to face his family.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV3+1</h3>
+<ul role="list">
+<li>
+<p class="programme">7:00AM: Classic Emmerdale </p>
+<p>Aaron finds everything has changed upon his return from Ibiza, Gennie is devastated when Jamie refuses to give her a second chance and Bob panics that Viv will find out his secret.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Classic Emmerdale </p>
+<p>Faye uses Cain to make Mark jealous, Chas tells Carl she is uncertain about the future of their relationship, and Jamie holds back from telling Viv that Bob was unfaithful to her.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Classic Coronation Street </p>
+<p>Fiz considers leaving Weatherfield to escape the sniping and gossip about John. Dev and Darryl each try to regain Amber&#39;s trust, and Eileen realises Jesse fancies Julie.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Classic Coronation Street </p>
+<p>Chesney&#39;s fury leaves Fiz even more depressed and she breaks down on a visit to John. Molly and Kevin admit the extent of their feelings, and Julie refuses to be sacked.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Classic Emmerdale </p>
+<p>Faye&#39;s delight in making Mark jealous is cut short when Cain warns her never to use him again. Chas tries to speak to Aaron, and Gennie begs Jamie to give her another chance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Classic Emmerdale </p>
+<p>Mark&#39;s feelings of jealousy over Faye are laid bare after a confrontation with Cain in the Woolpack, and Debbie arranges a secret meeting with Michael in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Classic Coronation Street </p>
+<p>Sally is incensed when everyone receives letters from John asking for their support. Kevin arranges a romantic break with Molly, and frustration gets the better of Ashley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Classic Coronation Street </p>
+<p>Fiz stands up to Sally at the residents&#39; meeting and tries to persuade her neighbours to show compassion. An embarrassing discovery almost stops Kevin and Molly in their tracks.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>RTÉ One +1</h3>
+<ul role="list">
+<li>
+<p class="programme">4:00PM: EastEnders </p>
+<p>A surprise turn of events changes the course of the day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: EastEnders </p>
+<p>Devastating consequences leave one resident reeling.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>RTÉ One HD</h3>
+<ul role="list">
+<li>
+<p class="programme">3:00PM: EastEnders </p>
+<p>A surprise turn of events changes the course of the day.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: EastEnders </p>
+<p>Devastating consequences leave one resident reeling.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media One</h3>
+<ul role="list">
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media One +1</h3>
+<ul role="list">
+<li>
+<p class="programme">9:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media Three</h3>
+<ul role="list">
+<li>
+<p class="programme">2:40PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2 class="group">Thursday 7 January 2027</h2>
+
+<h3>BBC One London HD</h3>
+<ul role="list">
+<li>
+<p class="programme">7:30PM: EastEnders </p>
+<p>Secrets, suspicions and unanswered questions continue to mount.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV1 London HD</h3>
+<ul role="list">
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>Set in the heart of the beautiful countryside of the Yorkshire Dales, this realistic down-to-earth drama superbly chronicles the joys and the heartbreaks of a tight-knit community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>The story of everyday life in a small and tightly-knit community is the core of the world&#39;s longest-running primetime drama serial and the highest-rating programme in the UK.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV3 HD</h3>
+<ul role="list">
+<li>
+<p class="programme">6:00AM: Classic Emmerdale </p>
+<p>Faye&#39;s delight in making Mark jealous is cut short when Cain warns her never to use him again. Chas tries to speak to Aaron, and Gennie begs Jamie to give her another chance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Classic Emmerdale </p>
+<p>Mark&#39;s feelings of jealousy over Faye are laid bare after a confrontation with Cain in the Woolpack, and Debbie arranges a secret meeting with Michael in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Classic Coronation Street </p>
+<p>Sally is incensed when everyone receives letters from John asking for their support. Kevin arranges a romantic break with Molly, and frustration gets the better of Ashley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Classic Coronation Street </p>
+<p>Fiz stands up to Sally at the residents&#39; meeting and tries to persuade her neighbours to show compassion. An embarrassing discovery almost stops Kevin and Molly in their tracks.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:40PM: Classic Emmerdale </p>
+<p>Paddy is incredulous as to why Aaron wants to move back in with him and takes his frustration out on the youngster. Maisie urges Katie to give Ryan another chance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Classic Emmerdale </p>
+<p>Debbie is devastated when she learns Michael is engaged to another woman, and Ryan struggles to remain aloof when Katie apologises to him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Classic Coronation Street </p>
+<p>Kevin makes his excuses as he and Molly extend their stay away from Weatherfield. Chesney relents in his threat to leave home when John moves in, and Leanne resigns from the job.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Classic Coronation Street </p>
+<p>Kevin is haunted by the lies he is telling Sally and Sophie, while Molly accuses Tyrone of being pathetic for missing her so much. Peter shocks Leanne with a business proposition.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV3+1</h3>
+<ul role="list">
+<li>
+<p class="programme">7:00AM: Classic Emmerdale </p>
+<p>Faye&#39;s delight in making Mark jealous is cut short when Cain warns her never to use him again. Chas tries to speak to Aaron, and Gennie begs Jamie to give her another chance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Classic Emmerdale </p>
+<p>Mark&#39;s feelings of jealousy over Faye are laid bare after a confrontation with Cain in the Woolpack, and Debbie arranges a secret meeting with Michael in the village.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Classic Coronation Street </p>
+<p>Sally is incensed when everyone receives letters from John asking for their support. Kevin arranges a romantic break with Molly, and frustration gets the better of Ashley.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Classic Coronation Street </p>
+<p>Fiz stands up to Sally at the residents&#39; meeting and tries to persuade her neighbours to show compassion. An embarrassing discovery almost stops Kevin and Molly in their tracks.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Classic Emmerdale </p>
+<p>Paddy is incredulous as to why Aaron wants to move back in with him and takes his frustration out on the youngster. Maisie urges Katie to give Ryan another chance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Classic Emmerdale </p>
+<p>Debbie is devastated when she learns Michael is engaged to another woman, and Ryan struggles to remain aloof when Katie apologises to him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: Classic Coronation Street </p>
+<p>Kevin makes his excuses as he and Molly extend their stay away from Weatherfield. Chesney relents in his threat to leave home when John moves in, and Leanne resigns from the job.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Classic Coronation Street </p>
+<p>Kevin is haunted by the lies he is telling Sally and Sophie, while Molly accuses Tyrone of being pathetic for missing her so much. Peter shocks Leanne with a business proposition.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>RTÉ One +1</h3>
+<ul role="list">
+<li>
+<p class="programme">4:00PM: EastEnders </p>
+<p>Devastating consequences leave one resident reeling.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: EastEnders </p>
+<p>Secrets, suspicions and unanswered questions continue to mount.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>RTÉ One HD</h3>
+<ul role="list">
+<li>
+<p class="programme">3:00PM: EastEnders </p>
+<p>Devastating consequences leave one resident reeling.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: EastEnders </p>
+<p>Secrets, suspicions and unanswered questions continue to mount.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media One</h3>
+<ul role="list">
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media One +1</h3>
+<ul role="list">
+<li>
+<p class="programme">9:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media Three</h3>
+<ul role="list">
+<li>
+<p class="programme">2:50PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:20PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2 class="group">Friday 8 January 2027</h2>
+
+<h3>ITV1 London HD</h3>
+<ul role="list">
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>Set in the heart of the beautiful countryside of the Yorkshire Dales, this realistic down-to-earth drama superbly chronicles the joys and the heartbreaks of a tight-knit community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>The story of everyday life in a small and tightly-knit community is the core of the world&#39;s longest-running primetime drama serial and the highest-rating programme in the UK.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV3 HD</h3>
+<ul role="list">
+<li>
+<p class="programme">6:00AM: Classic Emmerdale </p>
+<p>Paddy is incredulous as to why Aaron wants to move back in with him and takes his frustration out on the youngster. Maisie urges Katie to give Ryan another chance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30AM: Classic Emmerdale </p>
+<p>Debbie is devastated when she learns Michael is engaged to another woman, and Ryan struggles to remain aloof when Katie apologises to him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:05AM: Classic Coronation Street </p>
+<p>Kevin makes his excuses as he and Molly extend their stay away from Weatherfield. Chesney relents in his threat to leave home when John moves in, and Leanne resigns from the job.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:35AM: Classic Coronation Street </p>
+<p>Kevin is haunted by the lies he is telling Sally and Sophie, while Molly accuses Tyrone of being pathetic for missing her so much. Peter shocks Leanne with a business proposition.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:40PM: Classic Emmerdale </p>
+<p>Debbie orders Michael to prove his love for her by calling off his impending wedding, and Ryan desperately tries to win a date with Katie.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: Classic Emmerdale </p>
+<p>Michael decides to call off his wedding to be with Debbie, and at the Woolpack, Gennie and Maisie are delighted when Ryan and Katie finally give in to their feelings.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Classic Coronation Street </p>
+<p>Kevin is forced to think on his feet to explain why he is missing from the photos of the Glasgow run, and Peter&#39;s relatives are unable to share his enthusiasm for the new bar.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Classic Coronation Street </p>
+<p>An embarrassed Lloyd tries to hide his night with Teresa from Liz. Tyrone asks Kevin for advice about Molly, while Peter and Leanne&#39;s plans leave several residents displeased.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>ITV3+1</h3>
+<ul role="list">
+<li>
+<p class="programme">7:00AM: Classic Emmerdale </p>
+<p>Paddy is incredulous as to why Aaron wants to move back in with him and takes his frustration out on the youngster. Maisie urges Katie to give Ryan another chance.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30AM: Classic Emmerdale </p>
+<p>Debbie is devastated when she learns Michael is engaged to another woman, and Ryan struggles to remain aloof when Katie apologises to him.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:05AM: Classic Coronation Street </p>
+<p>Kevin makes his excuses as he and Molly extend their stay away from Weatherfield. Chesney relents in his threat to leave home when John moves in, and Leanne resigns from the job.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Classic Coronation Street </p>
+<p>Kevin is haunted by the lies he is telling Sally and Sophie, while Molly accuses Tyrone of being pathetic for missing her so much. Peter shocks Leanne with a business proposition.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:40PM: Classic Emmerdale </p>
+<p>Debbie orders Michael to prove his love for her by calling off his impending wedding, and Ryan desperately tries to win a date with Katie.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:15PM: Classic Emmerdale </p>
+<p>Michael decides to call off his wedding to be with Debbie, and at the Woolpack, Gennie and Maisie are delighted when Ryan and Katie finally give in to their feelings.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:45PM: Classic Coronation Street </p>
+<p>Kevin is forced to think on his feet to explain why he is missing from the photos of the Glasgow run, and Peter&#39;s relatives are unable to share his enthusiasm for the new bar.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: Classic Coronation Street </p>
+<p>An embarrassed Lloyd tries to hide his night with Teresa from Liz. Tyrone asks Kevin for advice about Molly, while Peter and Leanne&#39;s plans leave several residents displeased.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>RTÉ One +1</h3>
+<ul role="list">
+<li>
+<p class="programme">4:00PM: EastEnders </p>
+<p>Secrets, suspicions and unanswered questions continue to mount.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>RTÉ One HD</h3>
+<ul role="list">
+<li>
+<p class="programme">3:00PM: EastEnders </p>
+<p>Secrets, suspicions and unanswered questions continue to mount.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media One</h3>
+<ul role="list">
+<li>
+<p class="programme">8:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media One +1</h3>
+<ul role="list">
+<li>
+<p class="programme">9:00PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:30PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+
+<h3>Virgin Media Three</h3>
+<ul role="list">
+<li>
+<p class="programme">2:40PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:10PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Coronation Street </p>
+<p>Step onto the cobbles for all the drama, secrets and unforgettable moments from the world&#39;s longest running TV soap.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30PM: Emmerdale </p>
+<p>This Bafta-nominated drama captures all the highs and lows of a tight-knit Yorkshire community.</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLC audio described listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>TLC audio described listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="TLC.uk" data-remove="Remove TLC from favourites">Add TLC to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="tlc-audio-described.docx">Word version</a></li>
+<li><a href="tlc-audio-described.txt">Plain text version</a></li>
+<li><a href="tlc.html">Show all programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00AM: The Big Bang Theory </p>
+<p>The Irish Pub Formulation. When Raj&#39;s sister has a one-day layover, he forbids the others from hooking up with her, unaware she and Leonard already did long ago. Series 4, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Big Bang Theory </p>
+<p>The Apology Insufficiency. The rest of the gang is interviewed by the FBI for Wolowitz&#39;s security clearance, with Sheldon accidentally letting slip some damaging information. Series 4, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Big Bang Theory </p>
+<p>The 21-Second Excitation. The guys camp out to see a print of Raiders of the Lost Ark with 21 extra seconds and are outraged to see Wil Wheaton and his friends skip the line. Series 4, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Big Bang Theory </p>
+<p>The Boyfriend Complexity. Penny asks Leonard to lie to her visiting father, while Howard, Raj and Bernadette spend all night looking through a telescope. Series 4, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Alien Parasite Hypothesis. Amy crushes on one of Penny&#39;s dim ex-boyfriends, Zack. Raj and Wolowitz argue over who&#39;d be the better superhero. Series 4, episode 10</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Big Bang Theory </p>
+<p>Justice League Recombination. The guys get Zack and Penny to join their Justice League costume for a New Year&#39;s Eve bash at the comic book store. Series 4, episode 11</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Big Bang Theory </p>
+<p>The Bus Pants Utilization. Their friendship becomes strained when Sheldon tries to take over Leonard&#39;s creation of a smartphone application that solves differential equations. Series 4, episode 12</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Big Bang Theory </p>
+<p>The Love Car Displacement. Howard is jealous when Bernadette runs into her old boyfriend at a science event they&#39;re attending. Series 4, episode 13</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: The Big Bang Theory </p>
+<p>The Benefactor Factor. After meeting at a fundraising gala, an aged but wealthy Caltech donor makes Leonard ponder if he&#39;s willing to have sex with her to secure a donation. Series 4, episode 15</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Big Bang Theory </p>
+<p>The Cohabitation Formulation. Howard contemplates a serious decision in his relationship with Bernadette, and Leonard and Raj&#39;s sister start seeing each other again. Series 4, episode 16</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Big Bang Theory </p>
+<p>The Toast Derivation. Sheldon is in a crisis when he realises he&#39;s not the epicentre of the group, so he decides to find new friends. Series 4, episode 17</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Big Bang Theory </p>
+<p>The Zarnecki Incursion. The guys become sleuths to find out who hacked Sheldon&#39;s online-game account. Series 4, episode 19</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Big Bang Theory </p>
+<p>The Herb Garden Germination. Sheldon and Amy decide to start rumours about themselves as a social test. Howard takes his relationship with Bernadette to an even higher level. Series 4, episode 20</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Big Bang Theory </p>
+<p>The Agreement Dissection. Priya uses her legal expertise to rip apart Sheldon&#39;s roommate agreement, and the women take the flustered Sheldon out dancing. Series 4, episode 21</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Big Bang Theory </p>
+<p>The Wildebeest Implementation. Raj makes an attempt to cure his phobia of talking to women, and Penny spies on Leonard and Priya with the help of Bernadette. Series 4, episode 22</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Big Bang Theory </p>
+<p>The Engagement Reaction. Mrs. Wolowitz ends up in the hospital after Howard tells her he&#39;s marrying Bernadette. While there, Leonard stresses over Penny and Priya. Series 4, episode 23</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Roommate Transmogrification. Mrs. Wolowitz ends up in the hospital after Howard tells her he&#39;s marrying Bernadette. While there, Leonard stresses over Penny and Priya. Series 4, episode 24</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Big Bang Theory </p>
+<p>The Skank Reflex Analysis. Penny worries that she&#39;s screwed things up permanently with her friends after her night with Raj, while Sheldon takes command of the paintball team. Series 5, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:00AM: The Big Bang Theory </p>
+<p>The Pulled Groin Extrapolation. Leonard and Amy get to know each other better at a co-worker&#39;s wedding. Howard and Bernadette spend the weekend with Mrs. Wolowitz! Series 5, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Big Bang Theory </p>
+<p>The Wiggly Finger Catalyst. Raj is upset he&#39;s the only one of the four guys who&#39;s not in a relationship, so Penny sets out to find the perfect date. Series 5, episode 4</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Big Bang Theory </p>
+<p>Russian Rocket Reaction, The. Sheldon and Leonard get invited to a housewarming party at Wil Wheaton&#39;s house. Howard gets an out-of-this-world opportunity! Series 5, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Big Bang Theory </p>
+<p>The Rhinitis Revelation. Craving a little motherly love, Sheldon competes with the gang for his mother&#39;s attention when she comes to visit. Series 5, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Good Guy Fluctuation. A cute comic book artist tests Leonard&#39;s relationship with Priya, while Sheldon, getting into the Halloween spirit, tries to scare the guys. Series 5, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Big Bang Theory </p>
+<p>The Isolation Permutation. Amy is heartbroken when Bernadette and Penny go shopping for wedding dresses without her. Series 5, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Big Bang Theory </p>
+<p>The Ornithophobia Diffusion. Can friends with benefits still be friends without? Leonard and Penny try hanging out alone, while Sheldon must overcome his fear of birds. Series 5, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:30PM: The Big Bang Theory </p>
+<p>Flaming Spittoon Acquisition. Sheldon becomes jealous and considers taking his relationship with Amy to the next level when Stuart from the comic book store asks her out on a date. Series 5, episode 10</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Big Bang Theory </p>
+<p>The Speckerman Recurrence. Leonard must face his fears after being contacted by his high school tormentor, while Penny realises that she might have been a bully herself. Series 5, episode 11</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: The Big Bang Theory </p>
+<p>The Shiny Trinket Maneuver. Sheldon gets in trouble with Amy, and it&#39;s up to Penny to teach him how to be a better boyfriend. Howard deals with Bernadette&#39;s dislike of children. Series 5, episode 12</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: The Big Bang Theory </p>
+<p>The Recombination Hypothesis. Everything might change when Leonard offers Penny a spur of the moment invitation to a romantic dinner for two on the 100th episode of the series. Series 5, episode 13</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:30PM: The Big Bang Theory </p>
+<p>The Beta Test Initiation. Leonard and Penny experiment with dating again by &#39;beta testing&#39; their relationship. Raj develops a weird bond with his phone&#39;s virtual assistant. Series 5, episode 14</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Big Bang Theory </p>
+<p>The Friendship Contraction. Sheldon&#39;s selfish demands force Leonard to reconsider their friendship. Meanwhile, Howard tries to pick his astronaut nickname. Series 5, episode 15</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Big Bang Theory </p>
+<p>The Vacation Solution. When Sheldon is forced to take a vacation by the university, he goes to work with Amy in her neurobiology lab. Series 5, episode 16</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Big Bang Theory </p>
+<p>The Rothman Disintegration. When a corner office at the university opens, Sheldon must compete for it with his office nemesis, Barry Kripke. Penny gets an unusual gift from Amy. Series 5, episode 17</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Big Bang Theory </p>
+<p>The Werewolf Transformation. A change in Sheldon&#39;s routine forces him to re-evaluate his entire life, when his barber is sick. Howard rethinks his decision to go into space. Series 5, episode 18</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Big Bang Theory </p>
+<p>The Weekend Vortex. Sheldon chooses to participate in a guys-only weekend Star Wars gaming marathon rather than go with Amy to her aunt&#39;s birthday party. Series 5, episode 19</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Hawking Excitation. When Wolowitz gets to work with world-renowned scientist, Stephen Hawking, Sheldon is willing to do anything to meet his hero. Series 5, episode 21</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00AM: The Big Bang Theory </p>
+<p>The Friendship Contraction. Sheldon&#39;s selfish demands force Leonard to reconsider their friendship. Meanwhile, Howard tries to pick his astronaut nickname. Series 5, episode 15</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Big Bang Theory </p>
+<p>The Vacation Solution. When Sheldon is forced to take a vacation by the university, he goes to work with Amy in her neurobiology lab. Series 5, episode 16</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Big Bang Theory </p>
+<p>The Rothman Disintegration. When a corner office at the university opens, Sheldon must compete for it with his office nemesis, Barry Kripke. Penny gets an unusual gift from Amy. Series 5, episode 17</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Big Bang Theory </p>
+<p>The Werewolf Transformation. A change in Sheldon&#39;s routine forces him to re-evaluate his entire life, when his barber is sick. Howard rethinks his decision to go into space. Series 5, episode 18</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Big Bang Theory </p>
+<p>The Weekend Vortex. Sheldon chooses to participate in a guys-only weekend Star Wars gaming marathon rather than go with Amy to her aunt&#39;s birthday party. Series 5, episode 19</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Hawking Excitation. When Wolowitz gets to work with world-renowned scientist, Stephen Hawking, Sheldon is willing to do anything to meet his hero. Series 5, episode 21</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Big Bang Theory </p>
+<p>The Launch Acceleration. When NASA reschedules Howard&#39;s mission and puts his wedding plans in jeopardy, he&#39;s forced to face his fears - and Bernadette&#39;s dad. Series 5, episode 23</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Big Bang Theory </p>
+<p>The Countdown Reflection. When Howard and Bernadette decide they want to be married before his NASA space launch, the gang rushes to put on a wedding. Series 5, episode 24</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Big Bang Theory </p>
+<p>The Date Night Variable. Howard discovers that he can&#39;t escape his mother - even in space! Back on earth, meanwhile, Raj turns his existence as a third wheel into an art form. Series 6, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Big Bang Theory </p>
+<p>The Decoupling Fluctuation. After learning Penny is thinking about breaking up with Leonard, Sheldon tries to intervene. Howard is being picked on in space by the astronauts. Series 6, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Holographic Excitation. The gang celebrates Halloween at Stuart&#39;s comic book store. Leonard and Penny discover a new spark in their relationship with a scientific seduction. Series 6, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00AM: The Big Bang Theory </p>
+<p>The Launch Acceleration. When NASA reschedules Howard&#39;s mission and puts his wedding plans in jeopardy, he&#39;s forced to face his fears - and Bernadette&#39;s dad. Series 5, episode 23</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:30AM: The Big Bang Theory </p>
+<p>The Countdown Reflection. When Howard and Bernadette decide they want to be married before his NASA space launch, the gang rushes to put on a wedding. Series 5, episode 24</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Big Bang Theory </p>
+<p>The Date Night Variable. Howard discovers that he can&#39;t escape his mother - even in space! Back on earth, meanwhile, Raj turns his existence as a third wheel into an art form. Series 6, episode 1</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Big Bang Theory </p>
+<p>The Decoupling Fluctuation. After learning Penny is thinking about breaking up with Leonard, Sheldon tries to intervene. Howard is being picked on in space by the astronauts. Series 6, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Holographic Excitation. The gang celebrates Halloween at Stuart&#39;s comic book store. Leonard and Penny discover a new spark in their relationship with a scientific seduction. Series 6, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Big Bang Theory </p>
+<p>The 43 Peculiarity. Howard and Raj try to understand why Sheldon disappears every afternoon at 2:45. Leonard and Penny wrestle with jealousy in their relationship. Series 6, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Big Bang Theory </p>
+<p>The Parking Spot Escalation. When the University reassigns Sheldon&#39;s unused parking spot to Howard, the ensuing turf battle affects the whole gang. Series 6, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Cooper/Kripke Inversion. Outraged that he&#39;s being forced to work with his university nemesis, Barry Kripke, Sheldon faces a crisis of conscience. Series 6, episode 14</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Big Bang Theory </p>
+<p>The Spoiler Alert Segmentation. When Sheldon and Leonard fight, it affects Penny and Amy&#39;s living arrangements. Meanwhile, Raj takes care of Mrs. Wolowitz while Howard is away. Series 6, episode 15</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:30AM: The Big Bang Theory </p>
+<p>The 43 Peculiarity. Howard and Raj try to understand why Sheldon disappears every afternoon at 2:45. Leonard and Penny wrestle with jealousy in their relationship. Series 6, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Big Bang Theory </p>
+<p>The Parking Spot Escalation. When the University reassigns Sheldon&#39;s unused parking spot to Howard, the ensuing turf battle affects the whole gang. Series 6, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Cooper/Kripke Inversion. Outraged that he&#39;s being forced to work with his university nemesis, Barry Kripke, Sheldon faces a crisis of conscience. Series 6, episode 14</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Big Bang Theory </p>
+<p>The Spoiler Alert Segmentation. When Sheldon and Leonard fight, it affects Penny and Amy&#39;s living arrangements. Meanwhile, Raj takes care of Mrs. Wolowitz while Howard is away. Series 6, episode 15</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Big Bang Theory </p>
+<p>The Monster Isolation. After a terrible date, Raj vows to never leave his apartment again. Meanwhile, Penny actually impresses Sheldon with her acting skills. Series 6, episode 17</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Big Bang Theory </p>
+<p>The Closet Reconfiguration. When Howard finds a letter from his father, he&#39;s forced to confront his past. And Leonard and Penny throw a grown-up cocktail party at the apartment. Series 6, episode 19</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Big Bang Theory </p>
+<p>The Tenure Turbulence. Let the battle begin! Leonard, Sheldon and Raj fight for tenure at the University - and the competition heats up when the girls get involved! Series 6, episode 20</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Big Bang Theory </p>
+<p>The Closure Alternative. After one of his favourite TV shows gets cancelled too soon, Sheldon feels lost, so Amy tries to help him get over his compulsive need for closure. Series 6, episode 21</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Proton Resurgence. Leonard and Sheldon hire Professor Proton, the host of their favourite childhood TV show, to perform. Raj leaves his dog with Howard and Bernadette. Series 6, episode 22</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Big Bang Theory </p>
+<p>The Love Spell Potential. When the girls&#39; trip to Vegas falls through, the guys invite them to a Dungeons &amp; Dragons date. Meanwhile, Raj and Lucy go on an awkward date. Series 6, episode 23</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:30AM: The Big Bang Theory </p>
+<p>The Monster Isolation. After a terrible date, Raj vows to never leave his apartment again. Meanwhile, Penny actually impresses Sheldon with her acting skills. Series 6, episode 17</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Big Bang Theory </p>
+<p>The Closet Reconfiguration. When Howard finds a letter from his father, he&#39;s forced to confront his past. And Leonard and Penny throw a grown-up cocktail party at the apartment. Series 6, episode 19</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Big Bang Theory </p>
+<p>The Tenure Turbulence. Let the battle begin! Leonard, Sheldon and Raj fight for tenure at the University - and the competition heats up when the girls get involved! Series 6, episode 20</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Big Bang Theory </p>
+<p>The Closure Alternative. After one of his favourite TV shows gets cancelled too soon, Sheldon feels lost, so Amy tries to help him get over his compulsive need for closure. Series 6, episode 21</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Proton Resurgence. Leonard and Sheldon hire Professor Proton, the host of their favourite childhood TV show, to perform. Raj leaves his dog with Howard and Bernadette. Series 6, episode 22</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Big Bang Theory </p>
+<p>The Love Spell Potential. When the girls&#39; trip to Vegas falls through, the guys invite them to a Dungeons &amp; Dragons date. Meanwhile, Raj and Lucy go on an awkward date. Series 6, episode 23</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Big Bang Theory </p>
+<p>The Bon Voyage Reaction. When Leonard is offered an exciting new job opportunity overseas, Sheldon grows jealous. Raj pushes Lucy a little too far in their relationship. Series 6, episode 24</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Big Bang Theory </p>
+<p>The Deception Verification. Leonard returns from his expedition and finds things chilly between him and Sheldon, and Howard faces questions about his masculinity. Series 7, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Big Bang Theory </p>
+<p>The Scavenger Vortex. Raj puts together a scientific scavenger hunt that turns into serious, cutthroat competition that brings out the best - and the worst - in the gang. Series 7, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Big Bang Theory </p>
+<p>The Workplace Proximity. Amy takes a job at Sheldon&#39;s university, putting their relationship to the test. Howard ends up sleeping on Raj&#39;s couch after a fight with Bernadette. Series 7, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Romance Resonance. Sheldon fears his major scientific breakthrough may haunt him for the rest of his career. Howard makes a grand romantic gesture to Bernadette. Series 7, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Big Bang Theory </p>
+<p>The Proton Displacement. When Sheldon&#39;s childhood hero, Professor Proton, seeks Leonard&#39;s help with an experiment, Sheldon decides to befriend another TV science guy. Series 7, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:00AM: The Big Bang Theory </p>
+<p>The Bon Voyage Reaction. When Leonard is offered an exciting new job opportunity overseas, Sheldon grows jealous. Raj pushes Lucy a little too far in their relationship. Series 6, episode 24</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Big Bang Theory </p>
+<p>The Deception Verification. Leonard returns from his expedition and finds things chilly between him and Sheldon, and Howard faces questions about his masculinity. Series 7, episode 2</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:30AM: The Big Bang Theory </p>
+<p>The Scavenger Vortex. Raj puts together a scientific scavenger hunt that turns into serious, cutthroat competition that brings out the best - and the worst - in the gang. Series 7, episode 3</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: The Big Bang Theory </p>
+<p>The Workplace Proximity. Amy takes a job at Sheldon&#39;s university, putting their relationship to the test. Howard ends up sleeping on Raj&#39;s couch after a fight with Bernadette. Series 7, episode 5</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00PM: The Big Bang Theory </p>
+<p>The Romance Resonance. Sheldon fears his major scientific breakthrough may haunt him for the rest of his career. Howard makes a grand romantic gesture to Bernadette. Series 7, episode 6</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30PM: The Big Bang Theory </p>
+<p>The Proton Displacement. When Sheldon&#39;s childhood hero, Professor Proton, seeks Leonard&#39;s help with an experiment, Sheldon decides to befriend another TV science guy. Series 7, episode 7</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Big Bang Theory </p>
+<p>The Itchy Brain Simulation. Leonard fails to stop Sheldon from overreacting after a past slight comes to light, and Penny has a run-in with Raj&#39;s former girlfriend Lucy. Series 7, episode 8</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:30PM: The Big Bang Theory </p>
+<p>The Thanksgiving Decoupling. Howard&#39;s mother has a say when he and Bernadette host Thanksgiving dinner for the gang. Penny and Leonard must deal with a mistake from her past. Series 7, episode 9</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: The Big Bang Theory </p>
+<p>The Discovery Dissipation. Amy and Leonard try to help Sheldon when his accidental scientific discovery is disproved. Howard and Bernadette open their home to Raj for a week. Series 7, episode 10</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:30PM: The Big Bang Theory </p>
+<p>The Hesitation Ramification. Penny turns to Leonard after her guest appearance doesn&#39;t turn out well. Sheldon works on his sense of humour, and Raj practices talking to girls. Series 7, episode 12</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Big Bang Theory </p>
+<p>The Occupation Recalibration. Penny makes a big step toward pursuing a full-time acting career, and Sheldon is forced to take a vacation. Series 7, episode 13</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:30PM: The Big Bang Theory </p>
+<p>The Convention Conundrum. Unable to score tickets for Comic-Con, Sheldon decides to stage his own comic-book convention, while the ladies attempt to act like grown-ups. Series 7, episode 14</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: The Big Bang Theory </p>
+<p>The Locomotive Manipulation. Amy talks Sheldon into a romantic Valentine&#39;s Day getaway to Napa Valley. Leonard and Penny make an emergency visit to the vet with Raj&#39;s dog. Series 7, episode 15</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:30PM: The Big Bang Theory </p>
+<p>The Table Polarization. Leonard&#39;s purchase of a new dining room table doesn&#39;t sit well with Sheldon, and Bernadette isn&#39;t happy about Howard taking another trip to space. Series 7, episode 16</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

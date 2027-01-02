@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Atlantic listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Sky Atlantic listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="SkyAtlantic.uk" data-remove="Remove Sky Atlantic from favourites">Add Sky Atlantic to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="sky-atlantic.docx">Word version</a></li>
+<li><a href="sky-atlantic.txt">Plain text version</a></li>
+<li><a href="sky-atlantic-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">10:40PM the day before: New: Hatfields &amp; McCoys </p>
+<p>After the McCoys kill Anse&#39;s brother, the Hatfields seek revenge, sparking a feud that engulfs friends, neighbours and outsiders in West Virginia. (2 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20AM: New: Hatfields &amp; McCoys </p>
+<p>Bad Frank&#39;s raids drive the Hatfields into the mountains, as Johnse pursues another McCoy woman, Nancy spies on them and the feud escalates. (3 of 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: The Last Of Us </p>
+<p>When We Are in Need: Ellie encounters a vengeful group of survivors. A weakened Joel faces a new threat. (Series 1, episode 8 of 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: The Last Of Us </p>
+<p>Look for the Light: Anna places her trust in a lifelong friend. Later, Joel and Ellie near the end of their journey. (Series 1, episode 9 of 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: The Guest Wing </p>
+<p>The majestic Muncaster Castle takes centre stage in this penultimate instalment as the Pennington family discuss the struggles of keeping a stately home afloat. (Episode 5 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Guest Wing </p>
+<p>A group of no-nonsense shooting enthusiasts see how the other half lives when they join a pheasant shoot at Chillingham Castle in Northumberland. Last in series. (Episode 6 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Homicide: Life On The Street </p>
+<p>Kellerman, P.I. - Part 2: Even though the young mother of the suffocated newborn has made a deal to testify, her boyfriend is convinced she will not wrongfully accuse him. (Series 7, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Homicide: Life On The Street </p>
+<p>Shades of Grey: Racial tensions divide the Homicide squad as well as the city of Baltimore, but the true causes of a strange series of murders are not what they seem. (Series 7, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Homicide: Life On The Street </p>
+<p>Bones of Contention: A skeleton of a young woman is discovered, leading to the solution of a long-forgotten bank robbery. (Series 7, episode 11)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Homicide: Life On The Street </p>
+<p>The Same Coin: Munch questions Gharty&#39;s war record as they investigate the hit-and-run death of a Vietnam veteran. (Series 7, episode 12)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: The Trip (Feature) </p>
+<p>Playing exaggerated versions of themselves, food critic Steve Coogan and his travelling companion Rob Brydon tour various eateries across Northern England. Comedy feature.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Trip To Italy </p>
+<p>Steve Coogan and Rob Brydon traverse the Italian countryside, musing about their professional and personal lives at six different destinations. Comedy.</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: The Trip </p>
+<p>Steve Coogan and Rob Brydon return as their fictional alter-egos as they embark on a gastronomic, island hopping trip around Greece. (Series 4, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45PM: The Trip </p>
+<p>Steve Coogan and Rob Brydon&#39;s gastro tour takes them to the beach home of Mamma Mia!, where their lunchtime chat is about Alexander the Great and Ray Winstone. (Series 4, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30PM: The Trip </p>
+<p>Rob and Steve enjoy a rainy day at Delphi, some Michelin-starred seafood and a battle to see who can do the greatest impressions. (Series 4, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:15PM: The Trip </p>
+<p>Rob and Steve strike a pose at the Epidaurus Amphitheatre. Then, it&#39;s on to Hydra for a long lunch, before Steve finds romance on the waterfront. (Series 4, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: The Trip </p>
+<p>Rob and Steve set sail for Limini, where they reflect on their middle age. Then it&#39;s off to the caves of Dios for some a cappella. (Series 4, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:40PM: The Trip </p>
+<p>Rob and Steve&#39;s island-hopping tour is cut short in King Nestor&#39;s home of Pilos as Steve receives some bad news. It makes for an emotional journey home. (Series 4, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:20PM: The Trip To The Northern Lights </p>
+<p>The Fordwich Arms: Rob and Steve set off on a journey through Sweden and Norway to see the Northern Lights, making podcasts along the way. (Series 5, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: The Trip To The Northern Lights </p>
+<p>Knystaforsen: Rob explores a sculpture park while Steve meets a local hunter who recommends a Norwegian hotel. (Series 5, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:40PM: The Trip To The Northern Lights </p>
+<p>Roisheim Hotel: Rob and Steve take part in an explorer-themed photoshoot on a glacier before enjoying lunch at a historic mountain hotel. (Series 5, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:20PM: The Trip To The Northern Lights </p>
+<p>Juvet Landskapshotell: Rob and Steve reroute to meet a Norwegian hunter at a hotel made famous by Ex Machina and Succession. (Series 5, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Trip To The Northern Lights </p>
+<p>Haholmen: Rob and Steve explore Norway&#39;s coast, enjoy a traditional lunch on a remote island and board a night train to Bodo. (Series 5, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:40PM: The Trip To The Northern Lights </p>
+<p>Holmen Lofoten: Rob and Steve reach the Arctic Circle, record their final podcast and wait for the elusive Northern Lights. (Series 5, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:20PM: Houdini </p>
+<p>Part 1: From circus sideshows to sold-out concert halls, Erich Weiss rises to fame as Harry Houdini, becoming the world&#39;s greatest escapologist. (1 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Houdini </p>
+<p>Part 2: Houdini takes on fraudulent spiritualists while navigating a rapidly changing world and his place in it. (2 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:40AM: Sweetpea </p>
+<p>Nobody&#39;s Perfect: Rhiannon and Gabriel start their new life together - but is this what she wants? (Series 2, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40AM: Homicide: Life On The Street </p>
+<p>Homicide.com: A murderous webmaster announces on a website run by a homicide detective that he will kill women live on the internet. (Series 7, episode 13)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:30AM: Homicide: Life On The Street </p>
+<p>A Case of Do or Die: Ballard and Bayliss must find out if a woman&#39;s death on the night before her wedding was murder or suicide. (Series 7, episode 14)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:20AM: Homicide: Life On The Street </p>
+<p>Sideshow: The investigation of a Government worker&#39;s murder uncovers a connection to the White House. (Series 7, episode 15)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:10AM: Homicide: Life On The Street </p>
+<p>Truth Will Out: A woman asks the police to reopen the case of her supposedly killing her baby brother by accident when she was three. (Series 7, episode 16)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Fish Town </p>
+<p>The locals decide to raise 150,000 pounds for a memorial commemorating fishermen lost at sea. Plus, Pat considers taking part in a skydive, and the search for scallops begins. (7/10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:55AM: Homicide: Life On The Street </p>
+<p>Zen and the Art of Murder: Bayliss rethinks his spiritual beliefs during the investigation of a Buddhist monk&#39;s murder. (Series 7, episode 17)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:45AM: Homicide: Life On The Street </p>
+<p>Self Defence: An assistant US attorney confesses to killing her ex-husband, but claims battered-spouse syndrome as her defence. (Series 7, episode 18)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:35AM: Homicide: Life On The Street </p>
+<p>Identity Crisis: Munch and Bayliss attempt to identify a corpse stabbed in the medical examiner&#39;s room, while Lewis and Falsone investigate a man&#39;s murder during his barbecue. (Series 7, episode 19)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:25AM: Homicide: Life On The Street </p>
+<p>Lines of Fire: Giardello and Gharty get involved in a hostage situation in which a man holds his children at gunpoint and threatens to blow up an apartment building. (Series 7, episode 20)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15AM: Homicide: Life On The Street </p>
+<p>The Why Chromosome: Sheppard and Ballard investigate a teenage girl&#39;s murder, while Munch&#39;s fiancée asks him to settle a dispute between ex-lovers. (Series 7, episode 21)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05AM: The Day Of The Jackal </p>
+<p>When an elite assassin carries out his latest kill, it catches the attention of an intelligence officer, who starts to hunt him down. (Series 1, episode 1 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05PM: The Day Of The Jackal </p>
+<p>With his previous client backing out of payment, the Jackal&#39;s reputation is on the line and he starts to plot his revenge. (Series 1, episode 2 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05PM: The Day Of The Jackal </p>
+<p>Armed with the knowledge of his wayward client&#39;s identity, the Jackal tracks him down in Munich, determined to settle the score. (Series 1, episode 3 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:05PM: The Day Of The Jackal </p>
+<p>His vengeance fulfilled, the Jackal flees Munich and tries to quell Nuria&#39;s suspicions. Bianca follows a new lead in her hunt. (Series 1, episode 4 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: The Day Of The Jackal </p>
+<p>The Jackal visits Norman with a special commission... but with Bianca also tracking Norman down, she is starting to close in on him. (Series 1, episode 5 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:55PM: The Day Of The Jackal </p>
+<p>Following his shootout with Bianca, the Jackal must escape his captors and regroup ahead of his next hit, as Bianca follows his trail. (Series 1, episode 6 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: The Day Of The Jackal </p>
+<p>The Jackal and Bianca head to Tallinn ahead of UDC&#39;s announcement. The Jackal must use all his wiles as he prepares to take his shot. (7 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:50PM: The Day Of The Jackal </p>
+<p>Following the chaos in Tallinn, the Jackal must go into hiding, while Bianca starts to dig into the past of the mysterious &#39;Duggan&#39;. (Series 1, episode 8 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:50PM: The Day Of The Jackal </p>
+<p>With the release of River imminent, UDC believes himself safe. As time runs out, the Jackal must use his skills to reach his target. (Series 1, episode 9 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:50PM: The Day Of The Jackal </p>
+<p>A wanted man, the Jackal is on the run, desperate to get back to Nuria - but Bianca is given one last shot to bring him to justice. (Series 1, episode 10 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: FILM: Ferrari </p>
+<p>Ex-F1 racer Enzo Ferrari launches his team into the epic Mille Miglia race. Sky Original from Michael Mann with Adam Driver and Penélope Cruz. (2023)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15PM: Succession </p>
+<p>The Munsters: As Kendall, Shiv and Roman hone their pitch for investors in LA, Logan learns of a rival bid. (Series 4, episode 1 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: Succession </p>
+<p>The Munsters: As Kendall, Shiv and Roman hone their pitch for investors in LA, Logan learns of a rival bid. (Series 4, episode 1 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:20AM: Succession </p>
+<p>Rehearsal: While Kendall, Shiv and Roman consider an aggressive play on the Matsson deal, Connor tries to make the most of his rehearsal dinner. (Series 4, episode 2 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:30AM: Succession </p>
+<p>Connor&#39;s Wedding: While Logan doles out an unsavoury task ahead of his trip to meet Matsson, Connor fixates on minutia at his wedding. (Series 4, episode 3 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:40AM: Succession </p>
+<p>Honeymoon States: As the Waystar team discusses a pivotal recommendation to the board, Roman, Kendall, and Shiv navigate a misstep with Matsson. (Series 4, episode 4 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Succession </p>
+<p>Kill List: After the Waystar team heads to Norway, Shiv, Kendall, and Roman consider whether to fight for Logan&#39;s crown jewel. (Series 4, episode 5 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Homicide: Life On The Street </p>
+<p>Forgive Us Our Trespasses: Giardello receives a visit from his daughter, Bayliss and Shepard try to bring a criminal to justice and Lewis and Falsone investigate a stabbing. (Series 7, episode 22)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Fish Town </p>
+<p>Summer has arrived, bringing with it the hustle and bustle of tourism. While Pat prepares for a full house, it&#39;s up to powerboat instructor Mike to enforce the laws of the sea. (9/10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Fish Town </p>
+<p>This insightful documentary series returns to shore and comes to an end. The fishermen spend some quality time with their loved ones, and Logan has a big decision to make. (10/10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Billions </p>
+<p>The New Decas: Bobby Axelrod reaches a major milestone. Meanwhile, Chuck struggles to get his bearings as he and Wendy navigate a new normal. Strong language. (Series 5, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Billions </p>
+<p>The Chris Rock Test: Axe chases a play at Mike Prince&#39;s conference, while Chuck wrestles with his demons. Strong language. (Series 5, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: White House Plumbers </p>
+<p>The Beverly Hills Burglary: Tasked with investigating the Pentagon Papers leak, E. Howard Hunt and G. Gordon Liddy embark on a covert operation. (1 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Succession </p>
+<p>The Munsters: As Kendall, Shiv and Roman hone their pitch for investors in LA, Logan learns of a rival bid. (Series 4, episode 1 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Succession </p>
+<p>Rehearsal: While Kendall, Shiv and Roman consider an aggressive play on the Matsson deal, Connor tries to make the most of his rehearsal dinner. (Series 4, episode 2 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Homicide: Life On The Street </p>
+<p>Gone for Goode: The team investigate a woman who appears to be murdering her husbands for the insurance money. (Series 1, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45PM: Homicide: Life On The Street </p>
+<p>A Ghost of a Chance: Bayliss investigates a major homicide of a young girl that is getting national press coverage, as Howard seeks help from a victim&#39;s ghost. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Billions </p>
+<p>The New Decas: Bobby Axelrod reaches a major milestone. Meanwhile, Chuck struggles to get his bearings as he and Wendy navigate a new normal. Strong language. (Series 5, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Billions </p>
+<p>The Chris Rock Test: Axe chases a play at Mike Prince&#39;s conference, while Chuck wrestles with his demons. Strong language. (Series 5, episode 2)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: New: Bosch </p>
+<p>Trunk Music: Bosch investigates a mob-linked body found in a car boot, while George Irving gets a new assignment and Deputy Chief Irving weighs his options. (Series 2, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Bosch </p>
+<p>The Thing About Secrets: Bosch uncovers new leads in his murder case and receives a tip about his mother&#39;s murder, while the Tony Allen investigation takes him to Las Vegas. (Series 2, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Preacher </p>
+<p>Angelville: Jesse and Cassidy head to Angelville on a mission to resurrect Tulip. Strong language/violence. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Dune: Prophecy </p>
+<p>The Hidden Hand: On Wallach IX, young Valya Harkonnen makes a promise to the sisterhood. 30 years later, Valya faces a threat to her long-awaited plan. (1 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:15PM: The Day Of The Jackal </p>
+<p>When an elite assassin carries out his latest kill, it catches the attention of an intelligence officer, who starts to hunt him down. (Series 1, episode 1 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15PM: The Day Of The Jackal </p>
+<p>With his previous client backing out of payment, the Jackal&#39;s reputation is on the line and he starts to plot his revenge. (Series 1, episode 2 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:15PM the day before: The Day Of The Jackal </p>
+<p>With his previous client backing out of payment, the Jackal&#39;s reputation is on the line and he starts to plot his revenge. (Series 1, episode 2 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:15AM: Bosch </p>
+<p>Trunk Music: Bosch investigates a mob-linked body found in a car boot, while George Irving gets a new assignment and Deputy Chief Irving weighs his options. (Series 2, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:15AM: Bosch </p>
+<p>The Thing About Secrets: Bosch uncovers new leads in his murder case and receives a tip about his mother&#39;s murder, while the Tony Allen investigation takes him to Las Vegas. (Series 2, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:15AM: Preacher </p>
+<p>Angelville: Jesse and Cassidy head to Angelville on a mission to resurrect Tulip. Strong language/violence. (Series 3, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:15AM: Preacher </p>
+<p>Sonsabitches: Jesse makes an uncomfortable allegiance with an old enemy in order to escape Angelville. Strong language/violence. (Series 3, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:10AM: Urban Secrets </p>
+<p>Alan returns to London as he walks from one iconic market to another, ambling from Smithfields to Spitalfields where he meets fellow actor Larry Lamb. (5/8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:05AM: Urban Secrets </p>
+<p>In Newcastle, Alan discovers the hidden gems of this great north eastern city, meeting Toon Army legend Peter Beardsley and comedian Sarah Millican along the way. (6/8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Guest Wing </p>
+<p>Go behind the beautiful facades of some of the country&#39;s finest stately homes to discover how 21st-century aristocrats have adapted to life in credit-crunch Britain. (Episode 1 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Guest Wing </p>
+<p>Lord and Lady Fitzalan Howard launch a boot camp fitness weekend at Carlton Towers, Selby, while Maunsel House in Somerset plays host to a murder mystery event. (Episode 2 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Billions </p>
+<p>Beg, Bribe, Bully: Chuck returns to his alma mater to pursue an opportunity. Axe&#39;s big venture is sidelined by a family crisis. Strong language. (Series 5, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Billions </p>
+<p>Opportunity Zone: Axe&#39;s latest move takes him back to his roots. Chuck steps into a new role and meets an intriguing colleague. Strong language. (Series 5, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: White House Plumbers </p>
+<p>New &amp; Exclusive. Please Destroy This, Huh?: When a leaked memo from Dita Beard puts Attorney General John Mitchell in legal jeopardy, Liddy and Hunt get a shot at redemption. (2 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Succession </p>
+<p>Connor&#39;s Wedding: While Logan doles out an unsavoury task ahead of his trip to meet Matsson, Connor fixates on minutia at his wedding. (Series 4, episode 3 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Succession </p>
+<p>Honeymoon States: As the Waystar team discusses a pivotal recommendation to the board, Roman, Kendall, and Shiv navigate a misstep with Matsson. (Series 4, episode 4 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Homicide: Life On The Street </p>
+<p>Son of a Gun: Crosetti and Lewis investigate the shooting of a fellow police officer, while Howard looks into the Calpurnia Church case. (Series 1, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45PM: Homicide: Life On The Street </p>
+<p>A Shot in the Dark: Crosetti and Lewis crack the Thormann case. Meanwhile, Pembleton and Felton spend a night out on their own searching for a stolen car. (Series 1, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Billions </p>
+<p>Beg, Bribe, Bully: Chuck returns to his alma mater to pursue an opportunity. Axe&#39;s big venture is sidelined by a family crisis. Strong language. (Series 5, episode 3)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Billions </p>
+<p>Opportunity Zone: Axe&#39;s latest move takes him back to his roots. Chuck steps into a new role and meets an intriguing colleague. Strong language. (Series 5, episode 4)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: New: Bosch </p>
+<p>Victim of the Night: Bosch explores Las Vegas&#39; criminal underworld, while a reunion with his daughter reveals trouble at home and George Irving&#39;s assignment takes a twist. (Series 2, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Bosch </p>
+<p>Who&#39;s Lucky Now?: Bosch arrests a murder suspect, but an encounter with a Vegas mob boss raises questions about someone close to him, while the Irving&#39;s face new challenges. (Series 2, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Preacher </p>
+<p>Sonsabitches: Jesse makes an uncomfortable allegiance with an old enemy in order to escape Angelville. Strong language/violence. (Series 3, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: FILM: Ferrari </p>
+<p>Ex-F1 racer Enzo Ferrari launches his team into the epic Mille Miglia race. Sky Original from Michael Mann with Adam Driver and Penélope Cruz. (2023)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10PM: The Day Of The Jackal </p>
+<p>Armed with the knowledge of his wayward client&#39;s identity, the Jackal tracks him down in Munich, determined to settle the score. (Series 1, episode 3 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:10PM the day before: The Day Of The Jackal </p>
+<p>Armed with the knowledge of his wayward client&#39;s identity, the Jackal tracks him down in Munich, determined to settle the score. (Series 1, episode 3 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:10AM: The Day Of The Jackal </p>
+<p>His vengeance fulfilled, the Jackal flees Munich and tries to quell Nuria&#39;s suspicions. Bianca follows a new lead in her hunt. (Series 1, episode 4 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Sweetpea </p>
+<p>Nobody&#39;s Perfect: Rhiannon and Gabriel start their new life together - but is this what she wants? (Series 2, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00AM: Hannibal </p>
+<p>Aperitif: Hugh Dancy &amp; Mads Mikkelsen star in this deliciously dark thriller. A troubled criminal profiler &amp; Dr Hannibal Lecter become a crime-solving duo. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00AM: Hannibal </p>
+<p>Amuse-Bouche: The tasty reworking of the Thomas Harris chiller takes a nail-biting turn as a mass grave is unearthed. Contains violent scenes. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00AM: Bosch </p>
+<p>Victim of the Night: Bosch explores Las Vegas&#39; criminal underworld, while a reunion with his daughter reveals trouble at home and George Irving&#39;s assignment takes a twist. (Series 2, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Bosch </p>
+<p>Who&#39;s Lucky Now?: Bosch arrests a murder suspect, but an encounter with a Vegas mob boss raises questions about someone close to him, while the Irving&#39;s face new challenges. (Series 2, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Guest Wing </p>
+<p>At Chillingham Castle, the staff manage their relationship with eccentric baronet Sir Humphry Wakefield, while Carlton Towers welcomes the Afghan Hound Dog Show. (Episode 3 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Guest Wing </p>
+<p>Carlton Towers hosts a British culinary weekend for eager tourists, while a group of budding wine connoisseurs arrive at Chillingham Castle for a tasting weekend. (Episode 4 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Billions </p>
+<p>Contract: Axe must reckon with his past to secure his future. Chuck plots against Axe with the help of some old associates. Strong language. (Series 5, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:10AM: Billions </p>
+<p>The Nordic Model: Axe&#39;s plans are threatened. Meanwhile, Chuck wages war on a new front, but a dangerous gambit tests his budding relationship. Strong language. (Series 5, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: White House Plumbers </p>
+<p>New &amp; Exclusive. Don&#39;t Drink the Whiskey at the Watergate: Hunt, Liddy and the Cubans attempt to break into the DNC offices at the Watergate to plant listening devices. (3 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Succession </p>
+<p>Kill List: After the Waystar team heads to Norway, Shiv, Kendall, and Roman consider whether to fight for Logan&#39;s crown jewel. (Series 4, episode 5 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Succession </p>
+<p>Living+: Ahead of Investor Day, Shiv weighs a proposal from Matsson. Kendall and Roman try to match Logan&#39;s leadership style. (Series 4, episode 6 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Homicide: Life On The Street </p>
+<p>Three Men and Adena: Bayliss has a new clue on his primary case and with Frank they interrogate a suspect who they believe to be the murderer of Adena. (Series 1, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45PM: Homicide: Life On The Street </p>
+<p>Dog and Pony Show: While Giardello is busy sending off an old friend to retirement, Pembleton and Bayliss investigate the murder of a dog. (Series 1, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Billions </p>
+<p>Contract: Axe must reckon with his past to secure his future. Chuck plots against Axe with the help of some old associates. Strong language. (Series 5, episode 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55PM: Billions </p>
+<p>The Nordic Model: Axe&#39;s plans are threatened. Meanwhile, Chuck wages war on a new front, but a dangerous gambit tests his budding relationship. Strong language. (Series 5, episode 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: New: Bosch </p>
+<p>Gone: Bosch and Edgar close in on Joey Marks, while George Irving is drawn deeper into his mission and Bosch goes to extremes to protect his loved ones. (Series 2, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Bosch </p>
+<p>Heart Attack: Bosch faces a family reunion and a fresh setback in his case, while Eleanor receives an FBI offer and George Irving is in danger. (Series 2, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Preacher </p>
+<p>Gonna Hurt: While Jesse works to pay off his debt, Tulip and Cassidy put themselves at risk as they try to find their own way out. Strong language/violence/flashing images. (Series 3, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: Hannibal </p>
+<p>Aperitif: Hugh Dancy &amp; Mads Mikkelsen star in this deliciously dark thriller. A troubled criminal profiler &amp; Dr Hannibal Lecter become a crime-solving duo. (Series 1, episode 1)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00PM: Hannibal </p>
+<p>Amuse-Bouche: The tasty reworking of the Thomas Harris chiller takes a nail-biting turn as a mass grave is unearthed. Contains violent scenes. (Series 1, episode 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:00PM: The Day Of The Jackal </p>
+<p>The Jackal visits Norman with a special commission... but with Bianca also tracking Norman down, she is starting to close in on him. (Series 1, episode 5 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: The Day Of The Jackal </p>
+<p>Following his shootout with Bianca, the Jackal must escape his captors and regroup ahead of his next hit, as Bianca follows his trail. (Series 1, episode 6 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:00AM: Houdini </p>
+<p>Part 1: From circus sideshows to sold-out concert halls, Erich Weiss rises to fame as Harry Houdini, becoming the world&#39;s greatest escapologist. (1 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: Bosch </p>
+<p>Gone: Bosch and Edgar close in on Joey Marks, while George Irving is drawn deeper into his mission and Bosch goes to extremes to protect his loved ones. (Series 2, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Bosch </p>
+<p>Heart Attack: Bosch faces a family reunion and a fresh setback in his case, while Eleanor receives an FBI offer and George Irving is in danger. (Series 2, episode 6)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55AM: Preacher </p>
+<p>Gonna Hurt: While Jesse works to pay off his debt, Tulip and Cassidy put themselves at risk as they try to find their own way out. Strong language/violence/flashing images. (Series 3, episode 3)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: The Guest Wing </p>
+<p>The majestic Muncaster Castle takes centre stage in this penultimate instalment as the Pennington family discuss the struggles of keeping a stately home afloat. (Episode 5 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: The Guest Wing </p>
+<p>A group of no-nonsense shooting enthusiasts see how the other half lives when they join a pheasant shoot at Chillingham Castle in Northumberland. Last in series. (Episode 6 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Billions </p>
+<p>The Limitless S***: Axe makes big plays with an unconventional source of inspiration. Meanwhile, Chuck goes to desperate lengths for family. Strong language. (Series 5, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Billions </p>
+<p>Copenhagen: Axe sends Wags to dig up dirt on Prince, and a visit puts Wendy and Tanner at odds. Chuck seeks ways to save his father. Strong language. (Series 5, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:10AM: White House Plumbers </p>
+<p>New &amp; Exclusive. The Writer&#39;s Wife: Hunt enlists Saint John&#39;s help. Liddy warns the acting Attorney General that the burglaries can be tied back to President. (4 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:15AM: Succession </p>
+<p>Tailgate Party: Hoping to work the angles, Kendall and Roman ask Shiv to invite a campaign insider to Logan&#39;s pre-election day party. (Series 4, episode 7 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Succession </p>
+<p>America Decides: On election night, Tom tries to manage an increasingly chaotic newsroom, while the siblings spar over the outcome. (Series 4, episode 8 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:45PM: Homicide: Life On The Street </p>
+<p>And the Rockets Dead Glare: Howard and Felton go court over the Pony Johnson case, Crosetti and Lewis go head to head with the Secret Service. (Series 1, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45PM: Homicide: Life On The Street </p>
+<p>Smoke Gets in Your Eyes: Quitting smoking dominates the conversation and behaviour of the detectives even as they solve what may be a gang-related killing of a young boy. (Series 1, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Billions </p>
+<p>The Limitless S***: Axe makes big plays with an unconventional source of inspiration. Meanwhile, Chuck goes to desperate lengths for family. Strong language. (Series 5, episode 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:50PM: Billions </p>
+<p>Copenhagen: Axe sends Wags to dig up dirt on Prince, and a visit puts Wendy and Tanner at odds. Chuck seeks ways to save his father. Strong language. (Series 5, episode 8)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: New: Bosch </p>
+<p>Exit Time: Deputy Chief Irving responds to tragedy, while Bosch forms an unlikely alliance and makes a startling discovery. Eleanor seeks an FBI advantage. (Series 2, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Bosch </p>
+<p>Follow the Money: Bosch targets a criminal mastermind, while Eleanor delivers for the FBI and violent forces converge on the same location. (Series 2, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Preacher </p>
+<p>The Tombs: The trio&#39;s bond is tested as Angelville begins to bring out a previously unseen side of Jesse. Strong language/violence. (Series 3, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Tattooist Of Auschwitz </p>
+<p>Heather meets Lali, a survivor of Auschwitz, who tells her his life story of love and survival in the camp. With distressing scenes. (1 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: The Tattooist Of Auschwitz </p>
+<p>Lali takes a huge risk to see prisoner 4562 again, inadvertently putting her in grave danger. With distressing scenes. (2 of 6)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: The Day Of The Jackal </p>
+<p>The Jackal and Bianca head to Tallinn ahead of UDC&#39;s announcement. The Jackal must use all his wiles as he prepares to take his shot. (7 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:05PM the day before: The Day Of The Jackal </p>
+<p>The Jackal and Bianca head to Tallinn ahead of UDC&#39;s announcement. The Jackal must use all his wiles as he prepares to take his shot. (7 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:05AM: The Day Of The Jackal </p>
+<p>Following the chaos in Tallinn, the Jackal must go into hiding, while Bianca starts to dig into the past of the mysterious &#39;Duggan&#39;. (Series 1, episode 8 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Houdini </p>
+<p>Part 2: Houdini takes on fraudulent spiritualists while navigating a rapidly changing world and his place in it. (2 of 2)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:45AM: Bosch </p>
+<p>Exit Time: Deputy Chief Irving responds to tragedy, while Bosch forms an unlikely alliance and makes a startling discovery. Eleanor seeks an FBI advantage. (Series 2, episode 7)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:50AM: Bosch </p>
+<p>Follow the Money: Bosch targets a criminal mastermind, while Eleanor delivers for the FBI and violent forces converge on the same location. (Series 2, episode 8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:55AM: Preacher </p>
+<p>The Tombs: The trio&#39;s bond is tested as Angelville begins to bring out a previously unseen side of Jesse. Strong language/violence. (Series 3, episode 4)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00AM: Urban Secrets </p>
+<p>Experience actor Alan Cumming&#39;s tour of the UK, as he uncovers the secrets of Britain&#39;s cities. Beginning in London, he travels from St Paul&#39;s Cathedral to Soho. (1/8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00AM: Urban Secrets </p>
+<p>Alan Cumming&#39;s tour of the UK continues as he uncovers more secrets in urban areas. This week, he&#39;s in Brighton where he travels from the toy museum to the Royal Pavilion. (2/8)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00AM: Billions </p>
+<p>Implosion: As Prince spirals in the wake of a scandal, Axe takes his attack to the next level. Chuck reckons with his father&#39;s mortality. Strong language. (Series 5, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00AM: Billions </p>
+<p>Liberty: As Axe Cap returns to the office, Axe makes an announcement. Wendy&#39;s divorce becomes complicated when Chuck intervenes. Strong language. (Series 5, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:00AM: White House Plumbers </p>
+<p>New &amp; Exclusive. True Believers: Liddy warns John Dean that Hunt may crack. Kevan urges her father to come clean in his Senate testimony, but it may be too late. Series finale. (5 of 5)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:10AM: Succession </p>
+<p>Church and State: Amid rising tensions, Shiv tries to reposition herself within a new political landscape, while Kendall rallies supporters. (Series 4, episode 9 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">12:30PM: Succession </p>
+<p>With Open Eyes: Ahead of the GoJo board vote, Kendall and Shiv shore up their opposing interests and try to get a fix on Roman. (Series 4, episode 10 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Homicide: Life On The Street </p>
+<p>Night of the Dead Living: While pulling a graveyard shift on the hottest night of the year, Bayliss brings in a potential suspect in the Adena Watson case. (Series 1, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Homicide: Life On The Street </p>
+<p>Bop Gun: Felton gets a case, where a family gets robbed and the mother is fatally shot. As the team investigates, the father blames himself for the loss. (Series 2, episode 1)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">4:00PM: Billions </p>
+<p>Implosion: As Prince spirals in the wake of a scandal, Axe takes his attack to the next level. Chuck reckons with his father&#39;s mortality. Strong language. (Series 5, episode 9)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">5:00PM: Billions </p>
+<p>Liberty: As Axe Cap returns to the office, Axe makes an announcement. Wendy&#39;s divorce becomes complicated when Chuck intervenes. Strong language. (Series 5, episode 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">6:00PM: New: Bosch </p>
+<p>Queen of Martyrs: Bosch loses a leading suspect, while Irving faces personal upheaval and a new opportunity. Bosch and Edgar pursue a dangerous ringleader. (Series 2, episode 9)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">7:00PM: New: Bosch </p>
+<p>Everybody Counts: The finale sees Bosch and Edgar uncover the final piece of the Tony Allen case, as Harry seeks answers about his mother&#39;s murder. (Series 2, episode 10)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">8:00PM: Preacher </p>
+<p>The Coffin: While Tulip and Jesse deal with the repercussions of their escape attempt, Cassidy makes some new friends in New Orleans. Strong language/violence. (Series 3, episode 5)</p>
+<p class="available">Subtitles available.</p>
+</li>
+<li>
+<p class="programme">9:00PM: The Last Of Us </p>
+<p>Future Days: Five years on, Joel seeks help in mending his relationship with Ellie, as the now 19-year-old faces a new threat. (Series 2, episode 1 of 7)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">10:05PM: The Day Of The Jackal </p>
+<p>With the release of River imminent, UDC believes himself safe. As time runs out, the Jackal must use his skills to reach his target. (Series 1, episode 9 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+<li>
+<p class="programme">11:05PM: The Day Of The Jackal </p>
+<p>A wanted man, the Jackal is on the run, desperate to get back to Nuria - but Bianca is given one last shot to bring him to justice. (Series 1, episode 10 of 10)</p>
+<p class="available">Audio description and subtitles available.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

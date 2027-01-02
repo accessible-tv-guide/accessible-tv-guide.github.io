@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pop Up listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>Pop Up listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="PopUp.uk" data-remove="Remove Pop Up from favourites">Add Pop Up to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="pop-up.docx">Word version</a></li>
+<li><a href="pop-up.txt">Plain text version</a></li>
+<li><a href="pop-up-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:12AM: The Garfield Show </p>
+<p>When the owner of an outer space fast food chain plans to turn all the inhabitants of Earth into chickens, Garfield becomes our unlikely hero.</p>
+</li>
+<li>
+<p class="programme">12:27AM: The Garfield Show </p>
+<p>A retelling of the history of the cat throughout time, as told by Garfield. But is it really a retelling of history, or a rewriting?</p>
+</li>
+<li>
+<p class="programme">12:41AM: The Garfield Show </p>
+<p>Garfield, from now on, you&#39;re on a diet! Don&#39;t argue, it&#39;s for your own good!</p>
+</li>
+<li>
+<p class="programme">12:55AM: The Garfield Show </p>
+<p>Gravity-free cooking, have you ever heard of such a thing? According to Garfield, it&#39;s delicious...</p>
+</li>
+<li>
+<p class="programme">1:09AM: The Garfield Show </p>
+<p>Yahooooo! Jon has won the lottery!!! But... but where is his ticket?</p>
+</li>
+<li>
+<p class="programme">1:23AM: The Garfield Show </p>
+<p>Bad news: Jon&#39;s nieces are coming over! The ones who love to dress Garfield up? You got it.</p>
+</li>
+<li>
+<p class="programme">1:38AM: The Garfield Show </p>
+<p>Jon has become allergic to Garfield. But what if the only solution is to get rid of him?</p>
+</li>
+<li>
+<p class="programme">1:51AM: The Garfield Show </p>
+<p>Garfield has always said he would go to the ends of the earth to eat lasagna. And that&#39;s exactly what he&#39;s going to do!</p>
+</li>
+<li>
+<p class="programme">2:05AM: The Garfield Show </p>
+<p>In your opinion, who should you call to rid a house of mice? An exterminator, or Garfield?</p>
+</li>
+<li>
+<p class="programme">2:20AM: The Garfield Show </p>
+<p>Odie is accidentally sold to Mr. Allwork, an awful lawyer who wants to sue Jon, and Garfield must find a way to get him back or never be fed again!</p>
+</li>
+<li>
+<p class="programme">2:34AM: The Garfield Show </p>
+<p>Jon, Odie and especially Garfield have to put up with an unexpected houseguest with big demands and an even bigger appetite.</p>
+</li>
+<li>
+<p class="programme">2:48AM: The Garfield Show </p>
+<p>It would be fantastic to get tomorrow&#39;s newspaper today, wouldn&#39;t it? Jon could play all the winning numbers in the lottery and then Garfield could eat tons of pizza, unless...</p>
+</li>
+<li>
+<p class="programme">3:03AM: The Garfield Show </p>
+<p>So Garfield&#39;s been working the fields like nobody else? Has he been hypnotised or what?! Well... anything&#39;s possible...</p>
+</li>
+<li>
+<p class="programme">3:17AM: The Garfield Show </p>
+<p>What starts out as a romantic night at Vito&#39;s for Jon and Liz could end up in a marriage with children, all thanks to Garfield stomach.</p>
+</li>
+<li>
+<p class="programme">3:31AM: The Garfield Show </p>
+<p>Garfield will stop at nothing to get his hands on Chef Squisito&#39;s lasagna, which his wistful student claims is the &#39;best lasagna in the world.&#34;</p>
+</li>
+<li>
+<p class="programme">3:45AM: The Garfield Show </p>
+<p>Garfield is the unwilling guinea pig for his young neighbour&#39;s newest invention: a size altering ray.</p>
+</li>
+<li>
+<p class="programme">3:59AM: The Garfield Show </p>
+<p>When Nermal&#39;s revenge on Garfield goes wrong, Garfield finds himself roaming the streets with no memory of who he is.</p>
+</li>
+<li>
+<p class="programme">4:13AM: The Garfield Show </p>
+<p>Garfield has to survive a day filled with nothing but bad luck after crossing paths with Jonah, a sad black cat.</p>
+</li>
+<li>
+<p class="programme">4:27AM: The Garfield Show </p>
+<p>Odie and the people he has licked are somehow making everyone act like dogs: it&#39;s a canine contagion! No one will be spared without the help of Garfield, who for some reason is immune.</p>
+</li>
+<li>
+<p class="programme">4:41AM: The Garfield Show </p>
+<p>Garfield must save a lost baby bluebird from finding a new home: Harry&#39;s stomach!</p>
+</li>
+<li>
+<p class="programme">4:55AM: The Garfield Show </p>
+<p>What&#39;s eating Eddie Gourmand? That&#39;s what Garfield is about to find out thanks to a new invention that allows him to get inside his brain.</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Garfield Show </p>
+<p>What&#39;s eating Eddie Gourmand? That&#39;s what Garfield is about to find out thanks to a new invention that allows him to get inside his brain.</p>
+</li>
+<li>
+<p class="programme">5:09AM: The Garfield Show </p>
+<p>When Jon, Odie and Garfield are duped by items they&#39;ve bought on the All-Buying-Stuff Channel, Garfield discovers it&#39;s going to take more than a polite request to get their money back.</p>
+</li>
+<li>
+<p class="programme">5:23AM: The Garfield Show </p>
+<p>Jon&#39;s new super computer program, Millie, has taken over all the appliances in the house and will not stop until it has taken over the world!</p>
+</li>
+<li>
+<p class="programme">5:37AM: The Garfield Show </p>
+<p>An emergency fumigation prompts Aunt Ivy to impose herself on Jon, Odie and Garfield, leaving Jon with the responsibility of yet another cumbersome character.</p>
+</li>
+<li>
+<p class="programme">5:51AM: The Garfield Show </p>
+<p>What if every person in the world were just waiting for their call to be taken, their life always on hold? Garfield is about to find out.</p>
+</li>
+<li>
+<p class="programme">6:05AM: The Garfield Show </p>
+<p>Garfield has always stayed away from cat food, opting instead for people food. After seeing his stray cat friends being fed some, he remembers how that came to be.</p>
+</li>
+<li>
+<p class="programme">6:19AM: The Garfield Show </p>
+<p>When the leader of the lasagna planet, Parma, sends in a spy in the form of a cuter version of Nermal to gain information on Garfield&#39;s weakness, his mission to invade the planet may be compromised...</p>
+</li>
+<li>
+<p class="programme">6:34AM: The Garfield Show </p>
+<p>Garfield and Odie have their own undersea adventure when a giant squid takes Odie and starts wreaking havoc in the city sewers.</p>
+</li>
+<li>
+<p class="programme">6:48AM: The Garfield Show </p>
+<p>It&#39;s the tale of Penny Henny, revisited, as Jon tells the story of the chicken who believed the sky was falling all because of one orange cat.</p>
+</li>
+<li>
+<p class="programme">7:02AM: The Garfield Show </p>
+<p>When Jon unleashes a trickster genie in a bottle, he gets the tables turned on him and must grant the genie his three wishes lest he be turned into a frog.</p>
+</li>
+<li>
+<p class="programme">7:16AM: The Garfield Show </p>
+<p>Shrimpy the Elephant is being mistreated by Dr. Whipple. When he escapes, it&#39;s up to Garfield to help him stay hidden.</p>
+</li>
+<li>
+<p class="programme">7:30AM: The Garfield Show </p>
+<p>Captain Garfield&#39;s ship is under attack by a group of rival pirates, Rottweiller, Hercules and Wilfred, who are after his treasure.</p>
+</li>
+<li>
+<p class="programme">7:44AM: The Garfield Show </p>
+<p>Things soon get out of hand when Garfield gets his paws on Dr. Bonkers cloning ray.</p>
+</li>
+<li>
+<p class="programme">7:58AM: The Garfield Show </p>
+<p>Garfield puts Vito&#39;s skill and patience to the test when he hatches up a plan to exploit Vito&#39;s &#34;pizza delivery under 20 minutes or else the pizza is free&#34; offer.</p>
+</li>
+<li>
+<p class="programme">8:12AM: The Garfield Show </p>
+<p>When Odie swallows a Mexican jumping bean, he becomes a doggy bouncing ball and takes Garfield for a wild ride all over the town.</p>
+</li>
+<li>
+<p class="programme">8:26AM: The Garfield Show </p>
+<p>Jon is taken by the police when he is wrongly accused of stealing Mrs. Shmidlap&#39;s bracelet. It&#39;s up to Odie to find out what really happened.</p>
+</li>
+<li>
+<p class="programme">8:40AM: The Garfield Show </p>
+<p>Bruno, an alley cat, is sick and tired of watching Garfield get waited on hand and foot while he has to live in a trash can. And so he decides to make Garfield&#39;s home his own.</p>
+</li>
+<li>
+<p class="programme">8:54AM: The Garfield Show </p>
+<p>Could this be the end of Vito&#39;s Pizzeria? Garfield must save the two loves of Vito&#39;s life from the hands of Brent Mogul, real estate tycoon.</p>
+</li>
+<li>
+<p class="programme">9:08AM: The Garfield Show </p>
+<p>Dr. Goodiegoodie, an old TV show Jon used to watch, is no ordinary show. It&#39;s the show that watches you. When Dr. Goodiegoodie sees Garfield being mean to Nermal, he decides to punish him...</p>
+</li>
+<li>
+<p class="programme">9:22AM: The Garfield Show </p>
+<p>Paddy the Leprechaun has brought the rain with him and ruined Jon and Liz&#39;s trip to the beach. Garfield and Odie think they&#39;re saved from the clutches of Aunt Ivy.</p>
+</li>
+<li>
+<p class="programme">9:36AM: The Garfield Show </p>
+<p>Squeak has the power to see the future. How you may ask? Garfield doesn&#39;t care so long as he can make big bucks off of it. But when&#39;s Squeak&#39;s new &#34;power&#34; suddenly runs out, it&#39;s Jon on the line!</p>
+</li>
+<li>
+<p class="programme">9:50AM: The Garfield Show </p>
+<p>Garfield is preparing for hibernation. But sleeping for months when you live with others isn&#39;t so easy after all, especially when they can get you into trouble without you even knowing!</p>
+</li>
+<li>
+<p class="programme">10:04AM: The Garfield Show </p>
+<p>Garfield and Odie show the pampered and spoiled, but lonely Prince Orloff what fun and playing is all about. Or at least Odie does, while Garfield watches.</p>
+</li>
+<li>
+<p class="programme">10:18AM: The Garfield Show </p>
+<p>When a mole&#39;s tunnel collapses Jon&#39;s yard, affecting Garfield&#39;s friends, the strays, and squirrels, Garfield comes up with a master plan that just might solve everyone&#39;s problems.</p>
+</li>
+<li>
+<p class="programme">10:32AM: The Garfield Show </p>
+<p>Jon is birdsitting his editor&#39;s parrot, Paxton, while Odie is away. But soon Paxton&#39;s doom and gloom attitude is bringing everyone down. Not even Garfield can help him but maybe someone else can...</p>
+</li>
+<li>
+<p class="programme">10:46AM: The Garfield Show </p>
+<p>There&#39;s something very strange going on with the weather in town when it starts to rain sandwiches after a massive heatwave.</p>
+</li>
+<li>
+<p class="programme">11:00AM: The Garfield Show </p>
+<p>Jon, Odie, Garfield, and the twin follow what seems to be the source of the bizarre weather: a single cloud. It leads them to something and someone they could never have imagined.</p>
+</li>
+<li>
+<p class="programme">11:15AM: The Garfield Show </p>
+<p>There is a space invasion under Jon Arbuckle&#39;s roof, and the aliens are looking very much like Garfield&#39;s favourite meal: lasagnas.</p>
+</li>
+<li>
+<p class="programme">11:29AM: The Garfield Show </p>
+<p>Squeak and his mice family have taken up residence in Garfield&#39;s house, to Jon&#39;s despair, who will deprive Garfield of lasagnas if he doesn&#39;t turn things back to normal.</p>
+</li>
+<li>
+<p class="programme">11:43AM: The Garfield Show </p>
+<p>Garfield&#39;s favourite restaurant, Vito&#39;s Pizzeria, is in jeopardy. The evil Mama Meany wants to buy it to expand his own restaurant, with the PizzaGrand 7000 capable of making ten pizzas a minute.</p>
+</li>
+<li>
+<p class="programme">11:58AM: The Garfield Show </p>
+<p>A mother bluebird is locked in a neighbourhood garage, so who will care for her eggs? That&#39;s a job for Garfield, who is sometimes quite a mother hen.</p>
+</li>
+<li>
+<p class="programme">12:12PM: The Garfield Show </p>
+<p>Odie is found by Al the Dogcatcher with no license on his collar so he puts him in the city pound with other stray dogs. Garfield will do everything to get his friend back.</p>
+</li>
+<li>
+<p class="programme">12:26PM: The Garfield Show </p>
+<p>Odie falls in love with a brush. Garfield becomes a little bit jealous about that and decides to make the brush disappear.</p>
+</li>
+<li>
+<p class="programme">12:40PM: The Garfield Show </p>
+<p>Jon finds an old accordion. It&#39;s unbearable for Garfield who totally dislikes this music. He will do everything to get rid of it.</p>
+</li>
+<li>
+<p class="programme">12:54PM: The Garfield Show </p>
+<p>Jon has won a live turkey in a raffle and wants to prepare it for dinner, but he can&#39;t make up his mind to eat it. Neither can Garfield!</p>
+</li>
+<li>
+<p class="programme">1:08PM: The Garfield Show </p>
+<p>Garfield and Odie are watching a horror movie... They&#39;re scared. Jon, who has forgotten his key, is knocking at the door. The two pets won&#39;t let him in until he&#39;s proven his identity.</p>
+</li>
+<li>
+<p class="programme">1:22PM: The Garfield Show </p>
+<p>Garfield is angry. A fake, secret agent is trying to steal the show and his popularity among his friends.</p>
+</li>
+<li>
+<p class="programme">1:37PM: The Garfield Show </p>
+<p>It&#39;s Halloween! Garfield goes trick or treating and disguises himself as a scary Catzilla. But the real Catzilla has just escaped from the city zoo and will spread panic in Garfield&#39;s neighbourhood.</p>
+</li>
+<li>
+<p class="programme">1:51PM: The Garfield Show </p>
+<p>Odie has been thrown out of the house by Garfield and spends all night outside on his own. An alien crashes his UFO in the garden and loses a key part necessary to get back home!</p>
+</li>
+<li>
+<p class="programme">2:05PM: The Garfield Show </p>
+<p>Nermal&#39;s owner has gone away on vacation and Jon has offered to look after Nermal while he&#39;s gone. Watch out, everybody! The cutest kitten in the world (he says so himself) is coming over for a week!</p>
+</li>
+<li>
+<p class="programme">2:19PM: The Garfield Show </p>
+<p>Who has stolen Pooky? After a night drying on the clothes line, Pooky has disappeared, and Garfield can&#39;t sleep without him.</p>
+</li>
+<li>
+<p class="programme">2:33PM: The Garfield Show </p>
+<p>It&#39;s night-time and the full moon and the alignment of the planets are having a strange effect on Odie.</p>
+</li>
+<li>
+<p class="programme">2:47PM: The Garfield Show </p>
+<p>Liz&#39;s parents are coming over to meet Jon and Jon really has to make a good impression.</p>
+</li>
+<li>
+<p class="programme">3:01PM: The Garfield Show </p>
+<p>Jon goes to visit his brother, Doc Boy, who lives on a livestock farm. It&#39;s out in the country, and since Garfield is a real city cat, it&#39;s no picnic for him!</p>
+</li>
+<li>
+<p class="programme">3:15PM: The Garfield Show </p>
+<p>There is a Pet Show in town, and the winner will get a huge lasagna from Vito&#39;s restaurant. That&#39;s worth trying for Garfield. But Nermal is in the competition too...</p>
+</li>
+<li>
+<p class="programme">3:29PM: The Garfield Show </p>
+<p>There&#39;s a new TV Show called &#34;Instant Petmatching&#34;, which is about seeing if pets are matching with their owner. The result of the test is that Jon and Garfield are incompatible!</p>
+</li>
+<li>
+<p class="programme">3:43PM: The Garfield Show </p>
+<p>Odie finds the pot of gold at the bottom of a rainbow. The owner, a leprechaun, will grant all the wishes Garfield can think of.</p>
+</li>
+<li>
+<p class="programme">3:57PM: The Garfield Show </p>
+<p>Odie has found a strange, big bone in the garden. After some research, Garfield has found that it might be a dinosaur bone, and that could make him rich... enough for having lasagna forever, at least!</p>
+</li>
+<li>
+<p class="programme">4:11PM: The Garfield Show </p>
+<p>A salesman has sold Jon a cleaning Robot, which is very annoying to his two pets.</p>
+</li>
+<li>
+<p class="programme">4:25PM: The Garfield Show </p>
+<p>Garfield is really unhappy because he has to be on diet. And he&#39;s having nightmares about it.</p>
+</li>
+<li>
+<p class="programme">4:39PM: The Garfield Show </p>
+<p>Jon can&#39;t manage to sleep. He&#39;s tried everything, to no avail. But Dr. Somnambulo has a new machine: the hypno-doron, still in work-in-progress.</p>
+</li>
+<li>
+<p class="programme">4:53PM: The Garfield Show </p>
+<p>Liz brings back an old mirror from her travels in Egypt. This one is enchanted and opens a door towards ancient Egypt where a Goddess, Neferkitty, has a secret wish: conquering the human world.</p>
+</li>
+<li>
+<p class="programme">5:07PM: The Garfield Show </p>
+<p>Two little devilish girls are coming visiting Jon. They really want to play dolls with Garfield and Odie, who only want to stay clear from them.</p>
+</li>
+<li>
+<p class="programme">5:21PM: The Garfield Show </p>
+<p>Garfield is stuck in a parallel world where cats have taken the place of humans, and vice versa!</p>
+</li>
+<li>
+<p class="programme">5:35PM: The Garfield Show </p>
+<p>Jon sends Garfield to Dr Whipple&#39;s Show in order for him to learn how to be a well-behaved cat.</p>
+</li>
+<li>
+<p class="programme">5:50PM: The Garfield Show </p>
+<p>Garfield accidentally climbs into an outer space traveller&#39;s car, which sends him into parallel worlds.</p>
+</li>
+<li>
+<p class="programme">6:04PM: The Garfield Show </p>
+<p>Sir Leo, a famous TV Actor, looks very much like Garfield. So when he has to go on vacations, Garfield takes his place and gets to taste celebrity and glitter.</p>
+</li>
+<li>
+<p class="programme">6:18PM: The Garfield Show </p>
+<p>Our heroes are on a fishing trip. Odie saves a little fish and goes to explore the underwater world with Garfield.</p>
+</li>
+<li>
+<p class="programme">6:32PM: The Garfield Show </p>
+<p>Liz asks Jon to look after her goldfish while she&#39;s out of town. When Garfield finds this out, all he can think about is the great fry-up he&#39;s going to have.</p>
+</li>
+<li>
+<p class="programme">6:46PM: The Garfield Show </p>
+<p>Our friends are having a picnic by the lake. There&#39;s an extra guest: a cute little wolf, who will become Odie&#39;s new friend.</p>
+</li>
+<li>
+<p class="programme">7:01PM: The Garfield Show </p>
+<p>Garfield finds a watch which can stop time.</p>
+</li>
+<li>
+<p class="programme">7:15PM: The Garfield Show </p>
+<p>It&#39;s Liz&#39;s birthday and Jon wants to offer her a special gift: a nice family portrait. But taking this picture will be a gruelling experience for Garfield, Odie and Jon...</p>
+</li>
+<li>
+<p class="programme">7:29PM: The Garfield Show </p>
+<p>Professor Bonker has a new invention: the &#34;Virtualodeon&#34;, which will bring the characters of Garfield&#39;s favourite TV Shows right into his living-room.</p>
+</li>
+<li>
+<p class="programme">7:43PM: The Garfield Show </p>
+<p>Herman the Postman is going on holidays. He has left his round to the young Steart O&#39;Meara, who hasn&#39;t yet encountered all of Garfield&#39;s devilish traps...</p>
+</li>
+<li>
+<p class="programme">7:57PM: The Garfield Show </p>
+<p>It&#39;s winter and Garfield and his friends, Odie and Nermal, are competing for the price of &#34;the best Christmas carolling singer&#34;. There are cookies at stake!</p>
+</li>
+<li>
+<p class="programme">8:11PM: The Garfield Show </p>
+<p>Jon&#39;s cousin has passed away and has left his fortune to Jon and Doc Boy. But there&#39;s one condition: the one who will spend an entire night in a spooky manor will be the one to inherit everything.</p>
+</li>
+<li>
+<p class="programme">8:26PM: The Garfield Show </p>
+<p>After Garfield slightly changes the recipe of Odie&#39;s birthday cake, it comes to life and spreads panic in town!</p>
+</li>
+<li>
+<p class="programme">8:40PM: The Garfield Show </p>
+<p>Garfield has been mean to Odie again. Left in the garden, he&#39;s taken in by a neighbour, Nathan. Odie is happy with this new friendship, but he soon discovers that Garfield wasn&#39;t that bad after all...</p>
+</li>
+<li>
+<p class="programme">8:55PM: The Garfield Show </p>
+<p>Garfield takes us through the ages to tell us the history of dogs. As we know, he has a poor opinion of them, but an incident will make him change his mind. After all, all dogs are not useless!</p>
+</li>
+<li>
+<p class="programme">9:10PM: The Garfield Show </p>
+<p>Garfield is bored. He has nothing to do. Well, not exactly: watching Odie and the squirrels in the garden, there&#39;s fun ahead after all!</p>
+</li>
+<li>
+<p class="programme">9:24PM: The Garfield Show </p>
+<p>Eddie Gourmand has built a super attraction park, made completely out of cheese. Squeak and his friends beg Garfield to take them there but with Harry working as a security guard, it won&#39;t be easy!</p>
+</li>
+<li>
+<p class="programme">9:38PM: The Garfield Show </p>
+<p>Pooky has disappeared again, but this time, it&#39;s Nermal who finds it. He is willing to give it back to him at one condition: Garfield has to be really nice to Nermal for the rest of the day!</p>
+</li>
+<li>
+<p class="programme">9:52PM: The Garfield Show </p>
+<p>Garfield&#39;s cat instincts push him to climb on a tree. But how will he get down? Everyone tries to give him a hand, but they end up stuck in that tree! Now he&#39;s out on a limb; who will save him?</p>
+</li>
+<li>
+<p class="programme">10:06PM: The Garfield Show </p>
+<p>Nermal doesn&#39;t believe in super heroes. Garfield does and he tries desperately to convince him. Even if that means disguising himself as Ultra Powerful Guy.</p>
+</li>
+<li>
+<p class="programme">10:21PM: The Garfield Show </p>
+<p>Garfield receives a strange helmet which lets him read everyone&#39;s thoughts. He even catches aliens&#39; conversations who are just about to conquer Earth! Garfield has to stop this plot immediately!</p>
+</li>
+<li>
+<p class="programme">10:35PM: The Garfield Show </p>
+<p>After Odie dreams of being a super hero, Garfield mocks him for it. But when Garfield really gets into trouble, Odie puts his grudges aside and flies off to help him. And this time he REALLY flies!</p>
+</li>
+<li>
+<p class="programme">10:49PM: The Garfield Show </p>
+<p>Nermal makes a bet with Garfield: if Garfield manages not to eat for a whole hour, he won&#39;t see Nermal for a whole month. Will Garfield be victorious?</p>
+</li>
+<li>
+<p class="programme">11:03PM: The Garfield Show </p>
+<p>A caveman has been found in a block of ice. When Garfield accidentally thaws him, he falls in love with Olga. But if there&#39;s no caveman in the new exhibit, the museum will be ruined!</p>
+</li>
+<li>
+<p class="programme">11:18PM: The Garfield Show </p>
+<p>There&#39;s a new employee at the pound: it&#39;s a robot with all the latest gadgets and it&#39;s job to make all the pets stick to the straight and narrow!</p>
+</li>
+<li>
+<p class="programme">11:32PM: The Garfield Show </p>
+<p>Tis the holiday season for Garfield and the whole gang. Jon has invited not only his parents and Doc Boy, but Liz&#39;s family as well, and so Garfield must be on his best behaviour.</p>
+</li>
+<li>
+<p class="programme">11:46PM: The Garfield Show </p>
+<p>Jon&#39;s Christmas plans take a turn for the unexpected, prompting Garfield to learn that there&#39;s more to Christmas than opening presents and eating!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:46PM the day before: The Garfield Show </p>
+<p>Jon&#39;s Christmas plans take a turn for the unexpected, prompting Garfield to learn that there&#39;s more to Christmas than opening presents and eating!</p>
+</li>
+<li>
+<p class="programme">12:00AM: The Garfield Show </p>
+<p>How can Garfield make the cutest cat in the country look ugly? It won&#39;t be easy but our orange friend is VERY motivated...</p>
+</li>
+<li>
+<p class="programme">12:14AM: The Garfield Show </p>
+<p>Ah! A pizza dinner in a countryside cottage, doesn&#39;t that sound nice? Yep, except when the house is haunted.</p>
+</li>
+<li>
+<p class="programme">12:29AM: The Garfield Show </p>
+<p>How can Garfield get rid of Aunt Ivy, who hates animals? Garfield has an idea.</p>
+</li>
+<li>
+<p class="programme">12:43AM: The Garfield Show </p>
+<p>When the owner of an outer space fast food chain plans to turn all the inhabitants of Earth into chickens, Garfield becomes our unlikely hero.</p>
+</li>
+<li>
+<p class="programme">12:57AM: The Garfield Show </p>
+<p>A retelling of the history of the cat throughout time, as told by Garfield. But is it really a retelling of history, or a rewriting?</p>
+</li>
+<li>
+<p class="programme">1:11AM: The Garfield Show </p>
+<p>Garfield, from now on, you&#39;re on a diet! Don&#39;t argue, it&#39;s for your own good!</p>
+</li>
+<li>
+<p class="programme">1:25AM: The Garfield Show </p>
+<p>Gravity-free cooking, have you ever heard of such a thing? According to Garfield, it&#39;s delicious...</p>
+</li>
+<li>
+<p class="programme">1:39AM: The Garfield Show </p>
+<p>Yahooooo! Jon has won the lottery!!! But... but where is his ticket?</p>
+</li>
+<li>
+<p class="programme">1:54AM: The Garfield Show </p>
+<p>Bad news: Jon&#39;s nieces are coming over! The ones who love to dress Garfield up? You got it.</p>
+</li>
+<li>
+<p class="programme">2:08AM: The Garfield Show </p>
+<p>Jon has become allergic to Garfield. But what if the only solution is to get rid of him?</p>
+</li>
+<li>
+<p class="programme">2:22AM: The Garfield Show </p>
+<p>Garfield has always said he would go to the ends of the earth to eat lasagna. And that&#39;s exactly what he&#39;s going to do!</p>
+</li>
+<li>
+<p class="programme">2:36AM: The Garfield Show </p>
+<p>In your opinion, who should you call to rid a house of mice? An exterminator, or Garfield?</p>
+</li>
+<li>
+<p class="programme">2:50AM: The Garfield Show </p>
+<p>Odie is accidentally sold to Mr. Allwork, an awful lawyer who wants to sue Jon, and Garfield must find a way to get him back or never be fed again!</p>
+</li>
+<li>
+<p class="programme">3:04AM: The Garfield Show </p>
+<p>Jon, Odie and especially Garfield have to put up with an unexpected houseguest with big demands and an even bigger appetite.</p>
+</li>
+<li>
+<p class="programme">3:18AM: The Garfield Show </p>
+<p>It would be fantastic to get tomorrow&#39;s newspaper today, wouldn&#39;t it? Jon could play all the winning numbers in the lottery and then Garfield could eat tons of pizza, unless...</p>
+</li>
+<li>
+<p class="programme">3:33AM: The Garfield Show </p>
+<p>So Garfield&#39;s been working the fields like nobody else? Has he been hypnotised or what?! Well... anything&#39;s possible...</p>
+</li>
+<li>
+<p class="programme">3:47AM: The Garfield Show </p>
+<p>What starts out as a romantic night at Vito&#39;s for Jon and Liz could end up in a marriage with children, all thanks to Garfield stomach.</p>
+</li>
+<li>
+<p class="programme">4:01AM: The Garfield Show </p>
+<p>Garfield will stop at nothing to get his hands on Chef Squisito&#39;s lasagna, which his wistful student claims is the &#39;best lasagna in the world.&#34;</p>
+</li>
+<li>
+<p class="programme">4:15AM: The Garfield Show </p>
+<p>Garfield is the unwilling guinea pig for his young neighbour&#39;s newest invention: a size altering ray.</p>
+</li>
+<li>
+<p class="programme">4:29AM: The Garfield Show </p>
+<p>When Nermal&#39;s revenge on Garfield goes wrong, Garfield finds himself roaming the streets with no memory of who he is.</p>
+</li>
+<li>
+<p class="programme">4:43AM: The Garfield Show </p>
+<p>Garfield has to survive a day filled with nothing but bad luck after crossing paths with Jonah, a sad black cat.</p>
+</li>
+<li>
+<p class="programme">5:00AM: The Garfield Show </p>
+<p>Odie and the people he has licked are somehow making everyone act like dogs: it&#39;s a canine contagion! No one will be spared without the help of Garfield, who for some reason is immune.</p>
+</li>
+<li>
+<p class="programme">5:12AM: The Garfield Show </p>
+<p>Garfield must save a lost baby bluebird from finding a new home: Harry&#39;s stomach!</p>
+</li>
+<li>
+<p class="programme">5:26AM: The Garfield Show </p>
+<p>What&#39;s eating Eddie Gourmand? That&#39;s what Garfield is about to find out thanks to a new invention that allows him to get inside his brain.</p>
+</li>
+<li>
+<p class="programme">5:40AM: The Garfield Show </p>
+<p>When Jon, Odie and Garfield are duped by items they&#39;ve bought on the All-Buying-Stuff Channel, Garfield discovers it&#39;s going to take more than a polite request to get their money back.</p>
+</li>
+<li>
+<p class="programme">5:54AM: The Garfield Show </p>
+<p>Jon&#39;s new super computer program, Millie, has taken over all the appliances in the house and will not stop until it has taken over the world!</p>
+</li>
+<li>
+<p class="programme">6:08AM: The Garfield Show </p>
+<p>An emergency fumigation prompts Aunt Ivy to impose herself on Jon, Odie and Garfield, leaving Jon with the responsibility of yet another cumbersome character.</p>
+</li>
+<li>
+<p class="programme">6:22AM: The Garfield Show </p>
+<p>What if every person in the world were just waiting for their call to be taken, their life always on hold? Garfield is about to find out.</p>
+</li>
+<li>
+<p class="programme">6:36AM: The Garfield Show </p>
+<p>Garfield has always stayed away from cat food, opting instead for people food. After seeing his stray cat friends being fed some, he remembers how that came to be.</p>
+</li>
+<li>
+<p class="programme">6:50AM: The Garfield Show </p>
+<p>When the leader of the lasagna planet, Parma, sends in a spy in the form of a cuter version of Nermal to gain information on Garfield&#39;s weakness, his mission to invade the planet may be compromised...</p>
+</li>
+<li>
+<p class="programme">7:04AM: The Garfield Show </p>
+<p>Garfield and Odie have their own undersea adventure when a giant squid takes Odie and starts wreaking havoc in the city sewers.</p>
+</li>
+<li>
+<p class="programme">7:18AM: The Garfield Show </p>
+<p>It&#39;s the tale of Penny Henny, revisited, as Jon tells the story of the chicken who believed the sky was falling all because of one orange cat.</p>
+</li>
+<li>
+<p class="programme">7:32AM: The Garfield Show </p>
+<p>When Jon unleashes a trickster genie in a bottle, he gets the tables turned on him and must grant the genie his three wishes lest he be turned into a frog.</p>
+</li>
+<li>
+<p class="programme">7:46AM: The Garfield Show </p>
+<p>Shrimpy the Elephant is being mistreated by Dr. Whipple. When he escapes, it&#39;s up to Garfield to help him stay hidden.</p>
+</li>
+<li>
+<p class="programme">8:00AM: The Garfield Show </p>
+<p>Captain Garfield&#39;s ship is under attack by a group of rival pirates, Rottweiller, Hercules and Wilfred, who are after his treasure.</p>
+</li>
+<li>
+<p class="programme">8:14AM: The Garfield Show </p>
+<p>Things soon get out of hand when Garfield gets his paws on Dr. Bonkers cloning ray.</p>
+</li>
+<li>
+<p class="programme">8:28AM: The Garfield Show </p>
+<p>Garfield puts Vito&#39;s skill and patience to the test when he hatches up a plan to exploit Vito&#39;s &#34;pizza delivery under 20 minutes or else the pizza is free&#34; offer.</p>
+</li>
+<li>
+<p class="programme">8:42AM: The Garfield Show </p>
+<p>When Odie swallows a Mexican jumping bean, he becomes a doggy bouncing ball and takes Garfield for a wild ride all over the town.</p>
+</li>
+<li>
+<p class="programme">8:56AM: The Garfield Show </p>
+<p>Jon is taken by the police when he is wrongly accused of stealing Mrs. Shmidlap&#39;s bracelet. It&#39;s up to Odie to find out what really happened.</p>
+</li>
+<li>
+<p class="programme">9:10AM: The Garfield Show </p>
+<p>Bruno, an alley cat, is sick and tired of watching Garfield get waited on hand and foot while he has to live in a trash can. And so he decides to make Garfield&#39;s home his own.</p>
+</li>
+<li>
+<p class="programme">9:25AM: The Garfield Show </p>
+<p>Could this be the end of Vito&#39;s Pizzeria? Garfield must save the two loves of Vito&#39;s life from the hands of Brent Mogul, real estate tycoon.</p>
+</li>
+<li>
+<p class="programme">9:39AM: The Garfield Show </p>
+<p>Dr. Goodiegoodie, an old TV show Jon used to watch, is no ordinary show. It&#39;s the show that watches you. When Dr. Goodiegoodie sees Garfield being mean to Nermal, he decides to punish him...</p>
+</li>
+<li>
+<p class="programme">9:53AM: The Garfield Show </p>
+<p>Paddy the Leprechaun has brought the rain with him and ruined Jon and Liz&#39;s trip to the beach. Garfield and Odie think they&#39;re saved from the clutches of Aunt Ivy.</p>
+</li>
+<li>
+<p class="programme">10:06AM: The Garfield Show </p>
+<p>Squeak has the power to see the future. How you may ask? Garfield doesn&#39;t care so long as he can make big bucks off of it. But when&#39;s Squeak&#39;s new &#34;power&#34; suddenly runs out, it&#39;s Jon on the line!</p>
+</li>
+<li>
+<p class="programme">10:20AM: The Garfield Show </p>
+<p>Garfield is preparing for hibernation. But sleeping for months when you live with others isn&#39;t so easy after all, especially when they can get you into trouble without you even knowing!</p>
+</li>
+<li>
+<p class="programme">10:35AM: The Garfield Show </p>
+<p>Garfield and Odie show the pampered and spoiled, but lonely Prince Orloff what fun and playing is all about. Or at least Odie does, while Garfield watches.</p>
+</li>
+<li>
+<p class="programme">10:48AM: The Garfield Show </p>
+<p>When a mole&#39;s tunnel collapses Jon&#39;s yard, affecting Garfield&#39;s friends, the strays, and squirrels, Garfield comes up with a master plan that just might solve everyone&#39;s problems.</p>
+</li>
+<li>
+<p class="programme">11:02AM: The Garfield Show </p>
+<p>Jon is birdsitting his editor&#39;s parrot, Paxton, while Odie is away. But soon Paxton&#39;s doom and gloom attitude is bringing everyone down. Not even Garfield can help him but maybe someone else can...</p>
+</li>
+<li>
+<p class="programme">11:17AM: The Garfield Show </p>
+<p>There&#39;s something very strange going on with the weather in town when it starts to rain sandwiches after a massive heatwave.</p>
+</li>
+<li>
+<p class="programme">11:31AM: The Garfield Show </p>
+<p>Jon, Odie, Garfield, and the twin follow what seems to be the source of the bizarre weather: a single cloud. It leads them to something and someone they could never have imagined.</p>
+</li>
+<li>
+<p class="programme">11:45AM: The Garfield Show </p>
+<p>There is a space invasion under Jon Arbuckle&#39;s roof, and the aliens are looking very much like Garfield&#39;s favourite meal: lasagnas.</p>
+</li>
+<li>
+<p class="programme">12:00PM: The Garfield Show </p>
+<p>Squeak and his mice family have taken up residence in Garfield&#39;s house, to Jon&#39;s despair, who will deprive Garfield of lasagnas if he doesn&#39;t turn things back to normal.</p>
+</li>
+<li>
+<p class="programme">12:14PM: The Garfield Show </p>
+<p>Garfield&#39;s favourite restaurant, Vito&#39;s Pizzeria, is in jeopardy. The evil Mama Meany wants to buy it to expand his own restaurant, with the PizzaGrand 7000 capable of making ten pizzas a minute.</p>
+</li>
+<li>
+<p class="programme">12:28PM: The Garfield Show </p>
+<p>A mother bluebird is locked in a neighbourhood garage, so who will care for her eggs? That&#39;s a job for Garfield, who is sometimes quite a mother hen.</p>
+</li>
+<li>
+<p class="programme">12:42PM: The Garfield Show </p>
+<p>Odie is found by Al the Dogcatcher with no license on his collar so he puts him in the city pound with other stray dogs. Garfield will do everything to get his friend back.</p>
+</li>
+<li>
+<p class="programme">12:56PM: The Garfield Show </p>
+<p>Odie falls in love with a brush. Garfield becomes a little bit jealous about that and decides to make the brush disappear.</p>
+</li>
+<li>
+<p class="programme">1:11PM: The Garfield Show </p>
+<p>Jon finds an old accordion. It&#39;s unbearable for Garfield who totally dislikes this music. He will do everything to get rid of it.</p>
+</li>
+<li>
+<p class="programme">1:25PM: The Garfield Show </p>
+<p>Jon has won a live turkey in a raffle and wants to prepare it for dinner, but he can&#39;t make up his mind to eat it. Neither can Garfield!</p>
+</li>
+<li>
+<p class="programme">1:39PM: The Garfield Show </p>
+<p>Garfield and Odie are watching a horror movie... They&#39;re scared. Jon, who has forgotten his key, is knocking at the door. The two pets won&#39;t let him in until he&#39;s proven his identity.</p>
+</li>
+<li>
+<p class="programme">1:53PM: The Garfield Show </p>
+<p>Garfield is angry. A fake, secret agent is trying to steal the show and his popularity among his friends.</p>
+</li>
+<li>
+<p class="programme">2:07PM: The Garfield Show </p>
+<p>It&#39;s Halloween! Garfield goes trick or treating and disguises himself as a scary Catzilla. But the real Catzilla has just escaped from the city zoo and will spread panic in Garfield&#39;s neighbourhood.</p>
+</li>
+<li>
+<p class="programme">2:21PM: The Garfield Show </p>
+<p>Odie has been thrown out of the house by Garfield and spends all night outside on his own. An alien crashes his UFO in the garden and loses a key part necessary to get back home!</p>
+</li>
+<li>
+<p class="programme">2:35PM: The Garfield Show </p>
+<p>Nermal&#39;s owner has gone away on vacation and Jon has offered to look after Nermal while he&#39;s gone. Watch out, everybody! The cutest kitten in the world (he says so himself) is coming over for a week!</p>
+</li>
+<li>
+<p class="programme">2:49PM: The Garfield Show </p>
+<p>Who has stolen Pooky? After a night drying on the clothes line, Pooky has disappeared, and Garfield can&#39;t sleep without him.</p>
+</li>
+<li>
+<p class="programme">3:03PM: The Garfield Show </p>
+<p>It&#39;s night-time and the full moon and the alignment of the planets are having a strange effect on Odie.</p>
+</li>
+<li>
+<p class="programme">3:17PM: The Garfield Show </p>
+<p>Liz&#39;s parents are coming over to meet Jon and Jon really has to make a good impression.</p>
+</li>
+<li>
+<p class="programme">3:31PM: The Garfield Show </p>
+<p>Jon goes to visit his brother, Doc Boy, who lives on a livestock farm. It&#39;s out in the country, and since Garfield is a real city cat, it&#39;s no picnic for him!</p>
+</li>
+<li>
+<p class="programme">3:45PM: The Garfield Show </p>
+<p>There is a Pet Show in town, and the winner will get a huge lasagna from Vito&#39;s restaurant. That&#39;s worth trying for Garfield. But Nermal is in the competition too...</p>
+</li>
+<li>
+<p class="programme">3:59PM: The Garfield Show </p>
+<p>There&#39;s a new TV Show called &#34;Instant Petmatching&#34;, which is about seeing if pets are matching with their owner. The result of the test is that Jon and Garfield are incompatible!</p>
+</li>
+<li>
+<p class="programme">4:13PM: The Garfield Show </p>
+<p>Odie finds the pot of gold at the bottom of a rainbow. The owner, a leprechaun, will grant all the wishes Garfield can think of.</p>
+</li>
+<li>
+<p class="programme">4:27PM: The Garfield Show </p>
+<p>Odie has found a strange, big bone in the garden. After some research, Garfield has found that it might be a dinosaur bone, and that could make him rich... enough for having lasagna forever, at least!</p>
+</li>
+<li>
+<p class="programme">4:42PM: The Garfield Show </p>
+<p>A salesman has sold Jon a cleaning Robot, which is very annoying to his two pets.</p>
+</li>
+<li>
+<p class="programme">4:55PM: The Garfield Show </p>
+<p>Garfield is really unhappy because he has to be on diet. And he&#39;s having nightmares about it.</p>
+</li>
+<li>
+<p class="programme">5:09PM: The Garfield Show </p>
+<p>Jon can&#39;t manage to sleep. He&#39;s tried everything, to no avail. But Dr. Somnambulo has a new machine: the hypno-doron, still in work-in-progress.</p>
+</li>
+<li>
+<p class="programme">5:24PM: The Garfield Show </p>
+<p>Liz brings back an old mirror from her travels in Egypt. This one is enchanted and opens a door towards ancient Egypt where a Goddess, Neferkitty, has a secret wish: conquering the human world.</p>
+</li>
+<li>
+<p class="programme">5:38PM: The Garfield Show </p>
+<p>Two little devilish girls are coming visiting Jon. They really want to play dolls with Garfield and Odie, who only want to stay clear from them.</p>
+</li>
+<li>
+<p class="programme">5:52PM: The Garfield Show </p>
+<p>Garfield is stuck in a parallel world where cats have taken the place of humans, and vice versa!</p>
+</li>
+<li>
+<p class="programme">6:06PM: The Garfield Show </p>
+<p>Jon sends Garfield to Dr Whipple&#39;s Show in order for him to learn how to be a well-behaved cat.</p>
+</li>
+<li>
+<p class="programme">6:20PM: The Garfield Show </p>
+<p>Garfield accidentally climbs into an outer space traveller&#39;s car, which sends him into parallel worlds.</p>
+</li>
+<li>
+<p class="programme">6:34PM: The Garfield Show </p>
+<p>Sir Leo, a famous TV Actor, looks very much like Garfield. So when he has to go on vacations, Garfield takes his place and gets to taste celebrity and glitter.</p>
+</li>
+<li>
+<p class="programme">6:48PM: The Garfield Show </p>
+<p>Our heroes are on a fishing trip. Odie saves a little fish and goes to explore the underwater world with Garfield.</p>
+</li>
+<li>
+<p class="programme">7:02PM: The Garfield Show </p>
+<p>Liz asks Jon to look after her goldfish while she&#39;s out of town. When Garfield finds this out, all he can think about is the great fry-up he&#39;s going to have.</p>
+</li>
+<li>
+<p class="programme">7:16PM: The Garfield Show </p>
+<p>Our friends are having a picnic by the lake. There&#39;s an extra guest: a cute little wolf, who will become Odie&#39;s new friend.</p>
+</li>
+<li>
+<p class="programme">7:31PM: The Garfield Show </p>
+<p>Garfield finds a watch which can stop time.</p>
+</li>
+<li>
+<p class="programme">7:45PM: The Garfield Show </p>
+<p>It&#39;s Liz&#39;s birthday and Jon wants to offer her a special gift: a nice family portrait. But taking this picture will be a gruelling experience for Garfield, Odie and Jon...</p>
+</li>
+<li>
+<p class="programme">7:59PM: The Garfield Show </p>
+<p>Professor Bonker has a new invention: the &#34;Virtualodeon&#34;, which will bring the characters of Garfield&#39;s favourite TV Shows right into his living-room.</p>
+</li>
+<li>
+<p class="programme">8:13PM: The Garfield Show </p>
+<p>Herman the Postman is going on holidays. He has left his round to the young Steart O&#39;Meara, who hasn&#39;t yet encountered all of Garfield&#39;s devilish traps...</p>
+</li>
+<li>
+<p class="programme">8:27PM: The Garfield Show </p>
+<p>It&#39;s winter and Garfield and his friends, Odie and Nermal, are competing for the price of &#34;the best Christmas carolling singer&#34;. There are cookies at stake!</p>
+</li>
+<li>
+<p class="programme">8:42PM: The Garfield Show </p>
+<p>Jon&#39;s cousin has passed away and has left his fortune to Jon and Doc Boy. But there&#39;s one condition: the one who will spend an entire night in a spooky manor will be the one to inherit everything.</p>
+</li>
+<li>
+<p class="programme">8:56PM: The Garfield Show </p>
+<p>After Garfield slightly changes the recipe of Odie&#39;s birthday cake, it comes to life and spreads panic in town!</p>
+</li>
+<li>
+<p class="programme">9:11PM: The Garfield Show </p>
+<p>Garfield has been mean to Odie again. Left in the garden, he&#39;s taken in by a neighbour, Nathan. Odie is happy with this new friendship, but he soon discovers that Garfield wasn&#39;t that bad after all...</p>
+</li>
+<li>
+<p class="programme">9:25PM: The Garfield Show </p>
+<p>Garfield takes us through the ages to tell us the history of dogs. As we know, he has a poor opinion of them, but an incident will make him change his mind. After all, all dogs are not useless!</p>
+</li>
+<li>
+<p class="programme">9:40PM: The Garfield Show </p>
+<p>Garfield is bored. He has nothing to do. Well, not exactly: watching Odie and the squirrels in the garden, there&#39;s fun ahead after all!</p>
+</li>
+<li>
+<p class="programme">9:54PM: The Garfield Show </p>
+<p>Eddie Gourmand has built a super attraction park, made completely out of cheese. Squeak and his friends beg Garfield to take them there but with Harry working as a security guard, it won&#39;t be easy!</p>
+</li>
+<li>
+<p class="programme">10:08PM: The Garfield Show </p>
+<p>Pooky has disappeared again, but this time, it&#39;s Nermal who finds it. He is willing to give it back to him at one condition: Garfield has to be really nice to Nermal for the rest of the day!</p>
+</li>
+<li>
+<p class="programme">10:22PM: The Garfield Show </p>
+<p>Garfield&#39;s cat instincts push him to climb on a tree. But how will he get down? Everyone tries to give him a hand, but they end up stuck in that tree! Now he&#39;s out on a limb; who will save him?</p>
+</li>
+<li>
+<p class="programme">10:37PM: The Garfield Show </p>
+<p>Nermal doesn&#39;t believe in super heroes. Garfield does and he tries desperately to convince him. Even if that means disguising himself as Ultra Powerful Guy.</p>
+</li>
+<li>
+<p class="programme">10:51PM: The Garfield Show </p>
+<p>Garfield receives a strange helmet which lets him read everyone&#39;s thoughts. He even catches aliens&#39; conversations who are just about to conquer Earth! Garfield has to stop this plot immediately!</p>
+</li>
+<li>
+<p class="programme">11:06PM: The Garfield Show </p>
+<p>After Odie dreams of being a super hero, Garfield mocks him for it. But when Garfield really gets into trouble, Odie puts his grudges aside and flies off to help him. And this time he REALLY flies!</p>
+</li>
+<li>
+<p class="programme">11:19PM: The Garfield Show </p>
+<p>Nermal makes a bet with Garfield: if Garfield manages not to eat for a whole hour, he won&#39;t see Nermal for a whole month. Will Garfield be victorious?</p>
+</li>
+<li>
+<p class="programme">11:34PM: The Garfield Show </p>
+<p>A caveman has been found in a block of ice. When Garfield accidentally thaws him, he falls in love with Olga. But if there&#39;s no caveman in the new exhibit, the museum will be ruined!</p>
+</li>
+<li>
+<p class="programme">11:48PM: The Garfield Show </p>
+<p>There&#39;s a new employee at the pound: it&#39;s a robot with all the latest gadgets and it&#39;s job to make all the pets stick to the straight and narrow!</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:48PM the day before: The Garfield Show </p>
+<p>There&#39;s a new employee at the pound: it&#39;s a robot with all the latest gadgets and it&#39;s job to make all the pets stick to the straight and narrow!</p>
+</li>
+<li>
+<p class="programme">12:02AM: The Garfield Show </p>
+<p>Tis the holiday season for Garfield and the whole gang. Jon has invited not only his parents and Doc Boy, but Liz&#39;s family as well, and so Garfield must be on his best behaviour.</p>
+</li>
+<li>
+<p class="programme">12:16AM: The Garfield Show </p>
+<p>Jon&#39;s Christmas plans take a turn for the unexpected, prompting Garfield to learn that there&#39;s more to Christmas than opening presents and eating!</p>
+</li>
+<li>
+<p class="programme">12:31AM: The Garfield Show </p>
+<p>How can Garfield make the cutest cat in the country look ugly? It won&#39;t be easy but our orange friend is VERY motivated...</p>
+</li>
+<li>
+<p class="programme">12:45AM: The Garfield Show </p>
+<p>Ah! A pizza dinner in a countryside cottage, doesn&#39;t that sound nice? Yep, except when the house is haunted.</p>
+</li>
+<li>
+<p class="programme">12:59AM: The Garfield Show </p>
+<p>How can Garfield get rid of Aunt Ivy, who hates animals? Garfield has an idea.</p>
+</li>
+<li>
+<p class="programme">1:13AM: The Garfield Show </p>
+<p>When the owner of an outer space fast food chain plans to turn all the inhabitants of Earth into chickens, Garfield becomes our unlikely hero.</p>
+</li>
+<li>
+<p class="programme">1:27AM: The Garfield Show </p>
+<p>A retelling of the history of the cat throughout time, as told by Garfield. But is it really a retelling of history, or a rewriting?</p>
+</li>
+<li>
+<p class="programme">1:41AM: The Garfield Show </p>
+<p>Garfield, from now on, you&#39;re on a diet! Don&#39;t argue, it&#39;s for your own good!</p>
+</li>
+<li>
+<p class="programme">1:56AM: The Garfield Show </p>
+<p>Gravity-free cooking, have you ever heard of such a thing? According to Garfield, it&#39;s delicious...</p>
+</li>
+<li>
+<p class="programme">2:10AM: The Garfield Show </p>
+<p>Yahooooo! Jon has won the lottery!!! But... but where is his ticket?</p>
+</li>
+<li>
+<p class="programme">2:24AM: The Garfield Show </p>
+<p>Bad news: Jon&#39;s nieces are coming over! The ones who love to dress Garfield up? You got it.</p>
+</li>
+<li>
+<p class="programme">2:38AM: The Garfield Show </p>
+<p>Jon has become allergic to Garfield. But what if the only solution is to get rid of him?</p>
+</li>
+<li>
+<p class="programme">2:52AM: The Garfield Show </p>
+<p>Garfield has always said he would go to the ends of the earth to eat lasagna. And that&#39;s exactly what he&#39;s going to do!</p>
+</li>
+<li>
+<p class="programme">3:06AM: The Garfield Show </p>
+<p>In your opinion, who should you call to rid a house of mice? An exterminator, or Garfield?</p>
+</li>
+<li>
+<p class="programme">3:20AM: The Garfield Show </p>
+<p>Odie is accidentally sold to Mr. Allwork, an awful lawyer who wants to sue Jon, and Garfield must find a way to get him back or never be fed again!</p>
+</li>
+<li>
+<p class="programme">3:34AM: The Garfield Show </p>
+<p>Jon, Odie and especially Garfield have to put up with an unexpected houseguest with big demands and an even bigger appetite.</p>
+</li>
+<li>
+<p class="programme">3:49AM: The Garfield Show </p>
+<p>It would be fantastic to get tomorrow&#39;s newspaper today, wouldn&#39;t it? Jon could play all the winning numbers in the lottery and then Garfield could eat tons of pizza, unless...</p>
+</li>
+<li>
+<p class="programme">4:03AM: The Garfield Show </p>
+<p>So Garfield&#39;s been working the fields like nobody else? Has he been hypnotised or what?! Well... anything&#39;s possible...</p>
+</li>
+<li>
+<p class="programme">4:17AM: The Garfield Show </p>
+<p>What starts out as a romantic night at Vito&#39;s for Jon and Liz could end up in a marriage with children, all thanks to Garfield stomach.</p>
+</li>
+<li>
+<p class="programme">4:31AM: The Garfield Show </p>
+<p>Garfield will stop at nothing to get his hands on Chef Squisito&#39;s lasagna, which his wistful student claims is the &#39;best lasagna in the world.&#34;</p>
+</li>
+<li>
+<p class="programme">4:45AM: The Garfield Show </p>
+<p>Garfield is the unwilling guinea pig for his young neighbour&#39;s newest invention: a size altering ray.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Camp Lakebottom </p>
+<p>McGee, Gretchen and Squirt arrive at Camp Lakebottom to find themselves held captive by a zombie, a raging Sasquatch and a ruthless chef. Then, McGee and Buttsquat compete to see whose camp is best.</p>
+</li>
+<li>
+<p class="programme">5:25AM: Camp Lakebottom </p>
+<p>When Squirt&#39;s stinky underwear is washed in toxic cleanser, the gitch comes alive! Then, a huge, evil leech attaches itself to Squirt&#39;s skull and turns him into Evil Squirt.</p>
+</li>
+<li>
+<p class="programme">5:52AM: Camp Lakebottom </p>
+<p>When Sawyer closes the beach because of a giant, raging fish, McGee vows to rid the lake of &#34;Old Toothy&#34;. Then, Squirt brings home a baby, monster spider despite Rosebud&#39;s ban on pets.</p>
+</li>
+<li>
+<p class="programme">6:18AM: Camp Lakebottom </p>
+<p>When a hulking were-chicken stalks the camp, McGee must lead the hunt to prove his innocence. Then, Buttsquat gnome-knaps one of Rosebud&#39;s garden gnomes.</p>
+</li>
+<li>
+<p class="programme">6:44AM: Camp Lakebottom </p>
+<p>Gretchen must confront her greatest fear when the Bottom Dwellers are trapped on Screech Island. Then, McGee&#39;s eagerness for presents almost destroys the biggest monster holiday of the year.</p>
+</li>
+<li>
+<p class="programme">7:10AM: Camp Lakebottom </p>
+<p>Armand goes into a feeding frenzy when wild marshmallows give the campers a rash. Then, McGee and the Bottom Dwellers are hopelessly outnumbered when Suzi moves to Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">7:37AM: Camp Lakebottom </p>
+<p>Eager to regain his lost prank mojo, McGee releases a mischievous pixy. Then, McGee gets involved in Sawyer&#39;s family troubles when he secretly invites Sawyer&#39;s estranged mum for a visit.</p>
+</li>
+<li>
+<p class="programme">8:03AM: Camp Lakebottom </p>
+<p>Buttsquat&#39;s Teddy Bear washes up at Camp Lakebottom and hypnotises the Bottom Dwellers. Then, eager to win Buttsquat&#39;s awesome new racer, McGee challenges him to cross-Lakebottom race.</p>
+</li>
+<li>
+<p class="programme">8:29AM: Camp Lakebottom </p>
+<p>No one believes McGee&#39;s suspicion that the suddenly ultra-cool Buttsquat is a campyre. Then, during a heat wave, McGee and the gang bring back a glacier.</p>
+</li>
+<li>
+<p class="programme">8:55AM: Camp Lakebottom </p>
+<p>McGee is thrilled when he wins a mounted horse head. Then, McGee, Gretchen and Squirt discover another camp under the lake.</p>
+</li>
+<li>
+<p class="programme">9:22AM: Camp Lakebottom </p>
+<p>While playing Pirates on a shipwreck the Bottom Dwellers must battle the ghost Spitbeard the Pirate. Then, a rare meatball blossom causes Squirt to grow into a giant.</p>
+</li>
+<li>
+<p class="programme">9:48AM: Camp Lakebottom </p>
+<p>The kids ignore Rosebuds warning and summon Bloody Marty from the ominous mirror world. Then, the Bottom Dwellers summon a ghostly Groundskeeper to help take care of their overgrown soccer field.</p>
+</li>
+<li>
+<p class="programme">10:14AM: Camp Lakebottom </p>
+<p>McGee mistakenly concocts a spray that shrinks the campers to a microscopic size. Then, McGee, desperate to win a hovercraft, enters a photo of Armand into a Sasquatch photo contest.</p>
+</li>
+<li>
+<p class="programme">10:40AM: Camp Lakebottom </p>
+<p>The Campers and Buttsquat come across an ancient pyramid inhabited by mummy&#39;s! Then, something big is lurking in Lake Ickygloomy and causing trouble for Buttssquat...</p>
+</li>
+<li>
+<p class="programme">11:06AM: Camp Lakebottom </p>
+<p>After touching a glowing orb from outer space, McGee, Gretchen and Squirt get super fantastic mega powers! / Then, McGee is sick and confined to his bed.</p>
+</li>
+<li>
+<p class="programme">11:33AM: Camp Lakebottom </p>
+<p>It&#39;s Western Week at camp and the gang finds themselves in the middle of a good ol&#39; fashioned show down! Then, the Monsters tuck the Campers in to bed and warn them of the Dream Weevil.</p>
+</li>
+<li>
+<p class="programme">11:58AM: Camp Lakebottom </p>
+<p>McGee befriends a frog-like alien creature that crash lands close by Camp Lakebottom. Then, McGee and the gang find an old Tiki Idol that comes to life after McGee plays its bongo drums.</p>
+</li>
+<li>
+<p class="programme">12:25PM: Camp Lakebottom </p>
+<p>It&#39;s Suzi&#39;s birthday and McGee ate her gift! Desperate to find her another gift McGee grows a mutant plant. Then, the Monsters build an arcade game for the Campers based on Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">12:51PM: Camp Lakebottom </p>
+<p>The Campers find a time travelling clock on the beach and use it to take a trip through Camp Lakebottom&#39;s past and future. Then, the Bottom Dwellers come across a haunted cabin ride.</p>
+</li>
+<li>
+<p class="programme">1:17PM: Camp Lakebottom </p>
+<p>McGee is shrunk down to the size of an atom and accidentally gets slurped up by Buttsquat through his smoothie! Then, Gretchen loses her Kung Fu Chi.</p>
+</li>
+<li>
+<p class="programme">1:43PM: Camp Lakebottom </p>
+<p>A travelling salesman visits Lakebottom one rainy day and sells McGee a magic pencil. Then, looking to beat his rivals at the Ickygloomy Slopstical Course Race, McGee summons a Trainer Titan.</p>
+</li>
+<li>
+<p class="programme">2:09PM: Camp Lakebottom </p>
+<p>In an effort to enter the Camp Sunny Smiles beauty pageant Gretchen looks to connect with her girly side. Then, McGee and Buttsquat battle over who can make the best chili.</p>
+</li>
+<li>
+<p class="programme">2:36PM: Camp Lakebottom </p>
+<p>When the campers discover a prehistoric valley near Stinky Pits, they also find a cursed gem. Then, a fake treasure hunt between the camps takes a real and dangerous turn.</p>
+</li>
+<li>
+<p class="programme">3:02PM: Camp Lakebottom </p>
+<p>During an unfair polo match, McGee falls down an armadillo and wakes up in Bottomland, a bizarre version of Camp Lakebottom. Then, McGee builds Clayton, a magical clay Golem who follows his commands.</p>
+</li>
+<li>
+<p class="programme">3:28PM: Camp Lakebottom </p>
+<p>McGee, Gretchen and Squirt accidentally disturb the potato King. Then, McGee summons a &#39;Monster Hunter,&#39; doppelganger &#39;Rosebud&#39; from another dimension.</p>
+</li>
+<li>
+<p class="programme">3:54PM: Camp Lakebottom </p>
+<p>McGee, Gretchen and Buttsquat must beat Haggis MacJockstrap in a round of golf. Then, McGee convinces Sawyer to spruce up his &#39;Creepbook&#39; account.</p>
+</li>
+<li>
+<p class="programme">4:21PM: Camp Lakebottom </p>
+<p>McGee summons the Moon Dervish who will bring the Apocalypse unless a sasquatch dances for him. Then, McGee and Squirt have a falling out.</p>
+</li>
+<li>
+<p class="programme">4:47PM: Camp Lakebottom </p>
+<p>Gretchen, McGee and Squirt get trapped by witch who forces the campers into pizza slave labour. Then, Suzi gives Buttsquat a rare action figure that was sent in a care package meant for McGee.</p>
+</li>
+<li>
+<p class="programme">5:13PM: Camp Lakebottom </p>
+<p>McGee vows to protect Lakebottom&#39;s supernatural secrets from the prying host. Then, the campers befriend Poe, an elderly, former Lakebottom camper.</p>
+</li>
+<li>
+<p class="programme">5:39PM: Camp Lakebottom </p>
+<p>The campers summon Armand&#39;s old rival, Doofus the Clown, who vows to destroy the campers. Then, McGee prepares the &#39;best prank ever&#39;.</p>
+</li>
+<li>
+<p class="programme">6:05PM: Camp Lakebottom </p>
+<p>Eager to take the &#39;Scare and Freak Champ&#39; title from Gretchen, McGee accidentally summons Percy, a ghost with a very &#39;fiery&#39; personality. Then, the Bottomdwellers film Armand&#39;s horror masterpiece.</p>
+</li>
+<li>
+<p class="programme">6:32PM: Camp Lakebottom </p>
+<p>When McGee, Gretchen and Squirt become lost, deep in the schwamp, McGee and Gretchen argue about the right way back to Lakebottom. Then, Buttsquat challenges the CLB gang to a Capture the Flag game.</p>
+</li>
+<li>
+<p class="programme">6:58PM: Camp Lakebottom </p>
+<p>The campers build a race car to help Sawyer relive his pro-racing days. Then, Nanny Num Nums comes to Lakebottom.</p>
+</li>
+<li>
+<p class="programme">7:24PM: Camp Lakebottom </p>
+<p>Suzi invites her parents for a visit to Camp Lakebottom. Then, the campers train to be Sawyer&#39;s Zombie Scouts.</p>
+</li>
+<li>
+<p class="programme">7:50PM: Camp Lakebottom </p>
+<p>Squirt is eager to assist his idol, Dr. Sapstein, on his latest quest for the rare mocker bird. Then, McGee discovers a paintbrush that unleashes Sawyer&#39;s creative genius.</p>
+</li>
+<li>
+<p class="programme">8:16PM: Camp Lakebottom </p>
+<p>When McGee vows to &#34;out rock&#34; Buttsquat for Best Camp Song, he signs a contract with Sheba the Bandshee. Then, McGee&#39;s beloved, lucky rubber duck goes missing!</p>
+</li>
+<li>
+<p class="programme">8:43PM: Camp Lakebottom </p>
+<p>When Suzi gets bit by the green eyed jealousy bug, she literally turns green with envy. Then, McGee adopts a fire-breathing dragon named Lizzy who proves to be an unruly pet.</p>
+</li>
+<li>
+<p class="programme">9:09PM: Camp Lakebottom </p>
+<p>When things start disappearing around Lakebottom, the campers quickly realise McGee&#39;s hiccups are the cause. Then, McGee reads a storybook to help Squirt overcome his childhood fear.</p>
+</li>
+<li>
+<p class="programme">9:35PM: Camp Lakebottom </p>
+<p>The campers discover an enchanted flashlight and exchange particularly disturbing tales about the Dripper. Then, McStanger inhabits a post-apocalyptic world.</p>
+</li>
+<li>
+<p class="programme">10:01PM: Camp Lakebottom </p>
+<p>The campers track down a UFO inhabited by an alien from the planet Squipiter. Then, McGee and Buttsquat argue over who&#39;s a better space captain.</p>
+</li>
+<li>
+<p class="programme">10:28PM: Camp Lakebottom </p>
+<p>On the eve of Eekmas, McGee blames his toot on Squirt and is visited by three ghosts looking to save Camp Lakebottom. Then, the kids almost ruin the biggest monster holiday of the year!</p>
+</li>
+<li>
+<p class="programme">10:54PM: Camp Lakebottom </p>
+<p>Looking to save Camp Lakebottom from being overtaken by the Grim Camper, McGee tries to prove how awesome Lakebottom really is. Then, the Bottom Dwellers come across a suitcase in the attic.</p>
+</li>
+<li>
+<p class="programme">11:20PM: Camp Lakebottom </p>
+<p>While chasing his gopher-nemesis, Sawyer gets zapped into his brain bin and emerges super smart! Then, McGee takes over the Lakebottom chores when Rosebud heads to the spa.</p>
+</li>
+<li>
+<p class="programme">11:46PM: Camp Lakebottom </p>
+<p>The campers try to reclaim their stolen Lakebottom items. Then, the campers convince Armand to protect his old spy nemesis, Abomina Lafur.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:46PM the day before: Camp Lakebottom </p>
+<p>The campers try to reclaim their stolen Lakebottom items. Then, the campers convince Armand to protect his old spy nemesis, Abomina Lafur.</p>
+</li>
+<li>
+<p class="programme">12:13AM: Camp Lakebottom </p>
+<p>Squirt is captured by a Tooth Troll who claims his baby tooth has enough power to summon all the teeth in the world. Then, Gretchen grows into a Queen Bee.</p>
+</li>
+<li>
+<p class="programme">12:39AM: Camp Lakebottom </p>
+<p>Suzi and Gretchen get fused into a two-headed Gruzi! Then, Armand and the campers venture into the Petrifying Forest.</p>
+</li>
+<li>
+<p class="programme">1:05AM: Camp Lakebottom </p>
+<p>The campers must travel back in time to the old west to prevent Grandpappy Black Butt from stealing the deed to Lakebottom. Then, McGee gives Sawyer a high-tech chip that turns him into a Zomborg.</p>
+</li>
+<li>
+<p class="programme">1:31AM: Camp Lakebottom </p>
+<p>McGee becomes a human sweat hydrant after using zombie Sawye&#39;rs anti-sweat cream! Then, McGee gets covered in delicious s&#39;mores toppings, and is transformed into a s&#39;mores monster! A S&#39;Mogre!</p>
+</li>
+<li>
+<p class="programme">1:57AM: Camp Lakebottom </p>
+<p>Rosebud turns Camp Lakebottom into Camp LOCKDOWN-bottom! Then, Squirt develops a case of worms so bad, they try to EAT all of the Bottomdwellers!</p>
+</li>
+<li>
+<p class="programme">2:22AM: Camp Lakebottom </p>
+<p>Gretch&#39;s famous action-hero, movie-star parents visit Camp Lakebottom, and wind up getting a dramatic motivation they never dreamed of. Then, the kids discover an inter-dimensional portal.</p>
+</li>
+<li>
+<p class="programme">2:47AM: Camp Lakebottom </p>
+<p>Buttsquat and McGee get digitised into a classic 80&#39;s video game. Then, the Bottomdwellers travel through the interdimensional porta to an all-Sasquatch version of Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">3:13AM: Camp Lakebottom </p>
+<p>The campers face the wrath of two mutated Ocean Apes, once the pets of McGee and Suzi, now seeking for revenge after being flushed years ago. Then, Squirt&#39;s ear wax gains its own consciousness!</p>
+</li>
+<li>
+<p class="programme">3:38AM: Camp Lakebottom </p>
+<p>Buttsquat uses all the evil tricks at his disposal to brainwash the kids into becoming an elite Butt-Squad of Buttsquat warriors! Then, an alien ship invades Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">4:04AM: Camp Lakebottom </p>
+<p>Rosebud and the kids are drawn into a Squirrel-version of Lakebottom to answer for their crimes against all Squirrel-kind! Then, McGee&#39;s nightmare of being seen in only his undies becomes reality!</p>
+</li>
+<li>
+<p class="programme">4:29AM: Camp Lakebottom </p>
+<p>The kids must halt all partying at once, lest they summon the Party Animal to Lakebottom. Then, the kids befriend a lost circus elephant.</p>
+</li>
+<li>
+<p class="programme">4:55AM: Camp Lakebottom </p>
+<p>The kids enter a Lakebottom House of Horrors! Only to discover that they will soon be the house&#39;s star attractions!</p>
+</li>
+<li>
+<p class="programme">5:00AM: Camp Lakebottom </p>
+<p>The kids enter a Lakebottom House of Horrors! Only to discover that they will soon be the house&#39;s star attractions!</p>
+</li>
+<li>
+<p class="programme">5:20AM: Camp Lakebottom </p>
+<p>The kids must find their way out of a Lakebottom dimension populated by giant Turkeysaurus Rexes. Then, McGee is desperate to get Santa Claus OUT of Lakebottom, after he crash-lands in camp!</p>
+</li>
+<li>
+<p class="programme">5:45AM: Camp Lakebottom </p>
+<p>McGee&#39;s toxic-rain induced cold causes his snot to attain future-telling powers! Then, the kids discover that Slimey is secretly hanging out with the Bottomlukers.</p>
+</li>
+<li>
+<p class="programme">6:11AM: Camp Lakebottom </p>
+<p>Middle-aged McGee travels from the future back to present-day Lakebottom to change the past. Then, the whole Lakebottom gang travels to McGee&#39;s town to find out what happened to his parents.</p>
+</li>
+<li>
+<p class="programme">6:36AM: Camp Lakebottom </p>
+<p>The kids prepare for the last week of camp by volunteering as staff-in-training to help with the unexpected arrival of two new campers. That is, until Buttsquat takes over the camp!</p>
+</li>
+<li>
+<p class="programme">7:01AM: Camp Lakebottom </p>
+<p>McGee, Gretchen and Squirt arrive at Camp Lakebottom to find themselves held captive by a zombie, a raging Sasquatch and a ruthless chef. Then, McGee and Buttsquat compete to see whose camp is best.</p>
+</li>
+<li>
+<p class="programme">7:27AM: Camp Lakebottom </p>
+<p>When Squirt&#39;s stinky underwear is washed in toxic cleanser, the gitch comes alive! Then, a huge, evil leech attaches itself to Squirt&#39;s skull and turns him into Evil Squirt.</p>
+</li>
+<li>
+<p class="programme">7:53AM: Camp Lakebottom </p>
+<p>When Sawyer closes the beach because of a giant, raging fish, McGee vows to rid the lake of &#34;Old Toothy&#34;. Then, Squirt brings home a baby, monster spider despite Rosebud&#39;s ban on pets.</p>
+</li>
+<li>
+<p class="programme">8:19AM: Camp Lakebottom </p>
+<p>When a hulking were-chicken stalks the camp, McGee must lead the hunt to prove his innocence. Then, Buttsquat gnome-knaps one of Rosebud&#39;s garden gnomes.</p>
+</li>
+<li>
+<p class="programme">8:46AM: Camp Lakebottom </p>
+<p>Gretchen must confront her greatest fear when the Bottom Dwellers are trapped on Screech Island. Then, McGee&#39;s eagerness for presents almost destroys the biggest monster holiday of the year.</p>
+</li>
+<li>
+<p class="programme">9:12AM: Camp Lakebottom </p>
+<p>Armand goes into a feeding frenzy when wild marshmallows give the campers a rash. Then, McGee and the Bottom Dwellers are hopelessly outnumbered when Suzi moves to Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">9:38AM: Camp Lakebottom </p>
+<p>Eager to regain his lost prank mojo, McGee releases a mischievous pixy. Then, McGee gets involved in Sawyer&#39;s family troubles when he secretly invites Sawyer&#39;s estranged mum for a visit.</p>
+</li>
+<li>
+<p class="programme">10:04AM: Camp Lakebottom </p>
+<p>Buttsquat&#39;s Teddy Bear washes up at Camp Lakebottom and hypnotises the Bottom Dwellers. Then, eager to win Buttsquat&#39;s awesome new racer, McGee challenges him to cross-Lakebottom race.</p>
+</li>
+<li>
+<p class="programme">10:31AM: Camp Lakebottom </p>
+<p>No one believes McGee&#39;s suspicion that the suddenly ultra-cool Buttsquat is a campyre. Then, during a heat wave, McGee and the gang bring back a glacier.</p>
+</li>
+<li>
+<p class="programme">10:57AM: Camp Lakebottom </p>
+<p>McGee is thrilled when he wins a mounted horse head. Then, McGee, Gretchen and Squirt discover another camp under the lake.</p>
+</li>
+<li>
+<p class="programme">11:23AM: Camp Lakebottom </p>
+<p>While playing Pirates on a shipwreck the Bottom Dwellers must battle the ghost Spitbeard the Pirate. Then, a rare meatball blossom causes Squirt to grow into a giant.</p>
+</li>
+<li>
+<p class="programme">11:49AM: Camp Lakebottom </p>
+<p>The kids ignore Rosebuds warning and summon Bloody Marty from the ominous mirror world. Then, the Bottom Dwellers summon a ghostly Groundskeeper to help take care of their overgrown soccer field.</p>
+</li>
+<li>
+<p class="programme">12:16PM: Camp Lakebottom </p>
+<p>McGee mistakenly concocts a spray that shrinks the campers to a microscopic size. Then, McGee, desperate to win a hovercraft, enters a photo of Armand into a Sasquatch photo contest.</p>
+</li>
+<li>
+<p class="programme">12:42PM: Camp Lakebottom </p>
+<p>The Campers and Buttsquat come across an ancient pyramid inhabited by mummy&#39;s! Then, something big is lurking in Lake Ickygloomy and causing trouble for Buttssquat...</p>
+</li>
+<li>
+<p class="programme">1:08PM: Camp Lakebottom </p>
+<p>After touching a glowing orb from outer space, McGee, Gretchen and Squirt get super fantastic mega powers! / Then, McGee is sick and confined to his bed.</p>
+</li>
+<li>
+<p class="programme">1:34PM: Camp Lakebottom </p>
+<p>It&#39;s Western Week at camp and the gang finds themselves in the middle of a good ol&#39; fashioned show down! Then, the Monsters tuck the Campers in to bed and warn them of the Dream Weevil.</p>
+</li>
+<li>
+<p class="programme">2:00PM: Camp Lakebottom </p>
+<p>McGee befriends a frog-like alien creature that crash lands close by Camp Lakebottom. Then, McGee and the gang find an old Tiki Idol that comes to life after McGee plays its bongo drums.</p>
+</li>
+<li>
+<p class="programme">2:26PM: Camp Lakebottom </p>
+<p>It&#39;s Suzi&#39;s birthday and McGee ate her gift! Desperate to find her another gift McGee grows a mutant plant. Then, the Monsters build an arcade game for the Campers based on Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">2:52PM: Camp Lakebottom </p>
+<p>The Campers find a time travelling clock on the beach and use it to take a trip through Camp Lakebottom&#39;s past and future. Then, the Bottom Dwellers come across a haunted cabin ride.</p>
+</li>
+<li>
+<p class="programme">3:18PM: Camp Lakebottom </p>
+<p>McGee is shrunk down to the size of an atom and accidentally gets slurped up by Buttsquat through his smoothie! Then, Gretchen loses her Kung Fu Chi.</p>
+</li>
+<li>
+<p class="programme">3:45PM: Camp Lakebottom </p>
+<p>A travelling salesman visits Lakebottom one rainy day and sells McGee a magic pencil. Then, looking to beat his rivals at the Ickygloomy Slopstical Course Race, McGee summons a Trainer Titan.</p>
+</li>
+<li>
+<p class="programme">4:11PM: Camp Lakebottom </p>
+<p>In an effort to enter the Camp Sunny Smiles beauty pageant Gretchen looks to connect with her girly side. Then, McGee and Buttsquat battle over who can make the best chili.</p>
+</li>
+<li>
+<p class="programme">4:37PM: Camp Lakebottom </p>
+<p>When the campers discover a prehistoric valley near Stinky Pits, they also find a cursed gem. Then, a fake treasure hunt between the camps takes a real and dangerous turn.</p>
+</li>
+<li>
+<p class="programme">5:03PM: Camp Lakebottom </p>
+<p>During an unfair polo match, McGee falls down an armadillo and wakes up in Bottomland, a bizarre version of Camp Lakebottom. Then, McGee builds Clayton, a magical clay Golem who follows his commands.</p>
+</li>
+<li>
+<p class="programme">5:30PM: Camp Lakebottom </p>
+<p>McGee, Gretchen and Squirt accidentally disturb the potato King. Then, McGee summons a &#39;Monster Hunter,&#39; doppelganger &#39;Rosebud&#39; from another dimension.</p>
+</li>
+<li>
+<p class="programme">5:56PM: Camp Lakebottom </p>
+<p>McGee, Gretchen and Buttsquat must beat Haggis MacJockstrap in a round of golf. Then, McGee convinces Sawyer to spruce up his &#39;Creepbook&#39; account.</p>
+</li>
+<li>
+<p class="programme">6:22PM: Camp Lakebottom </p>
+<p>McGee summons the Moon Dervish who will bring the Apocalypse unless a sasquatch dances for him. Then, McGee and Squirt have a falling out.</p>
+</li>
+<li>
+<p class="programme">6:48PM: Camp Lakebottom </p>
+<p>Gretchen, McGee and Squirt get trapped by witch who forces the campers into pizza slave labour. Then, Suzi gives Buttsquat a rare action figure that was sent in a care package meant for McGee.</p>
+</li>
+<li>
+<p class="programme">7:15PM: Camp Lakebottom </p>
+<p>McGee vows to protect Lakebottom&#39;s supernatural secrets from the prying host. Then, the campers befriend Poe, an elderly, former Lakebottom camper.</p>
+</li>
+<li>
+<p class="programme">7:41PM: Camp Lakebottom </p>
+<p>The campers summon Armand&#39;s old rival, Doofus the Clown, who vows to destroy the campers. Then, McGee prepares the &#39;best prank ever&#39;.</p>
+</li>
+<li>
+<p class="programme">8:07PM: Camp Lakebottom </p>
+<p>Eager to take the &#39;Scare and Freak Champ&#39; title from Gretchen, McGee accidentally summons Percy, a ghost with a very &#39;fiery&#39; personality. Then, the Bottomdwellers film Armand&#39;s horror masterpiece.</p>
+</li>
+<li>
+<p class="programme">8:33PM: Camp Lakebottom </p>
+<p>When McGee, Gretchen and Squirt become lost, deep in the schwamp, McGee and Gretchen argue about the right way back to Lakebottom. Then, Buttsquat challenges the CLB gang to a Capture the Flag game.</p>
+</li>
+<li>
+<p class="programme">8:59PM: Camp Lakebottom </p>
+<p>The campers build a race car to help Sawyer relive his pro-racing days. Then, Nanny Num Nums comes to Lakebottom.</p>
+</li>
+<li>
+<p class="programme">9:26PM: Camp Lakebottom </p>
+<p>Suzi invites her parents for a visit to Camp Lakebottom. Then, the campers train to be Sawyer&#39;s Zombie Scouts.</p>
+</li>
+<li>
+<p class="programme">9:52PM: Camp Lakebottom </p>
+<p>Squirt is eager to assist his idol, Dr. Sapstein, on his latest quest for the rare mocker bird. Then, McGee discovers a paintbrush that unleashes Sawyer&#39;s creative genius.</p>
+</li>
+<li>
+<p class="programme">10:18PM: Camp Lakebottom </p>
+<p>When McGee vows to &#34;out rock&#34; Buttsquat for Best Camp Song, he signs a contract with Sheba the Bandshee. Then, McGee&#39;s beloved, lucky rubber duck goes missing!</p>
+</li>
+<li>
+<p class="programme">10:44PM: Camp Lakebottom </p>
+<p>When Suzi gets bit by the green eyed jealousy bug, she literally turns green with envy. Then, McGee adopts a fire-breathing dragon named Lizzy who proves to be an unruly pet.</p>
+</li>
+<li>
+<p class="programme">11:10PM: Camp Lakebottom </p>
+<p>When things start disappearing around Lakebottom, the campers quickly realise McGee&#39;s hiccups are the cause. Then, McGee reads a storybook to help Squirt overcome his childhood fear.</p>
+</li>
+<li>
+<p class="programme">11:37PM: Camp Lakebottom </p>
+<p>The campers discover an enchanted flashlight and exchange particularly disturbing tales about the Dripper. Then, McStanger inhabits a post-apocalyptic world.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:37PM the day before: Camp Lakebottom </p>
+<p>The campers discover an enchanted flashlight and exchange particularly disturbing tales about the Dripper. Then, McStanger inhabits a post-apocalyptic world.</p>
+</li>
+<li>
+<p class="programme">12:03AM: Camp Lakebottom </p>
+<p>The campers track down a UFO inhabited by an alien from the planet Squipiter. Then, McGee and Buttsquat argue over who&#39;s a better space captain.</p>
+</li>
+<li>
+<p class="programme">12:29AM: Camp Lakebottom </p>
+<p>On the eve of Eekmas, McGee blames his toot on Squirt and is visited by three ghosts looking to save Camp Lakebottom. Then, the kids almost ruin the biggest monster holiday of the year!</p>
+</li>
+<li>
+<p class="programme">12:55AM: Camp Lakebottom </p>
+<p>Looking to save Camp Lakebottom from being overtaken by the Grim Camper, McGee tries to prove how awesome Lakebottom really is. Then, the Bottom Dwellers come across a suitcase in the attic.</p>
+</li>
+<li>
+<p class="programme">1:22AM: Camp Lakebottom </p>
+<p>While chasing his gopher-nemesis, Sawyer gets zapped into his brain bin and emerges super smart! Then, McGee takes over the Lakebottom chores when Rosebud heads to the spa.</p>
+</li>
+<li>
+<p class="programme">1:48AM: Camp Lakebottom </p>
+<p>The campers try to reclaim their stolen Lakebottom items. Then, the campers convince Armand to protect his old spy nemesis, Abomina Lafur.</p>
+</li>
+<li>
+<p class="programme">2:14AM: Camp Lakebottom </p>
+<p>Squirt is captured by a Tooth Troll who claims his baby tooth has enough power to summon all the teeth in the world. Then, Gretchen grows into a Queen Bee.</p>
+</li>
+<li>
+<p class="programme">2:40AM: Camp Lakebottom </p>
+<p>Suzi and Gretchen get fused into a two-headed Gruzi! Then, Armand and the campers venture into the Petrifying Forest.</p>
+</li>
+<li>
+<p class="programme">3:07AM: Camp Lakebottom </p>
+<p>The campers must travel back in time to the old west to prevent Grandpappy Black Butt from stealing the deed to Lakebottom. Then, McGee gives Sawyer a high-tech chip that turns him into a Zomborg.</p>
+</li>
+<li>
+<p class="programme">3:33AM: Camp Lakebottom </p>
+<p>McGee becomes a human sweat hydrant after using zombie Sawye&#39;rs anti-sweat cream! Then, McGee gets covered in delicious s&#39;mores toppings, and is transformed into a s&#39;mores monster! A S&#39;Mogre!</p>
+</li>
+<li>
+<p class="programme">3:58AM: Camp Lakebottom </p>
+<p>Rosebud turns Camp Lakebottom into Camp LOCKDOWN-bottom! Then, Squirt develops a case of worms so bad, they try to EAT all of the Bottomdwellers!</p>
+</li>
+<li>
+<p class="programme">4:24AM: Camp Lakebottom </p>
+<p>Gretch&#39;s famous action-hero, movie-star parents visit Camp Lakebottom, and wind up getting a dramatic motivation they never dreamed of. Then, the kids discover an inter-dimensional portal.</p>
+</li>
+<li>
+<p class="programme">4:49AM: Camp Lakebottom </p>
+<p>Buttsquat and McGee get digitised into a classic 80&#39;s video game. Then, the Bottomdwellers travel through the interdimensional porta to an all-Sasquatch version of Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">5:00AM: Camp Lakebottom </p>
+<p>Buttsquat and McGee get digitised into a classic 80&#39;s video game. Then, the Bottomdwellers travel through the interdimensional porta to an all-Sasquatch version of Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">5:15AM: Camp Lakebottom </p>
+<p>The campers face the wrath of two mutated Ocean Apes, once the pets of McGee and Suzi, now seeking for revenge after being flushed years ago. Then, Squirt&#39;s ear wax gains its own consciousness!</p>
+</li>
+<li>
+<p class="programme">5:40AM: Camp Lakebottom </p>
+<p>Buttsquat uses all the evil tricks at his disposal to brainwash the kids into becoming an elite Butt-Squad of Buttsquat warriors! Then, an alien ship invades Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">6:05AM: Camp Lakebottom </p>
+<p>Rosebud and the kids are drawn into a Squirrel-version of Lakebottom to answer for their crimes against all Squirrel-kind! Then, McGee&#39;s nightmare of being seen in only his undies becomes reality!</p>
+</li>
+<li>
+<p class="programme">6:31AM: Camp Lakebottom </p>
+<p>The kids must halt all partying at once, lest they summon the Party Animal to Lakebottom. Then, the kids befriend a lost circus elephant.</p>
+</li>
+<li>
+<p class="programme">6:56AM: Camp Lakebottom </p>
+<p>The kids enter a Lakebottom House of Horrors! Only to discover that they will soon be the house&#39;s star attractions!</p>
+</li>
+<li>
+<p class="programme">7:21AM: Camp Lakebottom </p>
+<p>The kids must find their way out of a Lakebottom dimension populated by giant Turkeysaurus Rexes. Then, McGee is desperate to get Santa Claus OUT of Lakebottom, after he crash-lands in camp!</p>
+</li>
+<li>
+<p class="programme">7:47AM: Camp Lakebottom </p>
+<p>McGee&#39;s toxic-rain induced cold causes his snot to attain future-telling powers! Then, the kids discover that Slimey is secretly hanging out with the Bottomlukers.</p>
+</li>
+<li>
+<p class="programme">8:12AM: Camp Lakebottom </p>
+<p>Middle-aged McGee travels from the future back to present-day Lakebottom to change the past. Then, the whole Lakebottom gang travels to McGee&#39;s town to find out what happened to his parents.</p>
+</li>
+<li>
+<p class="programme">8:38AM: Camp Lakebottom </p>
+<p>The kids prepare for the last week of camp by volunteering as staff-in-training to help with the unexpected arrival of two new campers. That is, until Buttsquat takes over the camp!</p>
+</li>
+<li>
+<p class="programme">9:02AM: Camp Lakebottom </p>
+<p>McGee, Gretchen and Squirt arrive at Camp Lakebottom to find themselves held captive by a zombie, a raging Sasquatch and a ruthless chef. Then, McGee and Buttsquat compete to see whose camp is best.</p>
+</li>
+<li>
+<p class="programme">9:29AM: Camp Lakebottom </p>
+<p>When Squirt&#39;s stinky underwear is washed in toxic cleanser, the gitch comes alive! Then, a huge, evil leech attaches itself to Squirt&#39;s skull and turns him into Evil Squirt.</p>
+</li>
+<li>
+<p class="programme">9:55AM: Camp Lakebottom </p>
+<p>When Sawyer closes the beach because of a giant, raging fish, McGee vows to rid the lake of &#34;Old Toothy&#34;. Then, Squirt brings home a baby, monster spider despite Rosebud&#39;s ban on pets.</p>
+</li>
+<li>
+<p class="programme">10:21AM: Camp Lakebottom </p>
+<p>When a hulking were-chicken stalks the camp, McGee must lead the hunt to prove his innocence. Then, Buttsquat gnome-knaps one of Rosebud&#39;s garden gnomes.</p>
+</li>
+<li>
+<p class="programme">10:47AM: Camp Lakebottom </p>
+<p>Gretchen must confront her greatest fear when the Bottom Dwellers are trapped on Screech Island. Then, McGee&#39;s eagerness for presents almost destroys the biggest monster holiday of the year.</p>
+</li>
+<li>
+<p class="programme">11:14AM: Camp Lakebottom </p>
+<p>Armand goes into a feeding frenzy when wild marshmallows give the campers a rash. Then, McGee and the Bottom Dwellers are hopelessly outnumbered when Suzi moves to Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">11:40AM: Camp Lakebottom </p>
+<p>Eager to regain his lost prank mojo, McGee releases a mischievous pixy. Then, McGee gets involved in Sawyer&#39;s family troubles when he secretly invites Sawyer&#39;s estranged mum for a visit.</p>
+</li>
+<li>
+<p class="programme">12:06PM: Camp Lakebottom </p>
+<p>Buttsquat&#39;s Teddy Bear washes up at Camp Lakebottom and hypnotises the Bottom Dwellers. Then, eager to win Buttsquat&#39;s awesome new racer, McGee challenges him to cross-Lakebottom race.</p>
+</li>
+<li>
+<p class="programme">12:32PM: Camp Lakebottom </p>
+<p>No one believes McGee&#39;s suspicion that the suddenly ultra-cool Buttsquat is a campyre. Then, during a heat wave, McGee and the gang bring back a glacier.</p>
+</li>
+<li>
+<p class="programme">12:58PM: Camp Lakebottom </p>
+<p>McGee is thrilled when he wins a mounted horse head. Then, McGee, Gretchen and Squirt discover another camp under the lake.</p>
+</li>
+<li>
+<p class="programme">1:25PM: Camp Lakebottom </p>
+<p>While playing Pirates on a shipwreck the Bottom Dwellers must battle the ghost Spitbeard the Pirate. Then, a rare meatball blossom causes Squirt to grow into a giant.</p>
+</li>
+<li>
+<p class="programme">1:51PM: Camp Lakebottom </p>
+<p>The kids ignore Rosebuds warning and summon Bloody Marty from the ominous mirror world. Then, the Bottom Dwellers summon a ghostly Groundskeeper to help take care of their overgrown soccer field.</p>
+</li>
+<li>
+<p class="programme">2:17PM: Camp Lakebottom </p>
+<p>McGee mistakenly concocts a spray that shrinks the campers to a microscopic size. Then, McGee, desperate to win a hovercraft, enters a photo of Armand into a Sasquatch photo contest.</p>
+</li>
+<li>
+<p class="programme">2:43PM: Camp Lakebottom </p>
+<p>The Campers and Buttsquat come across an ancient pyramid inhabited by mummy&#39;s! Then, something big is lurking in Lake Ickygloomy and causing trouble for Buttssquat...</p>
+</li>
+<li>
+<p class="programme">3:10PM: Camp Lakebottom </p>
+<p>After touching a glowing orb from outer space, McGee, Gretchen and Squirt get super fantastic mega powers! / Then, McGee is sick and confined to his bed.</p>
+</li>
+<li>
+<p class="programme">3:36PM: Camp Lakebottom </p>
+<p>It&#39;s Western Week at camp and the gang finds themselves in the middle of a good ol&#39; fashioned show down! Then, the Monsters tuck the Campers in to bed and warn them of the Dream Weevil.</p>
+</li>
+<li>
+<p class="programme">4:02PM: Camp Lakebottom </p>
+<p>McGee befriends a frog-like alien creature that crash lands close by Camp Lakebottom. Then, McGee and the gang find an old Tiki Idol that comes to life after McGee plays its bongo drums.</p>
+</li>
+<li>
+<p class="programme">4:28PM: Camp Lakebottom </p>
+<p>It&#39;s Suzi&#39;s birthday and McGee ate her gift! Desperate to find her another gift McGee grows a mutant plant. Then, the Monsters build an arcade game for the Campers based on Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">4:54PM: Camp Lakebottom </p>
+<p>The Campers find a time travelling clock on the beach and use it to take a trip through Camp Lakebottom&#39;s past and future. Then, the Bottom Dwellers come across a haunted cabin ride.</p>
+</li>
+<li>
+<p class="programme">5:20PM: Camp Lakebottom </p>
+<p>McGee is shrunk down to the size of an atom and accidentally gets slurped up by Buttsquat through his smoothie! Then, Gretchen loses her Kung Fu Chi.</p>
+</li>
+<li>
+<p class="programme">5:46PM: Camp Lakebottom </p>
+<p>A travelling salesman visits Lakebottom one rainy day and sells McGee a magic pencil. Then, looking to beat his rivals at the Ickygloomy Slopstical Course Race, McGee summons a Trainer Titan.</p>
+</li>
+<li>
+<p class="programme">6:13PM: Camp Lakebottom </p>
+<p>In an effort to enter the Camp Sunny Smiles beauty pageant Gretchen looks to connect with her girly side. Then, McGee and Buttsquat battle over who can make the best chili.</p>
+</li>
+<li>
+<p class="programme">6:39PM: Camp Lakebottom </p>
+<p>When the campers discover a prehistoric valley near Stinky Pits, they also find a cursed gem. Then, a fake treasure hunt between the camps takes a real and dangerous turn.</p>
+</li>
+<li>
+<p class="programme">7:05PM: Camp Lakebottom </p>
+<p>During an unfair polo match, McGee falls down an armadillo and wakes up in Bottomland, a bizarre version of Camp Lakebottom. Then, McGee builds Clayton, a magical clay Golem who follows his commands.</p>
+</li>
+<li>
+<p class="programme">7:31PM: Camp Lakebottom </p>
+<p>McGee, Gretchen and Squirt accidentally disturb the potato King. Then, McGee summons a &#39;Monster Hunter,&#39; doppelganger &#39;Rosebud&#39; from another dimension.</p>
+</li>
+<li>
+<p class="programme">7:57PM: Camp Lakebottom </p>
+<p>McGee, Gretchen and Buttsquat must beat Haggis MacJockstrap in a round of golf. Then, McGee convinces Sawyer to spruce up his &#39;Creepbook&#39; account.</p>
+</li>
+<li>
+<p class="programme">8:24PM: Camp Lakebottom </p>
+<p>McGee summons the Moon Dervish who will bring the Apocalypse unless a sasquatch dances for him. Then, McGee and Squirt have a falling out.</p>
+</li>
+<li>
+<p class="programme">8:50PM: Camp Lakebottom </p>
+<p>Gretchen, McGee and Squirt get trapped by witch who forces the campers into pizza slave labour. Then, Suzi gives Buttsquat a rare action figure that was sent in a care package meant for McGee.</p>
+</li>
+<li>
+<p class="programme">9:16PM: Camp Lakebottom </p>
+<p>McGee vows to protect Lakebottom&#39;s supernatural secrets from the prying host. Then, the campers befriend Poe, an elderly, former Lakebottom camper.</p>
+</li>
+<li>
+<p class="programme">9:42PM: Camp Lakebottom </p>
+<p>The campers summon Armand&#39;s old rival, Doofus the Clown, who vows to destroy the campers. Then, McGee prepares the &#39;best prank ever&#39;.</p>
+</li>
+<li>
+<p class="programme">10:09PM: Camp Lakebottom </p>
+<p>Eager to take the &#39;Scare and Freak Champ&#39; title from Gretchen, McGee accidentally summons Percy, a ghost with a very &#39;fiery&#39; personality. Then, the Bottomdwellers film Armand&#39;s horror masterpiece.</p>
+</li>
+<li>
+<p class="programme">10:35PM: Camp Lakebottom </p>
+<p>When McGee, Gretchen and Squirt become lost, deep in the schwamp, McGee and Gretchen argue about the right way back to Lakebottom. Then, Buttsquat challenges the CLB gang to a Capture the Flag game.</p>
+</li>
+<li>
+<p class="programme">11:01PM: Camp Lakebottom </p>
+<p>The campers build a race car to help Sawyer relive his pro-racing days. Then, Nanny Num Nums comes to Lakebottom.</p>
+</li>
+<li>
+<p class="programme">11:27PM: Camp Lakebottom </p>
+<p>Suzi invites her parents for a visit to Camp Lakebottom. Then, the campers train to be Sawyer&#39;s Zombie Scouts.</p>
+</li>
+<li>
+<p class="programme">11:53PM: Camp Lakebottom </p>
+<p>Squirt is eager to assist his idol, Dr. Sapstein, on his latest quest for the rare mocker bird. Then, McGee discovers a paintbrush that unleashes Sawyer&#39;s creative genius.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:53PM the day before: Camp Lakebottom </p>
+<p>Squirt is eager to assist his idol, Dr. Sapstein, on his latest quest for the rare mocker bird. Then, McGee discovers a paintbrush that unleashes Sawyer&#39;s creative genius.</p>
+</li>
+<li>
+<p class="programme">12:20AM: Camp Lakebottom </p>
+<p>When McGee vows to &#34;out rock&#34; Buttsquat for Best Camp Song, he signs a contract with Sheba the Bandshee. Then, McGee&#39;s beloved, lucky rubber duck goes missing!</p>
+</li>
+<li>
+<p class="programme">12:46AM: Camp Lakebottom </p>
+<p>When Suzi gets bit by the green eyed jealousy bug, she literally turns green with envy. Then, McGee adopts a fire-breathing dragon named Lizzy who proves to be an unruly pet.</p>
+</li>
+<li>
+<p class="programme">1:12AM: Camp Lakebottom </p>
+<p>When things start disappearing around Lakebottom, the campers quickly realise McGee&#39;s hiccups are the cause. Then, McGee reads a storybook to help Squirt overcome his childhood fear.</p>
+</li>
+<li>
+<p class="programme">1:38AM: Camp Lakebottom </p>
+<p>The campers discover an enchanted flashlight and exchange particularly disturbing tales about the Dripper. Then, McStanger inhabits a post-apocalyptic world.</p>
+</li>
+<li>
+<p class="programme">2:05AM: Camp Lakebottom </p>
+<p>The campers track down a UFO inhabited by an alien from the planet Squipiter. Then, McGee and Buttsquat argue over who&#39;s a better space captain.</p>
+</li>
+<li>
+<p class="programme">2:31AM: Camp Lakebottom </p>
+<p>On the eve of Eekmas, McGee blames his toot on Squirt and is visited by three ghosts looking to save Camp Lakebottom. Then, the kids almost ruin the biggest monster holiday of the year!</p>
+</li>
+<li>
+<p class="programme">2:57AM: Camp Lakebottom </p>
+<p>Looking to save Camp Lakebottom from being overtaken by the Grim Camper, McGee tries to prove how awesome Lakebottom really is. Then, the Bottom Dwellers come across a suitcase in the attic.</p>
+</li>
+<li>
+<p class="programme">3:23AM: Camp Lakebottom </p>
+<p>While chasing his gopher-nemesis, Sawyer gets zapped into his brain bin and emerges super smart! Then, McGee takes over the Lakebottom chores when Rosebud heads to the spa.</p>
+</li>
+<li>
+<p class="programme">3:49AM: Camp Lakebottom </p>
+<p>The campers try to reclaim their stolen Lakebottom items. Then, the campers convince Armand to protect his old spy nemesis, Abomina Lafur.</p>
+</li>
+<li>
+<p class="programme">4:16AM: Camp Lakebottom </p>
+<p>Squirt is captured by a Tooth Troll who claims his baby tooth has enough power to summon all the teeth in the world. Then, Gretchen grows into a Queen Bee.</p>
+</li>
+<li>
+<p class="programme">4:42AM: Camp Lakebottom </p>
+<p>Suzi and Gretchen get fused into a two-headed Gruzi! Then, Armand and the campers venture into the Petrifying Forest.</p>
+</li>
+<li>
+<p class="programme">5:08AM: Camp Lakebottom </p>
+<p>The campers must travel back in time to the old west to prevent Grandpappy Black Butt from stealing the deed to Lakebottom. Then, McGee gives Sawyer a high-tech chip that turns him into a Zomborg.</p>
+</li>
+<li>
+<p class="programme">5:34AM: Camp Lakebottom </p>
+<p>McGee becomes a human sweat hydrant after using zombie Sawye&#39;rs anti-sweat cream! Then, McGee gets covered in delicious s&#39;mores toppings, and is transformed into a s&#39;mores monster! A S&#39;Mogre!</p>
+</li>
+<li>
+<p class="programme">6:00AM: Camp Lakebottom </p>
+<p>Rosebud turns Camp Lakebottom into Camp LOCKDOWN-bottom! Then, Squirt develops a case of worms so bad, they try to EAT all of the Bottomdwellers!</p>
+</li>
+<li>
+<p class="programme">6:25AM: Camp Lakebottom </p>
+<p>Gretch&#39;s famous action-hero, movie-star parents visit Camp Lakebottom, and wind up getting a dramatic motivation they never dreamed of. Then, the kids discover an inter-dimensional portal.</p>
+</li>
+<li>
+<p class="programme">6:51AM: Camp Lakebottom </p>
+<p>Buttsquat and McGee get digitised into a classic 80&#39;s video game. Then, the Bottomdwellers travel through the interdimensional porta to an all-Sasquatch version of Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">7:16AM: Camp Lakebottom </p>
+<p>The campers face the wrath of two mutated Ocean Apes, once the pets of McGee and Suzi, now seeking for revenge after being flushed years ago. Then, Squirt&#39;s ear wax gains its own consciousness!</p>
+</li>
+<li>
+<p class="programme">7:42AM: Camp Lakebottom </p>
+<p>Buttsquat uses all the evil tricks at his disposal to brainwash the kids into becoming an elite Butt-Squad of Buttsquat warriors! Then, an alien ship invades Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">8:07AM: Camp Lakebottom </p>
+<p>Rosebud and the kids are drawn into a Squirrel-version of Lakebottom to answer for their crimes against all Squirrel-kind! Then, McGee&#39;s nightmare of being seen in only his undies becomes reality!</p>
+</li>
+<li>
+<p class="programme">8:32AM: Camp Lakebottom </p>
+<p>The kids must halt all partying at once, lest they summon the Party Animal to Lakebottom. Then, the kids befriend a lost circus elephant.</p>
+</li>
+<li>
+<p class="programme">8:58AM: Camp Lakebottom </p>
+<p>The kids enter a Lakebottom House of Horrors! Only to discover that they will soon be the house&#39;s star attractions!</p>
+</li>
+<li>
+<p class="programme">9:23AM: Camp Lakebottom </p>
+<p>The kids must find their way out of a Lakebottom dimension populated by giant Turkeysaurus Rexes. Then, McGee is desperate to get Santa Claus OUT of Lakebottom, after he crash-lands in camp!</p>
+</li>
+<li>
+<p class="programme">9:48AM: Camp Lakebottom </p>
+<p>McGee&#39;s toxic-rain induced cold causes his snot to attain future-telling powers! Then, the kids discover that Slimey is secretly hanging out with the Bottomlukers.</p>
+</li>
+<li>
+<p class="programme">10:14AM: Camp Lakebottom </p>
+<p>Middle-aged McGee travels from the future back to present-day Lakebottom to change the past. Then, the whole Lakebottom gang travels to McGee&#39;s town to find out what happened to his parents.</p>
+</li>
+<li>
+<p class="programme">10:39AM: Camp Lakebottom </p>
+<p>The kids prepare for the last week of camp by volunteering as staff-in-training to help with the unexpected arrival of two new campers. That is, until Buttsquat takes over the camp!</p>
+</li>
+<li>
+<p class="programme">11:04AM: Camp Lakebottom </p>
+<p>McGee, Gretchen and Squirt arrive at Camp Lakebottom to find themselves held captive by a zombie, a raging Sasquatch and a ruthless chef. Then, McGee and Buttsquat compete to see whose camp is best.</p>
+</li>
+<li>
+<p class="programme">11:30AM: Camp Lakebottom </p>
+<p>When Squirt&#39;s stinky underwear is washed in toxic cleanser, the gitch comes alive! Then, a huge, evil leech attaches itself to Squirt&#39;s skull and turns him into Evil Squirt.</p>
+</li>
+<li>
+<p class="programme">11:56AM: Camp Lakebottom </p>
+<p>When Sawyer closes the beach because of a giant, raging fish, McGee vows to rid the lake of &#34;Old Toothy&#34;. Then, Squirt brings home a baby, monster spider despite Rosebud&#39;s ban on pets.</p>
+</li>
+<li>
+<p class="programme">12:23PM: Camp Lakebottom </p>
+<p>When a hulking were-chicken stalks the camp, McGee must lead the hunt to prove his innocence. Then, Buttsquat gnome-knaps one of Rosebud&#39;s garden gnomes.</p>
+</li>
+<li>
+<p class="programme">12:49PM: Camp Lakebottom </p>
+<p>Gretchen must confront her greatest fear when the Bottom Dwellers are trapped on Screech Island. Then, McGee&#39;s eagerness for presents almost destroys the biggest monster holiday of the year.</p>
+</li>
+<li>
+<p class="programme">1:15PM: Camp Lakebottom </p>
+<p>Armand goes into a feeding frenzy when wild marshmallows give the campers a rash. Then, McGee and the Bottom Dwellers are hopelessly outnumbered when Suzi moves to Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">1:41PM: Camp Lakebottom </p>
+<p>Eager to regain his lost prank mojo, McGee releases a mischievous pixy. Then, McGee gets involved in Sawyer&#39;s family troubles when he secretly invites Sawyer&#39;s estranged mum for a visit.</p>
+</li>
+<li>
+<p class="programme">2:08PM: Camp Lakebottom </p>
+<p>Buttsquat&#39;s Teddy Bear washes up at Camp Lakebottom and hypnotises the Bottom Dwellers. Then, eager to win Buttsquat&#39;s awesome new racer, McGee challenges him to cross-Lakebottom race.</p>
+</li>
+<li>
+<p class="programme">2:34PM: Camp Lakebottom </p>
+<p>No one believes McGee&#39;s suspicion that the suddenly ultra-cool Buttsquat is a campyre. Then, during a heat wave, McGee and the gang bring back a glacier.</p>
+</li>
+<li>
+<p class="programme">3:00PM: Camp Lakebottom </p>
+<p>McGee is thrilled when he wins a mounted horse head. Then, McGee, Gretchen and Squirt discover another camp under the lake.</p>
+</li>
+<li>
+<p class="programme">3:26PM: Camp Lakebottom </p>
+<p>While playing Pirates on a shipwreck the Bottom Dwellers must battle the ghost Spitbeard the Pirate. Then, a rare meatball blossom causes Squirt to grow into a giant.</p>
+</li>
+<li>
+<p class="programme">3:53PM: Camp Lakebottom </p>
+<p>The kids ignore Rosebuds warning and summon Bloody Marty from the ominous mirror world. Then, the Bottom Dwellers summon a ghostly Groundskeeper to help take care of their overgrown soccer field.</p>
+</li>
+<li>
+<p class="programme">4:19PM: Camp Lakebottom </p>
+<p>McGee mistakenly concocts a spray that shrinks the campers to a microscopic size. Then, McGee, desperate to win a hovercraft, enters a photo of Armand into a Sasquatch photo contest.</p>
+</li>
+<li>
+<p class="programme">4:45PM: Camp Lakebottom </p>
+<p>The Campers and Buttsquat come across an ancient pyramid inhabited by mummy&#39;s! Then, something big is lurking in Lake Ickygloomy and causing trouble for Buttssquat...</p>
+</li>
+<li>
+<p class="programme">5:11PM: Camp Lakebottom </p>
+<p>After touching a glowing orb from outer space, McGee, Gretchen and Squirt get super fantastic mega powers! / Then, McGee is sick and confined to his bed.</p>
+</li>
+<li>
+<p class="programme">5:37PM: Camp Lakebottom </p>
+<p>It&#39;s Western Week at camp and the gang finds themselves in the middle of a good ol&#39; fashioned show down! Then, the Monsters tuck the Campers in to bed and warn them of the Dream Weevil.</p>
+</li>
+<li>
+<p class="programme">6:03PM: Camp Lakebottom </p>
+<p>McGee befriends a frog-like alien creature that crash lands close by Camp Lakebottom. Then, McGee and the gang find an old Tiki Idol that comes to life after McGee plays its bongo drums.</p>
+</li>
+<li>
+<p class="programme">6:29PM: Camp Lakebottom </p>
+<p>It&#39;s Suzi&#39;s birthday and McGee ate her gift! Desperate to find her another gift McGee grows a mutant plant. Then, the Monsters build an arcade game for the Campers based on Camp Lakebottom.</p>
+</li>
+<li>
+<p class="programme">6:55PM: Camp Lakebottom </p>
+<p>The Campers find a time travelling clock on the beach and use it to take a trip through Camp Lakebottom&#39;s past and future. Then, the Bottom Dwellers come across a haunted cabin ride.</p>
+</li>
+<li>
+<p class="programme">7:22PM: Camp Lakebottom </p>
+<p>McGee is shrunk down to the size of an atom and accidentally gets slurped up by Buttsquat through his smoothie! Then, Gretchen loses her Kung Fu Chi.</p>
+</li>
+<li>
+<p class="programme">7:48PM: Camp Lakebottom </p>
+<p>A travelling salesman visits Lakebottom one rainy day and sells McGee a magic pencil. Then, looking to beat his rivals at the Ickygloomy Slopstical Course Race, McGee summons a Trainer Titan.</p>
+</li>
+<li>
+<p class="programme">8:14PM: Camp Lakebottom </p>
+<p>In an effort to enter the Camp Sunny Smiles beauty pageant Gretchen looks to connect with her girly side. Then, McGee and Buttsquat battle over who can make the best chili.</p>
+</li>
+<li>
+<p class="programme">8:40PM: Camp Lakebottom </p>
+<p>When the campers discover a prehistoric valley near Stinky Pits, they also find a cursed gem. Then, a fake treasure hunt between the camps takes a real and dangerous turn.</p>
+</li>
+<li>
+<p class="programme">9:07PM: Camp Lakebottom </p>
+<p>During an unfair polo match, McGee falls down an armadillo and wakes up in Bottomland, a bizarre version of Camp Lakebottom. Then, McGee builds Clayton, a magical clay Golem who follows his commands.</p>
+</li>
+<li>
+<p class="programme">9:33PM: Camp Lakebottom </p>
+<p>McGee, Gretchen and Squirt accidentally disturb the potato King. Then, McGee summons a &#39;Monster Hunter,&#39; doppelganger &#39;Rosebud&#39; from another dimension.</p>
+</li>
+<li>
+<p class="programme">9:59PM: Camp Lakebottom </p>
+<p>McGee, Gretchen and Buttsquat must beat Haggis MacJockstrap in a round of golf. Then, McGee convinces Sawyer to spruce up his &#39;Creepbook&#39; account.</p>
+</li>
+<li>
+<p class="programme">10:25PM: Camp Lakebottom </p>
+<p>McGee summons the Moon Dervish who will bring the Apocalypse unless a sasquatch dances for him. Then, McGee and Squirt have a falling out.</p>
+</li>
+<li>
+<p class="programme">10:52PM: Camp Lakebottom </p>
+<p>Gretchen, McGee and Squirt get trapped by witch who forces the campers into pizza slave labour. Then, Suzi gives Buttsquat a rare action figure that was sent in a care package meant for McGee.</p>
+</li>
+<li>
+<p class="programme">11:18PM: Camp Lakebottom </p>
+<p>McGee vows to protect Lakebottom&#39;s supernatural secrets from the prying host. Then, the campers befriend Poe, an elderly, former Lakebottom camper.</p>
+</li>
+<li>
+<p class="programme">11:44PM: Camp Lakebottom </p>
+<p>The campers summon Armand&#39;s old rival, Doofus the Clown, who vows to destroy the campers. Then, McGee prepares the &#39;best prank ever&#39;.</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:44PM the day before: Camp Lakebottom </p>
+<p>The campers summon Armand&#39;s old rival, Doofus the Clown, who vows to destroy the campers. Then, McGee prepares the &#39;best prank ever&#39;.</p>
+</li>
+<li>
+<p class="programme">12:10AM: Camp Lakebottom </p>
+<p>Eager to take the &#39;Scare and Freak Champ&#39; title from Gretchen, McGee accidentally summons Percy, a ghost with a very &#39;fiery&#39; personality. Then, the Bottomdwellers film Armand&#39;s horror masterpiece.</p>
+</li>
+<li>
+<p class="programme">12:36AM: Camp Lakebottom </p>
+<p>When McGee, Gretchen and Squirt become lost, deep in the schwamp, McGee and Gretchen argue about the right way back to Lakebottom. Then, Buttsquat challenges the CLB gang to a Capture the Flag game.</p>
+</li>
+<li>
+<p class="programme">1:02AM: Camp Lakebottom </p>
+<p>The campers build a race car to help Sawyer relive his pro-racing days. Then, Nanny Num Nums comes to Lakebottom.</p>
+</li>
+<li>
+<p class="programme">1:29AM: Camp Lakebottom </p>
+<p>Suzi invites her parents for a visit to Camp Lakebottom. Then, the campers train to be Sawyer&#39;s Zombie Scouts.</p>
+</li>
+<li>
+<p class="programme">1:55AM: Camp Lakebottom </p>
+<p>Squirt is eager to assist his idol, Dr. Sapstein, on his latest quest for the rare mocker bird. Then, McGee discovers a paintbrush that unleashes Sawyer&#39;s creative genius.</p>
+</li>
+<li>
+<p class="programme">2:21AM: Camp Lakebottom </p>
+<p>When McGee vows to &#34;out rock&#34; Buttsquat for Best Camp Song, he signs a contract with Sheba the Bandshee. Then, McGee&#39;s beloved, lucky rubber duck goes missing!</p>
+</li>
+<li>
+<p class="programme">2:47AM: Camp Lakebottom </p>
+<p>When Suzi gets bit by the green eyed jealousy bug, she literally turns green with envy. Then, McGee adopts a fire-breathing dragon named Lizzy who proves to be an unruly pet.</p>
+</li>
+<li>
+<p class="programme">3:14AM: Camp Lakebottom </p>
+<p>When things start disappearing around Lakebottom, the campers quickly realise McGee&#39;s hiccups are the cause. Then, McGee reads a storybook to help Squirt overcome his childhood fear.</p>
+</li>
+<li>
+<p class="programme">3:40AM: Camp Lakebottom </p>
+<p>The campers discover an enchanted flashlight and exchange particularly disturbing tales about the Dripper. Then, McStanger inhabits a post-apocalyptic world.</p>
+</li>
+<li>
+<p class="programme">4:06AM: Camp Lakebottom </p>
+<p>The campers track down a UFO inhabited by an alien from the planet Squipiter. Then, McGee and Buttsquat argue over who&#39;s a better space captain.</p>
+</li>
+<li>
+<p class="programme">4:32AM: Camp Lakebottom </p>
+<p>On the eve of Eekmas, McGee blames his toot on Squirt and is visited by three ghosts looking to save Camp Lakebottom. Then, the kids almost ruin the biggest monster holiday of the year!</p>
+</li>
+<li>
+<p class="programme">5:00AM: PopUp </p>
+<p>Looking to save Camp Lakebottom from being overtaken by the Grim Camper, McGee tries to prove how awesome Lakebottom really is. Then, the Bottom Dwellers come across a suitcase in the attic.</p>
+</li>
+<li>
+<p class="programme">6:00AM: PopUp </p>
+<p>While chasing his gopher-nemesis, Sawyer gets zapped into his brain bin and emerges super smart! Then, McGee takes over the Lakebottom chores when Rosebud heads to the spa.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">8:00AM: PopUp </p>
+<p>The campers try to reclaim their stolen Lakebottom items. Then, the campers convince Armand to protect his old spy nemesis, Abomina Lafur.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">10:00AM: PopUp </p>
+<p>Squirt is captured by a Tooth Troll who claims his baby tooth has enough power to summon all the teeth in the world. Then, Gretchen grows into a Queen Bee.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">12:00PM: PopUp </p>
+<p>Suzi and Gretchen get fused into a two-headed Gruzi! Then, Armand and the campers venture into the Petrifying Forest.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">2:00PM: PopUp </p>
+<p>The campers must travel back in time to the old west to prevent Grandpappy Black Butt from stealing the deed to Lakebottom. Then, McGee gives Sawyer a high-tech chip that turns him into a Zomborg.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">4:00PM: PopUp </p>
+<p>McGee becomes a human sweat hydrant after using zombie Sawye&#39;rs anti-sweat cream! Then, McGee gets covered in delicious s&#39;mores toppings, and is transformed into a s&#39;mores monster! A S&#39;Mogre!</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">6:00PM: PopUp </p>
+<p>Rosebud turns Camp Lakebottom into Camp LOCKDOWN-bottom! Then, Squirt develops a case of worms so bad, they try to EAT all of the Bottomdwellers!</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">8:00PM: PopUp </p>
+<p>Gretch&#39;s famous action-hero, movie-star parents visit Camp Lakebottom, and wind up getting a dramatic motivation they never dreamed of. Then, the kids discover an inter-dimensional portal.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+<li>
+<p class="programme">10:00PM: PopUp </p>
+<p>Buttsquat and McGee get digitised into a classic 80&#39;s video game. Then, the Bottomdwellers travel through the interdimensional porta to an all-Sasquatch version of Camp Lakebottom.</p>
+<p class="not_known">Audio description, subtitles and signing not known.</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

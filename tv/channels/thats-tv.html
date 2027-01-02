@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>That&#39;s TV listings</title>
+<style>
+/* Designed for partially sighted readers. Every text and background pair is at
+   least 7:1. There is one column at every size, so zooming in never causes
+   sideways scrolling. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --stripe: #eef3f8;
+  --text: #14181d;
+  --line: #5b6875;
+  --bar: #0b3558;
+  --bar-text: #ffffff;
+  --rule: #0b3558;
+  --link: #0b3558;
+  --yes: #0a4f27;
+  --yes-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101418;
+    --stripe: #1b2229;
+    --text: #f3f5f7;
+    --line: #8b99a7;
+    --bar: #1d3850;
+    --bar-text: #ffd866;
+    --rule: #ffd866;
+    --link: #ffd866;
+    --yes: #a5ecbb;
+    --yes-text: #0c1a11;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The padding stops a sticky heading from covering a link that gets focus. */
+html { scroll-padding-top: 6rem; font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* The column layout keeps the footer at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main { flex: 1 0 auto; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* The links to go home and back. They are on one line where they fit, and have
+   no boxes, so that they are not mistaken for the lists of links in the page. */
+nav { width: 100%; max-width: 56rem; margin: 0 auto; padding: 0.75rem 1rem 0; }
+
+nav ul { display: flex; flex-wrap: wrap; column-gap: 2rem; border: 0; }
+
+nav li, nav li:nth-child(even) { padding: 0; border: 0; background: none; }
+
+nav a {
+  display: block;
+  padding: 0.5rem 0;
+  color: var(--link);
+  font-weight: bold;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+nav a:hover { background: var(--bar); color: var(--bar-text); box-shadow: 0 0 0 0.3rem var(--bar); }
+
+nav a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+/* The line spans the window, and the text lines up with the page above. */
+footer { border-top: 0.4rem solid var(--rule); background: var(--stripe); }
+
+footer p { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+footer p + p { padding-top: 0; }
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.2; }
+
+p { margin: 0; }
+
+main > p + p, main > ul + p { margin-top: 1rem; }
+
+h2, h3 {
+  margin: 3rem 0 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--bar);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* A heading with more headings under it, instead of a list. */
+h2.group {
+  margin-top: 4rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 0.4rem solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+h2.group + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
+
+ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
+
+li { padding: 1rem; }
+
+li + li { border-top: 2px solid var(--line); }
+
+li:nth-child(even) { background: var(--stripe); }
+
+li p + p { margin-top: 0.4rem; }
+
+.programme { font-size: 1.25rem; font-weight: bold; line-height: 1.4; }
+
+.nothing { padding: 1rem; border: 2px solid var(--line); border-top: 0; }
+
+/* Links fill the whole row, so there is a large area to press. Without a
+   heading bar above it, a list of links has its own top edge. */
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+
+.links li { padding: 0; }
+
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+
+.links a {
+  display: block;
+  padding: 0.9rem 1rem;
+  color: var(--link);
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+.links a:hover { background: var(--bar); color: var(--bar-text); }
+
+.links a:focus-visible { outline: 0.25rem solid var(--link); outline-offset: -0.4rem; }
+
+.links a:hover:focus-visible { outline-color: var(--bar-text); }
+
+/* The favourites buttons do nothing without JavaScript, so they are hidden until
+   it runs. The link and its button are inline, not flex, so that screen readers
+   treat them as one line. */
+.favourite, .actions { display: none; }
+
+.can-save .actions { display: block; padding: 0.8rem 1rem; border: 2px solid var(--line); border-top: 0; }
+
+.can-save .favourite { display: inline-block; }
+
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
+button {
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--link);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Filled in once added, so it stands out by shape as well as by wording. */
+button.added, button:hover { background: var(--bar); color: var(--bar-text); }
+
+button:focus-visible { outline: 0.25rem solid var(--link); outline-offset: 0.2rem; }
+
+.can-save .links .favourite { margin: 0 1rem 1rem; vertical-align: middle; }
+
+.links .error, .actions .error { padding: 0 1rem 1rem; font-weight: bold; }
+
+.actions .error { padding: 0.6rem 0 0; }
+
+@media (min-width: 50em) {
+  .can-save .links .with-favourite a { display: inline-block; width: calc(50% - 0.5rem); vertical-align: middle; }
+  .can-save .links .favourite { max-width: calc(50% - 1.5rem); margin: 0.5rem 0; }
+}
+
+/* Parts of the favourites page that are only shown when they apply. */
+[hidden] { display: none !important; }
+
+main > .message { margin-top: 1rem; }
+
+/* A solid block, so it stands out by shape as well as colour. The border keeps
+   it visible in forced colours. */
+.available {
+  width: fit-content;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid var(--yes);
+  border-radius: 0.4rem;
+  background: var(--yes);
+  color: var(--yes-text);
+  font-weight: bold;
+}
+
+/* Keep the heading of the list in view, but only where there is room to
+   spare. On a phone a date wraps to three lines and would cover too much. */
+@media (min-height: 40em) and (min-width: 40em) {
+  h2:not(.group), h3 { position: sticky; top: 0; }
+}
+
+@media print {
+  html { font-size: 14pt; }
+  h2:not(.group), h3 { position: static; }
+  h2, h3 { break-after: avoid; }
+  li { break-inside: avoid; }
+  .can-save .favourite, .can-save .actions { display: none; }
+  .can-save .links .with-favourite a { width: auto; }
+  nav { display: none; }
+  body { display: block; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+<ul role="list">
+<li><a href="../../index.html">Home</a></li>
+<li><a href="index.html">Back to TV listings by channel</a></li>
+</ul>
+</nav>
+<main>
+<h1>That&#39;s TV listings</h1>
+<p>Last updated: Saturday 2 January 2027 at 12:04AM</p>
+<div class="actions"><button type="button" class="favourite" data-channel="ThatsTV.uk" data-remove="Remove That&#39;s TV from favourites">Add That&#39;s TV to favourites</button></div>
+<ul role="list" class="links">
+<li><a href="thats-tv.docx">Word version</a></li>
+<li><a href="thats-tv.txt">Plain text version</a></li>
+<li><a href="thats-tv-audio-described.html">Only show audio described programmes</a></li>
+</ul>
+
+<section>
+<h2>Today, Saturday 2 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Benidorm </p>
+<p>When Noreen and Pauline return to the Solana, Pauline&#39;s writer&#39;s block disappears on finding her muse. Meanwhile, Monty is worried about Sammy, but how can he lose &#34;the fear&#34;? Series 10, episode 5</p>
+</li>
+<li>
+<p class="programme">1:00AM: Minder </p>
+<p>Penniless and facing the threat of deportation from Australia, Ray and Arthur must try to raise funds for a return airfare home. Series 9, episode 13: For a Few Dollars More</p>
+</li>
+<li>
+<p class="programme">2:00AM: Birds of a Feather </p>
+<p>Dorien&#39;s Book Group is convening to discuss Crime and Punishment - which turns out to be rather applicable to the events that unfold in Tracey&#39;s household. Series 11, episode 5: Tracey&#39;s Choice</p>
+</li>
+<li>
+<p class="programme">2:25AM: Goodnight Sweetheart </p>
+<p>Gary thinks that Yvonne is having an affair, so he asks Ron to spy on her. Plus, Gary and Phoebe join a concert troupe in Belgium, but their efforts are quickly thwarted. Series 6, episode 7: How I Won the War</p>
+</li>
+<li>
+<p class="programme">2:50AM: Man About The House </p>
+<p>George needs help finding the answers for all the competitions he enters. Luckily, Robin is starting a new job selling encyclopedias and is looking for his first buyer. Series 5, episode 3: A Little Knowledge</p>
+</li>
+<li>
+<p class="programme">3:15AM: Kenny Everett Video Show </p>
+<p>With Thin Lizzy and Levinsky Sinclair. The legendary BAFTA-winning music and comedy show from Thames TV (1979). All in the best possible taste!</p>
+</li>
+<li>
+<p class="programme">3:40AM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">4:00AM: Shop: Jet Hawk </p>
+<p>Jet Hawk is cordless, rechargeable and turns any water source into a powerful pressure washer. Call or visit highstreettv.com for more details. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">4:30AM: Shop: Dri Buddi Compact </p>
+<p>JML Presents the Dri Buddi Compact. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">5:30AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:00AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:30AM: Shop: eFoldi </p>
+<p>eFOLDi. Shop Our Range - Award Winning eFOLDi Ultra Lightweight Electric Folding Mobility Scooters. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">7:00AM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">7:20AM: On The Buses </p>
+<p>Conductress Edna gets evicted and Stan persuades Mum to take her as a lodger, along with her very big dog, Coco. Ultimately Stan ends up dog-sitting whilst Edna goes out with Jack. Series 3, episode 13: On The Make</p>
+</li>
+<li>
+<p class="programme">7:45AM: On The Buses </p>
+<p>The family are going to stay with Aunt Maud, so Stan is hopeful to have the house to himself with girl-friend Suzy. But first he has to repair the sidecar which takes some time. Series 4, episode 1: Nowhere to Go</p>
+</li>
+<li>
+<p class="programme">8:10AM: On The Buses </p>
+<p>Blakey has fallen for canteen worker Molly and wants to marry her and go and live in the country. Jack and Stan are not pleased when they see Stewart, the tough new inspector. Series 4, episode 2: The Canteen Girl</p>
+</li>
+<li>
+<p class="programme">8:40AM: On The Buses </p>
+<p>When an article appears to claim that bus crew are prone to a short life expectancy, Jack and Stan subject themselves to a routine of physical jerks and healthy living. Series 4, episode 3: Dangerous Driving</p>
+</li>
+<li>
+<p class="programme">9:10AM: On The Buses </p>
+<p>Olive is offended when Arthur gets too friendly with a conductress at the social club, and she leaves in a huff. When Arthur fails to come home, Olive decides to throw him out. Series 4, episode 4: The Other Woman</p>
+</li>
+<li>
+<p class="programme">9:40AM: On The Buses Xmas 1970 </p>
+<p>Jack and Stan are in the inspector&#39;s bad books for using the bus to collect Christmas presents so, when another crew report sick, he has the two men working on Christmas Day. Series 4, episode 5: Christmas Duty</p>
+</li>
+<li>
+<p class="programme">10:10AM: On The Buses </p>
+<p>Stan needs to transport Arthur and Olive&#39;s new bed to the house so he uses the &#39;L&#39; bus, the passenger-free bus used to train drivers. However the bus breaks down. Series 4, episode 6: The &#39;L&#39; Bus</p>
+</li>
+<li>
+<p class="programme">10:45AM: On The Buses </p>
+<p>Blakey takes sadistic pleasure in making Stan and Jack man the bus for the dreaded kids outing. It starts badly when Blakey accuses Stan of giving his nephew a girlie magazine. Series 4, episode 7: The Kids&#39; Outing</p>
+</li>
+<li>
+<p class="programme">11:15AM: On The Buses </p>
+<p>As a tenth anniversary present, Aunt Maud sends Olive and Arthur a dog, but he eats Arthur&#39;s food and gives him a sneezing allergy, so Olive takes him back on the bus. Series 4, episode 8: The Anniversary</p>
+</li>
+<li>
+<p class="programme">11:45AM: Bless This House </p>
+<p>Sid barges in on Sally&#39;s job interview and leaves her absolutely furious. Stars Sid James. Series 3, episode 12: A Girl&#39;s Worst Friend Is Her Father</p>
+</li>
+<li>
+<p class="programme">12:15PM: Bless This House </p>
+<p>The Abbotts&#39; finances look set to take a turn for the better, and everyone has plans for the money. Stars Sid James. Series 4, episode 1: Money Is the Root of...</p>
+</li>
+<li>
+<p class="programme">12:45PM: Bless This House </p>
+<p>Jean is upset when Mike and Sally announce that they are both leaving home. Stars Sid James. Series 4, episode 2: And They Will Come Home!</p>
+</li>
+<li>
+<p class="programme">1:15PM: Bless This House </p>
+<p>Sid and Jean are roped into looking after Betty and Trev&#39;s baby for two whole days. Stars Sid James. Series 4, episode 3: Who&#39;s Minding the Baby?</p>
+</li>
+<li>
+<p class="programme">1:50PM: Bless This House </p>
+<p>Sid lays down the law when Mike and Sally bring home goods that may not have come by honest means. Stars Sid James. Series 4, episode 4: A Beef in His Bonnet</p>
+</li>
+<li>
+<p class="programme">2:20PM: Bless This House </p>
+<p>Mike has found his true love and announces that he is getting married. Stars Sid James. Series 4, episode 5: The Bells Are Ringing!</p>
+</li>
+<li>
+<p class="programme">2:50PM: Bless This House </p>
+<p>Sid and Jean plan a party to celebrate their silver wedding anniversary. Stars Sid James. Series 4, episode 6: The First 25 Years Are the Worst</p>
+</li>
+<li>
+<p class="programme">3:20PM: On The Buses Xmas 1970 </p>
+<p>Jack and Stan are in the inspector&#39;s bad books for using the bus to collect Christmas presents so, when another crew report sick, he has the two men working on Christmas Day. Series 4, episode 5: Christmas Duty</p>
+</li>
+<li>
+<p class="programme">3:50PM: On The Buses Xmas 1971 </p>
+<p>Arthur&#39;s mother and younger sister Linda are visiting for Christmas, Jack suggests that Linda might like to attend the depot&#39;s Boxing Day Social. Series 5, episode 15: Boxing Day Social</p>
+</li>
+<li>
+<p class="programme">4:20PM: George &amp; Mildred </p>
+<p>When Mildred discovers that George has been writing love letters to another woman, a marriage counsellor is brought in over his refusal to discuss it. Series 2, episode 6: The Dorothy Letters</p>
+</li>
+<li>
+<p class="programme">4:50PM: George &amp; Mildred </p>
+<p>George has to go behind Mildred&#39;s back to finance a get-rich-quick scheme proposed by Jerry. Series 3, episode 1: Opportunity Knocks</p>
+</li>
+<li>
+<p class="programme">5:25PM: George &amp; Mildred </p>
+<p>When the Ropers marital bed falls apart and they shop for a new one, George must admit something to Mildred about their financial status - and she isn&#39;t best pleased. Series 3, episode 2: And So To Bed</p>
+</li>
+<li>
+<p class="programme">5:55PM: George &amp; Mildred </p>
+<p>Mildred is thrilled when her mother arrives bringing a letter for her from an American airman with whom she had a wartime fling. Series 3, episode 3: I Believe in Yesterday</p>
+</li>
+<li>
+<p class="programme">6:25PM: George &amp; Mildred </p>
+<p>George is looking for a job, and Mildred has high hopes for her prospective breadwinner, but, as usual, she is disappointed. Series 3, episode 4: The Four Letter Word</p>
+</li>
+<li>
+<p class="programme">6:55PM: George &amp; Mildred </p>
+<p>When Ann&#39;s new baby arrives, it is up to the Ropers to rally round - not that they have any experience of delivering babies. Series 3, episode 5: The Delivery Man</p>
+</li>
+<li>
+<p class="programme">7:25PM: George &amp; Mildred Xmas 1977 </p>
+<p>Jeffrey is directing the Christmas pantomime Cinderella. Mildred is one of the Ugly Sisters. Unfortunately she loses her voice so inevitably, George replaces her. Series 2, episode 7: No Business Like Show Business</p>
+</li>
+<li>
+<p class="programme">7:55PM: Minder </p>
+<p>Arthur gets involved with Clive Cosgrove, who has several businesses, each run by a woman he is married to. Series 5, episode 3: A Number of Old Wives Tales</p>
+</li>
+<li>
+<p class="programme">9:00PM: Benidorm </p>
+<p>Joyce is furious with Monty, but a chance meeting with Sammy Valentino means that he might get his job back. Meanwhile, Eddie proceeds to add to the Dawsons&#39; frosty relations with Cyd. Series 10, episode 4</p>
+</li>
+<li>
+<p class="programme">9:55PM: George &amp; Mildred </p>
+<p>George faces up to the loss of his budgie, Oscar, while Mildred is busy hunting for quality jumble to donate. Series 2, episode 1: Jumble Pie</p>
+</li>
+<li>
+<p class="programme">10:30PM: Bless This House </p>
+<p>Jean is upset when Mike and Sally announce that they are both leaving home. Stars Sid James. Series 4, episode 2: And They Will Come Home!</p>
+</li>
+<li>
+<p class="programme">11:00PM: Benidorm </p>
+<p>When Noreen and Pauline return to the Solana, Pauline&#39;s writer&#39;s block disappears on finding her muse. Meanwhile, Monty is worried about Sammy, but how can he lose &#34;the fear&#34;? Series 10, episode 5</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tomorrow, Sunday 3 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Benidorm </p>
+<p>Sammy convinces Monty that he is ready for his debut at Neptune&#39;s with an impromptu performance for a devout fan. Meanwhile, Noreen senses the arrival of her twin sister Doreen. Series 10, episode 6</p>
+</li>
+<li>
+<p class="programme">12:55AM: Minder </p>
+<p>Arthur needs to raise some cash fast, but will insurance fraud and pawning the jewellery of &#39;er indoors&#39; raise more problems than it will solve? Series 10, episode 1: A Fridge Too Far</p>
+</li>
+<li>
+<p class="programme">2:00AM: Birds of a Feather </p>
+<p>Tracey is out of prison. Sharon gets a job as a school dinners supervisor and recruits Garth as her cook and Tracey as her washer-up. Series 11, episode 6: The Chief, The Cook, His Mum and Her Lodger</p>
+</li>
+<li>
+<p class="programme">2:20AM: Goodnight Sweetheart </p>
+<p>Gary and Phoebe&#39;s nightclub falls foul to a protection racket. Ron is heartbroken after being dumped by Flic, and Yvonne receives a rude surprise. Series 6, episode 8: Something Fishie</p>
+</li>
+<li>
+<p class="programme">2:50AM: Man About The House </p>
+<p>While the flatmates compete to get the flat to themselves to entertain friends, George is trying to find jobs to avoid Mildred. Series 5, episode 4: Love and Let Love</p>
+</li>
+<li>
+<p class="programme">3:15AM: Kenny Everett Video Show </p>
+<p>With Leo Sayer and The Real Thing. The legendary BAFTA-winning music and comedy show from Thames TV (1979). All in the best possible taste!</p>
+</li>
+<li>
+<p class="programme">3:35AM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">4:00AM: Shop: Dri Buddi Compact </p>
+<p>JML Presents the Dri Buddi Compact. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">4:30AM: Shop: Jet Hawk </p>
+<p>Jet Hawk is cordless, rechargeable and turns any water source into a powerful pressure washer. Call or visit highstreettv.com for more details. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">5:00AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">5:30AM: Shop: Dri Buddi Compact </p>
+<p>JML Presents the Dri Buddi Compact. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:00AM: Shop: eFoldi </p>
+<p>eFOLDi. Shop Our Range - Award Winning eFOLDi Ultra Lightweight Electric Folding Mobility Scooters. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:30AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">7:00AM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">7:20AM: Please Sir! </p>
+<p>Headmaster Cromwell&#39;s latest idea is a competition for a new school song to commemorate the first meeting of his newly-formed Old Fennians Association. Series 4, episode 14: Old Fennians Day</p>
+</li>
+<li>
+<p class="programme">7:45AM: Please Sir! </p>
+<p>The &#34;Clean Up Fenn Street&#34; campaign is in full swing. Godber is ordered to assist Potter with waste collection and everything is dumped into the incinerator. Series 4, episode 15: What Are You Incinerating?</p>
+</li>
+<li>
+<p class="programme">8:15AM: Rising Damp </p>
+<p>When a new lodger arrives at the house, Rigsby&#39;s soon calling the Samaritans to stop a suicide attempt. But which of the residents will come off worse? Series 3, episode 4: The Good Samaritans</p>
+</li>
+<li>
+<p class="programme">8:40AM: Rising Damp </p>
+<p>Miss Jones raises suspicions about new tenant Madeline. Rigsbys not too bothered about her brand of &#34;modern interpretive dancing&#34;, but isn&#39;t that keen on her partner. Series 3, episode 5: Fawcett&#39;s Python</p>
+</li>
+<li>
+<p class="programme">9:10AM: Bless This House </p>
+<p>Sally and Jean are convinced the chair Sid has brought home is riddled with woodworm. Stars Sid James. Series 5, episode 3: The Biggest Woodworm in the World</p>
+</li>
+<li>
+<p class="programme">9:45AM: Bless This House </p>
+<p>Sally and Mike hatch a money-making scheme to pay for a holiday. Stars Sid James. Series 5, episode 4: Home Tweet Home</p>
+</li>
+<li>
+<p class="programme">10:15AM: Bless This House </p>
+<p>Jean feels her marriage has gone stale and sets out to put the spark back into it. Stars Sid James. Series 5, episode 5: You&#39;re Never Too Old to Be Young</p>
+</li>
+<li>
+<p class="programme">10:50AM: Bless This House </p>
+<p>Sid&#39;s boss wants Jean to star in his production of The Pirates of Penzance. Stars Sid James. Series 5, episode 6: The Policeman, the Paint and the Pirates</p>
+</li>
+<li>
+<p class="programme">11:20AM: Bless This House </p>
+<p>The family are being very secretive about Sid&#39;s birthday present, and his curiosity is getting the better of him. Stars Sid James. Series 5, episode 7: Happy Birthday Sid!</p>
+</li>
+<li>
+<p class="programme">11:45AM: Bless This House </p>
+<p>Sid is far from happy when Mike and Sally invite a homeless man to stay. Stars Sid James. Series 5, episode 8: Freedom Is...</p>
+</li>
+<li>
+<p class="programme">12:15PM: Bless This House </p>
+<p>Sid finds himself accidentally nominated as the new chairman of the residents&#39; association. Stars Sid James. Series 5, episode 9: Mr Chairman...</p>
+</li>
+<li>
+<p class="programme">12:45PM: Bless This House </p>
+<p>Sid is asked to organise the wedding of the daughter of one of Jean&#39;s cousins. Stars Sid James. Series 5, episode 10: And Afterwards At...</p>
+</li>
+<li>
+<p class="programme">1:15PM: On The Buses </p>
+<p>Despite being a full-grown man Stan still has to try and smuggle women into his room behind the backs of his disapproving Mum and Arthur so he rents a room at Blakey&#39;s house. Series 5, episode 2: Stan&#39;s Room</p>
+</li>
+<li>
+<p class="programme">1:45PM: On The Buses </p>
+<p>Arthur has been gone for six months, so Stan takes Olive to the divorce court. Afterwards she can&#39;t bear to be alone, but Stan has a date. Series 7, episode 1: Olive&#39;s Divorce</p>
+</li>
+<li>
+<p class="programme">2:15PM: On The Buses </p>
+<p>Stan needs to transport Arthur and Olive&#39;s new bed to the house so he uses the &#39;L&#39; bus, the passenger-free bus used to train drivers. However the bus breaks down. Series 4, episode 6: The &#39;L&#39; Bus</p>
+</li>
+<li>
+<p class="programme">2:50PM: On The Buses </p>
+<p>Blakey takes sadistic pleasure in making Stan and Jack man the bus for the dreaded kids outing. It starts badly when Blakey accuses Stan of giving his nephew a girlie magazine. Series 4, episode 7: The Kids&#39; Outing</p>
+</li>
+<li>
+<p class="programme">3:20PM: On The Buses </p>
+<p>As a tenth anniversary present, Aunt Maud sends Olive and Arthur a dog, but he eats Arthur&#39;s food and gives him a sneezing allergy, so Olive takes him back on the bus. Series 4, episode 8: The Anniversary</p>
+</li>
+<li>
+<p class="programme">3:50PM: On The Buses </p>
+<p>The chairs in the Butler house need to be re-upholstered so Stan smuggles material used for the bus seats out of the depot. All goes well until Blakey drops by. Series 4, episode 9: Cover Up</p>
+</li>
+<li>
+<p class="programme">4:20PM: George &amp; Mildred </p>
+<p>It&#39;s a sad day when George takes his father to an old folks home, but the next day is even worse for Mildred, as unwelcome guests turn up. Series 3, episode 6: Life With Father</p>
+</li>
+<li>
+<p class="programme">4:50PM: George &amp; Mildred </p>
+<p>George finally finds his vocation, much to Mildred&#39;s delight, but it&#39;s a line of work that may make him unpopular - and now she needs a stiff drink. Series 4, episode 1: Just The Job</p>
+</li>
+<li>
+<p class="programme">5:20PM: George &amp; Mildred </p>
+<p>Mildred faces the prospect of becoming a step-grandmother when George&#39;s past catches up with him. Series 4, episode 2: Days of Beer and Rosie</p>
+</li>
+<li>
+<p class="programme">5:55PM: George &amp; Mildred </p>
+<p>Mildred gets a bee in her bonnet about having a Hollywood-style shower fitted, but where can she find someone to do it on the cheap? Series 4, episode 3: You Must Have Showers</p>
+</li>
+<li>
+<p class="programme">6:20PM: George &amp; Mildred </p>
+<p>After resigning from his job, George wonders how he can break the news to Mildred without incurring her wrath. Series 4, episode 4: All Work and No Pay</p>
+</li>
+<li>
+<p class="programme">6:55PM: George &amp; Mildred </p>
+<p>George has to babysit Tarquin when Jeffrey and Ann entrust him to the Ropers for the day. What could go wrong? Series 4, episode 5: Nappy Days</p>
+</li>
+<li>
+<p class="programme">7:25PM: George &amp; Mildred </p>
+<p>Mildred wants her dog Truffles to have all the things she never had - and this includes the joys of motherhood. Series 4, episode 6: The Mating Game</p>
+</li>
+<li>
+<p class="programme">7:55PM: Minder </p>
+<p>When Arthur&#39;s author friend learns that her ex-husband has sold her house without permission, she hires Terry to help with ideas and Arthur to help get the money back. Series 5, episode 4: The Second Time Around</p>
+</li>
+<li>
+<p class="programme">9:00PM: Benidorm </p>
+<p>When Noreen and Pauline return to the Solana, Pauline&#39;s writer&#39;s block disappears on finding her muse. Meanwhile, Monty is worried about Sammy, but how can he lose &#34;the fear&#34;? Series 10, episode 5</p>
+</li>
+<li>
+<p class="programme">9:55PM: George &amp; Mildred </p>
+<p>Mildred is pleased when George gives her an anniversary present - but less pleasant surprises are in store. Series 2, episode 2: All Around The Clock</p>
+</li>
+<li>
+<p class="programme">10:25PM: Bless This House </p>
+<p>Sid and Jean are roped into looking after Betty and Trev&#39;s baby for two whole days. Stars Sid James. Series 4, episode 3: Who&#39;s Minding the Baby?</p>
+</li>
+<li>
+<p class="programme">11:00PM: Benidorm </p>
+<p>Sammy convinces Monty that he is ready for his debut at Neptune&#39;s with an impromptu performance for a devout fan. Meanwhile, Noreen senses the arrival of her twin sister Doreen. Series 10, episode 6</p>
+</li>
+<li>
+<p class="programme">11:55PM: Benidorm </p>
+<p>Joyce is furious with Monty and Sam; together they plot to get rid of Sammy. Doreen, meanwhile, introduces a shell-shocked Pauline to her new boyfriend, and sends her saucy novel to publishers. Series 10, episode 7</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Monday 4 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Benidorm </p>
+<p>Joyce is furious with Monty and Sam; together they plot to get rid of Sammy. Doreen, meanwhile, introduces a shell-shocked Pauline to her new boyfriend, and sends her saucy novel to publishers. Series 10, episode 7</p>
+</li>
+<li>
+<p class="programme">12:55AM: Minder </p>
+<p>When Arthur, Dave and Ray take a trip across the English Channel to take advantage of duty-free prices, it&#39;s Arthur who ultimately gets taken advantage of. Series 10, episode 2: Another Case of Van Blank</p>
+</li>
+<li>
+<p class="programme">2:00AM: Birds of a Feather </p>
+<p>Sharon makes plans to take Tracey and Dorien on a madcap 70s weekender, but there is no dressing up the news that Tracey is about to receive. Series 11, episode 7: Without a Trace</p>
+</li>
+<li>
+<p class="programme">2:20AM: Goodnight Sweetheart </p>
+<p>When Gary discovers his photo in a biography of Noel Coward, he heads back in time to try and erase it from existence before Yvonne gets a chance to see it. Series 6, episode 9: Flash Bang Wallop</p>
+</li>
+<li>
+<p class="programme">2:50AM: Man About The House </p>
+<p>When Mildred enters a flower arranging competition, Chrissy offers her a plant from her garden. When Larry sees one in Chrissy&#39;s flat he thinks it is a cannabis plant. Series 5, episode 5: How Does Your Garden Grow</p>
+</li>
+<li>
+<p class="programme">3:15AM: Kenny Everett Video Show </p>
+<p>With The Pretenders and Darts. The legendary BAFTA-winning music and comedy show from Thames TV (1979). All in the best possible taste!</p>
+</li>
+<li>
+<p class="programme">3:35AM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">4:00AM: Shop: Jet Hawk </p>
+<p>Jet Hawk is cordless, rechargeable and turns any water source into a powerful pressure washer. Call or visit highstreettv.com for more details. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">4:30AM: Shop: Dri Buddi Compact </p>
+<p>JML Presents the Dri Buddi Compact. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">5:30AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:00AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:30AM: Shop: eFoldi </p>
+<p>eFOLDi. Shop Our Range - Award Winning eFOLDi Ultra Lightweight Electric Folding Mobility Scooters. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">7:00AM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">7:05AM: Please Sir! </p>
+<p>It&#39;s the first day at Fenn Street Secondary School for Mr Hedges and he is given the worst form in the school. Can his apparent Karate skills tame 5c? Series 1, episode 1: The Welcome Mat</p>
+</li>
+<li>
+<p class="programme">7:45AM: Kenny Everett Video Cassette </p>
+<p>With BA Robertson and Mel Smith. The legendary BAFTA-winning comedy show from Thames TV (1981). All in the best possible taste!</p>
+</li>
+<li>
+<p class="programme">8:10AM: Rising Damp Xmas 1975 </p>
+<p>Rigsby is facing the prospect of a lonely Christmas, until Alan and Philip arrive unexpectedly. Classic sitcom about a miserly landlord. Series 2, episode 8: For the Man Who Has Everything (Christmas Special 1975)</p>
+</li>
+<li>
+<p class="programme">8:40AM: Upstairs Downstairs </p>
+<p>It&#39;s November 1907 and the loss of Emily has affected the staff a great deal, but Mrs Bridges appears to be so upset that she can no longer contain her emotions. Series 1, episode 9: Why Is Her Door Locked?</p>
+</li>
+<li>
+<p class="programme">9:45AM: Please Sir! </p>
+<p>Mr Hedges is growing increasingly worried about Dennis&#39; lack of a job when he leaves school. One possibility is working as a stable boy at the local brewery. Series 3, episode 12: Situations Vacant</p>
+</li>
+<li>
+<p class="programme">10:15AM: Duty Free </p>
+<p>David and Amy Pearce arrive in Spain for their &#39;second honeymoon&#39; using David&#39;s redundancy pay. Series 1, episode 1: Viva Espana</p>
+</li>
+<li>
+<p class="programme">10:45AM: On The Buses </p>
+<p>Stan is to be the best man when his friend Bill marries Sally, Blakey&#39;s niece. Stan and Jack get drunk on the stag night and wake up the whole house trying to find hang-over cures. Series 5, episode 3: The Best Man</p>
+</li>
+<li>
+<p class="programme">11:15AM: On The Buses </p>
+<p>Blakey is taking his mother to Brighton so the Butlers agree to look after his tank of tropical fish and his pedigree dachshund bitch Mitzi. Series 5, episode 4: The Inspector&#39;s Pets</p>
+</li>
+<li>
+<p class="programme">11:45AM: Bless This House </p>
+<p>Jean is shocked to discover that one of the neighbours is having a fling, and must decide whether to say anything. Stars Sid James. Series 3, episode 3: To Tell or Not to Tell</p>
+</li>
+<li>
+<p class="programme">12:15PM: Bless This House </p>
+<p>A long-lost cousin of Sid&#39;s turns up out of the blue from America. Stars Sid James. Series 3, episode 4: Blood Is Thicker Than Water</p>
+</li>
+<li>
+<p class="programme">12:45PM: Rising Damp </p>
+<p>Miss Jones sees a prowler through her window, and Rigsby suspects everyone else. A police detective appears and begins to investigate. Series 1, episode 6: The Prowler</p>
+</li>
+<li>
+<p class="programme">1:15PM: Rising Damp </p>
+<p>An election polarises the household. Rigsby supports the Conservatives, Alan and Philip lean towards Labour, whilst Miss Jones is impressed with the Liberal candidate. Series 1, episode 7: Stand Up and Be Counted</p>
+</li>
+<li>
+<p class="programme">1:45PM: Man About The House </p>
+<p>Having been thrown out of his flat, Larry is staying with Robin. But when the Ropers decide to convert the attic into another flat, Larry moves into it. Series 3, episode 1: Cuckoo In The Nest</p>
+</li>
+<li>
+<p class="programme">2:15PM: George &amp; Mildred </p>
+<p>George begins to resent the fact that Mildred treats the dog better than she does him. Should he be trusted to take Truffles for a walk in the park? Series 1, episode 7: The Little Dog Laughed</p>
+</li>
+<li>
+<p class="programme">2:50PM: George &amp; Mildred </p>
+<p>The Ropers discover that the local pub serves draught gin and tonic. Meanwhile, George accuses his next-door neighbour of attempted murder. Series 1, episode 8: Best Foot Forward</p>
+</li>
+<li>
+<p class="programme">3:15PM: Minder </p>
+<p>Des asks Terry to help him deliver a car. Arthur asks Terry to mind a magistrate but one of these good deeds could land Terry in court and serving time. Series 2, episode 12: Caught In the Act, Fact</p>
+</li>
+<li>
+<p class="programme">4:20PM: On The Buses </p>
+<p>Stan&#39;s instincts are aroused when he sees Stella, the new canteen girl. He starts to date her but ends up by lending her money for her rent and fails to get her to stay the night. Series 4, episode 13: Not Tonight</p>
+</li>
+<li>
+<p class="programme">4:50PM: On The Buses </p>
+<p>As an aid to married conductresses with small children, the bus company opens a creche, run by an elderly nurse. Stan suggests that Olive would be suitable as the nurse&#39;s assistant. Series 5, episode 1: The Nursery</p>
+</li>
+<li>
+<p class="programme">5:20PM: Bless This House </p>
+<p>Sid is trusted with delivering his chief executive&#39;s brand new Rolls-Royce. What could possibly go wrong? Stars Sid James. Series 2, episode 11: A Rolls by Any Other Name</p>
+</li>
+<li>
+<p class="programme">5:50PM: Bless This House </p>
+<p>Sally&#39;s new fascination with the supernatural leads her to hold a seance with Jean and Betty. Stars Sid James. Series 2, episode 12: A Touch of the Unknown</p>
+</li>
+<li>
+<p class="programme">6:20PM: Goodnight Sweetheart </p>
+<p>When Gary enters Duckett&#39;s Passage from the wrong end, he finds himself in the 1880s where Jack the Ripper is on the loose. Series 6, episode 5: The &#39;Ouses in Between</p>
+</li>
+<li>
+<p class="programme">6:55PM: George &amp; Mildred </p>
+<p>George begins to resent the fact that Mildred treats the dog better than she does him. Should he be trusted to take Truffles for a walk in the park? Series 1, episode 7: The Little Dog Laughed</p>
+</li>
+<li>
+<p class="programme">7:25PM: George &amp; Mildred </p>
+<p>The Ropers discover that the local pub serves draught gin and tonic. Meanwhile, George accuses his next-door neighbour of attempted murder. Series 1, episode 8: Best Foot Forward</p>
+</li>
+<li>
+<p class="programme">7:55PM: Minder </p>
+<p>After being left in an industrial freezer, Terry looks for alternative employment and gets work helping out an old friend in the second hand furniture business. Series 5, episode 5: Second Hand Pose</p>
+</li>
+<li>
+<p class="programme">9:00PM: Benidorm </p>
+<p>Sammy convinces Monty that he is ready for his debut at Neptune&#39;s with an impromptu performance for a devout fan. Meanwhile, Noreen senses the arrival of her twin sister Doreen. Series 10, episode 6</p>
+</li>
+<li>
+<p class="programme">9:55PM: George &amp; Mildred </p>
+<p>Mildred is pleased when George gives her an anniversary present - but less pleasant surprises are in store. Series 2, episode 3: All Around The Clock</p>
+</li>
+<li>
+<p class="programme">10:30PM: Bless This House </p>
+<p>Sid lays down the law when Mike and Sally bring home goods that may not have come by honest means. Stars Sid James. Series 4, episode 4: A Beef in His Bonnet</p>
+</li>
+<li>
+<p class="programme">11:00PM: Benidorm </p>
+<p>Joyce is furious with Monty and Sam; together they plot to get rid of Sammy. Doreen, meanwhile, introduces a shell-shocked Pauline to her new boyfriend, and sends her saucy novel to publishers. Series 10, episode 7</p>
+</li>
+<li>
+<p class="programme">11:55PM: Benidorm </p>
+<p>The chips are down for Monty after Joyce sacks him, and he needs a job - fast. Meanwhile, Kenneth wakes up in Blow and Go, and finds himself inadvertently bricked in! Series 10, episode 8</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Tuesday 5 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Benidorm </p>
+<p>The chips are down for Monty after Joyce sacks him, and he needs a job - fast. Meanwhile, Kenneth wakes up in Blow and Go, and finds himself inadvertently bricked in! Series 10, episode 8</p>
+</li>
+<li>
+<p class="programme">12:55AM: Minder </p>
+<p>Arthur&#39;s chum Sidney comes to him for protection from a murderer, but Arthur&#39;s idea of a safe house is a caravan belonging to Dave&#39;s sister. Series 10, episode 3: All Things Brighton Beautiful</p>
+</li>
+<li>
+<p class="programme">2:00AM: Birds of a Feather </p>
+<p>Tracey and Sharon take a trip to a Spa to cope with Tracey&#39;s shattering news and try to make plans for the future. Dorien prepares to say a long goodbye to her daughter. Series 11, episode 8: Spa Wars</p>
+</li>
+<li>
+<p class="programme">2:25AM: Goodnight Sweetheart </p>
+<p>With the war coming to an end, Gary saves Clement Atlee&#39;s life, but his future is foreclosed by a closed time portal. Series 6, episode 10: Accentuate the Positive</p>
+</li>
+<li>
+<p class="programme">2:50AM: Man About The House </p>
+<p>Chrissy receives two tickets for a Frank Sinatra concert, but does not want them. Instead, she enjoys being pampered by Jo and Robin as they compete for the tickets. Series 5, episode 6: Come Fly With Me</p>
+</li>
+<li>
+<p class="programme">3:15AM: Kenny Everett Video Show </p>
+<p>With David Essex, Kiki Dee and The Average White Band. The legendary BAFTA-winning music and comedy show from Thames TV (1979). All in the best possible taste!</p>
+</li>
+<li>
+<p class="programme">3:40AM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">4:00AM: Shop: Dri Buddi Compact </p>
+<p>JML Presents the Dri Buddi Compact. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">4:30AM: Shop: Jet Hawk </p>
+<p>Jet Hawk is cordless, rechargeable and turns any water source into a powerful pressure washer. Call or visit highstreettv.com for more details. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">5:00AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">5:30AM: Shop: Dri Buddi Compact </p>
+<p>JML Presents the Dri Buddi Compact. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:00AM: Shop: eFoldi </p>
+<p>eFOLDi. Shop Our Range - Award Winning eFOLDi Ultra Lightweight Electric Folding Mobility Scooters. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:30AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">7:00AM: Please Sir! </p>
+<p>Mr Hedges encourages 5C to produce sketches for the school&#39;s art club. One in particular gets the other staff somewhat riled. Series 1, episode 2: A Picture of Innocence</p>
+</li>
+<li>
+<p class="programme">7:40AM: Kenny Everett Video Cassette </p>
+<p>With Billy Connolly, Tom O&#39;Connor and The Pretenders. The legendary BAFTA-winning comedy show from Thames TV (1981). All in the best possible taste!</p>
+</li>
+<li>
+<p class="programme">8:05AM: Upstairs Downstairs </p>
+<p>It&#39;s Autumn 1908 and Sarah returns while James and Elizabeth are helping the poor at a refuge. Soon brought back to the house, she stirs up trouble for all. Series 1, episode 10: A Voice From The Past</p>
+</li>
+<li>
+<p class="programme">9:10AM: Please Sir! </p>
+<p>It&#39;s the last day at school for 5C, and Mr Hedges tries to play it cool and not show his emotions. Series 3, episode 13: Peace In Our Time</p>
+</li>
+<li>
+<p class="programme">9:45AM: Duty Free </p>
+<p>The two couples go to see a bullfight to see El Macho in action. David is fascinated, but the fight doesn&#39;t live up to his expectations. Series 1, episode 2: El Macho</p>
+</li>
+<li>
+<p class="programme">10:10AM: On The Buses </p>
+<p>There is a massive epidemic of the flu and many of the bus crews are down with it, which is good news for Stan and Jack as they are making a lot of money out of over-time. Series 5, episode 5: The Epidemic</p>
+</li>
+<li>
+<p class="programme">10:40AM: On The Buses </p>
+<p>It&#39;s the annual bus crew&#39;s ball and to Blakey&#39;s displeasure, Stan and Jack have booked a stripper they saw at a local pub. Series 5, episode 6: The Busmen&#39;s Ball</p>
+</li>
+<li>
+<p class="programme">11:15AM: Bless This House </p>
+<p>Sid&#39;s boss asks him to look after a valuable antique tea set, and the pressure soon starts to tell. Stars Sid James. Series 3, episode 5: One Good Turn Deserves a Bother</p>
+</li>
+<li>
+<p class="programme">11:45AM: Bless This House </p>
+<p>Mike takes up running and plans a sponsored run to raise money for the local hospital. Stars Sid James. Series 3, episode 6: The Loneliness of the Short Distance Walker</p>
+</li>
+<li>
+<p class="programme">12:15PM: Rising Damp </p>
+<p>Ruth is depressed following &#39;the deception&#39; of a recent male friend. Rigsby takes what he believes to be his chance to woo her. Series 2, episode 1: The Permissive Society</p>
+</li>
+<li>
+<p class="programme">12:50PM: Rising Damp </p>
+<p>With Miss Jones collecting for a famine charity, Philip challenges Rigsby to go 48 hours without eating. He gladly accepts the offer, but soon finds his will weakening. Series 2, episode 2: Food Glorious Food</p>
+</li>
+<li>
+<p class="programme">1:20PM: Man About The House </p>
+<p>Robin has taken his new girl-friend Angie out on a couple of dates but now he hopes to bring her back to the flat to have his wicked way with her. Series 3, episode 2: Come Into My Parlour</p>
+</li>
+<li>
+<p class="programme">1:50PM: George &amp; Mildred </p>
+<p>Mildred becomes a TV widow when the Ropers&#39; ancient set breaks down, but Mildred would prefer to spend their money on something other than a replacement. Series 1, episode 9: My Husband Next Door</p>
+</li>
+<li>
+<p class="programme">2:20PM: George &amp; Mildred </p>
+<p>George is less than thrilled at the prospect of his mother-in-law moving in, but Mildred is keen to discuss what should happen to her. Series 1, episode 10: Family Planning</p>
+</li>
+<li>
+<p class="programme">2:55PM: Minder </p>
+<p>Two farmers offer Arthur big money to move a bull, but it could get Terry and Arthur into trouble when they find out they have stolen it. Series 2, episode 13: A Lot of Bull and A Pat on the Back</p>
+</li>
+<li>
+<p class="programme">3:55PM: On The Buses </p>
+<p>Despite being a full-grown man Stan still has to try and smuggle women into his room behind the backs of his disapproving Mum and Arthur so he rents a room at Blakey&#39;s house. Series 5, episode 2: Stan&#39;s Room</p>
+</li>
+<li>
+<p class="programme">4:25PM: On The Buses </p>
+<p>Stan is to be the best man when his friend Bill marries Sally, Blakey&#39;s niece. Stan and Jack get drunk on the stag night and wake up the whole house trying to find hang-over cures. Series 5, episode 3: The Best Man</p>
+</li>
+<li>
+<p class="programme">4:55PM: Bless This House </p>
+<p>Sid buys another feathered friend to keep the family budgie company, and soon wishes he had not. Stars Sid James. Series 3, episode 1: It Comes to Us in the End</p>
+</li>
+<li>
+<p class="programme">5:30PM: Bless This House </p>
+<p>Mike has a new lady in his life, and the family cannot wait to meet her. Stars Sid James. Series 3, episode 2: Tea for Two and Four for Tea</p>
+</li>
+<li>
+<p class="programme">6:00PM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">6:15PM: Goodnight Sweetheart </p>
+<p>When a shady character from the future arrives at Gary&#39;s shop to close the time portal, Gary begins to contemplate where his future lies. Series 6, episode 6: Just in Time</p>
+</li>
+<li>
+<p class="programme">6:55PM: George &amp; Mildred </p>
+<p>Mildred becomes a TV widow when the Ropers&#39; ancient set breaks down, but Mildred would prefer to spend their money on something other than a replacement. Series 1, episode 9: My Husband Next Door</p>
+</li>
+<li>
+<p class="programme">7:25PM: George &amp; Mildred </p>
+<p>George is less than thrilled at the prospect of his mother-in-law moving in, but Mildred is keen to discuss what should happen to her. Series 1, episode 10: Family Planning</p>
+</li>
+<li>
+<p class="programme">7:55PM: Minder </p>
+<p>After being left in an industrial freezer, Terry looks for alternative employment and gets work helping out an old friend in the second hand furniture business. Series 5, episode 5: Second Hand Pose</p>
+</li>
+<li>
+<p class="programme">9:00PM: Benidorm </p>
+<p>Joyce is furious with Monty and Sam; together they plot to get rid of Sammy. Doreen, meanwhile, introduces a shell-shocked Pauline to her new boyfriend, and sends her saucy novel to publishers. Series 10, episode 7</p>
+</li>
+<li>
+<p class="programme">9:55PM: George &amp; Mildred </p>
+<p>George is ordered to watch his table manners when Mildred&#39;s even snobbier sister Ethel, and her husband, come round for dinner. Series 2, episode 4: The Unkindest Cut of All</p>
+</li>
+<li>
+<p class="programme">10:25PM: Bless This House </p>
+<p>Mike has found his true love and announces that he is getting married. Stars Sid James. Series 4, episode 5: The Bells Are Ringing!</p>
+</li>
+<li>
+<p class="programme">11:00PM: Benidorm </p>
+<p>The chips are down for Monty after Joyce sacks him, and he needs a job - fast. Meanwhile, Kenneth wakes up in Blow and Go, and finds himself inadvertently bricked in! Series 10, episode 8</p>
+</li>
+<li>
+<p class="programme">11:55PM: Benidorm Finale </p>
+<p>A strike at the airport puts the anniversary party in jeopardy, but every cloud has a silver lining, as Billy meets his hero Holly Johnson! Sam, meanwhile, admits her feelings for Joey. Series 10, episode 9</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Wednesday 6 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Benidorm Finale </p>
+<p>A strike at the airport puts the anniversary party in jeopardy, but every cloud has a silver lining, as Billy meets his hero Holly Johnson! Sam, meanwhile, admits her feelings for Joey. Series 10, episode 9</p>
+</li>
+<li>
+<p class="programme">12:55AM: Minder </p>
+<p>Arthur decides to rent out Bert and Doreen&#39;s house while the pair are on holiday, but hasn&#39;t realised that his new tenant is in trouble with the police. Series 10, episode 4: One Flew Over The Parents Nest</p>
+</li>
+<li>
+<p class="programme">2:00AM: Birds of a Feather </p>
+<p>When Darryl dies, Tracey has to decide what kind of a send-off to give him. Sharon wants it to be nice for the boys and Dorien has got the perfect outfit. Series 12, episode 1: Knocking on Heaven&#39;s Door</p>
+</li>
+<li>
+<p class="programme">2:20AM: Goodnight Sweetheart Finale </p>
+<p>It&#39;s 1962 and Gary Sparrow has been trapped in the past for 17 years, but his decision to witness his own birth sees him catapulted into the 21st century: Many Happy Returns (2016 Special)</p>
+</li>
+<li>
+<p class="programme">2:50AM: Man About The House </p>
+<p>The youngsters want a party but George, recalling the last one, is against the idea. Mildred, however, is all for it and gives it her blessing. Series 6, episode 1: The Party&#39;s Over</p>
+</li>
+<li>
+<p class="programme">3:15AM: Kenny Everett Video Show </p>
+<p>With Squeeze, Frankie Miller and Dean Friedman. The legendary BAFTA-winning music and comedy show from Thames TV (1979). All in the best possible taste!</p>
+</li>
+<li>
+<p class="programme">3:40AM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">4:00AM: Shop: Jet Hawk </p>
+<p>Jet Hawk is cordless, rechargeable and turns any water source into a powerful pressure washer. Call or visit highstreettv.com for more details. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">4:30AM: Shop: Dri Buddi Compact </p>
+<p>JML Presents the Dri Buddi Compact. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">5:30AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:00AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:30AM: Shop: eFoldi </p>
+<p>eFOLDi. Shop Our Range - Award Winning eFOLDi Ultra Lightweight Electric Folding Mobility Scooters. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">7:00AM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">7:05AM: Please Sir! </p>
+<p>Following a study of Romeo &amp; Juliet, Maureen turns her affections towards Mr Hedges. Nosey neighbours ensure that word of an &#39;affair&#39; spreads fast! Series 1, episode 3: Maureen Bullock Loves Sir</p>
+</li>
+<li>
+<p class="programme">7:45AM: Kenny Everett Video Cassette </p>
+<p>With Terry Wogan, Michael Aspel and Hot Chocolate. The legendary BAFTA-winning comedy show from Thames TV (1981). All in the best possible taste!</p>
+</li>
+<li>
+<p class="programme">8:10AM: Upstairs Downstairs </p>
+<p>It&#39;s October 1908 and there is a thief in the house but who is the culprit. Sarah, a visiting friend of James or perhaps this is more organised and not just petty theft. Series 1, episode 11: The Swedish Tiger</p>
+</li>
+<li>
+<p class="programme">9:15AM: Please Sir! Christmas 1970 </p>
+<p>Christmas special. It&#39;s the day of the wedding, and very little is running entirely to plan, but the guests are gathered, the couple are ready, and the show must go on! Series 3, episode 14: And Everyone Came Too</p>
+</li>
+<li>
+<p class="programme">9:50AM: Duty Free </p>
+<p>David is carried away by the throb of guitars, the drone of the cicadas, the scent of the bougainvillaea, but most of all, by Linda. Series 1, episode 3: Praying Mantis</p>
+</li>
+<li>
+<p class="programme">10:20AM: On The Buses </p>
+<p>Canteen manager Suzy is favoring Jack and Stan over Blakey and giving them larger portions of food. So Blakey replaces her with the austere ex-prison officer Gladys. Series 5, episode 7: Canteen Trouble</p>
+</li>
+<li>
+<p class="programme">10:50AM: On The Buses </p>
+<p>Mary, the new nurse at the depot, is in need of lodgings and Stan&#39;s Mum offers her the front room. Arthur is immediately taken by her refinement and her taste in art house films. Series 5, episode 8: The New Nurse</p>
+</li>
+<li>
+<p class="programme">11:20AM: Bless This House </p>
+<p>Mike wants to turn Sid&#39;s garage into a studio to launch his career as a photographer. Stars Sid James. Series 3, episode 7: Watch the Birdie!</p>
+</li>
+<li>
+<p class="programme">11:55AM: Bless This House </p>
+<p>Jean, Sally and Mike all go down with flu, leaving Sid to struggle with the housework on his own. Stars Sid James. Series 3, episode 8: Atishoo! Atishoo! We All Fall Down!</p>
+</li>
+<li>
+<p class="programme">12:20PM: Rising Damp </p>
+<p>Health and fitness are the new buzzwords in the house, and Rigsby&#39;s keenness to portray himself as in prime condition lead him to challenging Philip to a boxing match. Series 2, episode 3: A Body Like Mine</p>
+</li>
+<li>
+<p class="programme">12:55PM: Rising Damp </p>
+<p>Miss Jones has become engaged to a librarian and looks set to move out - Rigsby is distraught but determined that no other man should have her. Series 2, episode 4: Moonlight and Roses</p>
+</li>
+<li>
+<p class="programme">1:25PM: Man About The House </p>
+<p>There is a formal dinner-dance at the firm where Jo and Chrissy work but Chrissy&#39;s dance partner has injured himself so Robin becomes her partner instead. Series 3, episode 3: I Won&#39;t Dance, Don&#39;t Ask Me</p>
+</li>
+<li>
+<p class="programme">1:55PM: George &amp; Mildred </p>
+<p>George faces up to the loss of his budgie, Oscar, while Mildred is busy hunting for quality jumble to donate. Series 2, episode 1: Jumble Pie</p>
+</li>
+<li>
+<p class="programme">2:25PM: George &amp; Mildred </p>
+<p>Mildred is pleased when George gives her an anniversary present - but less pleasant surprises are in store. Series 2, episode 2: All Around The Clock</p>
+</li>
+<li>
+<p class="programme">2:55PM: Minder </p>
+<p>Terry gets another dead-end job when Arthur agrees to collect a coffin from the airport, but it&#39;s clear that something fishy is going on. Series 3, episode 1: Dead Men Do Tell Tales</p>
+</li>
+<li>
+<p class="programme">4:05PM: On The Buses </p>
+<p>Blakey is taking his mother to Brighton so the Butlers agree to look after his tank of tropical fish and his pedigree dachshund bitch Mitzi. Series 5, episode 4: The Inspector&#39;s Pets</p>
+</li>
+<li>
+<p class="programme">4:35PM: On The Buses </p>
+<p>There is a massive epidemic of the flu and many of the bus crews are down with it, which is good news for Stan and Jack as they are making a lot of money out of over-time. Series 5, episode 5: The Epidemic</p>
+</li>
+<li>
+<p class="programme">5:00PM: Bless This House </p>
+<p>Jean is shocked to discover that one of the neighbours is having a fling, and must decide whether to say anything. Stars Sid James. Series 3, episode 3: To Tell or Not to Tell</p>
+</li>
+<li>
+<p class="programme">5:30PM: Bless This House </p>
+<p>A long-lost cousin of Sid&#39;s turns up out of the blue from America. Stars Sid James. Series 3, episode 4: Blood Is Thicker Than Water</p>
+</li>
+<li>
+<p class="programme">6:00PM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">6:20PM: Goodnight Sweetheart </p>
+<p>Gary thinks that Yvonne is having an affair, so he asks Ron to spy on her. Plus, Gary and Phoebe join a concert troupe in Belgium, but their efforts are quickly thwarted. Series 6, episode 7: How I Won the War</p>
+</li>
+<li>
+<p class="programme">6:55PM: George &amp; Mildred </p>
+<p>George faces up to the loss of his budgie, Oscar, while Mildred is busy hunting for quality jumble to donate. Series 2, episode 1: Jumble Pie</p>
+</li>
+<li>
+<p class="programme">7:25PM: George &amp; Mildred </p>
+<p>Mildred is pleased when George gives her an anniversary present - but less pleasant surprises are in store. Series 2, episode 2: All Around The Clock</p>
+</li>
+<li>
+<p class="programme">7:55PM: Minder </p>
+<p>After being left in an industrial freezer, Terry looks for alternative employment and gets work helping out an old friend in the second hand furniture business. Series 5, episode 5: Second Hand Pose</p>
+</li>
+<li>
+<p class="programme">9:00PM: Benidorm </p>
+<p>The chips are down for Monty after Joyce sacks him, and he needs a job - fast. Meanwhile, Kenneth wakes up in Blow and Go, and finds himself inadvertently bricked in! Series 10, episode 8</p>
+</li>
+<li>
+<p class="programme">9:55PM: George &amp; Mildred </p>
+<p>Mildred finds an ideal package tour to Majorca - but George isn&#39;t sure about the idea when he finds out that it&#39;s for members of the Conservative Party. Series 2, episode 5: The Right Way to Travel</p>
+</li>
+<li>
+<p class="programme">10:30PM: Bless This House </p>
+<p>Sid and Jean plan a party to celebrate their silver wedding anniversary. Stars Sid James. Series 4, episode 6: The First 25 Years Are the Worst</p>
+</li>
+<li>
+<p class="programme">11:00PM: Benidorm Finale </p>
+<p>A strike at the airport puts the anniversary party in jeopardy, but every cloud has a silver lining, as Billy meets his hero Holly Johnson! Sam, meanwhile, admits her feelings for Joey. Series 10, episode 9</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Thursday 7 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">12:00AM: Benidorm </p>
+<p>Join boisterous Brits abroad at the Solana, as the iconic Benidorm returns for an all-inclusive trip in the sun. Swingers Donald and Jaqueline make new friends, as Madge takes the Garveys abroad. Series 1, episode 1</p>
+</li>
+<li>
+<p class="programme">12:30AM: Benidorm </p>
+<p>The Oracle tries to beat a world record, enlisting the help of his mum Noreen. Martin and Kate go for a trip to the old town, and end up inadvertently seeing Sticky Vicky&#39;s infamous show. Series 1, episode 2</p>
+</li>
+<li>
+<p class="programme">12:55AM: Minder </p>
+<p>Things start to go wrong for Arthur after he sells an over priced and unroadworthy Austin Allegro to a nun. Series 10, episode 5: The Immaculate Contraption</p>
+</li>
+<li>
+<p class="programme">1:55AM: Birds of a Feather </p>
+<p>Tracey&#39;s house has been burgled during Darryl&#39;s funeral. The family decide it&#39;s up to them to track down their possessions. Series 12, episode 2: Too Much of Nothing</p>
+</li>
+<li>
+<p class="programme">2:20AM: Goodnight Sweetheart </p>
+<p>Gary Sparrow is an unhappily married TV repairman who one day walks into a time warp. Nicholas Lyndhurst stars in the hit 1990s sitcom. Series 1, episode 1: Rites of Passage</p>
+</li>
+<li>
+<p class="programme">2:50AM: Man About The House </p>
+<p>The lease is up on the flat and George wants to increase the rent. The flatmates decide that the only way to raise the money is to get a fourth tenant to share. Series 6, episode 2: One More For The Pot</p>
+</li>
+<li>
+<p class="programme">3:15AM: Kenny Everett Video Show </p>
+<p>With Tina Turner, Gerry Rafferty and Justin Hayward. The legendary BAFTA-winning music and comedy show from Thames TV (1979). All in the best possible taste!</p>
+</li>
+<li>
+<p class="programme">3:40AM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">4:00AM: Shop: Dri Buddi Compact </p>
+<p>JML Presents the Dri Buddi Compact. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">4:30AM: Shop: Jet Hawk </p>
+<p>Jet Hawk is cordless, rechargeable and turns any water source into a powerful pressure washer. Call or visit highstreettv.com for more details. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">5:00AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">5:30AM: Shop: Dri Buddi Compact </p>
+<p>JML Presents the Dri Buddi Compact. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:00AM: Shop: eFoldi </p>
+<p>eFOLDi. Shop Our Range - Award Winning eFOLDi Ultra Lightweight Electric Folding Mobility Scooters. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:30AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">7:00AM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">7:05AM: Please Sir! </p>
+<p>Troublesome pupil Abapellogopholis returns to school for the first time during the term, having been detained on judicial matters, and doesn&#39;t take kindly to discipline. Series 1, episode 4: A Near Greek Tragedy</p>
+</li>
+<li>
+<p class="programme">7:40AM: Kenny Everett Video Cassette </p>
+<p>With Billy Connolly and Cliff Richard. The legendary BAFTA-winning comedy show from Thames TV (1981). All in the best possible taste!</p>
+</li>
+<li>
+<p class="programme">8:05AM: Upstairs Downstairs </p>
+<p>It&#39;s Winter 1908 and with her 21st birthday imminent, Elizabeth appears to be heading for a falling out with her parents as a consequence of her action. Series 1, episode 12: The Key of the Door</p>
+</li>
+<li>
+<p class="programme">9:10AM: Please Sir! </p>
+<p>Potter&#39;s poor memory and a couple of judgemental police officers look set to play havoc with Bernard&#39;s day - and it&#39;s only the first day back for a new term! Series 4, episode 1: And Identitwit</p>
+</li>
+<li>
+<p class="programme">9:40AM: Duty Free </p>
+<p>The couples join a coach trip to the mountains, where David buys Linda a gypsy shawl she has admired, but when Amy finds she has lost her money, he sells his watch. Series 1, episode 4: Spanish Lace</p>
+</li>
+<li>
+<p class="programme">10:10AM: On The Buses </p>
+<p>When Blakey insists forms are filled in for all lost property found on the buses Jack and Stan &#39;find&#39; a truss, a pair of panties and a chamber pot to embarrass him. Series 5, episode 9: Lost Property</p>
+</li>
+<li>
+<p class="programme">10:40AM: On The Buses </p>
+<p>Stan gets his uniform dirty unblocking the sink and, though he should really pay twenty-four pounds for a new one, Jack persuades Blakey to let him have one for free. Series 5, episode 10: Stan&#39;s Uniform</p>
+</li>
+<li>
+<p class="programme">11:10AM: Bless This House </p>
+<p>A letter arrives from two people Sid met during the Second World War, bringing back memories he might prefer to forget. Stars Sid James. Series 3, episode 9: Entente Not So Cordiale?</p>
+</li>
+<li>
+<p class="programme">11:45AM: Bless This House </p>
+<p>Chaos follows when a womanising double of Sid&#39;s is spotted on the prowl. Stars Sid James. Series 3, episode 10: Will the Real Sid Abbott Please Stand Up?</p>
+</li>
+<li>
+<p class="programme">12:15PM: Rising Damp </p>
+<p>Rigsby&#39;s found a new lodger called Seymour, who&#39;s staying in town away from his country estate. Philip and Alan aren&#39;t quite as convinced of his authenticity though. Series 2, episode 5: A Perfect Gentleman</p>
+</li>
+<li>
+<p class="programme">12:45PM: Rising Damp </p>
+<p>Rigsby&#39;s hoping to take new tenant Brenda out for the evening. Unfortunately, he has a cashflow problem, and a string of unwelcome visitors start arriving at the house. Series 2, episode 6: Last of the Big Spenders</p>
+</li>
+<li>
+<p class="programme">1:20PM: Man About The House </p>
+<p>Jo sees a mouse in her bedroom and refuses to sleep in there. Much to Chrissy&#39;s dismay, Jo swaps with Robin while the mouse is on the loose. Series 3, episode 4: Of Mice And Women</p>
+</li>
+<li>
+<p class="programme">1:50PM: George &amp; Mildred </p>
+<p>Mildred is pleased when George gives her an anniversary present - but less pleasant surprises are in store. Series 2, episode 3: All Around The Clock</p>
+</li>
+<li>
+<p class="programme">2:20PM: George &amp; Mildred </p>
+<p>George is ordered to watch his table manners when Mildred&#39;s even snobbier sister Ethel, and her husband, come round for dinner. Series 2, episode 4: The Unkindest Cut of All</p>
+</li>
+<li>
+<p class="programme">2:50PM: Minder </p>
+<p>Arthur takes on some hired help when Terry is injured, and unwittingly finds himself mixed up in drug dealing. Series 3, episode 2: You Need Hands</p>
+</li>
+<li>
+<p class="programme">3:55PM: On The Buses </p>
+<p>It&#39;s the annual bus crew&#39;s ball and to Blakey&#39;s displeasure, Stan and Jack have booked a stripper they saw at a local pub. Series 5, episode 6: The Busmen&#39;s Ball</p>
+</li>
+<li>
+<p class="programme">4:25PM: On The Buses </p>
+<p>Canteen manager Suzy is favoring Jack and Stan over Blakey and giving them larger portions of food. So Blakey replaces her with the austere ex-prison officer Gladys. Series 5, episode 7: Canteen Trouble</p>
+</li>
+<li>
+<p class="programme">4:55PM: Bless This House </p>
+<p>Sid&#39;s boss asks him to look after a valuable antique tea set, and the pressure soon starts to tell. Stars Sid James. Series 3, episode 5: One Good Turn Deserves a Bother</p>
+</li>
+<li>
+<p class="programme">5:30PM: Bless This House </p>
+<p>Mike takes up running and plans a sponsored run to raise money for the local hospital. Stars Sid James. Series 3, episode 6: The Loneliness of the Short Distance Walker</p>
+</li>
+<li>
+<p class="programme">6:00PM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">6:15PM: Goodnight Sweetheart </p>
+<p>Gary and Phoebe&#39;s nightclub falls foul to a protection racket. Ron is heartbroken after being dumped by Flic, and Yvonne receives a rude surprise. Series 6, episode 8: Something Fishie</p>
+</li>
+<li>
+<p class="programme">6:55PM: George &amp; Mildred </p>
+<p>Mildred is pleased when George gives her an anniversary present - but less pleasant surprises are in store. Series 2, episode 3: All Around The Clock</p>
+</li>
+<li>
+<p class="programme">7:25PM: George &amp; Mildred </p>
+<p>George is ordered to watch his table manners when Mildred&#39;s even snobbier sister Ethel, and her husband, come round for dinner. Series 2, episode 4: The Unkindest Cut of All</p>
+</li>
+<li>
+<p class="programme">7:55PM: Minder </p>
+<p>When Arthur decides to stand as an independent candidate in the local council by-election, his rivals are prepared to try anything to unsteady him. Series 5, episode 8: The Balance of Power</p>
+</li>
+<li>
+<p class="programme">9:00PM: Benidorm Finale </p>
+<p>A strike at the airport puts the anniversary party in jeopardy, but every cloud has a silver lining, as Billy meets his hero Holly Johnson! Sam, meanwhile, admits her feelings for Joey. Series 10, episode 9</p>
+</li>
+<li>
+<p class="programme">10:00PM: George &amp; Mildred </p>
+<p>When Mildred discovers that George has been writing love letters to another woman, a marriage counsellor is brought in over his refusal to discuss it. Series 2, episode 6: The Dorothy Letters</p>
+</li>
+<li>
+<p class="programme">10:30PM: Bless This House </p>
+<p>Sid hopes to win a cash prize by entering a songwriting competition. Stars Sid James. Series 5, episode 1: They Don&#39;t Write Songs Like That Anymore</p>
+</li>
+<li>
+<p class="programme">11:00PM: Benidorm </p>
+<p>Join boisterous Brits abroad at the Solana, as the iconic Benidorm returns for an all-inclusive trip in the sun. Swingers Donald and Jaqueline make new friends, as Madge takes the Garveys abroad. Series 1, episode 1</p>
+</li>
+<li>
+<p class="programme">11:30PM: Benidorm </p>
+<p>The Oracle tries to beat a world record, enlisting the help of his mum Noreen. Martin and Kate go for a trip to the old town, and end up inadvertently seeing Sticky Vicky&#39;s infamous show. Series 1, episode 2</p>
+</li>
+<li>
+<p class="programme">11:55PM: Benidorm </p>
+<p>Mateo betrays his fiancee, leaving Donald and Jacqueline to console the heartbroken Brit. Kate, meanwhile, betrays Martin, and tries to keep it quiet. At karaoke, Geoff and Noreen sing a duet. Series 1, episode 3</p>
+</li>
+</ul>
+</section>
+
+<section>
+<h2>Friday 8 January 2027</h2>
+<ul role="list">
+<li>
+<p class="programme">11:55PM the day before: Benidorm </p>
+<p>Mateo betrays his fiancee, leaving Donald and Jacqueline to console the heartbroken Brit. Kate, meanwhile, betrays Martin, and tries to keep it quiet. At karaoke, Geoff and Noreen sing a duet. Series 1, episode 3</p>
+</li>
+<li>
+<p class="programme">12:25AM: Benidorm </p>
+<p>Madge is shocked to discover Donald and Jacqueline&#39;s swinging habits, after taking them for a friendly and helpful couple. As Kate regrets her fling with Mateo, Martin enjoys blissful ignorance. Series 1, episode 4</p>
+</li>
+<li>
+<p class="programme">12:55AM: Minder </p>
+<p>Arthur&#39;s venture into corporate hospitality takes him and Ray into company that is both glamorous and dangerous. Series 10, episode 6: All Quiet on the West End Front</p>
+</li>
+<li>
+<p class="programme">1:55AM: Birds of a Feather </p>
+<p>Sharon&#39;s disapproval of Tracey dating policeman Barry and apparently overlooking Garth&#39;s feelings for his dad lead to a major quarrel between the sisters. Series 12, episode 3: Tombstone Blues</p>
+</li>
+<li>
+<p class="programme">2:20AM: Goodnight Sweetheart </p>
+<p>Gary returns to the bar to begin courting Phoebe, where he runs into her husband Donald. Series 1, episode 2: Fools Rush In</p>
+</li>
+<li>
+<p class="programme">2:45AM: Man About The House </p>
+<p>Mildred is going to the Floral Society annual dinner dance but George does not want to go. Robin agrees to accompany Mildred to the dance leaving George rather jealous. Series 6, episode 3: The Generation Game</p>
+</li>
+<li>
+<p class="programme">3:10AM: Kenny Everett Video Show </p>
+<p>With David Bowie and Rachel Sweet. The legendary BAFTA-winning music and comedy show from Thames TV (1979). All in the best possible taste!</p>
+</li>
+<li>
+<p class="programme">3:30AM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">4:00AM: Shop: Jet Hawk </p>
+<p>Jet Hawk is cordless, rechargeable and turns any water source into a powerful pressure washer. Call or visit highstreettv.com for more details. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">4:30AM: Shop: Dri Buddi Compact </p>
+<p>JML Presents the Dri Buddi Compact. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">5:30AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:00AM: Shop: Blue Jet Freedom </p>
+<p>Tackle creases cord-free with BlueJet Freedom, the cordless steam iron! TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">6:30AM: Shop: eFoldi </p>
+<p>eFOLDi. Shop Our Range - Award Winning eFOLDi Ultra Lightweight Electric Folding Mobility Scooters. TELESHOPPING</p>
+</li>
+<li>
+<p class="programme">7:00AM: Please Sir! </p>
+<p>Tasked with looking after the library, Mr Hedges ropes 5C in to help. When the room is ransacked, he knows exactly where to turn. Series 1, episode 5: Barbarian Librarians</p>
+</li>
+<li>
+<p class="programme">7:45AM: Kenny Everett Video Cassette </p>
+<p>With Chas &amp; Dave, Terry Wogan and Mel Smith. The legendary BAFTA-winning comedy show from Thames TV (1981). All in the best possible taste!</p>
+</li>
+<li>
+<p class="programme">8:15AM: Upstairs Downstairs </p>
+<p>It&#39;s June 1909 and Elizabeth marries Lawrence Kirbridge, a poet and Fabian socialist. Her parents have their doubts, but they welcome him to the family. Series 1, episode 13: For the Love of Love</p>
+</li>
+<li>
+<p class="programme">9:15AM: Please Sir! </p>
+<p>Mr Hedges is finding that Fenn Street just isn&#39;t the same without 5c so has decided to resign. The problem is how to tell Mr Cromwell. Series 4, episode 2: The Pruning of Hedges</p>
+</li>
+<li>
+<p class="programme">9:50AM: Duty Free </p>
+<p>Amy&#39;s suspicions are further aroused by David and Linda&#39;s midnight swim; Robert also suspects that a romance is in the air. Series 1, episode 5: Bedroom Farce</p>
+</li>
+<li>
+<p class="programme">10:20AM: On The Buses </p>
+<p>Stan tries to prove his strength by picking up his girlfriend to guess her weight. In doing so, he strains his back and is instructed to wear a supportive, surgical corset. Series 5, episode 11: The Strain</p>
+</li>
+<li>
+<p class="programme">10:50AM: On The Buses </p>
+<p>The Christmas Club payout has arrived, Stan and the family decide to buy a colour television. But they have a problem disposing of their old set - especially when Blakey buys it! Series 5, episode 12: The New Telly</p>
+</li>
+<li>
+<p class="programme">11:20AM: Bless This House </p>
+<p>An old flame from Jean&#39;s youth comes back into her life and invites her out to dinner. Sid is not jealous, of course. Stars Sid James. Series 3, episode 11: I&#39;m Not Jealous, I&#39;ll Kill Him!</p>
+</li>
+<li>
+<p class="programme">11:50AM: Bless This House </p>
+<p>Sid barges in on Sally&#39;s job interview and leaves her absolutely furious. Stars Sid James. Series 3, episode 12: A Girl&#39;s Worst Friend Is Her Father</p>
+</li>
+<li>
+<p class="programme">12:20PM: Rising Damp </p>
+<p>Could rumours of the Grey Lady who haunts the house be true? Rigsby certainly believes so, although he has not seen her - yet. Series 2, episode 7: Things That Go Bump In The Night</p>
+</li>
+<li>
+<p class="programme">12:50PM: Rising Damp Xmas 1975 </p>
+<p>Rigsby is facing the prospect of a lonely Christmas, until Alan and Philip arrive unexpectedly. Classic sitcom about a miserly landlord. Series 2, episode 8: For the Man Who Has Everything (Christmas Special 1975)</p>
+</li>
+<li>
+<p class="programme">1:20PM: Man About The House </p>
+<p>Chrissy receives flowers and chocolates from a secret admirer. It turns out that they had meant to be for Jo, whom he had wrongly assumed to be called Chrissy. Series 3, episode 5: Somebody Out there Likes Me</p>
+</li>
+<li>
+<p class="programme">1:50PM: George &amp; Mildred </p>
+<p>Mildred finds an ideal package tour to Majorca - but George isn&#39;t sure about the idea when he finds out that it&#39;s for members of the Conservative Party. Series 2, episode 5: The Right Way to Travel</p>
+</li>
+<li>
+<p class="programme">2:20PM: George &amp; Mildred </p>
+<p>When Mildred discovers that George has been writing love letters to another woman, a marriage counsellor is brought in over his refusal to discuss it. Series 2, episode 6: The Dorothy Letters</p>
+</li>
+<li>
+<p class="programme">2:55PM: Minder </p>
+<p>A chance meeting in a club takes Arthur into the world of fine art, as he sees an opportunity to make some money by selling forgeries. Series 3, episode 3: Rembrandt Doesn&#39;t Live Here Anymore</p>
+</li>
+<li>
+<p class="programme">4:00PM: On The Buses </p>
+<p>Mary, the new nurse at the depot, is in need of lodgings and Stan&#39;s Mum offers her the front room. Arthur is immediately taken by her refinement and her taste in art house films. Series 5, episode 8: The New Nurse</p>
+</li>
+<li>
+<p class="programme">4:30PM: On The Buses </p>
+<p>When Blakey insists forms are filled in for all lost property found on the buses Jack and Stan &#39;find&#39; a truss, a pair of panties and a chamber pot to embarrass him. Series 5, episode 9: Lost Property</p>
+</li>
+<li>
+<p class="programme">5:00PM: Bless This House </p>
+<p>Mike wants to turn Sid&#39;s garage into a studio to launch his career as a photographer. Stars Sid James. Series 3, episode 7: Watch the Birdie!</p>
+</li>
+<li>
+<p class="programme">5:30PM: Bless This House </p>
+<p>Jean, Sally and Mike all go down with flu, leaving Sid to struggle with the housework on his own. Stars Sid James. Series 3, episode 8: Atishoo! Atishoo! We All Fall Down!</p>
+</li>
+<li>
+<p class="programme">6:00PM: That&#39;s 60s - Best Music Live! </p>
+<p>A selection of live performances from TV music shows in the 1960s. A genuine taste of the best of the &#39;60s!</p>
+</li>
+<li>
+<p class="programme">6:15PM: Goodnight Sweetheart </p>
+<p>When Gary discovers his photo in a biography of Noel Coward, he heads back in time to try and erase it from existence before Yvonne gets a chance to see it. Series 6, episode 9: Flash Bang Wallop</p>
+</li>
+<li>
+<p class="programme">6:55PM: George &amp; Mildred </p>
+<p>Mildred finds an ideal package tour to Majorca - but George isn&#39;t sure about the idea when he finds out that it&#39;s for members of the Conservative Party. Series 2, episode 5: The Right Way to Travel</p>
+</li>
+<li>
+<p class="programme">7:25PM: George &amp; Mildred </p>
+<p>When Mildred discovers that George has been writing love letters to another woman, a marriage counsellor is brought in over his refusal to discuss it. Series 2, episode 6: The Dorothy Letters</p>
+</li>
+<li>
+<p class="programme">7:55PM: Minder </p>
+<p>Arthur buys a greyhound to get rich with, and gets conned over some dodgy video recorders - but the police might be too busy fighting with each other to notice. Series 5, episode 9: Around The Corner</p>
+</li>
+<li>
+<p class="programme">9:00PM: Benidorm </p>
+<p>Join boisterous Brits abroad at the Solana, as the iconic Benidorm returns for an all-inclusive trip in the sun. Swingers Donald and Jaqueline make new friends, as Madge takes the Garveys abroad. Series 1, episode 1</p>
+</li>
+<li>
+<p class="programme">9:30PM: Benidorm </p>
+<p>The Oracle tries to beat a world record, enlisting the help of his mum Noreen. Martin and Kate go for a trip to the old town, and end up inadvertently seeing Sticky Vicky&#39;s infamous show. Series 1, episode 2</p>
+</li>
+<li>
+<p class="programme">9:55PM: George &amp; Mildred Xmas 1977 </p>
+<p>Jeffrey is directing the Christmas pantomime Cinderella. Mildred is one of the Ugly Sisters. Unfortunately she loses her voice so inevitably, George replaces her. Series 2, episode 7: No Business Like Show Business</p>
+</li>
+<li>
+<p class="programme">10:25PM: Bless This House </p>
+<p>After a warning from a gypsy, Jean does all she can to stop Sid from going fishing. Stars Sid James. Series 5, episode 2: The Gypsy&#39;s Warning</p>
+</li>
+<li>
+<p class="programme">10:55PM: Benidorm </p>
+<p>Mateo betrays his fiancee, leaving Donald and Jacqueline to console the heartbroken Brit. Kate, meanwhile, betrays Martin, and tries to keep it quiet. At karaoke, Geoff and Noreen sing a duet. Series 1, episode 3</p>
+</li>
+<li>
+<p class="programme">11:20PM: Benidorm </p>
+<p>Madge is shocked to discover Donald and Jacqueline&#39;s swinging habits, after taking them for a friendly and helpful couple. As Kate regrets her fling with Mateo, Martin enjoys blissful ignorance. Series 1, episode 4</p>
+</li>
+<li>
+<p class="programme">11:50PM: Benidorm </p>
+<p>Quiz night at the Solana brings the Oracle much stress, as he ropes Noreen into helping him prepare relentlessly. Donald, meanwhile, plays cupid, trying to save Troy and Gavin&#39;s relationship. Series 1, episode 5</p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>AccessibleTVGuide.co.uk 2027. <a href="mailto:hello@accessibletvguide.co.uk">Click here to get in touch</a>.</p>
+</footer>
+<script>
+// The saved favourites, and the buttons that change them. This is included in
+// the page by Jinja2, which fills in anything in double curly brackets.
+//
+// Saved in localStorage as {"version": 1, "channels": ["BBCTwoHD.uk"]}, with
+// the ids from channels.json in the order they were added.
+"use strict";
+
+const favourites = (() => {
+  const KEY = "favourites";
+  const NOT_SAVED = "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.";
+
+  // Throws an error if the browser blocks storage. Damaged data counts as none.
+  function saved() {
+    const text = localStorage.getItem(KEY);
+    try {
+      const value = JSON.parse(text);
+      if (value && Array.isArray(value.channels)) return value;
+    } catch (error) { /* not JSON */ }
+    return { version: 1, channels: [] };
+  }
+
+  function list() {
+    return [...new Set(saved().channels.filter((id) => typeof id === "string"))];
+  }
+
+  function available() {
+    try {
+      list();
+      localStorage.setItem(KEY + "-test", "1");
+      localStorage.removeItem(KEY + "-test");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Reads the list again first, as another tab may have changed it.
+  function save(change) {
+    const channels = change(list());
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), channels }));
+  }
+
+  const add = (id) => save((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  const remove = (id) => save((ids) => ids.filter((other) => other !== id));
+
+  // WebKit is the engine that deletes data after a week away. Only it is asked
+  // to keep the data, as Firefox would show a permission question.
+  const isWebKit = /^Apple/.test(navigator.vendor || "");
+
+  function askToKeep() {
+    if (isWebKit && navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  }
+
+  function showButtons() {
+    let ids = [];
+    try { ids = list(); } catch (error) { /* pressing a button explains */ }
+    for (const button of document.querySelectorAll("button.favourite")) {
+      if (!button.dataset.add) button.dataset.add = button.textContent;
+      const added = ids.includes(button.dataset.channel);
+      const text = added ? button.dataset.remove : button.dataset.add;
+      // Leaving unchanged text alone stops screen readers repeating it.
+      if (button.textContent !== text) button.textContent = text;
+      button.classList.toggle("added", added);
+    }
+  }
+
+  function press(button) {
+    const error = button.parentElement.querySelector(".error");
+    if (error) error.remove();
+    try {
+      const id = button.dataset.channel;
+      if (list().includes(id)) {
+        remove(id);
+      } else {
+        add(id);
+        askToKeep();
+      }
+    } catch (failure) {
+      const message = document.createElement("p");
+      message.className = "error";
+      message.setAttribute("role", "alert");
+      button.after(message);
+      message.textContent = NOT_SAVED;
+    }
+    showButtons();
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button.favourite");
+    if (button) press(button);
+  });
+  // Changed in another tab, or on another page before going back to this one.
+  window.addEventListener("storage", showButtons);
+  window.addEventListener("pageshow", showButtons);
+
+  document.documentElement.classList.add("can-save");
+  showButtons();
+
+  return { list, save, available, isWebKit, showButtons };
+})();
+</script>
+<script data-goatcounter="https://atvg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
